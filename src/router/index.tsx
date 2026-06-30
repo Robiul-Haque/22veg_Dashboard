@@ -1,0 +1,48 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import Login from '../pages/auth/Login';
+import { AccountType } from '../pages/auth/AccountType';
+import { Pricing } from '../pages/auth/Pricing';
+import { VenueAuth } from '../pages/auth/VenueAuth';
+import { SupplierAuth } from '../pages/auth/SupplierAuth';
+import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Navigate to="/login" replace />,
+  },
+  {
+    path: '/login',
+    element: <Login />,
+  },
+  {
+    path: '/account-type',
+    element: <AccountType />,
+  },
+  {
+    element: <RoleGuard />,
+    children: [
+      {
+        path: '/pricing',
+        element: <Pricing />,
+      },
+      {
+        element: <PricingGuard />,
+        children: [
+          {
+            path: '/auth/venue',
+            element: <VenueAuth />,
+          },
+          {
+            path: '/auth/supplier',
+            element: <SupplierAuth />,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
+  },
+]);

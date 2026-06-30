@@ -1,0 +1,208 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Building2, Store, ArrowLeft, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { setRole } from '../../store/features/auth/authSlice';
+
+export const AccountType: React.FC = () => {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const reduxRole = useAppSelector((state) => state.auth?.role);
+  
+  // Set default selection to the saved role in redux, or fallback to 'venue'
+  const [selectedRole, setSelectedRole] = useState<'venue' | 'supplier'>(
+    reduxRole || 'venue'
+  );
+
+  const handleContinue = () => {
+    dispatch(setRole(selectedRole));
+    navigate('/pricing');
+  };
+
+  const handleBack = () => {
+    navigate('/login');
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 22,
+        staggerChildren: 0.06,
+      }
+    }
+  } as const;
+
+  const childVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 120,
+        damping: 22
+      }
+    }
+  } as const;
+
+  return (
+    <div
+      className="min-h-screen bg-bg-light flex items-center justify-center p-4 sm:p-6 lg:p-8"
+      style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+    >
+      <Helmet>
+        <title>Account Type | Veneta</title>
+      </Helmet>
+
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="w-full max-w-4xl bg-white rounded-[32px] p-8 sm:p-12 shadow-sm flex flex-col gap-8 border border-border-light"
+      >
+        
+        {/* Top Back Link */}
+        <motion.button
+          variants={childVariants}
+          onClick={handleBack}
+          className="self-start flex items-center gap-2 text-sm text-neutral-gray hover:text-neutral-dark transition-colors font-medium cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </motion.button>
+
+        {/* Header */}
+        <motion.div variants={childVariants} className="flex flex-col gap-3 text-left">
+          <h1 className="text-3xl sm:text-4xl font-bold text-neutral-dark tracking-tight">
+            What type of account do you need?
+          </h1>
+          <p className="text-sm sm:text-base font-normal text-neutral-gray">
+            Select whether you are a venue purchasing from suppliers, or a supplier selling to venues.
+          </p>
+        </motion.div>
+
+        {/* Selection Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          {/* Venue Card */}
+          <motion.div
+            variants={childVariants}
+            whileHover={{ y: -4, scale: 1.01 }}
+            whileTap={{ scale: 0.985 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            onClick={() => setSelectedRole('venue')}
+            className={`flex flex-col items-start p-8 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'venue'
+                ? 'border-primary-green bg-light-green-bg shadow-sm'
+                : 'border-border-light hover:border-gray-300 bg-white'
+              }`}
+          >
+            <motion.div
+              animate={{ scale: selectedRole === 'venue' ? 1.06 : 1 }}
+              transition={{ type: "spring", stiffness: 300, damping: 15 }}
+              className={`w-12 h-12 flex items-center justify-center rounded-2xl transition-colors duration-300 ${selectedRole === 'venue' ? 'bg-light-green-icon text-primary-green' : 'bg-gray-100 text-neutral-gray'
+                }`}
+            >
+              <Building2 className="w-6 h-6" />
+            </motion.div>
+
+            <h2 className="text-xl font-bold mt-6 text-neutral-dark">Venue</h2>
+            <p className="text-sm mt-2 leading-relaxed text-neutral-gray">
+              Purchase produce and manage orders from suppliers.
+            </p>
+
+            <div className="mt-6 min-h-[24px]">
+              {selectedRole === 'venue' ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 12 }}
+                  className="flex items-center text-sm font-semibold text-primary-green"
+                >
+                  <Check className="w-4 h-4 mr-1.5 text-primary-green" />
+                  Selected
+                </motion.div>
+              ) : (
+                <div className="h-6" />
+              )}
+            </div>
+          </motion.div>
+
+          {/* Supplier Card */}
+          <motion.div
+            variants={childVariants}
+            whileHover={{ y: -4, scale: 1.01 }}
+            whileTap={{ scale: 0.985 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            onClick={() => setSelectedRole('supplier')}
+            className={`flex flex-col items-start p-8 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'supplier'
+              ? 'border-primary-green bg-light-green-bg shadow-sm'
+              : 'border-border-light hover:border-gray-300 bg-white'
+              }`}
+          >
+            <motion.div
+              animate={{ scale: selectedRole === 'supplier' ? 1.06 : 1 }}
+              transition={{ type: "spring", stiffness: 300, damping: 15 }}
+              className={`w-12 h-12 flex items-center justify-center rounded-2xl transition-colors duration-300 ${selectedRole === 'supplier' ? 'bg-light-green-icon text-primary-green' : 'bg-gray-100 text-neutral-gray'
+                }`}
+            >
+              <Store className="w-6 h-6" />
+            </motion.div>
+
+            <h2 className="text-xl font-bold mt-6 text-neutral-dark">Supplier</h2>
+            <p className="text-sm mt-2 leading-relaxed text-neutral-gray">
+              List products and sell to venues across the platform.
+            </p>
+
+            <div className="mt-6 min-h-[24px]">
+              {selectedRole === 'supplier' ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 12 }}
+                  className="flex items-center text-sm font-semibold text-primary-green"
+                >
+                  <Check className="w-4 h-4 mr-1.5 text-primary-green" />
+                  Selected
+                </motion.div>
+              ) : (
+                <div className="h-6" />
+              )}
+            </div>
+          </motion.div>
+
+        </div>
+
+        {/* Bottom Actions */}
+        <motion.div variants={childVariants} className="flex items-center justify-between mt-4 pt-6 border-t border-gray-50">
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleBack}
+            className="px-8 py-3.5 border border-border-light text-neutral-gray font-semibold rounded-xl hover:bg-gray-50 transition-colors text-sm cursor-pointer"
+          >
+            Back
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 300, damping: 15 }}
+            onClick={handleContinue}
+            className="px-8 py-3.5 bg-primary-green hover:bg-primary-green-hover text-white font-semibold rounded-xl transition-colors shadow-sm text-sm cursor-pointer"
+          >
+            Continue
+          </motion.button>
+        </motion.div>
+
+      </motion.div>
+    </div>
+  );
+};
+
+export default AccountType;
