@@ -11,35 +11,48 @@ interface StepLayoutProps {
   children: React.ReactNode;
 }
 
-export const StepLayout: React.FC<StepLayoutProps> = ({ role, currentStepIndex, totalSteps, title, description, children }) => {
-
+export const StepLayout: React.FC<StepLayoutProps> = ({ currentStepIndex, totalSteps, title, description, children }) => {
   return (
-    <div className="min-h-screen bg-bg-light flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-2xl">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-neutral-dark">
-          {role === 'venue' ? 'Register your Venue' : 'Register as a Supplier'}
-        </h2>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-2xl">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-border-light rounded-2xl">
-          <Stepper currentStep={currentStepIndex} totalSteps={totalSteps} />
-
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 120, damping: 22 }}
+    <div className="min-h-screen bg-[#FAFAFA] flex flex-col justify-center py-6 md:py-8 px-4 sm:px-6 lg:px-8">
+      <div 
+        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        className="mx-auto w-full max-w-6xl bg-white p-6 md:p-8 shadow-[0_4px_25px_rgba(0,0,0,0.02)] border border-[#E2E8F0] rounded-[24px] font-cormorant"
+      >
+        {/* Title and Subtitle at Top Left */}
+        <div className="text-left mb-4">
+          <h2 
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            className="text-[36px] font-bold text-[#171515] font-cormorant leading-tight"
           >
-            <div className="mb-6 text-left">
-              <h3 className="text-xl font-bold text-neutral-dark">{title}</h3>
-              <p className="text-sm text-neutral-gray mt-1">{description}</p>
-            </div>
-
-            <div className="space-y-6">
-              {children}
-            </div>
-          </motion.div>
+            {title}
+          </h2>
+          <p className="text-[16px] font-normal text-[#515151] mt-1.5">
+            {description}
+          </p>
         </div>
+
+        {/* Progress Bar Line */}
+        <div className="relative w-full h-[4px] bg-[#F1F5F9] my-4 rounded-full overflow-hidden">
+          <motion.div 
+            initial={{ width: 0 }}
+            animate={{ width: `${((currentStepIndex + 1) / totalSteps) * 100}%` }}
+            transition={{ type: "spring", stiffness: 80, damping: 15 }}
+            className="h-full bg-[#16A34A] rounded-full"
+          />
+        </div>
+
+        {/* Stepper */}
+        <Stepper currentStep={currentStepIndex} totalSteps={totalSteps} />
+
+        {/* Content Wrapper */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-8"
+        >
+          {children}
+        </motion.div>
       </div>
     </div>
   );

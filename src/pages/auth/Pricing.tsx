@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Store, Check, ArrowLeft } from 'lucide-react';
+import { Building2, Store, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -11,6 +11,12 @@ interface PriceOption {
   period: string;
   description: string;
 }
+
+const TruckIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 34" fill="none" className="h-7 w-auto shrink-0">
+    <path d="M15.9074 28.4083C15.9074 30.7371 14.0005 32.625 11.6481 32.625C9.29582 32.625 7.38889 30.7371 7.38889 28.4083M15.9074 28.4083C15.9074 26.0795 14.0005 24.1917 11.6481 24.1917C9.29582 24.1917 7.38889 26.0795 7.38889 28.4083M15.9074 28.4083H24.4259M7.38889 28.4083H6.32407C3.38367 28.4083 1 26.0485 1 23.1375L3.12963 6.27083C3.12963 3.35983 5.5133 1 8.4537 1H20.1667C23.1071 1 25.4907 3.35983 25.4907 6.27083V6.48167M32.9444 28.4083C32.9444 30.7371 31.0375 32.625 28.6852 32.625C26.3329 32.625 24.4259 30.7371 24.4259 28.4083M32.9444 28.4083C32.9444 26.0795 31.0375 24.1917 28.6852 24.1917C26.3329 24.1917 24.4259 26.0795 24.4259 28.4083M32.9444 28.4083H34.0093C36.9497 28.4083 39.3333 26.0485 39.3333 23.1375V19.975M25.4907 6.48167H28.4838C29.9697 6.48167 31.388 7.09645 32.3959 8.1774L35.1587 11.1404M25.4907 6.48167V25.6192M35.1587 11.1404L37.9214 14.1035C38.8292 15.0771 39.3333 16.3536 39.3333 17.6786V19.975M35.1587 11.1404H32.9444C31.7683 11.1404 30.8148 12.0844 30.8148 13.2488V15.7583C30.8148 18.0871 32.7218 19.975 35.0741 19.975H39.3333" stroke="#171515" strokeWidth="2" />
+  </svg>
+);
 
 interface PricingCardProps {
   id: string;
@@ -24,74 +30,118 @@ interface PricingCardProps {
   isSelected: boolean;
   onClick: () => void;
   onProceed: () => void;
+  isLeft?: boolean;
+  customIcon?: React.ReactNode;
 }
 
-const PricingCard: React.FC<PricingCardProps> = ({
-  id,
-  role,
-  title,
-  isPaid,
-  priceOptions,
-  freeText,
-  features,
-  buttonText,
-  isSelected,
-  onClick,
-  onProceed,
-}) => {
+const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, priceOptions, freeText, features, buttonText, isSelected, onClick, onProceed, isLeft = false, customIcon }) => {
   const IconComponent = role === 'venue' ? Building2 : Store;
 
   return (
     <motion.div
       id={id}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.2 }}
-      onClick={onClick}
-      className={`flex flex-col rounded-[20px] bg-white p-8 cursor-pointer transition-all ${
-        isSelected
-          ? 'border border-[#2F6B49] shadow-[0_12px_40px_rgba(0,0,0,0.06)]'
-          : 'border border-[#F2F2F2] shadow-[0_8px_25px_rgba(0,0,0,0.04)]'
-      }`}
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 600, damping: 30 }}
+      onClick={isLeft ? onClick : undefined}
+      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+      className={`flex flex-col cursor-pointer transition-all font-cormorant ${isLeft
+        ? 'bg-[#F6F7F4] rounded-[24px] border border-[#013220] p-6'
+        : 'p-6 rounded-[20px] bg-white border border-[#F2F2F2] shadow-[0_8px_25px_rgba(0,0,0,0.04)] self-start w-full'
+        } ${isSelected && isLeft ? 'shadow-[0_12px_40px_rgba(0,0,0,0.06)]' : ''}`}
     >
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-4">
         <div className="flex items-center gap-3">
-          <IconComponent className="h-6 w-6 text-[#2F6B49] shrink-0" />
-          <h3 className="text-[28px] font-semibold text-[#171515]">
+          {customIcon ? (
+            customIcon
+          ) : (
+            <IconComponent className="h-6 w-6 text-[#2F6B49] shrink-0" />
+          )}
+          <h3
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            className="text-[28px] font-semibold text-[#171515] font-cormorant"
+          >
             {title}
           </h3>
         </div>
 
         {isPaid ? (
-          <div className="mt-8 space-y-5">
+          <div className="mt-4 space-y-4">
             {priceOptions?.map((opt, idx) => (
-              <div key={idx} className={idx > 0 ? "pt-2" : ""}>
-                <h4 className="text-[36px] font-semibold text-[#171515]">
-                  {opt.amount}
-                </h4>
-                <p className="text-lg text-[#555]">
-                  {opt.period} &nbsp;•&nbsp; {opt.description}
-                </p>
+              <div key={idx} className={`flex items-baseline gap-2 ${idx > 0 ? "pt-2" : ""}`}>
+                {role === 'supplier' ? (
+                  <div className="flex items-baseline">
+                    <span
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                      className="text-[20px] font-semibold text-[#1E293B]"
+                    >
+                      {opt.amount}&nbsp;
+                    </span>
+                    <span
+                      style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                      className="text-[16px] font-medium text-[#1E293B]"
+                    >
+                      {opt.period}
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <h4 className="text-[36px] font-semibold text-[#171515] shrink-0">
+                      {opt.amount}
+                    </h4>
+                    <p className="text-lg text-[#555]">
+                      {opt.period}{opt.description ? ` \u00a0\u2022\u00a0 ${opt.description}` : ""}
+                    </p>
+                  </>
+                )}
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-8 text-xl font-medium uppercase tracking-wide text-[#2F6B49]">
-            {freeText}
-          </p>
+          <div>
+            <p className="mt-4 text-[24px] font-normal text-[#011C12]">
+              {freeText}
+            </p>
+            {role === 'supplier' && (
+              <div className="flex items-baseline mt-2">
+                <span
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-[20px] font-semibold text-[#1E293B]"
+                >
+                  Commission:&nbsp;
+                </span>
+                <span
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  className="text-[16px] font-medium text-[#1E293B]"
+                >
+                  3% per completed order
+                </span>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
       {/* Features */}
-      <div className="space-y-5 flex-1 my-4">
+      <div className="space-y-4 flex-1 my-3">
         {features.map((feature, idx) => (
           <div key={idx} className="flex items-center gap-3">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E8F6EC] shrink-0">
-              <Check
-                size={14}
-                strokeWidth={3}
-                className="text-[#2F6B49]"
-              />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14.4"
+                height="14.4"
+                viewBox="0 0 15 15"
+                fill="none"
+              >
+                <path
+                  d="M12.0001 3.59863L5.40015 10.1986L2.40015 7.19863"
+                  stroke="#245016"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </span>
             <span className="text-[16px] text-[#555]">
               {feature}
@@ -104,17 +154,13 @@ const PricingCard: React.FC<PricingCardProps> = ({
       <button
         onClick={(e) => {
           e.stopPropagation();
-          if (isSelected) {
-            onProceed();
-          } else {
-            onClick();
-          }
+          onProceed();
         }}
-        className={`mt-10 h-14 rounded-xl text-lg font-semibold transition cursor-pointer ${
-          isSelected
-            ? 'bg-[#04391F] text-white hover:bg-[#022b17]'
-            : 'border border-[#2F6B49] bg-white text-[#2F6B49] hover:bg-[#2F6B49] hover:text-white'
-        }`}
+        className={
+          isLeft
+            ? 'mt-6 h-11 bg-[#013220] text-[#FFF] text-[18px] rounded-[18px] font-semibold cursor-pointer transition hover:bg-[#002214]'
+            : 'mt-6 h-11 rounded-[18px] text-[18px] font-semibold transition cursor-pointer border border-[#2F6B49] bg-white text-[#2F6B49] hover:bg-[#2F6B49] hover:text-white'
+        }
       >
         {buttonText}
       </button>
@@ -149,20 +195,19 @@ export const Pricing: React.FC = () => {
     { amount: "£30", period: "(per Month)", description: "Multiple Users" }
   ];
 
-  // Supplier (Seller) Content - Custom Matching Dummy Content
+  // Supplier (Seller) Content
   const supplierTitle = "Simple Pricing for Sellers";
-  const supplierSubtitle = "List products, accept orders, and grow your sales online.";
+  const supplierSubtitle = "Reach more customers, win more orders, and grow your sales.";
   const supplierFeatures = [
-    "List unlimited products",
-    "Accept instant orders",
-    "Sales & analytics history",
-    "Favourite buyer connections",
-    "Priority email support",
+    "Access to verified venues",
+    "Receive and manage orders online",
+    "Promote your business to new customers",
+    "Order & invoice history",
+    "Email support",
   ];
 
   const supplierPaidOptions: PriceOption[] = [
-    { amount: "£40", period: "(per Month)", description: "Single User" },
-    { amount: "£60", period: "(per Month)", description: "Multiple Users" }
+    { amount: "Commission:", period: "3% per completed order.", description: "" }
   ];
 
   const handleSelectPlan = (planId: string) => {
@@ -180,13 +225,13 @@ export const Pricing: React.FC = () => {
   };
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-[#F8F8F8] py-24 flex flex-col justify-center">
+    <section className="relative min-h-screen overflow-hidden bg-[#FAFAFA] py-8 flex flex-col justify-center">
       <Helmet>
         <title>Pricing Plan | Veneta</title>
       </Helmet>
 
       {/* Background SVG curve (Inline so it is never broken) */}
-      <svg
+      {/* <svg
         className="pointer-events-none absolute bottom-0 left-0 w-full select-none"
         viewBox="0 0 1440 320"
         fill="none"
@@ -198,11 +243,11 @@ export const Pricing: React.FC = () => {
           fill="#DEE4DF"
           fillOpacity="0.3"
         />
-      </svg>
+      </svg> */}
 
       <div className="mx-auto max-w-4xl px-6 w-full z-10">
         {/* Top Back Navigation Link */}
-        <div className="w-full mb-8">
+        <div className="w-full mb-4">
           <button
             onClick={() => navigate('/account-type')}
             className="flex items-center gap-2 text-sm text-[#555] hover:text-[#171515] transition-colors font-semibold cursor-pointer"
@@ -213,17 +258,23 @@ export const Pricing: React.FC = () => {
         </div>
 
         {/* Heading */}
-        <div className="mx-auto mb-16 max-w-2xl text-center">
-          <h2 className="text-5xl font-bold text-[#171515] tracking-tight">
+        <div className="mx-auto mb-20 max-w-2xl text-center">
+          <h2
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            className="text-center font-bold text-[#171515] font-cormorant text-[32px] leading-[44px] md:text-[48px] md:leading-[64px]"
+          >
             {role === 'venue' ? venueTitle : supplierTitle}
           </h2>
-          <p className="mt-5 text-lg text-[#666]">
+          <p
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            className="mx-auto mt-2 text-center text-[#515151] font-medium font-cormorant w-full max-w-[634px] text-[18px] leading-[26px] md:text-[24px] md:leading-[36px]"
+          >
             {role === 'venue' ? venueSubtitle : supplierSubtitle}
           </p>
         </div>
 
         {/* Cards Grid */}
-        <div className="grid gap-8 md:grid-cols-2">
+        <div className="grid gap-16 md:grid-cols-2">
           {role === 'venue' ? (
             <>
               {/* Venue Paid Card */}
@@ -238,6 +289,7 @@ export const Pricing: React.FC = () => {
                 isSelected={activePlanId === 'venue-monthly'}
                 onClick={() => handleSelectPlan('venue-monthly')}
                 onProceed={() => handleProceed('venue-monthly')}
+                isLeft={true}
               />
 
               {/* Venue Free Card */}
@@ -268,6 +320,8 @@ export const Pricing: React.FC = () => {
                 isSelected={activePlanId === 'supplier-monthly'}
                 onClick={() => handleSelectPlan('supplier-monthly')}
                 onProceed={() => handleProceed('supplier-monthly')}
+                isLeft={true}
+                customIcon={<TruckIcon />}
               />
 
               {/* Supplier Free Card */}
@@ -282,6 +336,7 @@ export const Pricing: React.FC = () => {
                 isSelected={activePlanId === 'supplier-free'}
                 onClick={() => handleSelectPlan('supplier-free')}
                 onProceed={() => handleProceed('supplier-free')}
+                customIcon={<TruckIcon />}
               />
             </>
           )}

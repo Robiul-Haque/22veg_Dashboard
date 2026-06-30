@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Store, ArrowLeft, Check } from 'lucide-react';
+import { Building2, Store, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -10,11 +10,9 @@ export const AccountType: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const reduxRole = useAppSelector((state) => state.auth?.role);
-  
+
   // Set default selection to the saved role in redux, or fallback to 'venue'
-  const [selectedRole, setSelectedRole] = useState<'venue' | 'supplier'>(
-    reduxRole || 'venue'
-  );
+  const [selectedRole, setSelectedRole] = useState<'venue' | 'supplier'>(reduxRole || 'venue');
 
   const handleContinue = () => {
     dispatch(setRole(selectedRole));
@@ -67,16 +65,8 @@ export const AccountType: React.FC = () => {
         animate="visible"
         className="w-full max-w-4xl bg-white rounded-[32px] p-8 sm:p-12 shadow-sm flex flex-col gap-8 border border-border-light"
       >
-        
-        {/* Top Back Link */}
-        <motion.button
-          variants={childVariants}
-          onClick={handleBack}
-          className="self-start flex items-center gap-2 text-sm text-neutral-gray hover:text-neutral-dark transition-colors font-medium cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back
-        </motion.button>
+
+
 
         {/* Header */}
         <motion.div variants={childVariants} className="flex flex-col gap-3 text-left">
@@ -90,7 +80,7 @@ export const AccountType: React.FC = () => {
 
         {/* Selection Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
+
           {/* Venue Card */}
           <motion.div
             variants={childVariants}
@@ -99,8 +89,8 @@ export const AccountType: React.FC = () => {
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             onClick={() => setSelectedRole('venue')}
             className={`flex flex-col items-start p-8 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'venue'
-                ? 'border-primary-green bg-light-green-bg shadow-sm'
-                : 'border-border-light hover:border-gray-300 bg-white'
+              ? 'border-primary-green bg-light-green-bg shadow-sm'
+              : 'border-border-light hover:border-gray-300 bg-white'
               }`}
           >
             <motion.div
@@ -180,12 +170,12 @@ export const AccountType: React.FC = () => {
         </div>
 
         {/* Bottom Actions */}
-        <motion.div variants={childVariants} className="flex items-center justify-between mt-4 pt-6 border-t border-gray-50">
+        <motion.div variants={childVariants} className="flex items-center justify-between mt-4 pt-2">
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleBack}
-            className="px-8 py-3.5 border border-border-light text-neutral-gray font-semibold rounded-xl hover:bg-gray-50 transition-colors text-sm cursor-pointer"
+            className="px-6 py-2.5 border border-border-light text-neutral-gray font-semibold rounded-xl hover:bg-gray-50 transition-colors text-[18px] cursor-pointer"
           >
             Back
           </motion.button>
@@ -194,7 +184,7 @@ export const AccountType: React.FC = () => {
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 15 }}
             onClick={handleContinue}
-            className="px-8 py-3.5 bg-primary-green hover:bg-primary-green-hover text-white font-semibold rounded-xl transition-colors shadow-sm text-sm cursor-pointer"
+            className="px-6 py-2.5 bg-primary-green hover:bg-primary-green-hover text-white font-semibold rounded-xl transition-colors shadow-sm text-[18px] cursor-pointer"
           >
             Continue
           </motion.button>

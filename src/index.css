@@ -6,17 +6,19 @@
   --color-primary-green-hover: var(--primary-green-hover);
   --color-light-green-bg: var(--light-green-bg);
   --color-light-green-icon: var(--light-green-icon);
-  
+
   --color-forest-green: var(--forest-green);
   --color-forest-green-hover: var(--forest-green-hover);
-  
+
   --color-neutral-dark: var(--neutral-dark);
   --color-neutral-gray: var(--neutral-gray);
   --color-bg-light: var(--bg-light);
   --color-border-light: var(--border-light);
-  
+
   --color-border-figma-selected: var(--border-figma-selected);
   --color-checkmark-circle-bg: var(--checkmark-circle-bg);
+
+  --font-cormorant: 'Cormorant Garamond', serif;
 }
 
 :root {
@@ -25,15 +27,27 @@
   --primary-green-hover: #11870F;
   --light-green-bg: #F6F7F4;
   --light-green-icon: #DEE4DF;
-  
+
   --forest-green: #013220;
   --forest-green-hover: #002214;
-  
+
   --neutral-dark: #013220;
   --neutral-gray: #6B7280;
   --bg-light: #FAFAFA;
   --border-light: #E5E7EB;
-  
+
   --border-figma-selected: #7D968D;
   --checkmark-circle-bg: #DEE4DF;
+}
+
+/* Step Form Font Overrides */
+.font-cormorant,
+.font-cormorant input,
+.font-cormorant button,
+.font-cormorant select,
+.font-cormorant textarea,
+.font-cormorant label,
+.font-cormorant p,
+.font-cormorant span {
+  font-family: 'Cormorant Garamond', serif !important;
 }

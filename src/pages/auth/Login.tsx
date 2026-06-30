@@ -74,7 +74,7 @@ export default function Login() {
         {/* Logo */}
         <motion.div variants={childVariants} className="flex justify-center">
           <img
-            src="/public/icon/Logo.png"
+            src="/Icon/Logo.png"
             alt="Logo"
             className="w-44 h-17px object-contain"
           />

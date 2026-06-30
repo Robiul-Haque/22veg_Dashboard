@@ -14,13 +14,24 @@ export type LoginFormData = z.infer<typeof loginSchema>;
 // Venue specific schemas (8 Steps)
 export const venueSchemas = {
   step1: z.object({
-    firstName: stringRequired('First name is required'),
-    lastName: stringRequired('Last name is required'),
-    email: z.string().email({ message: 'Invalid email address' }),
+    companyName: stringRequired('Company name is required'),
+    tradingName: z.string().optional(),
+    registrationNumber: stringRequired('Registration number is required'),
+    yearsInBusiness: stringRequired('Years in business is required'),
+    vatNumber: z.string().optional(),
+    tradingAddress: stringRequired('Trading address is required'),
+    registrationAddress: stringRequired('Registration address is required'),
   }),
   step2: z.object({
-    businessName: stringRequired('Business name is required'),
-    businessType: stringRequired('Business type is required'),
+    fullName: stringRequired('Full name is required'),
+    email: z.string().email({ message: 'Invalid email address' }),
+    phoneNumber: stringRequired('Phone number is required'),
+    position: stringRequired('Position is required'),
+    password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+    confirmPassword: z.string().min(6, { message: 'Confirm password must be at least 6 characters' }),
+  }).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
   }),
   step3: z.object({
     address: stringRequired('Address is required'),
@@ -46,30 +57,44 @@ export const venueSchemas = {
   }),
 };
 
-// Supplier specific schemas (7 Steps)
+// Supplier specific schemas (8 Steps)
 export const supplierSchemas = {
   step1: z.object({
-    firstName: stringRequired('First name is required'),
-    lastName: stringRequired('Last name is required'),
-    email: z.string().email({ message: 'Invalid email address' }),
+    companyName: stringRequired('Company name is required'),
+    tradingName: z.string().optional(),
+    registrationNumber: stringRequired('Registration number is required'),
+    yearsInBusiness: stringRequired('Years in business is required'),
+    vatNumber: z.string().optional(),
+    tradingAddress: stringRequired('Trading address is required'),
+    registrationAddress: stringRequired('Registration address is required'),
   }),
   step2: z.object({
-    serviceType: stringRequired('Service type is required'),
-    companyName: stringRequired('Company name is required'),
+    fullName: stringRequired('Full name is required'),
+    email: z.string().email({ message: 'Invalid email address' }),
+    phoneNumber: stringRequired('Phone number is required'),
+    position: stringRequired('Position is required'),
+    password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+    confirmPassword: z.string().min(6, { message: 'Confirm password must be at least 6 characters' }),
+  }).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
   }),
   step3: z.object({
-    serviceAreas: z.array(z.string()).min(1, { message: 'Select at least one service area' }),
+    serviceType: stringRequired('Service type is required'),
   }),
   step4: z.object({
-    experience: z.coerce.number().min(0, { message: 'Years of experience must be 0 or more' }),
+    serviceAreas: z.array(z.string()).min(1, { message: 'Select at least one service area' }),
   }),
   step5: z.object({
-    portfolioLinks: z.array(z.string().url()).min(1, { message: 'Provide at least one valid portfolio link' }),
+    experience: z.coerce.number().min(0, { message: 'Years of experience must be 0 or more' }),
   }),
   step6: z.object({
-    availability: stringRequired('Availability schedule is required'),
+    portfolioLinks: z.array(z.string().url()).min(1, { message: 'Provide at least one valid portfolio link' }),
   }),
   step7: z.object({
+    availability: stringRequired('Availability schedule is required'),
+  }),
+  step8: z.object({
     termsAccepted: z.boolean().refine((val) => val === true, {
       message: 'You must accept the terms and conditions',
     }),

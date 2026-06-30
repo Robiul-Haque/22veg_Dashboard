@@ -5,21 +5,15 @@ import { Helmet } from 'react-helmet-async';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { StepLayout } from '../../../components/auth/StepLayout';
 import { AuthNavigation } from '../../../components/auth/AuthNavigation';
+import { CompanyForm } from '../../../components/auth/CompanyForm';
+import { AccountOwnerForm } from '../../../components/auth/AccountOwnerForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
-import {
-  updateVenueData,
-  setCurrentStepIndex,
-  clearAuthData,
-} from '../../../store/features/auth/authSlice';
+import { updateVenueData, setCurrentStepIndex, clearAuthData } from '../../../store/features/auth/authSlice';
 
 const getSchemaFields = (schema: any): string[] => {
   if (!schema) return [];
-  if (schema.shape) {
-    return Object.keys(schema.shape);
-  }
-  if (schema._def && schema._def.schema) {
-    return getSchemaFields(schema._def.schema);
-  }
+  if (schema.shape) return Object.keys(schema.shape);
+  if (schema._def && schema._def.schema) return getSchemaFields(schema._def.schema);
   return [];
 };
 
@@ -56,70 +50,94 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
   });
 
   const onBack = () => {
-    if (!isFirstStep) {
+    if (isFirstStep) {
+      navigate('/pricing');
+    } else {
       dispatch(setCurrentStepIndex(currentStepIndex - 1));
     }
   };
 
   const fields = getSchemaFields(schema);
+  const isCompanyStep = stepId === 'company';
+  const isAccountOwnerStep = stepId === 'accountOwner';
+
+  // Override title and description for Company & Account Owner steps to match Figma mockups
+  const displayTitle = isCompanyStep 
+    ? 'Company information' 
+    : isAccountOwnerStep 
+    ? 'Account owner' 
+    : title;
+  const displayDescription = isCompanyStep 
+    ? 'Tell us about your business.' 
+    : isAccountOwnerStep 
+    ? 'This user will manage the venue account.' 
+    : description;
 
   return (
     <StepLayout
       role="venue"
       currentStepIndex={currentStepIndex}
       totalSteps={totalSteps}
-      title={title}
-      description={description}
+      title={displayTitle}
+      description={displayDescription}
     >
       <Helmet>
-        <title>{`Venue - ${title} | Veneta`}</title>
+        <title>{`Venue - ${displayTitle} | Veneta`}</title>
       </Helmet>
 
-      <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
-        {fields.map((field) => {
-          const isCheckbox = field === 'termsAccepted';
-          return (
-            <div key={field} className="text-left">
-              {isCheckbox ? (
-                <div className="flex items-center">
-                  <input
-                    id={field}
-                    type="checkbox"
-                    {...form.register(field)}
-                    className="h-4 w-4 rounded border-border-light text-primary-green focus:ring-primary-green transition cursor-pointer"
-                  />
-                  <label htmlFor={field} className="ml-2 block text-sm font-medium text-neutral-dark capitalize">
-                    {field.replace(/([A-Z])/g, ' $1')}
-                  </label>
+      <form onSubmit={onNext} className="space-y-6">
+        {isCompanyStep ? (
+          <CompanyForm register={form.register} errors={form.formState.errors} />
+        ) : isAccountOwnerStep ? (
+          <AccountOwnerForm register={form.register} errors={form.formState.errors} />
+        ) : (
+          <div className="space-y-4">
+            {fields.map((field) => {
+              const isCheckbox = field === 'termsAccepted';
+              return (
+                <div key={field} className="text-left">
+                  {isCheckbox ? (
+                    <div className="flex items-center">
+                      <input
+                        id={field}
+                        type="checkbox"
+                        {...form.register(field)}
+                        className="h-4 w-4 rounded border-border-light text-primary-green focus:ring-primary-green transition cursor-pointer"
+                      />
+                      <label htmlFor={field} className="ml-2 block text-sm font-medium text-neutral-dark capitalize">
+                        {field.replace(/([A-Z])/g, ' $1')}
+                      </label>
+                    </div>
+                  ) : (
+                    <>
+                      <label htmlFor={field} className="block text-sm font-medium text-neutral-dark capitalize">
+                        {field.replace(/([A-Z])/g, ' $1')}
+                      </label>
+                      <input
+                        id={field}
+                        type={field === 'email' ? 'email' : 'text'}
+                        {...form.register(field)}
+                        className="mt-1 block w-full rounded-md border border-border-light px-3 py-2 shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] sm:text-sm transition-colors duration-200"
+                      />
+                    </>
+                  )}
+                  {form.formState.errors[field] && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {form.formState.errors[field]?.message as string}
+                    </p>
+                  )}
                 </div>
-              ) : (
-                <>
-                  <label htmlFor={field} className="block text-sm font-medium text-neutral-dark capitalize">
-                    {field.replace(/([A-Z])/g, ' $1')}
-                  </label>
-                  <input
-                    id={field}
-                    type={field === 'email' ? 'email' : 'text'}
-                    {...form.register(field)}
-                    className="mt-1 block w-full rounded-md border border-border-light px-3 py-2 shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green sm:text-sm transition-colors duration-200"
-                  />
-                </>
-              )}
-              {form.formState.errors[field] && (
-                <p className="mt-1 text-sm text-red-600">
-                  {form.formState.errors[field]?.message as string}
-                </p>
-              )}
-            </div>
-          );
-        })}
-        {fields.length === 0 && (
-          <div className="py-8 text-center text-neutral-gray border-2 border-dashed border-border-light rounded-lg">
-            No fields configuration required for this step.
+              );
+            })}
+            {fields.length === 0 && (
+              <div className="py-8 text-center text-neutral-gray border-2 border-dashed border-border-light rounded-lg">
+                No fields configuration required for this step.
+              </div>
+            )}
           </div>
         )}
+        <AuthNavigation onBack={onBack} isFirstStep={isFirstStep} isLastStep={isLastStep} />
       </form>
-      <AuthNavigation onBack={onBack} onNext={onNext} isFirstStep={isFirstStep} isLastStep={isLastStep} />
     </StepLayout>
   );
 };
