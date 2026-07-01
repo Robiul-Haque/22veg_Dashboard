@@ -7,6 +7,8 @@ import { StepLayout } from '../../../components/auth/StepLayout';
 import { AuthNavigation } from '../../../components/auth/AuthNavigation';
 import { CompanyForm } from '../../../components/auth/CompanyForm';
 import { AccountOwnerForm } from '../../../components/auth/AccountOwnerForm';
+import { OrdersDeliveryForm } from '../../../components/auth/OrdersDeliveryForm';
+import { FinanceForm } from '../../../components/auth/FinanceForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
 import { updateVenueData, setCurrentStepIndex, clearAuthData } from '../../../store/features/auth/authSlice';
 
@@ -60,17 +62,27 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
   const fields = getSchemaFields(schema);
   const isCompanyStep = stepId === 'company';
   const isAccountOwnerStep = stepId === 'accountOwner';
+  const isOrdersDeliveryStep = stepId === 'ordersDelivery';
+  const isFinanceStep = stepId === 'finance';
 
   // Override title and description for Company & Account Owner steps to match Figma mockups
   const displayTitle = isCompanyStep 
     ? 'Company information' 
     : isAccountOwnerStep 
     ? 'Account owner' 
+    : isOrdersDeliveryStep
+    ? 'Orders & delivery contact'
+    : isFinanceStep
+    ? 'Finance contacts'
     : title;
   const displayDescription = isCompanyStep 
     ? 'Tell us about your business.' 
     : isAccountOwnerStep 
     ? 'This user will manage the venue account.' 
+    : isOrdersDeliveryStep
+    ? 'Who should suppliers contact regarding orders and deliveries?'
+    : isFinanceStep
+    ? 'Accountant and company director details.'
     : description;
 
   return (
@@ -90,6 +102,18 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
           <CompanyForm register={form.register} errors={form.formState.errors} />
         ) : isAccountOwnerStep ? (
           <AccountOwnerForm register={form.register} errors={form.formState.errors} />
+        ) : isOrdersDeliveryStep ? (
+          <OrdersDeliveryForm 
+            register={form.register} 
+            errors={form.formState.errors} 
+            setValue={form.setValue}
+            watch={form.watch}
+          />
+        ) : isFinanceStep ? (
+          <FinanceForm 
+            register={form.register} 
+            errors={form.formState.errors}
+          />
         ) : (
           <div className="space-y-4">
             {fields.map((field) => {
