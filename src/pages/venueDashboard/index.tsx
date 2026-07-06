@@ -13,6 +13,7 @@ import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
 import type { Order } from '../../components/venueDashboard/OrderRow';
 import { motion } from 'framer-motion';
+import { OrderDetailView } from '../../components/venueDashboard/OrderDetailView';
 
 const initialOrders: Order[] = [
   { id: '#72648252', date: '05 Feb, 2025', itemsCount: 12, supplierName: 'David Johnson', price: 22.00, status: 'confirm' },
@@ -26,6 +27,7 @@ const initialOrders: Order[] = [
 export const VenueDashboardPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   
   // Dashboard stats state
   const [stats, setStats] = useState({
@@ -37,13 +39,15 @@ export const VenueDashboardPage: React.FC = () => {
 
   const handleConfirmOrder = (orderId: string) => {
     // Find the order price to add to monthly spent
-    const targetOrder = orders.find(o => o.id === orderId);
+    const targetOrder = orders.find(o => o.id === orderId || o.id.replace(/-2$/, '') === orderId);
     if (!targetOrder) return;
 
     // Update order status
     setOrders(prevOrders => 
       prevOrders.map(order => 
-        order.id === orderId ? { ...order, status: 'confirmed' } : order
+        (order.id === orderId || order.id.replace(/-2$/, '') === orderId) 
+          ? { ...order, status: 'confirmed' } 
+          : order
       )
     );
 
@@ -80,6 +84,8 @@ export const VenueDashboardPage: React.FC = () => {
     ...o,
     id: o.id.replace(/-2$/, ''),
   }));
+
+  const selectedOrder = displayOrders.find(o => o.id === selectedOrderId);
 
   return (
     <div className="min-h-screen bg-bg-light p-4 md:p-6 lg:p-8 flex gap-6 md:gap-8 flex-col lg:flex-row">
@@ -130,43 +136,54 @@ export const VenueDashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Stats Section */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          <StatCard
-            icon={<Clock className="w-6 h-6" />}
-            title="Active Orders"
-            value={stats.activeOrders}
-            trendValue="↗ 4"
-            trendText="from last month"
+        {selectedOrder ? (
+          <OrderDetailView 
+            order={selectedOrder}
+            onBack={() => setSelectedOrderId(null)}
+            onConfirm={handleConfirmOrder}
           />
-          <StatCard
-            icon={<TrendingUp className="w-6 h-6" />}
-            title="Monthly spent"
-            value={`£${stats.monthlySpent}`}
-            trendText="from last month"
-          />
-          <StatCard
-            icon={<Package className="w-6 h-6" />}
-            title="Pending Credits"
-            value={`£${stats.pendingCredits}`}
-            trendText="1 request under review"
-          />
-          <StatCard
-            icon={<ShoppingCart className="w-6 h-6" />}
-            title="Total Orders"
-            value={stats.totalOrders}
-            trendValue="↗ +12%"
-            trendText="from last month"
-          />
-        </section>
+        ) : (
+          <>
+            {/* Stats Section */}
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              <StatCard
+                icon={<Clock className="w-6 h-6" />}
+                title="Active Orders"
+                value={stats.activeOrders}
+                trendValue="+4%"
+                trendText="from last month"
+              />
+              <StatCard
+                icon={<TrendingUp className="w-6 h-6" />}
+                title="Monthly spent"
+                value={`£${stats.monthlySpent}`}
+                trendText="from last month"
+              />
+              <StatCard
+                icon={<Package className="w-6 h-6" />}
+                title="Pending Credits"
+                value={`£${stats.pendingCredits}`}
+                trendText="1 request under review"
+              />
+              <StatCard
+                icon={<ShoppingCart className="w-6 h-6" />}
+                title="Total Orders"
+                value={stats.totalOrders}
+                trendValue="+12%"
+                trendText="from last month"
+              />
+            </section>
 
-        {/* Recent Orders Section */}
-        <section>
-          <RecentOrders 
-            orders={displayOrders} 
-            onConfirmOrder={handleConfirmOrder} 
-          />
-        </section>
+            {/* Recent Orders Section */}
+            <section>
+              <RecentOrders 
+                orders={displayOrders} 
+                onConfirmOrder={handleConfirmOrder} 
+                onOrderClick={setSelectedOrderId}
+              />
+            </section>
+          </>
+        )}
         
       </main>
     </div>
