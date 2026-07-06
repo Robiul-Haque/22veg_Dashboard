@@ -86,13 +86,7 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
     : description;
 
   return (
-    <StepLayout
-      role="venue"
-      currentStepIndex={currentStepIndex}
-      totalSteps={totalSteps}
-      title={displayTitle}
-      description={displayDescription}
-    >
+    <>
       <Helmet>
         <title>{`Venue - ${displayTitle} | Veneta`}</title>
       </Helmet>
@@ -162,24 +156,58 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
         )}
         <AuthNavigation onBack={onBack} isFirstStep={isFirstStep} isLastStep={isLastStep} />
       </form>
-    </StepLayout>
+    </>
   );
 };
 
 export const VenueAuth = () => {
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const activeStep = venueConfig[currentStepIndex];
+  const totalSteps = venueConfig.length;
 
   if (!activeStep) return null;
 
+  const isCompanyStep = activeStep.id === 'company';
+  const isAccountOwnerStep = activeStep.id === 'accountOwner';
+  const isOrdersDeliveryStep = activeStep.id === 'ordersDelivery';
+  const isFinanceStep = activeStep.id === 'finance';
+
+  const displayTitle = isCompanyStep 
+    ? 'Company information' 
+    : isAccountOwnerStep 
+    ? 'Account owner' 
+    : isOrdersDeliveryStep
+    ? 'Orders & delivery contact'
+    : isFinanceStep
+    ? 'Finance contacts'
+    : activeStep.title;
+
+  const displayDescription = isCompanyStep 
+    ? 'Tell us about your business.' 
+    : isAccountOwnerStep 
+    ? 'This user will manage the venue account.' 
+    : isOrdersDeliveryStep
+    ? 'Who should suppliers contact regarding orders and deliveries?'
+    : isFinanceStep
+    ? 'Accountant and company director details.'
+    : `Provide your ${activeStep.title.toLowerCase()} information.`;
+
   return (
-    <VenueStep
-      key={activeStep.id}
-      stepId={activeStep.id}
-      title={activeStep.title}
-      description={`Provide your ${activeStep.title.toLowerCase()} information.`}
-      schemaKey={activeStep.schemaKey}
-    />
+    <StepLayout
+      role="venue"
+      currentStepIndex={currentStepIndex}
+      totalSteps={totalSteps}
+      title={displayTitle}
+      description={displayDescription}
+    >
+      <VenueStep
+        key={activeStep.id}
+        stepId={activeStep.id}
+        title={activeStep.title}
+        description={displayDescription}
+        schemaKey={activeStep.schemaKey}
+      />
+    </StepLayout>
   );
 };
 

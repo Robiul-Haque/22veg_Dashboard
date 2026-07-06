@@ -22,11 +22,11 @@ export const StepLayout: React.FC<StepLayoutProps> = ({ currentStepIndex, totalS
         <div className="text-left mb-4">
           <h2 
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
-            className="text-[36px] font-bold text-[#171515] font-cormorant leading-tight"
+            className="text-[28px] sm:text-[32px] md:text-[36px] font-bold text-[#171515] font-cormorant leading-tight"
           >
             {title}
           </h2>
-          <p className="text-[16px] font-normal text-[#515151] mt-1.5">
+          <p className="text-[15px] sm:text-[16px] font-normal text-[#515151] mt-1.5">
             {description}
           </p>
         </div>
@@ -34,7 +34,7 @@ export const StepLayout: React.FC<StepLayoutProps> = ({ currentStepIndex, totalS
         {/* Progress Bar Line */}
         <div className="relative w-full h-[4px] bg-[#F1F5F9] my-4 rounded-full overflow-hidden">
           <motion.div 
-            initial={{ width: 0 }}
+            initial={false}
             animate={{ width: `${((currentStepIndex + 1) / totalSteps) * 100}%` }}
             transition={{ type: "spring", stiffness: 80, damping: 15 }}
             className="h-full bg-[#16A34A] rounded-full"

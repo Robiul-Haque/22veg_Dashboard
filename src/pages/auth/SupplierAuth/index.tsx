@@ -82,13 +82,7 @@ const SupplierStep = ({ stepId, title, description, schemaKey }: any) => {
     : description;
 
   return (
-    <StepLayout
-      role="supplier"
-      currentStepIndex={currentStepIndex}
-      totalSteps={totalSteps}
-      title={displayTitle}
-      description={displayDescription}
-    >
+    <>
       <Helmet>
         <title>{`Supplier - ${displayTitle} | Veneta`}</title>
       </Helmet>
@@ -146,24 +140,47 @@ const SupplierStep = ({ stepId, title, description, schemaKey }: any) => {
         )}
         <AuthNavigation onBack={onBack} isFirstStep={isFirstStep} isLastStep={isLastStep} />
       </form>
-    </StepLayout>
+    </>
   );
 };
 
 export const SupplierAuth = () => {
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const activeStep = supplierConfig[currentStepIndex];
+  const totalSteps = supplierConfig.length;
 
   if (!activeStep) return null;
 
+  const isCompanyStep = activeStep.id === 'company';
+  const isAccountOwnerStep = activeStep.id === 'accountOwner';
+
+  const displayTitle = isCompanyStep 
+    ? 'Company information' 
+    : isAccountOwnerStep 
+    ? 'Account owner' 
+    : activeStep.title;
+  const displayDescription = isCompanyStep 
+    ? 'Tell us about your business.' 
+    : isAccountOwnerStep 
+    ? 'This user will manage the supplier account.' 
+    : `Provide your ${activeStep.title.toLowerCase()} information.`;
+
   return (
-    <SupplierStep
-      key={activeStep.id}
-      stepId={activeStep.id}
-      title={activeStep.title}
-      description={`Provide your ${activeStep.title.toLowerCase()} information.`}
-      schemaKey={activeStep.schemaKey}
-    />
+    <StepLayout
+      role="supplier"
+      currentStepIndex={currentStepIndex}
+      totalSteps={totalSteps}
+      title={displayTitle}
+      description={displayDescription}
+    >
+      <SupplierStep
+        key={activeStep.id}
+        stepId={activeStep.id}
+        title={activeStep.title}
+        description={displayDescription}
+        schemaKey={activeStep.schemaKey}
+      />
+    </StepLayout>
   );
 };
 

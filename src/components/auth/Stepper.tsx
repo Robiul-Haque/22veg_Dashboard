@@ -19,16 +19,38 @@ const steps = [
 ];
 
 export const Stepper: React.FC<StepperProps> = ({ currentStep }) => {
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (containerRef.current) {
+      const activeElement = containerRef.current.querySelector('[data-active="true"]');
+      if (activeElement) {
+        activeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+          inline: 'center',
+        });
+      }
+    }
+  }, [currentStep]);
+
   return (
-    <div className="w-full mt-6 mb-8 pt-4 overflow-x-auto scrollbar-none pb-2">
-      <div className="flex justify-between items-start min-w-[1100px] xl:min-w-0">
+    <div 
+      ref={containerRef}
+      className="w-full mt-6 mb-8 pt-4 overflow-x-auto scrollbar-none pb-2 scroll-smooth snap-x snap-mandatory px-0"
+    >
+      <div className="flex items-start justify-start md:justify-between w-full">
         {steps.map((step, index) => {
           const Icon = step.icon;
           const isActive = index === currentStep;
           const isCompleted = index < currentStep;
 
           return (
-            <div key={index} className="flex flex-col items-center flex-1">
+            <div 
+              key={index} 
+              data-active={isActive}
+              className="flex flex-col items-center w-1/3 min-w-[33.33%] md:w-auto md:min-w-0 md:flex-1 flex-shrink-0 snap-center"
+            >
               {/* Circle Wrapper */}
               <motion.div
                 whileHover={{ scale: 1.08 }}
