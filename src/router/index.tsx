@@ -5,6 +5,7 @@ import { Pricing } from '../pages/auth/Pricing';
 import { VenueAuth } from '../pages/auth/VenueAuth';
 import { SupplierAuth } from '../pages/auth/SupplierAuth';
 import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
+import { VenueDashboardPage } from '../pages/venueDashboard';
 
 export const router = createBrowserRouter([
   {
@@ -18,6 +19,10 @@ export const router = createBrowserRouter([
   {
     path: '/account-type',
     element: <AccountType />,
+  },
+  {
+    path: '/dashboard/venue',
+    element: <VenueDashboardPage />,
   },
   {
     element: <RoleGuard />,

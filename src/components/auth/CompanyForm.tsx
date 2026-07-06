@@ -1,9 +1,9 @@
 import React from 'react';
-import type { UseFormRegister, FieldErrors } from 'react-hook-form';
+import type { UseFormRegister, FieldErrors, FieldValues } from 'react-hook-form';
 
 interface CompanyFormProps {
-  register: UseFormRegister<any>;
-  errors: FieldErrors<any>;
+  register: UseFormRegister<FieldValues>;
+  errors: FieldErrors<FieldValues>;
 }
 
 export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) => {

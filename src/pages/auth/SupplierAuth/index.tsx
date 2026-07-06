@@ -14,39 +14,45 @@ import {
   clearAuthData,
 } from '../../../store/features/auth/authSlice';
 
-const getSchemaFields = (schema: any): string[] => {
+const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
-  if (schema.shape) {
-    return Object.keys(schema.shape);
+  if (typeof schema === 'object' && 'shape' in schema) {
+    return Object.keys((schema as { shape: Record<string, unknown> }).shape);
   }
-  if (schema._def && schema._def.schema) {
-    return getSchemaFields(schema._def.schema);
-  }
+  const s = schema as { _def?: { schema?: unknown } };
+  if (s._def && s._def.schema) return getSchemaFields(s._def.schema);
   return [];
 };
 
-const SupplierStep = ({ stepId, title, description, schemaKey }: any) => {
+interface SupplierStepProps {
+  stepId: string;
+  title: string;
+  description: string;
+  schemaKey: string;
+}
+
+const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const savedValues = useAppSelector((state) => state.auth?.supplier?.[stepId] || {});
 
-  const schemas = getSchemas('supplier');
-  const schema = (schemas as any)[schemaKey];
+  const schemas = getSchemas('supplier') as Record<string, unknown>;
+  const schema = schemas[schemaKey];
   const totalSteps = supplierConfig.length;
 
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === totalSteps - 1;
 
   const form = useForm({
-    resolver: schema ? zodResolver(schema) : undefined,
+    resolver: schema ? zodResolver(schema as Parameters<typeof zodResolver>[0]) : undefined,
     defaultValues: savedValues,
     mode: 'onTouched',
   });
 
   const onNext = form.handleSubmit((data) => {
-    dispatch(updateSupplierData({ step: stepId, data }));
+    dispatch(updateSupplierData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
       console.log('Onboarding complete for supplier:', data);
@@ -75,11 +81,6 @@ const SupplierStep = ({ stepId, title, description, schemaKey }: any) => {
     : isAccountOwnerStep 
     ? 'Account owner' 
     : title;
-  const displayDescription = isCompanyStep 
-    ? 'Tell us about your business.' 
-    : isAccountOwnerStep 
-    ? 'This user will manage the supplier account.' 
-    : description;
 
   return (
     <>

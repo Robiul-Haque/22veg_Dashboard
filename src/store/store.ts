@@ -4,9 +4,9 @@ import storage from 'redux-persist/lib/storage'; // defaults to localStorage for
 import authReducer from './features/auth/authSlice';
 
 // Handle potential ESM default export nesting in Vite/environments
-const safeStorage = typeof storage === 'object' && storage !== null && 'default' in storage 
-  ? (storage as any).default 
-  : storage;
+const safeStorage = (typeof storage === 'object' && storage !== null && 'default' in storage 
+  ? (storage as Record<string, unknown>).default 
+  : storage) as import('redux-persist').Storage;
 
 const rootReducer = combineReducers({
   auth: authReducer,

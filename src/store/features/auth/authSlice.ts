@@ -1,11 +1,11 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 interface AuthState {
-  venue: Record<string, any>;
-  supplier: Record<string, any>;
+  venue: Record<string, Record<string, unknown>>;
+  supplier: Record<string, Record<string, unknown>>;
   role: 'venue' | 'supplier' | null;
   pricingTier: string | null;
-  signupData: Record<string, any> | null;
+  signupData: Record<string, unknown> | null;
   currentStepIndex: number;
   loginData: Record<string, string>;
 }
@@ -24,10 +24,10 @@ export const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    updateVenueData: (state, action: PayloadAction<{ step: string; data: any }>) => {
+    updateVenueData: (state, action: PayloadAction<{ step: string; data: Record<string, unknown> }>) => {
       state.venue[action.payload.step] = { ...state.venue[action.payload.step], ...action.payload.data };
     },
-    updateSupplierData: (state, action: PayloadAction<{ step: string; data: any }>) => {
+    updateSupplierData: (state, action: PayloadAction<{ step: string; data: Record<string, unknown> }>) => {
       state.supplier[action.payload.step] = { ...state.supplier[action.payload.step], ...action.payload.data };
     },
     setRole: (state, action: PayloadAction<'venue' | 'supplier' | null>) => {
@@ -38,7 +38,7 @@ export const authSlice = createSlice({
       state.pricingTier = action.payload;
       state.currentStepIndex = 0; // Reset step index when pricing changes
     },
-    setSignupData: (state, action: PayloadAction<Record<string, any> | null>) => {
+    setSignupData: (state, action: PayloadAction<Record<string, unknown> | null>) => {
       state.signupData = action.payload;
     },
     setCurrentStepIndex: (state, action: PayloadAction<number>) => {
