@@ -14,9 +14,10 @@ export interface Order {
 interface OrderRowProps {
   order: Order;
   onConfirm?: (id: string) => void;
+  onClick?: (id: string) => void;
 }
 
-export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm }) => {
+export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick }) => {
   const { id, date, itemsCount, supplierName, price, status } = order;
 
   // Custom styling depending on status
@@ -30,10 +31,11 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ type: "spring", stiffness: 500, damping: 30 }}
-      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 rounded-2xl border transition-all duration-300 gap-4 sm:gap-6 ${
+      onClick={() => onClick?.(id)}
+      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 rounded-2xl border transition-all duration-300 gap-4 sm:gap-6 cursor-pointer ${
         isConfirm
-          ? 'bg-[#FFFBEB] border-[#FDE047] shadow-sm'
-          : 'bg-white border-border-light hover:border-gray-300'
+          ? 'bg-[#FFFBEB] border-[#FDE047] shadow-sm hover:shadow-md'
+          : 'bg-white border-border-light hover:border-gray-300 hover:shadow-sm'
       }`}
     >
       <div className="flex items-center gap-4 w-full sm:w-auto">
@@ -78,7 +80,10 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm }) => {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => onConfirm?.(id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onConfirm?.(id);
+              }}
               className="bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all duration-200 cursor-pointer"
             >
               Confirm

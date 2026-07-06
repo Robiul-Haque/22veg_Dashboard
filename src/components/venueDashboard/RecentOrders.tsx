@@ -6,9 +6,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface RecentOrdersProps {
   orders: Order[];
   onConfirmOrder: (id: string) => void;
+  onOrderClick?: (id: string) => void;
 }
 
-export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrder }) => {
+export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrder, onOrderClick }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<'date' | 'price' | 'supplier'>('date');
   const [currentPage, setCurrentPage] = useState(3); // Start on page 3 to match screenshot
@@ -102,6 +103,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
                 key={order.id} 
                 order={order} 
                 onConfirm={onConfirmOrder} 
+                onClick={onOrderClick}
               />
             ))
           ) : (

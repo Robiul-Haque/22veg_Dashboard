@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { TrendingUp } from 'lucide-react';
 
 interface StatCardProps {
   icon: React.ReactNode;
@@ -42,7 +43,8 @@ export const StatCard: React.FC<StatCardProps> = ({
       {/* Trend Footer */}
       <div className="mt-4 flex items-center gap-1.5 text-xs text-[#6B7280]">
         {trendValue && (
-          <span className="font-semibold text-primary-green flex items-center gap-0.5">
+          <span className="font-semibold text-primary-green flex items-center gap-1">
+            <TrendingUp className="w-3.5 h-3.5 shrink-0" />
             {trendValue}
           </span>
         )}
