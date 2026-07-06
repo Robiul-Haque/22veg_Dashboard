@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import type { UseFormRegister, FieldErrors } from 'react-hook-form';
+import type { UseFormRegister, FieldErrors, FieldValues } from 'react-hook-form';
 import { Eye, EyeOff, Info } from 'lucide-react';
 
 interface AccountOwnerFormProps {
-  register: UseFormRegister<any>;
-  errors: FieldErrors<any>;
+  register: UseFormRegister<FieldValues>;
+  errors: FieldErrors<FieldValues>;
 }
 
 export const AccountOwnerForm: React.FC<AccountOwnerFormProps> = ({ register, errors }) => {

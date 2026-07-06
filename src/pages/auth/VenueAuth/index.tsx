@@ -12,35 +12,45 @@ import { FinanceForm } from '../../../components/auth/FinanceForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
 import { updateVenueData, setCurrentStepIndex, clearAuthData } from '../../../store/features/auth/authSlice';
 
-const getSchemaFields = (schema: any): string[] => {
+const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
-  if (schema.shape) return Object.keys(schema.shape);
-  if (schema._def && schema._def.schema) return getSchemaFields(schema._def.schema);
+  if (typeof schema === 'object' && 'shape' in schema) {
+    return Object.keys((schema as { shape: Record<string, unknown> }).shape);
+  }
+  const s = schema as { _def?: { schema?: unknown } };
+  if (s._def && s._def.schema) return getSchemaFields(s._def.schema);
   return [];
 };
 
-const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
+interface VenueStepProps {
+  stepId: string;
+  title: string;
+  description: string;
+  schemaKey: string;
+}
+
+const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const savedValues = useAppSelector((state) => state.auth?.venue?.[stepId] || {});
 
-  const schemas = getSchemas('venue');
-  const schema = (schemas as any)[schemaKey];
+  const schemas = getSchemas('venue') as Record<string, unknown>;
+  const schema = schemas[schemaKey];
   const totalSteps = venueConfig.length;
 
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === totalSteps - 1;
 
   const form = useForm({
-    resolver: schema ? zodResolver(schema) : undefined,
+    resolver: schema ? zodResolver(schema as Parameters<typeof zodResolver>[0]) : undefined,
     defaultValues: savedValues,
     mode: 'onTouched',
   });
 
   const onNext = form.handleSubmit((data) => {
-    dispatch(updateVenueData({ step: stepId, data }));
+    dispatch(updateVenueData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
       console.log('Onboarding complete for venue:', data);
@@ -75,15 +85,6 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
     : isFinanceStep
     ? 'Finance contacts'
     : title;
-  const displayDescription = isCompanyStep 
-    ? 'Tell us about your business.' 
-    : isAccountOwnerStep 
-    ? 'This user will manage the venue account.' 
-    : isOrdersDeliveryStep
-    ? 'Who should suppliers contact regarding orders and deliveries?'
-    : isFinanceStep
-    ? 'Accountant and company director details.'
-    : description;
 
   return (
     <>

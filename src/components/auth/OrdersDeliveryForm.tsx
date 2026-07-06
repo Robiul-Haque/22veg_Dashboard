@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
-import type { UseFormRegister, FieldErrors, UseFormSetValue, UseFormWatch } from 'react-hook-form';
+import type { UseFormRegister, FieldErrors, UseFormSetValue, UseFormWatch, FieldValues } from 'react-hook-form';
 import { Check } from 'lucide-react';
 import { useAppSelector } from '../../store/hooks';
 
 interface OrdersDeliveryFormProps {
-  register: UseFormRegister<any>;
-  errors: FieldErrors<any>;
-  setValue: UseFormSetValue<any>;
-  watch: UseFormWatch<any>;
+  register: UseFormRegister<FieldValues>;
+  errors: FieldErrors<FieldValues>;
+  setValue: UseFormSetValue<FieldValues>;
+  watch: UseFormWatch<FieldValues>;
 }
 
 export const OrdersDeliveryForm: React.FC<OrdersDeliveryFormProps> = ({
