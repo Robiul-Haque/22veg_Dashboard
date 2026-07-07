@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFieldArray, type Control, type UseFormRegister, type FieldErrors, type FieldValues, type UseFormWatch, type UseFormSetValue } from 'react-hook-form';
-import { Trash2, Plus, Check } from 'lucide-react';
+import { Trash2, Plus } from 'lucide-react';
 
 interface InviteTeamFormProps {
   control: Control<FieldValues>;
@@ -11,11 +11,13 @@ interface InviteTeamFormProps {
 }
 
 const PERMISSION_OPTIONS = [
-  { id: 'ordering', label: 'Ordering', desc: 'Place and manage orders' },
-  { id: 'viewStatements', label: 'View Statements', desc: 'View account statements' },
-  { id: 'viewInvoices', label: 'View Invoices', desc: 'View and download invoices' },
-  { id: 'manageTeam', label: 'Manage Team', desc: 'Invite and manage team members' },
-  { id: 'editProfile', label: 'Edit Profile', desc: 'Update business and payment details' },
+  { id: 'ordering', label: 'Ordering' },
+  { id: 'viewStatements', label: 'View Statements' },
+  { id: 'viewInvoices', label: 'View Invoices/Credit Notes' },
+  { id: 'manageTeam', label: 'Manage Team Members' },
+  { id: 'createTemplates', label: 'Create Templates' },
+  { id: 'editAccountDetails', label: 'Edit Account Details' },
+  { id: 'fullAccess', label: 'Full Access' },
 ];
 
 export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, register, errors, watch, setValue }) => {
@@ -27,7 +29,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
   // Append a default member if the list is empty
   React.useEffect(() => {
     if (fields.length === 0) {
-      append({ fullName: '', email: '', position: '', phone: '', permissions: ['ordering'] });
+      append({ fullName: '', email: '', position: '', phone: '', permissions: [] });
     }
   }, [fields, append]);
 
@@ -49,29 +51,25 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
   };
 
   return (
-    <div className="space-y-6 text-left">
-      <div className="flex justify-between items-center mb-4">
-        <div>
-          <h3 className="text-[20px] font-bold text-[#171515]">
-            Additional Users
-          </h3>
-          <p className="text-xs text-neutral-gray mt-1">
-            Invite your team members to help manage your venue.
-          </p>
-        </div>
+    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left">
+      {/* Header with Additional Users and borderless button inside the card */}
+      <div className="flex justify-between items-center mb-6 pb-4 border-b border-[#E2E8F0]">
+        <h3 className="text-[20px] font-bold text-[#171515]">
+          Additional Users
+        </h3>
         
-        {/* Add Another User Button (Top Right) */}
         <button
           type="button"
-          onClick={() => append({ fullName: '', email: '', position: '', phone: '', permissions: ['ordering'] })}
-          className="inline-flex items-center px-4 py-2 rounded-lg border border-[#16A34A] text-sm font-semibold text-[#16A34A] hover:bg-[#16A34A]/5 transition-colors shadow-sm"
+          onClick={() => append({ fullName: '', email: '', position: '', phone: '', permissions: [] })}
+          className="inline-flex items-center text-sm font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors cursor-pointer"
         >
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 mr-1.5" />
           Add another user
         </button>
       </div>
 
-      <div className="space-y-6">
+      {/* Fields list */}
+      <div className="space-y-8">
         {fields.map((field, index) => {
           const emailError = (errors.teamMembers as any)?.[index]?.email;
           const nameError = (errors.teamMembers as any)?.[index]?.fullName;
@@ -80,23 +78,21 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
           const currentPermissions = watch(`teamMembers.${index}.permissions`) || [];
 
           return (
-            <div key={field.id} className="relative bg-[#F8F9FA] p-4 md:p-6 rounded-xl border border-[#F2F2F2] space-y-6">
-              {/* Card Header */}
-              <div className="flex justify-between items-center border-b border-[#F2F2F2] pb-3">
-                <h4 className="font-bold text-neutral-dark text-base">
-                  User {index + 1}
-                </h4>
-                {fields.length > 1 && (
+            <div key={field.id} className={`space-y-6 ${index > 0 ? 'pt-6 border-t border-[#E2E8F0]' : ''}`}>
+              {/* Header for subsequent users with Remove action */}
+              {index > 0 && (
+                <div className="flex justify-between items-center mb-2">
+                  <span className="font-semibold text-sm text-gray-500">User {index + 1}</span>
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="p-1.5 rounded-lg border border-[#E2E8F0] hover:border-red-300 text-gray-400 hover:text-red-500 bg-white transition-colors"
-                    title="Remove user"
+                    className="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700 transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5 mr-1" />
+                    Remove
                   </button>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Form Input Fields Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
@@ -109,7 +105,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                     type="text"
                     placeholder="type your name"
                     {...register(`teamMembers.${index}.fullName` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {nameError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -121,13 +117,13 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                 {/* Email Address */}
                 <div>
                   <label className="block text-sm font-semibold text-neutral-dark mb-1">
-                    Email Address
+                    Email
                   </label>
                   <input
                     type="email"
                     placeholder="type your email"
                     {...register(`teamMembers.${index}.email` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {emailError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -145,7 +141,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                     type="text"
                     placeholder="Owner / Director"
                     {...register(`teamMembers.${index}.position` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {posError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -161,9 +157,9 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                   </label>
                   <input
                     type="text"
-                    placeholder="+44 7700 900000"
+                    placeholder="+"
                     {...register(`teamMembers.${index}.phone` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {phoneError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -173,18 +169,10 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                 </div>
               </div>
 
-              {/* Permissions Checklist Area */}
-              <div className="border-t border-[#F2F2F2] pt-4 space-y-3">
-                <div>
-                  <h5 className="font-bold text-neutral-dark text-sm">
-                    Permissions
-                  </h5>
-                  <p className="text-[11px] text-neutral-gray mt-0.5">
-                    Choose what this user can see and do.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {/* Checkboxes Checklist and Send Invitation Button (Horizontal layout) */}
+              <div className="pt-2 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-6">
+                {/* Horizontal permissions row */}
+                <div className="flex flex-wrap gap-x-6 gap-y-4">
                   {PERMISSION_OPTIONS.map((opt) => {
                     const isChecked = currentPermissions.includes(opt.id);
                     return (
@@ -192,49 +180,45 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                         key={opt.id}
                         type="button"
                         onClick={() => handlePermissionToggle(index, opt.id)}
-                        className={`flex items-start p-3 rounded-lg border text-left bg-white transition-all select-none ${
-                          isChecked 
-                            ? 'border-[#16A34A]/30 bg-[#16A34A]/5' 
-                            : 'border-[#E2E8F0] hover:border-gray-300'
-                        }`}
+                        className="flex items-center gap-2 select-none cursor-pointer group"
                       >
-                        {/* Checkbox circle indicator */}
+                        {/* Circular Checkbox indicator */}
                         <div 
-                          className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 mr-3 transition-colors ${
+                          className={`w-4 h-4 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
                             isChecked 
-                              ? 'bg-[#16A34A] border-[#16A34A] text-white' 
-                              : 'border-gray-300 bg-white'
+                              ? 'bg-white border-[#16A34A]' 
+                              : 'border-[#CBD5E1] bg-white group-hover:border-gray-400'
                           }`}
                         >
-                          {isChecked && <Check className="w-2.5 h-2.5 stroke-[4]" />}
+                          {isChecked && (
+                            <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+                          )}
                         </div>
-                        <div>
-                          <span className="block font-semibold text-neutral-dark text-xs">{opt.label}</span>
-                          <span className="block text-[10px] text-neutral-gray mt-0.5 leading-tight">{opt.desc}</span>
-                        </div>
+                        <span className="text-sm font-medium text-gray-700 select-none">
+                          {opt.label}
+                        </span>
                       </button>
                     );
                   })}
-                  {/* Hidden fields for RHF registration */}
-                  <select 
-                    multiple 
-                    {...register(`teamMembers.${index}.permissions` as const)} 
-                    className="hidden"
-                    value={currentPermissions}
-                  >
-                    {PERMISSION_OPTIONS.map(o => (
-                      <option key={o.id} value={o.id}>{o.id}</option>
-                    ))}
-                  </select>
                 </div>
-              </div>
 
-              {/* Send Invitation Button inside Card */}
-              <div className="flex justify-end pt-2">
+                {/* Hidden fields for RHF registration */}
+                <select 
+                  multiple 
+                  {...register(`teamMembers.${index}.permissions` as const)} 
+                  className="hidden"
+                  value={currentPermissions}
+                >
+                  {PERMISSION_OPTIONS.map(o => (
+                    <option key={o.id} value={o.id}>{o.id}</option>
+                  ))}
+                </select>
+
+                {/* Send Invitation Button inside Card (Whitespace nowrap prevents text wrap) */}
                 <button
                   type="button"
                   onClick={() => handleSendInvitation(index)}
-                  className="px-4 py-2 rounded-lg border border-[#E2E8F0] hover:border-gray-300 text-xs font-semibold text-neutral-dark bg-white hover:bg-gray-50 transition-colors shadow-sm"
+                  className="whitespace-nowrap px-5 py-2.5 rounded-lg border border-[#E2E8F0] hover:border-gray-300 text-sm font-semibold text-[#16A34A] bg-white hover:bg-gray-50 transition-colors cursor-pointer shadow-sm w-full lg:w-auto text-center"
                 >
                   Send Invitation
                 </button>

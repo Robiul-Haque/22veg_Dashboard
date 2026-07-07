@@ -11,7 +11,7 @@ interface StepLayoutProps {
   children: React.ReactNode;
 }
 
-export const StepLayout: React.FC<StepLayoutProps> = ({ currentStepIndex, totalSteps, title, description, children }) => {
+export const StepLayout: React.FC<StepLayoutProps> = ({ role, currentStepIndex, totalSteps, title, description, children }) => {
   return (
     <div className="min-h-screen bg-[#FAFAFA] flex flex-col justify-center py-6 md:py-8 px-4 sm:px-6 lg:px-8">
       <div 
@@ -42,7 +42,7 @@ export const StepLayout: React.FC<StepLayoutProps> = ({ currentStepIndex, totalS
         </div>
 
         {/* Stepper */}
-        <Stepper currentStep={currentStepIndex} totalSteps={totalSteps} />
+        <Stepper currentStep={currentStepIndex} totalSteps={totalSteps} role={role} />
 
         {/* Content Wrapper */}
         <motion.div
