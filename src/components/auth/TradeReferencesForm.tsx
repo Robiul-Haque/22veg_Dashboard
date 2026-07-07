@@ -24,9 +24,9 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
             <input
               id="reference1CompanyName"
               type="text"
-              placeholder="type company name"
+              placeholder="type your account name"
               {...register('reference1CompanyName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference1CompanyName && (
               <p className="mt-1 text-xs text-red-600">
@@ -35,59 +35,91 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
             )}
           </div>
 
-          {/* Contact Name */}
+          {/* Email address */}
           <div>
-            <label htmlFor="reference1ContactName" className="block text-sm font-semibold text-neutral-dark mb-1">
-              Contact Name
+            <label htmlFor="reference1EmailAddress" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Email address
             </label>
             <input
-              id="reference1ContactName"
-              type="text"
-              placeholder="type contact name"
-              {...register('reference1ContactName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              id="reference1EmailAddress"
+              type="email"
+              placeholder="Example @ gmail.com"
+              {...register('reference1EmailAddress')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
-            {errors.reference1ContactName && (
+            {errors.reference1EmailAddress && (
               <p className="mt-1 text-xs text-red-600">
-                {errors.reference1ContactName.message as string}
+                {errors.reference1EmailAddress.message as string}
               </p>
             )}
           </div>
 
-          {/* Contact Email */}
+          {/* Contact address */}
           <div>
-            <label htmlFor="reference1ContactEmail" className="block text-sm font-semibold text-neutral-dark mb-1">
-              Contact Email
+            <label htmlFor="reference1ContactAddress" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Contact address
             </label>
             <input
-              id="reference1ContactEmail"
-              type="email"
+              id="reference1ContactAddress"
+              type="text"
               placeholder="Example @ gmail.com"
-              {...register('reference1ContactEmail')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              {...register('reference1ContactAddress')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
-            {errors.reference1ContactEmail && (
+            {errors.reference1ContactAddress && (
               <p className="mt-1 text-xs text-red-600">
-                {errors.reference1ContactEmail.message as string}
+                {errors.reference1ContactAddress.message as string}
               </p>
             )}
           </div>
 
           {/* Phone Number */}
           <div>
-            <label htmlFor="reference1ContactPhone" className="block text-sm font-semibold text-neutral-dark mb-1">
+            <label htmlFor="reference1PhoneNumber" className="block text-sm font-semibold text-neutral-dark mb-1">
               Phone Number
             </label>
             <input
-              id="reference1ContactPhone"
+              id="reference1PhoneNumber"
               type="text"
               placeholder="+44 7700 900000"
-              {...register('reference1ContactPhone')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              {...register('reference1PhoneNumber')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
-            {errors.reference1ContactPhone && (
+            {errors.reference1PhoneNumber && (
               <p className="mt-1 text-xs text-red-600">
-                {errors.reference1ContactPhone.message as string}
+                {errors.reference1PhoneNumber.message as string}
+              </p>
+            )}
+          </div>
+
+          {/* Years Trading Together */}
+          <div>
+            <label htmlFor="reference1YearsTrading" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Years Trading Together
+            </label>
+            <div className="relative">
+              <select
+                id="reference1YearsTrading"
+                {...register('reference1YearsTrading')}
+                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer text-gray-700"
+              >
+                <option value="">Select years</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="5+">5+</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                </svg>
+              </div>
+            </div>
+            {errors.reference1YearsTrading && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.reference1YearsTrading.message as string}
               </p>
             )}
           </div>
@@ -107,9 +139,9 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
             <input
               id="reference2CompanyName"
               type="text"
-              placeholder="type company name"
+              placeholder="type your account name"
               {...register('reference2CompanyName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference2CompanyName && (
               <p className="mt-1 text-xs text-red-600">
@@ -118,59 +150,91 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
             )}
           </div>
 
-          {/* Contact Name */}
+          {/* Email address */}
           <div>
-            <label htmlFor="reference2ContactName" className="block text-sm font-semibold text-neutral-dark mb-1">
-              Contact Name
+            <label htmlFor="reference2EmailAddress" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Email address
             </label>
             <input
-              id="reference2ContactName"
-              type="text"
-              placeholder="type contact name"
-              {...register('reference2ContactName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              id="reference2EmailAddress"
+              type="email"
+              placeholder="Example @ gmail.com"
+              {...register('reference2EmailAddress')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
-            {errors.reference2ContactName && (
+            {errors.reference2EmailAddress && (
               <p className="mt-1 text-xs text-red-600">
-                {errors.reference2ContactName.message as string}
+                {errors.reference2EmailAddress.message as string}
               </p>
             )}
           </div>
 
-          {/* Contact Email */}
+          {/* Contact address */}
           <div>
-            <label htmlFor="reference2ContactEmail" className="block text-sm font-semibold text-neutral-dark mb-1">
-              Contact Email
+            <label htmlFor="reference2ContactAddress" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Contact address
             </label>
             <input
-              id="reference2ContactEmail"
-              type="email"
+              id="reference2ContactAddress"
+              type="text"
               placeholder="Example @ gmail.com"
-              {...register('reference2ContactEmail')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              {...register('reference2ContactAddress')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
-            {errors.reference2ContactEmail && (
+            {errors.reference2ContactAddress && (
               <p className="mt-1 text-xs text-red-600">
-                {errors.reference2ContactEmail.message as string}
+                {errors.reference2ContactAddress.message as string}
               </p>
             )}
           </div>
 
           {/* Phone Number */}
           <div>
-            <label htmlFor="reference2ContactPhone" className="block text-sm font-semibold text-neutral-dark mb-1">
+            <label htmlFor="reference2PhoneNumber" className="block text-sm font-semibold text-neutral-dark mb-1">
               Phone Number
             </label>
             <input
-              id="reference2ContactPhone"
+              id="reference2PhoneNumber"
               type="text"
               placeholder="+44 7700 900000"
-              {...register('reference2ContactPhone')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              {...register('reference2PhoneNumber')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
             />
-            {errors.reference2ContactPhone && (
+            {errors.reference2PhoneNumber && (
               <p className="mt-1 text-xs text-red-600">
-                {errors.reference2ContactPhone.message as string}
+                {errors.reference2PhoneNumber.message as string}
+              </p>
+            )}
+          </div>
+
+          {/* Years Trading Together */}
+          <div>
+            <label htmlFor="reference2YearsTrading" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Years Trading Together
+            </label>
+            <div className="relative">
+              <select
+                id="reference2YearsTrading"
+                {...register('reference2YearsTrading')}
+                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer text-gray-700"
+              >
+                <option value="">Select years</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="5+">5+</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                </svg>
+              </div>
+            </div>
+            {errors.reference2YearsTrading && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.reference2YearsTrading.message as string}
               </p>
             )}
           </div>

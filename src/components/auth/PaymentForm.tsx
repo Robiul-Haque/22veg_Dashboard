@@ -1,5 +1,6 @@
 import React from 'react';
 import type { UseFormRegister, FieldErrors, FieldValues, UseFormWatch } from 'react-hook-form';
+import { CreditCard } from 'lucide-react';
 
 interface PaymentFormProps {
   register: UseFormRegister<FieldValues>;
@@ -8,151 +9,185 @@ interface PaymentFormProps {
 }
 
 export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watch }) => {
-  const paymentMethod = watch('paymentMethod') || 'directDebit';
-  const sameAsDeliveryAddress = watch('sameAsDeliveryAddress') ?? true;
+  const paymentMethod = watch('paymentMethod') || 'card';
 
   return (
-    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] space-y-6 text-left">
-      <div>
-        <h3 className="text-[20px] font-semibold text-[#171515] mb-4">
-          Payment Method
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Direct Debit Option */}
-          <label 
-            className={`relative flex flex-col p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 bg-white ${
-              paymentMethod === 'directDebit' 
-                ? 'border-[#16A34A] bg-[#16A34A]/5' 
-                : 'border-[#F4F4F4] hover:border-gray-300'
-            }`}
-          >
-            <input 
-              type="radio" 
-              value="directDebit" 
-              {...register('paymentMethod')} 
-              className="absolute top-4 right-4 h-4 w-4 text-primary-green focus:ring-primary-green accent-[#16A34A]"
-              defaultChecked
-            />
-            <span className="font-semibold text-neutral-dark text-base">Direct Debit (recommended)</span>
-            <span className="text-xs text-neutral-gray mt-2 leading-relaxed">
-              We'll set up a direct debit link to automatically pay your invoices on their due date.
-            </span>
-          </label>
-
-          {/* Bank Transfer Option */}
-          <label 
-            className={`relative flex flex-col p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 bg-white ${
-              paymentMethod === 'bankTransfer' 
-                ? 'border-[#16A34A] bg-[#16A34A]/5' 
-                : 'border-[#F4F4F4] hover:border-gray-300'
-            }`}
-          >
-            <input 
-              type="radio" 
-              value="bankTransfer" 
-              {...register('paymentMethod')} 
-              className="absolute top-4 right-4 h-4 w-4 text-primary-green focus:ring-primary-green accent-[#16A34A]"
-            />
-            <span className="font-semibold text-neutral-dark text-base">Bank Transfer</span>
-            <span className="text-xs text-neutral-gray mt-2 leading-relaxed">
-              Pay invoices manually using our bank details shown on the invoice.
-            </span>
-          </label>
-        </div>
-        {errors.paymentMethod && (
-          <p className="mt-1 text-xs text-red-600">
-            {errors.paymentMethod.message as string}
-          </p>
-        )}
-      </div>
-
-      <div className="border-t border-[#F2F2F2] pt-6 space-y-4">
-        <h3 className="text-[20px] font-semibold text-[#171515] mb-2">
-          Billing Address
-        </h3>
-        <div className="flex items-center">
+    <div className="space-y-8">
+      {/* Payment Selection Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+        {/* Card Payments Option */}
+        <label
+          className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
+            paymentMethod === 'card'
+              ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
+              : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
+          }`}
+        >
           <input
-            id="sameAsDeliveryAddress"
-            type="checkbox"
-            {...register('sameAsDeliveryAddress')}
-            className="h-4 w-4 rounded border-border-light text-primary-green focus:ring-primary-green transition cursor-pointer accent-[#16A34A]"
+            type="radio"
+            value="card"
+            {...register('paymentMethod')}
+            className="sr-only"
             defaultChecked
           />
-          <label htmlFor="sameAsDeliveryAddress" className="ml-2 block text-sm font-medium text-neutral-dark cursor-pointer select-none">
-            Same as delivery address
-          </label>
-        </div>
-
-        {!sameAsDeliveryAddress && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 pt-2">
-            <div>
-              <label htmlFor="billingAddressLine1" className="block text-sm font-semibold text-neutral-dark mb-1">
-                Address Line 1
-              </label>
-              <input
-                id="billingAddressLine1"
-                type="text"
-                placeholder="e.g. 123 High Street"
-                {...register('billingAddressLine1')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
-              />
-              {errors.billingAddressLine1 && (
-                <p className="mt-1 text-xs text-red-600">
-                  {errors.billingAddressLine1.message as string}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="billingAddressLine2" className="block text-sm font-semibold text-neutral-dark mb-1">
-                Address Line 2 (Optional)
-              </label>
-              <input
-                id="billingAddressLine2"
-                type="text"
-                placeholder="e.g. Suite 4"
-                {...register('billingAddressLine2')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="billingTownCity" className="block text-sm font-semibold text-neutral-dark mb-1">
-                Town / City
-              </label>
-              <input
-                id="billingTownCity"
-                type="text"
-                placeholder="e.g. London"
-                {...register('billingTownCity')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
-              />
-              {errors.billingTownCity && (
-                <p className="mt-1 text-xs text-red-600">
-                  {errors.billingTownCity.message as string}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="billingPostcode" className="block text-sm font-semibold text-neutral-dark mb-1">
-                Postcode
-              </label>
-              <input
-                id="billingPostcode"
-                type="text"
-                placeholder="e.g. SW1A 1AA"
-                {...register('billingPostcode')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
-              />
-              {errors.billingPostcode && (
-                <p className="mt-1 text-xs text-red-600">
-                  {errors.billingPostcode.message as string}
-                </p>
-              )}
-            </div>
+          {/* Custom Radio Circle */}
+          <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
+            paymentMethod === 'card' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+          }`}>
+            {paymentMethod === 'card' && (
+              <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+            )}
           </div>
-        )}
+          
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1.5">
+              <CreditCard className={`w-5 h-5 ${paymentMethod === 'card' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
+              <span className="font-semibold text-[#171515] text-[18px]">Card Payments</span>
+            </div>
+            <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
+              Payments will be processed securely through Stripe.
+            </p>
+          </div>
+        </label>
+
+        {/* Apply for Credit Account Option */}
+        <label
+          className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
+            paymentMethod === 'credit'
+              ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
+              : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
+          }`}
+        >
+          <input
+            type="radio"
+            value="credit"
+            {...register('paymentMethod')}
+            className="sr-only"
+          />
+          {/* Custom Radio Circle */}
+          <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
+            paymentMethod === 'credit' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+          }`}>
+            {paymentMethod === 'credit' && (
+              <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+            )}
+          </div>
+          
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1.5">
+              <CreditCard className={`w-5 h-5 ${paymentMethod === 'credit' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
+              <span className="font-semibold text-[#171515] text-[18px]">Apply for Credit Account</span>
+            </div>
+            <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
+              Approval may take up to 15 days. While you wait, you can place orders instantly using card payments.
+            </p>
+          </div>
+        </label>
+      </div>
+
+      {/* BANK DETAILS Section */}
+      <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left">
+        <h4 className="text-sm font-bold text-[#515151] tracking-wider mb-6 uppercase">BANK DETAILS</h4>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+          {/* Account Name */}
+          <div>
+            <label htmlFor="accountName" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Account Name
+            </label>
+            <input
+              id="accountName"
+              type="text"
+              placeholder="type your account name"
+              {...register('accountName')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            />
+            {errors.accountName && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.accountName.message as string}
+              </p>
+            )}
+          </div>
+
+          {/* Account Number */}
+          <div>
+            <label htmlFor="accountNumber" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Account Number
+            </label>
+            <input
+              id="accountNumber"
+              type="text"
+              placeholder="Example: rt.gmafl.com"
+              {...register('accountNumber')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            />
+            {errors.accountNumber && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.accountNumber.message as string}
+              </p>
+            )}
+          </div>
+
+          {/* Bank Name */}
+          <div>
+            <label htmlFor="bankName" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Bank Name
+            </label>
+            <input
+              id="bankName"
+              type="text"
+              placeholder="type your account name"
+              {...register('bankName')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            />
+            {errors.bankName && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.bankName.message as string}
+              </p>
+            )}
+          </div>
+
+          {/* Sort Code */}
+          <div>
+            <label htmlFor="sortCode" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Sort Code
+            </label>
+            <input
+              id="sortCode"
+              type="text"
+              placeholder="type your account name"
+              {...register('sortCode')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            />
+            {errors.sortCode && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.sortCode.message as string}
+              </p>
+            )}
+          </div>
+
+          {/* Bank Address */}
+          <div>
+            <label htmlFor="bankAddress" className="block text-sm font-semibold text-neutral-dark mb-1">
+              Bank Address
+            </label>
+            <input
+              id="bankAddress"
+              type="text"
+              placeholder="Example: rt.gmafl.com"
+              {...register('bankAddress')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            />
+            {errors.bankAddress && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.bankAddress.message as string}
+              </p>
+            )}
+          </div>
+
+          {/* Spacer to balance grid */}
+          <div className="hidden md:block" />
+        </div>
       </div>
     </div>
   );

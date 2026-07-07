@@ -5,9 +5,11 @@ import { Helmet } from 'react-helmet-async';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { StepLayout } from '../../../components/auth/StepLayout';
 import { AuthNavigation } from '../../../components/auth/AuthNavigation';
-import { CompanyForm } from '../../../components/auth/CompanyForm';
+import { SupplierCompanyForm } from '../../../components/auth/SupplierCompanyForm';
 import { AccountOwnerForm } from '../../../components/auth/AccountOwnerForm';
 import { supplierConfig, getSchemas } from '../../../config/authConfig';
+import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
+import { FinishForm } from '../../../components/auth/FinishForm';
 import {
   updateSupplierData,
   setCurrentStepIndex,
@@ -80,6 +82,16 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
     ? 'Company information' 
     : isAccountOwnerStep 
     ? 'Account owner' 
+    : stepId === 'finance'
+    ? 'Finance contacts'
+    : stepId === 'payment'
+    ? 'Payment Details'
+    : stepId === 'delivery'
+    ? 'Preferred delivery times'
+    : stepId === 'inviteTeam'
+    ? 'Invite your team'
+    : stepId === 'finish'
+    ? 'Almost done'
     : title;
 
   return (
@@ -90,9 +102,24 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
 
       <form onSubmit={onNext} className="space-y-6">
         {isCompanyStep ? (
-          <CompanyForm register={form.register} errors={form.formState.errors} />
+          <SupplierCompanyForm register={form.register} errors={form.formState.errors} />
         ) : isAccountOwnerStep ? (
           <AccountOwnerForm register={form.register} errors={form.formState.errors} />
+        ) : stepId === 'inviteTeam' ? (
+          <InviteTeamForm
+            control={form.control}
+            register={form.register}
+            errors={form.formState.errors}
+            watch={form.watch}
+            setValue={form.setValue}
+          />
+        ) : stepId === 'finish' ? (
+          <FinishForm
+            register={form.register}
+            errors={form.formState.errors}
+            watch={form.watch}
+            setValue={form.setValue}
+          />
         ) : (
           <div className="space-y-4">
             {fields.map((field) => {
@@ -139,7 +166,12 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
             )}
           </div>
         )}
-        <AuthNavigation onBack={onBack} isFirstStep={isFirstStep} isLastStep={isLastStep} />
+        <AuthNavigation 
+          onBack={onBack} 
+          isFirstStep={isFirstStep} 
+          isLastStep={isLastStep} 
+          primaryButtonText={isLastStep ? 'Proceed to Payment' : undefined}
+        />
       </form>
     </>
   );
@@ -159,11 +191,31 @@ export const SupplierAuth = () => {
     ? 'Company information' 
     : isAccountOwnerStep 
     ? 'Account owner' 
+    : activeStep.id === 'finance'
+    ? 'Finance contacts'
+    : activeStep.id === 'payment'
+    ? 'Payment Details'
+    : activeStep.id === 'delivery'
+    ? 'Preferred delivery times'
+    : activeStep.id === 'inviteTeam'
+    ? 'Invite your team'
+    : activeStep.id === 'finish'
+    ? 'Almost done'
     : activeStep.title;
   const displayDescription = isCompanyStep 
     ? 'Tell us about your business.' 
     : isAccountOwnerStep 
     ? 'This user will manage the supplier account.' 
+    : activeStep.id === 'finance'
+    ? 'Accountant and company director details.'
+    : activeStep.id === 'payment'
+    ? 'Choose how your business will pay for orders.'
+    : activeStep.id === 'delivery'
+    ? 'Select your preferred delivery windows.'
+    : activeStep.id === 'inviteTeam'
+    ? 'Add staff members who will help manage orders and account activities.'
+    : activeStep.id === 'finish'
+    ? 'Tell us how you found us and accept our terms to apply.'
     : `Provide your ${activeStep.title.toLowerCase()} information.`;
 
   return (

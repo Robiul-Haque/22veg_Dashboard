@@ -50,52 +50,27 @@ export const venueSchemas = {
     directorPhone: stringRequired('Company director phone number is required'),
   }),
   step5: z.object({
-    paymentMethod: z.enum(['directDebit', 'bankTransfer']),
-    sameAsDeliveryAddress: z.boolean().default(true),
-    billingAddressLine1: z.string().optional(),
-    billingAddressLine2: z.string().optional(),
-    billingTownCity: z.string().optional(),
-    billingPostcode: z.string().optional(),
-  }).superRefine((data, ctx) => {
-    if (!data.sameAsDeliveryAddress) {
-      if (!data.billingAddressLine1 || data.billingAddressLine1.trim() === '') {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Billing address line 1 is required',
-          path: ['billingAddressLine1'],
-        });
-      }
-      if (!data.billingTownCity || data.billingTownCity.trim() === '') {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Town/City is required',
-          path: ['billingTownCity'],
-        });
-      }
-      if (!data.billingPostcode || data.billingPostcode.trim() === '') {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Postcode is required',
-          path: ['billingPostcode'],
-        });
-      }
-    }
+    paymentMethod: z.enum(['card', 'credit']),
+    accountName: stringRequired('Account name is required'),
+    accountNumber: stringRequired('Account number is required'),
+    bankName: stringRequired('Bank name is required'),
+    sortCode: stringRequired('Sort code is required'),
+    bankAddress: stringRequired('Bank address is required'),
   }),
   step6: z.object({
-    preferredDays: z.array(z.string()).min(1, { message: 'Select at least one preferred delivery day' }),
-    deliveryWindow: z.string().min(1, { message: 'Select a preferred delivery window' }),
-    deliveryInstructions: z.string().optional(),
-    accessDetails: z.string().optional(),
+    deliveryWindow: stringRequired('Select a preferred delivery window'),
   }),
   step7: z.object({
     reference1CompanyName: stringRequired('Company name is required for reference 1'),
-    reference1ContactName: stringRequired('Contact name is required for reference 1'),
-    reference1ContactEmail: z.string().email({ message: 'Invalid email address' }),
-    reference1ContactPhone: stringRequired('Phone number is required for reference 1'),
+    reference1EmailAddress: z.string().email({ message: 'Invalid email address' }),
+    reference1ContactAddress: stringRequired('Contact address is required for reference 1'),
+    reference1PhoneNumber: stringRequired('Phone number is required for reference 1'),
+    reference1YearsTrading: stringRequired('Years trading together is required for reference 1'),
     reference2CompanyName: stringRequired('Company name is required for reference 2'),
-    reference2ContactName: stringRequired('Contact name is required for reference 2'),
-    reference2ContactEmail: z.string().email({ message: 'Invalid email address' }),
-    reference2ContactPhone: stringRequired('Phone number is required for reference 2'),
+    reference2EmailAddress: z.string().email({ message: 'Invalid email address' }),
+    reference2ContactAddress: stringRequired('Contact address is required for reference 2'),
+    reference2PhoneNumber: stringRequired('Phone number is required for reference 2'),
+    reference2YearsTrading: stringRequired('Years trading together is required for reference 2'),
   }),
   step8: z.object({
     teamMembers: z.array(
@@ -108,7 +83,12 @@ export const venueSchemas = {
       })
     ).optional().default([]),
   }),
-  step9: z.object({}),
+  step9: z.object({
+    hearAboutUs: stringRequired('Please select how you heard about us'),
+    agreeToTerms: z.boolean().refine((val) => val === true, {
+      message: 'You must agree to the terms and conditions',
+    }),
+  }),
 };
 
 // Supplier specific schemas (8 Steps)
@@ -119,8 +99,7 @@ export const supplierSchemas = {
     registrationNumber: stringRequired('Registration number is required'),
     yearsInBusiness: stringRequired('Years in business is required'),
     vatNumber: z.string().optional(),
-    tradingAddress: stringRequired('Trading address is required'),
-    registrationAddress: stringRequired('Registration address is required'),
+    businessAddress: stringRequired('Business address is required'),
   }),
   step2: z.object({
     fullName: stringRequired('Full name is required'),
@@ -133,24 +112,14 @@ export const supplierSchemas = {
     message: "Passwords don't match",
     path: ["confirmPassword"],
   }),
-  step3: z.object({
-    serviceType: stringRequired('Service type is required'),
-  }),
-  step4: z.object({
-    serviceAreas: z.array(z.string()).min(1, { message: 'Select at least one service area' }),
-  }),
-  step5: z.object({
-    experience: z.coerce.number().min(0, { message: 'Years of experience must be 0 or more' }),
-  }),
-  step6: z.object({
-    portfolioLinks: z.array(z.string().url()).min(1, { message: 'Provide at least one valid portfolio link' }),
-  }),
+  step3: z.object({}),
+  step4: z.object({}),
+  step5: z.object({}),
+  step6: z.object({}),
   step7: z.object({
-    availability: stringRequired('Availability schedule is required'),
-  }),
-  step8: z.object({
-    termsAccepted: z.boolean().refine((val) => val === true, {
-      message: 'You must accept the terms and conditions',
+    hearAboutUs: stringRequired('Please select how you heard about us'),
+    agreeToTerms: z.boolean().refine((val) => val === true, {
+      message: 'You must agree to the terms and conditions',
     }),
   }),
 };

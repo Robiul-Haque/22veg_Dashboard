@@ -22,12 +22,11 @@ export const venueConfig: AuthStepConfig<VenueSchemas>[] = [
 export const supplierConfig: AuthStepConfig<SupplierSchemas>[] = [
   { id: 'company', title: 'Company', path: 'company', schemaKey: 'step1' },
   { id: 'accountOwner', title: 'Account owner', path: 'account-owner', schemaKey: 'step2' },
-  { id: 'ordersDelivery', title: 'Orders & delivery', path: 'orders-delivery', schemaKey: 'step3' },
-  { id: 'finance', title: 'Finance', path: 'finance', schemaKey: 'step4' },
-  { id: 'deliveryTimes', title: 'Delivery Times', path: 'delivery-times', schemaKey: 'step5' },
-  { id: 'tradeReferences', title: 'Trade references', path: 'trade-references', schemaKey: 'step6' },
-  { id: 'inviteTeam', title: 'Invite team', path: 'invite-team', schemaKey: 'step7' },
-  { id: 'finish', title: 'Finish', path: 'finish', schemaKey: 'step8' },
+  { id: 'finance', title: 'Finance', path: 'finance', schemaKey: 'step3' },
+  { id: 'payment', title: 'Payment', path: 'payment', schemaKey: 'step4' },
+  { id: 'delivery', title: 'Delivery', path: 'delivery', schemaKey: 'step5' },
+  { id: 'inviteTeam', title: 'Invite team', path: 'invite-team', schemaKey: 'step6' },
+  { id: 'finish', title: 'Finish', path: 'finish', schemaKey: 'step7' },
 ];
 
 export const getSchemas = (role: 'venue' | 'supplier') => {
