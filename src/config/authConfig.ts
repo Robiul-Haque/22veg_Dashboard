@@ -12,10 +12,11 @@ export const venueConfig: AuthStepConfig<VenueSchemas>[] = [
   { id: 'accountOwner', title: 'Account owner', path: 'account-owner', schemaKey: 'step2' },
   { id: 'ordersDelivery', title: 'Orders & delivery', path: 'orders-delivery', schemaKey: 'step3' },
   { id: 'finance', title: 'Finance', path: 'finance', schemaKey: 'step4' },
-  { id: 'deliveryTimes', title: 'Delivery Times', path: 'delivery-times', schemaKey: 'step5' },
-  { id: 'tradeReferences', title: 'Trade references', path: 'trade-references', schemaKey: 'step6' },
-  { id: 'inviteTeam', title: 'Invite team', path: 'invite-team', schemaKey: 'step7' },
-  { id: 'finish', title: 'Finish', path: 'finish', schemaKey: 'step8' },
+  { id: 'payment', title: 'Payment', path: 'payment', schemaKey: 'step5' },
+  { id: 'deliveryTimes', title: 'Delivery Times', path: 'delivery-times', schemaKey: 'step6' },
+  { id: 'tradeReferences', title: 'Trade references', path: 'trade-references', schemaKey: 'step7' },
+  { id: 'inviteTeam', title: 'Invite team', path: 'invite-team', schemaKey: 'step8' },
+  { id: 'finish', title: 'Finish', path: 'finish', schemaKey: 'step9' },
 ];
 
 export const supplierConfig: AuthStepConfig<SupplierSchemas>[] = [

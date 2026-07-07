@@ -12,6 +12,7 @@ const steps = [
   { label: 'Account owner', icon: User },
   { label: 'Orders & delivery', icon: ClipboardList },
   { label: 'Finance', icon: Wallet },
+  { label: 'Payment', icon: Wallet },
   { label: 'Delivery Times', icon: Clock },
   { label: 'Trade references', icon: ArrowLeftRight },
   { label: 'Invite team', icon: Users },
@@ -35,7 +36,7 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep }) => {
   }, [currentStep]);
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="w-full mt-6 mb-8 pt-4 overflow-x-auto scrollbar-none pb-2 scroll-smooth snap-x snap-mandatory px-0"
     >
@@ -46,10 +47,10 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep }) => {
           const isCompleted = index < currentStep;
 
           return (
-            <div 
-              key={index} 
+            <div
+              key={index}
               data-active={isActive}
-              className="flex flex-col items-center w-1/3 min-w-[33.33%] md:w-auto md:min-w-0 md:flex-1 flex-shrink-0 snap-center"
+              className="flex flex-col items-center w-1/3 min-w-[33.33%] md:w-auto md:min-w-0 md:flex-1 shrink-0 snap-center"
             >
               {/* Circle Wrapper */}
               <motion.div
@@ -68,16 +69,15 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep }) => {
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   />
                 )}
-                
+
                 {/* Circle */}
                 <div
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 shadow-sm ${
-                    isActive
-                      ? 'bg-[#16A34A] text-white shadow-md shadow-[#16A34A]/20'
-                      : isCompleted
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 shadow-sm ${isActive
+                    ? 'bg-[#16A34A] text-white shadow-md shadow-[#16A34A]/20'
+                    : isCompleted
                       ? 'bg-[#16A34A] text-white'
                       : 'bg-[#F8FAFC] border border-[#E2E8F0] text-gray-700 hover:bg-[#F1F5F9] hover:border-gray-300'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
@@ -86,7 +86,7 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep }) => {
               {/* Label */}
               <motion.span
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                animate={{ 
+                animate={{
                   color: isActive ? '#16A34A' : '#171515',
                   scale: isActive ? 1.02 : 1.0,
                   y: isActive ? 1 : 0
