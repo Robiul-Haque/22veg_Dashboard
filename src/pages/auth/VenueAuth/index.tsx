@@ -9,48 +9,43 @@ import { CompanyForm } from '../../../components/auth/CompanyForm';
 import { AccountOwnerForm } from '../../../components/auth/AccountOwnerForm';
 import { OrdersDeliveryForm } from '../../../components/auth/OrdersDeliveryForm';
 import { FinanceForm } from '../../../components/auth/FinanceForm';
+import { PaymentForm } from '../../../components/auth/PaymentForm';
+import { DeliveryTimesForm } from '../../../components/auth/DeliveryTimesForm';
+import { TradeReferencesForm } from '../../../components/auth/TradeReferencesForm';
+import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
+import { FinishForm } from '../../../components/auth/FinishForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
 import { updateVenueData, setCurrentStepIndex, clearAuthData } from '../../../store/features/auth/authSlice';
 
-const getSchemaFields = (schema: unknown): string[] => {
+const getSchemaFields = (schema: any): string[] => {
   if (!schema) return [];
-  if (typeof schema === 'object' && 'shape' in schema) {
-    return Object.keys((schema as { shape: Record<string, unknown> }).shape);
-  }
-  const s = schema as { _def?: { schema?: unknown } };
-  if (s._def && s._def.schema) return getSchemaFields(s._def.schema);
+  if (schema.shape) return Object.keys(schema.shape);
+  if (schema._def && schema._def.schema) return getSchemaFields(schema._def.schema);
   return [];
 };
 
-interface VenueStepProps {
-  stepId: string;
-  title: string;
-  description: string;
-  schemaKey: string;
-}
-
-const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
+const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const savedValues = useAppSelector((state) => state.auth?.venue?.[stepId] || {});
 
-  const schemas = getSchemas('venue') as Record<string, unknown>;
-  const schema = schemas[schemaKey];
+  const schemas = getSchemas('venue');
+  const schema = (schemas as any)[schemaKey];
   const totalSteps = venueConfig.length;
 
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === totalSteps - 1;
 
   const form = useForm({
-    resolver: schema ? zodResolver(schema as Parameters<typeof zodResolver>[0]) : undefined,
+    resolver: schema ? zodResolver(schema) : undefined,
     defaultValues: savedValues,
     mode: 'onTouched',
   });
 
   const onNext = form.handleSubmit((data) => {
-    dispatch(updateVenueData({ step: stepId, data: data as Record<string, unknown> }));
+    dispatch(updateVenueData({ step: stepId, data }));
 
     if (isLastStep) {
       console.log('Onboarding complete for venue:', data);
@@ -74,8 +69,13 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   const isAccountOwnerStep = stepId === 'accountOwner';
   const isOrdersDeliveryStep = stepId === 'ordersDelivery';
   const isFinanceStep = stepId === 'finance';
+  const isPaymentStep = stepId === 'payment';
+  const isDeliveryTimesStep = stepId === 'deliveryTimes';
+  const isTradeReferencesStep = stepId === 'tradeReferences';
+  const isInviteTeamStep = stepId === 'inviteTeam';
+  const isFinishStep = stepId === 'finish';
 
-  // Override title and description for Company & Account Owner steps to match Figma mockups
+  // Override title and description to match Figma mockups
   const displayTitle = isCompanyStep 
     ? 'Company information' 
     : isAccountOwnerStep 
@@ -84,6 +84,16 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
     ? 'Orders & delivery contact'
     : isFinanceStep
     ? 'Finance contacts'
+    : isPaymentStep
+    ? 'Payment & Invoicing'
+    : isDeliveryTimesStep
+    ? 'Delivery & Drop-off Times'
+    : isTradeReferencesStep
+    ? 'Trade References'
+    : isInviteTeamStep
+    ? 'Invite Team'
+    : isFinishStep
+    ? 'Verification'
     : title;
 
   return (
@@ -109,6 +119,34 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
             register={form.register} 
             errors={form.formState.errors}
           />
+        ) : isPaymentStep ? (
+          <PaymentForm 
+            register={form.register} 
+            errors={form.formState.errors}
+            watch={form.watch}
+          />
+        ) : isDeliveryTimesStep ? (
+          <DeliveryTimesForm 
+            register={form.register} 
+            errors={form.formState.errors}
+            watch={form.watch}
+            setValue={form.setValue}
+          />
+        ) : isTradeReferencesStep ? (
+          <TradeReferencesForm 
+            register={form.register} 
+            errors={form.formState.errors}
+          />
+        ) : isInviteTeamStep ? (
+          <InviteTeamForm 
+            control={form.control}
+            register={form.register} 
+            errors={form.formState.errors}
+            watch={form.watch}
+            setValue={form.setValue}
+          />
+        ) : isFinishStep ? (
+          <FinishForm />
         ) : (
           <div className="space-y-4">
             {fields.map((field) => {
@@ -155,7 +193,12 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
             )}
           </div>
         )}
-        <AuthNavigation onBack={onBack} isFirstStep={isFirstStep} isLastStep={isLastStep} />
+        <AuthNavigation 
+          onBack={onBack} 
+          isFirstStep={isFirstStep} 
+          isLastStep={isLastStep} 
+          onSkip={isInviteTeamStep ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
+        />
       </form>
     </>
   );
@@ -172,6 +215,11 @@ export const VenueAuth = () => {
   const isAccountOwnerStep = activeStep.id === 'accountOwner';
   const isOrdersDeliveryStep = activeStep.id === 'ordersDelivery';
   const isFinanceStep = activeStep.id === 'finance';
+  const isPaymentStep = activeStep.id === 'payment';
+  const isDeliveryTimesStep = activeStep.id === 'deliveryTimes';
+  const isTradeReferencesStep = activeStep.id === 'tradeReferences';
+  const isInviteTeamStep = activeStep.id === 'inviteTeam';
+  const isFinishStep = activeStep.id === 'finish';
 
   const displayTitle = isCompanyStep 
     ? 'Company information' 
@@ -181,6 +229,16 @@ export const VenueAuth = () => {
     ? 'Orders & delivery contact'
     : isFinanceStep
     ? 'Finance contacts'
+    : isPaymentStep
+    ? 'Payment & Invoicing'
+    : isDeliveryTimesStep
+    ? 'Delivery & Drop-off Times'
+    : isTradeReferencesStep
+    ? 'Trade References'
+    : isInviteTeamStep
+    ? 'Invite Team'
+    : isFinishStep
+    ? 'Verification'
     : activeStep.title;
 
   const displayDescription = isCompanyStep 
@@ -191,6 +249,16 @@ export const VenueAuth = () => {
     ? 'Who should suppliers contact regarding orders and deliveries?'
     : isFinanceStep
     ? 'Accountant and company director details.'
+    : isPaymentStep
+    ? "Choose how you'd like to pay your invoices."
+    : isDeliveryTimesStep
+    ? 'Let us know when you can receive deliveries.'
+    : isTradeReferencesStep
+    ? 'Please provide two trade references from your current suppliers.'
+    : isInviteTeamStep
+    ? 'Invite your team members to join your venue account.'
+    : isFinishStep
+    ? ''
     : `Provide your ${activeStep.title.toLowerCase()} information.`;
 
   return (
