@@ -40,7 +40,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const savedValues = useAppSelector((state) => state.auth?.supplier?.[stepId] || {});
 
-  const schemas = getSchemas('supplier') as Record<string, unknown>;
+  const schemas = getSchemas('supplier') as any;
   const schema = schemas[schemaKey];
   const totalSteps = supplierConfig.length;
 
@@ -48,7 +48,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   const isLastStep = currentStepIndex === totalSteps - 1;
 
   const form = useForm({
-    resolver: schema ? zodResolver(schema as Parameters<typeof zodResolver>[0]) : undefined,
+    resolver: schema ? zodResolver(schema) : undefined,
     defaultValues: savedValues,
     mode: 'onTouched',
   });

@@ -44,7 +44,7 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
             <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
             </svg>
           </div>
         </div>
@@ -57,7 +57,7 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
 
       {/* Agreement Checkbox */}
       <div>
-        <div 
+        <div
           onClick={handleCheckboxToggle}
           className="flex items-start gap-3 select-none cursor-pointer group bg-white p-4 rounded-xl border border-[#F2F2F2]"
         >
@@ -69,14 +69,13 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
             readOnly
           />
           {/* Circular Checked Selector */}
-          <div 
-            className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
-              agreeToTerms 
-                ? 'bg-[#16A34A] border-[#16A34A] text-white' 
+          <div
+            className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border transition-colors shrink-0 ${agreeToTerms
+                ? 'bg-[#16A34A] border-[#16A34A] text-white'
                 : 'border-[#CBD5E1] bg-white group-hover:border-gray-400'
-            }`}
+              }`}
           >
-            {agreeToTerms && <Check className="w-3 h-3 stroke-[3]" />}
+            {agreeToTerms && <Check className="w-3 h-3 stroke-3" />}
           </div>
           <span className="text-[14px] font-medium text-gray-700 leading-normal select-none">
             I agree to 22Veg's T&C's This user will become the Primary Account Owner and will have full access to the account.
@@ -100,9 +99,9 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
       {/* Terms PDF block */}
       <div className="bg-[#FEFBF7] border border-[#F5E6D3] p-4 rounded-xl flex items-center gap-3">
         <FileText className="w-5 h-5 text-gray-500 shrink-0" />
-        <a 
-          href="/Terms and Conditions.pdf" 
-          target="_blank" 
+        <a
+          href="/Terms and Conditions.pdf"
+          target="_blank"
           rel="noopener noreferrer"
           className="text-[14px] text-gray-700 font-normal hover:text-gray-900 cursor-pointer underline decoration-dotted"
         >
