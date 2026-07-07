@@ -1,25 +1,37 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Building, User, ClipboardList, Wallet, Clock, ArrowLeftRight, Users, Check } from 'lucide-react';
+import { Building, User, ClipboardList, Wallet, CreditCard, Clock, ArrowLeftRight, Users, Check } from 'lucide-react';
 
 interface StepperProps {
   currentStep: number;
   totalSteps: number;
+  role?: 'venue' | 'supplier';
 }
 
-const steps = [
+const venueSteps = [
   { label: 'Company', icon: Building },
   { label: 'Account owner', icon: User },
   { label: 'Orders & delivery', icon: ClipboardList },
   { label: 'Finance', icon: Wallet },
-  { label: 'Payment', icon: Wallet },
+  { label: 'Payment', icon: CreditCard },
   { label: 'Delivery Times', icon: Clock },
   { label: 'Trade references', icon: ArrowLeftRight },
   { label: 'Invite team', icon: Users },
   { label: 'Finish', icon: Check },
 ];
 
-export const Stepper: React.FC<StepperProps> = ({ currentStep }) => {
+const supplierSteps = [
+  { label: 'Company', icon: Building },
+  { label: 'Account owner', icon: User },
+  { label: 'Finance', icon: Wallet },
+  { label: 'Payment', icon: CreditCard },
+  { label: 'Delivery', icon: Clock },
+  { label: 'Invite team', icon: Users },
+  { label: 'Finish', icon: Check },
+];
+
+export const Stepper: React.FC<StepperProps> = ({ currentStep, role = 'venue' }) => {
+  const steps = role === 'supplier' ? supplierSteps : venueSteps;
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -70,12 +82,11 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep }) => {
                   />
                 )}
 
-                {/* Circle */}
                 <div
                   className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 shadow-sm ${isActive
                     ? 'bg-[#16A34A] text-white shadow-md shadow-[#16A34A]/20'
                     : isCompleted
-                      ? 'bg-[#16A34A] text-white'
+                      ? 'bg-[#EBFDF0] border border-[#DCFCE7] text-[#16A34A]'
                       : 'bg-[#F8FAFC] border border-[#E2E8F0] text-gray-700 hover:bg-[#F1F5F9] hover:border-gray-300'
                     }`}
                 >

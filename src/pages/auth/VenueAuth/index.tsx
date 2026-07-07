@@ -24,7 +24,7 @@ const getSchemaFields = (schema: any): string[] => {
   return [];
 };
 
-const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
+const VenueStep = ({ stepId, title, schemaKey }: any) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -76,25 +76,25 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
   const isFinishStep = stepId === 'finish';
 
   // Override title and description to match Figma mockups
-  const displayTitle = isCompanyStep 
-    ? 'Company information' 
-    : isAccountOwnerStep 
-    ? 'Account owner' 
-    : isOrdersDeliveryStep
-    ? 'Orders & delivery contact'
-    : isFinanceStep
-    ? 'Finance contacts'
-    : isPaymentStep
-    ? 'Payment & Invoicing'
-    : isDeliveryTimesStep
-    ? 'Delivery & Drop-off Times'
-    : isTradeReferencesStep
-    ? 'Trade References'
-    : isInviteTeamStep
-    ? 'Invite Team'
-    : isFinishStep
-    ? 'Verification'
-    : title;
+  const displayTitle = isCompanyStep
+    ? 'Company information'
+    : isAccountOwnerStep
+      ? 'Account owner'
+      : isOrdersDeliveryStep
+        ? 'Orders & delivery contact'
+        : isFinanceStep
+          ? 'Finance contacts'
+          : isPaymentStep
+            ? 'Payment Details'
+            : isDeliveryTimesStep
+              ? 'Preferred delivery times'
+              : isTradeReferencesStep
+                ? 'Trade references'
+                : isInviteTeamStep
+                  ? 'Invite your team'
+                  : isFinishStep
+                    ? 'Almost done'
+                    : title;
 
   return (
     <>
@@ -108,45 +108,49 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
         ) : isAccountOwnerStep ? (
           <AccountOwnerForm register={form.register} errors={form.formState.errors} />
         ) : isOrdersDeliveryStep ? (
-          <OrdersDeliveryForm 
-            register={form.register} 
-            errors={form.formState.errors} 
+          <OrdersDeliveryForm
+            register={form.register}
+            errors={form.formState.errors}
             setValue={form.setValue}
             watch={form.watch}
           />
         ) : isFinanceStep ? (
-          <FinanceForm 
-            register={form.register} 
+          <FinanceForm
+            register={form.register}
             errors={form.formState.errors}
           />
         ) : isPaymentStep ? (
-          <PaymentForm 
-            register={form.register} 
+          <PaymentForm
+            register={form.register}
             errors={form.formState.errors}
             watch={form.watch}
           />
         ) : isDeliveryTimesStep ? (
-          <DeliveryTimesForm 
-            register={form.register} 
+          <DeliveryTimesForm
+            register={form.register}
             errors={form.formState.errors}
             watch={form.watch}
-            setValue={form.setValue}
           />
         ) : isTradeReferencesStep ? (
-          <TradeReferencesForm 
-            register={form.register} 
+          <TradeReferencesForm
+            register={form.register}
             errors={form.formState.errors}
           />
         ) : isInviteTeamStep ? (
-          <InviteTeamForm 
+          <InviteTeamForm
             control={form.control}
-            register={form.register} 
+            register={form.register}
             errors={form.formState.errors}
             watch={form.watch}
             setValue={form.setValue}
           />
         ) : isFinishStep ? (
-          <FinishForm />
+          <FinishForm
+            register={form.register}
+            errors={form.formState.errors}
+            watch={form.watch}
+            setValue={form.setValue}
+          />
         ) : (
           <div className="space-y-4">
             {fields.map((field) => {
@@ -193,11 +197,12 @@ const VenueStep = ({ stepId, title, description, schemaKey }: any) => {
             )}
           </div>
         )}
-        <AuthNavigation 
-          onBack={onBack} 
-          isFirstStep={isFirstStep} 
-          isLastStep={isLastStep} 
-          onSkip={isInviteTeamStep ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
+        <AuthNavigation
+          onBack={onBack}
+          isFirstStep={isFirstStep}
+          isLastStep={isLastStep}
+          onSkip={isInviteTeamStep || isTradeReferencesStep ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
+          primaryButtonText={isLastStep ? 'Proceed to Payment' : undefined}
         />
       </form>
     </>
@@ -221,45 +226,45 @@ export const VenueAuth = () => {
   const isInviteTeamStep = activeStep.id === 'inviteTeam';
   const isFinishStep = activeStep.id === 'finish';
 
-  const displayTitle = isCompanyStep 
-    ? 'Company information' 
-    : isAccountOwnerStep 
-    ? 'Account owner' 
-    : isOrdersDeliveryStep
-    ? 'Orders & delivery contact'
-    : isFinanceStep
-    ? 'Finance contacts'
-    : isPaymentStep
-    ? 'Payment & Invoicing'
-    : isDeliveryTimesStep
-    ? 'Delivery & Drop-off Times'
-    : isTradeReferencesStep
-    ? 'Trade References'
-    : isInviteTeamStep
-    ? 'Invite Team'
-    : isFinishStep
-    ? 'Verification'
-    : activeStep.title;
+  const displayTitle = isCompanyStep
+    ? 'Company information'
+    : isAccountOwnerStep
+      ? 'Account owner'
+      : isOrdersDeliveryStep
+        ? 'Orders & delivery contact'
+        : isFinanceStep
+          ? 'Finance contacts'
+          : isPaymentStep
+            ? 'Payment Details'
+            : isDeliveryTimesStep
+              ? 'Preferred delivery times'
+              : isTradeReferencesStep
+                ? 'Trade references'
+                : isInviteTeamStep
+                  ? 'Invite your team'
+                  : isFinishStep
+                    ? 'Almost done'
+                    : activeStep.title;
 
-  const displayDescription = isCompanyStep 
-    ? 'Tell us about your business.' 
-    : isAccountOwnerStep 
-    ? 'This user will manage the venue account.' 
-    : isOrdersDeliveryStep
-    ? 'Who should suppliers contact regarding orders and deliveries?'
-    : isFinanceStep
-    ? 'Accountant and company director details.'
-    : isPaymentStep
-    ? "Choose how you'd like to pay your invoices."
-    : isDeliveryTimesStep
-    ? 'Let us know when you can receive deliveries.'
-    : isTradeReferencesStep
-    ? 'Please provide two trade references from your current suppliers.'
-    : isInviteTeamStep
-    ? 'Invite your team members to join your venue account.'
-    : isFinishStep
-    ? ''
-    : `Provide your ${activeStep.title.toLowerCase()} information.`;
+  const displayDescription = isCompanyStep
+    ? 'Tell us about your business.'
+    : isAccountOwnerStep
+      ? 'This user will manage the venue account.'
+      : isOrdersDeliveryStep
+        ? 'Who should suppliers contact regarding orders and deliveries?'
+        : isFinanceStep
+          ? 'Accountant and company director details.'
+          : isPaymentStep
+            ? 'Choose how your venue will pay for orders.'
+            : isDeliveryTimesStep
+              ? 'Select your preferred delivery windows.'
+              : isTradeReferencesStep
+                ? 'Required when applying for a Credit Account.'
+                : isInviteTeamStep
+                  ? 'Add staff members who will help manage orders and account activities.'
+                  : isFinishStep
+                    ? 'Tell us how you found us and accept our terms to apply.'
+                    : `Provide your ${activeStep.title.toLowerCase()} information.`;
 
   return (
     <StepLayout
