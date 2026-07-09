@@ -9,6 +9,7 @@ import { SupplierCompanyForm } from '../../../components/auth/SupplierCompanyFor
 import { AccountOwnerForm } from '../../../components/auth/AccountOwnerForm';
 import { supplierConfig, getSchemas } from '../../../config/authConfig';
 import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
+import { FinanceForm } from '../../../components/auth/FinanceForm';
 import { FinishForm } from '../../../components/auth/FinishForm';
 import {
   updateSupplierData,
@@ -105,6 +106,8 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
           <SupplierCompanyForm register={form.register} errors={form.formState.errors} />
         ) : isAccountOwnerStep ? (
           <AccountOwnerForm register={form.register} errors={form.formState.errors} />
+        )        : stepId === 'finance' ? (
+          <FinanceForm register={form.register} errors={form.formState.errors} />
         ) : stepId === 'inviteTeam' ? (
           <InviteTeamForm
             control={form.control}
