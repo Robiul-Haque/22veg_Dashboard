@@ -11,6 +11,8 @@ import { supplierConfig, getSchemas } from '../../../config/authConfig';
 import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
 import { FinanceForm } from '../../../components/auth/FinanceForm';
 import { FinishForm } from '../../../components/auth/FinishForm';
+import { PaymentForm } from '../../../components/auth/PaymentForm';
+import { SupplierDeliveryForm } from '../../../components/auth/SupplierDeliveryForm';
 import {
   updateSupplierData,
   setCurrentStepIndex,
@@ -41,16 +43,33 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const savedValues = useAppSelector((state) => state.auth?.supplier?.[stepId] || {});
 
-  const schemas = getSchemas('supplier') as any;
-  const schema = schemas[schemaKey];
+  const schemas = getSchemas('supplier');
+  const schema = (schemas as Record<string, unknown>)[schemaKey] as Parameters<typeof zodResolver>[0];
   const totalSteps = supplierConfig.length;
 
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === totalSteps - 1;
 
+  const defaultValues = stepId === 'delivery'
+    ? {
+        minOrderValue: '50.00',
+        dontAcceptBelowMin: true,
+        deliveryFee: '10.00',
+        deliveryDays: [],
+        deliveryAreas: [],
+        deliveryWindows: [],
+        ...savedValues
+      }
+    : stepId === 'inviteTeam'
+    ? {
+        teamMembers: [{ fullName: '', email: '', position: '', phone: '', permissions: [] }],
+        ...savedValues
+      }
+    : savedValues;
+
   const form = useForm({
     resolver: schema ? zodResolver(schema) : undefined,
-    defaultValues: savedValues,
+    defaultValues: defaultValues,
     mode: 'onTouched',
   });
 
@@ -59,8 +78,10 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
 
     if (isLastStep) {
       console.log('Onboarding complete for supplier:', data);
-      dispatch(clearAuthData());
-      navigate('/login');
+      navigate('/login?role=supplier');
+      setTimeout(() => {
+        dispatch(clearAuthData());
+      }, 0);
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
     }
@@ -106,8 +127,12 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
           <SupplierCompanyForm register={form.register} errors={form.formState.errors} />
         ) : isAccountOwnerStep ? (
           <AccountOwnerForm register={form.register} errors={form.formState.errors} />
-        )        : stepId === 'finance' ? (
+        ) : stepId === 'finance' ? (
           <FinanceForm register={form.register} errors={form.formState.errors} />
+        ) : stepId === 'payment' ? (
+          <PaymentForm register={form.register} errors={form.formState.errors} watch={form.watch} role="supplier" />
+        ) : stepId === 'delivery' ? (
+          <SupplierDeliveryForm register={form.register} errors={form.formState.errors} watch={form.watch} setValue={form.setValue} />
         ) : stepId === 'inviteTeam' ? (
           <InviteTeamForm
             control={form.control}
@@ -115,6 +140,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
             errors={form.formState.errors}
             watch={form.watch}
             setValue={form.setValue}
+            role="supplier"
           />
         ) : stepId === 'finish' ? (
           <FinishForm
@@ -122,6 +148,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
             errors={form.formState.errors}
             watch={form.watch}
             setValue={form.setValue}
+            role="supplier"
           />
         ) : (
           <div className="space-y-4">
@@ -173,6 +200,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
           onBack={onBack} 
           isFirstStep={isFirstStep} 
           isLastStep={isLastStep} 
+          onSkip={stepId === 'inviteTeam' ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
           primaryButtonText={isLastStep ? 'Proceed to Payment' : undefined}
         />
       </form>

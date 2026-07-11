@@ -16,7 +16,7 @@ const sectionVariants = {
     transition: {
       delay: i * 0.12,
       duration: 0.5,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
     },
   }),
 };
@@ -29,7 +29,7 @@ const fieldVariants = {
     transition: {
       delay: 0.2 + i * 0.06,
       duration: 0.4,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
     },
   }),
 };
@@ -184,10 +184,7 @@ export const FinanceForm: React.FC<FinanceFormProps> = ({ register, errors }) =>
             )}
           </motion.div>
 
-          {/* Director Info Text */}
-          <p className="text-[13px] text-gray-500 font-normal leading-relaxed mt-2">
-            Director information may be required for account verification and financial approval processes.
-          </p>
+          {/* Spacer/Empty div since Director info text is now in the alert box */}
         </motion.div>
       </div>
 
@@ -195,7 +192,7 @@ export const FinanceForm: React.FC<FinanceFormProps> = ({ register, errors }) =>
       <div className="flex items-center gap-3 bg-[#ECFDF5] border border-[#D1FAE5] rounded-xl p-4 mt-6 text-left shadow-sm">
         <Info className="w-5 h-5 text-[#059669] shrink-0" />
         <p className="text-sm font-medium text-[#047857]">
-          This user will become the Primary Account Owner and will have full access to the account.
+          Director information may be required for account verification and financial approval processes.
         </p>
       </div>
     </motion.div>

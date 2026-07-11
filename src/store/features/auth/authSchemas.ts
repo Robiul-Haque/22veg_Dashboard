@@ -120,11 +120,33 @@ export const supplierSchemas = {
     directorEmail: z.string().email({ message: 'Invalid email address' }),
     directorPhone: stringRequired('Company director phone number is required'),
   }),
-  step4: z.object({}),
-  step5: z.object({}),
-  step6: z.object({}),
+  step4: z.object({
+    accountName: stringRequired('Account name is required'),
+    accountNumber: stringRequired('Account number is required'),
+    bankName: stringRequired('Bank name is required'),
+    sortCode: stringRequired('Sort code is required'),
+    bankAddress: stringRequired('Bank address is required'),
+  }),
+  step5: z.object({
+    minOrderValue: stringRequired('Minimum order value is required'),
+    dontAcceptBelowMin: z.boolean().optional().default(false),
+    deliveryFee: stringRequired('Delivery fee is required'),
+    deliveryDays: z.array(z.string()).min(1, { message: 'Select at least one delivery day' }),
+    deliveryAreas: z.array(z.string()).min(1, { message: 'Select at least one delivery area' }),
+    deliveryWindows: z.array(z.string()).min(1, { message: 'Select at least one delivery time window' }),
+  }),
+  step6: z.object({
+    teamMembers: z.array(
+      z.object({
+        fullName: z.string().min(1, { message: 'Full name is required' }),
+        email: z.string().email({ message: 'Invalid email address' }),
+        position: z.string().min(1, { message: 'Position is required' }),
+        phone: z.string().min(1, { message: 'Phone number is required' }),
+        permissions: z.array(z.string()).default([]),
+      })
+    ).optional().default([]),
+  }),
   step7: z.object({
-    hearAboutUs: stringRequired('Please select how you heard about us'),
     agreeToTerms: z.boolean().refine((val) => val === true, {
       message: 'You must agree to the terms and conditions',
     }),

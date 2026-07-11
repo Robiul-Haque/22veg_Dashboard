@@ -17,14 +17,24 @@ import { FinishForm } from '../../../components/auth/FinishForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
 import { updateVenueData, setCurrentStepIndex, clearAuthData } from '../../../store/features/auth/authSlice';
 
-const getSchemaFields = (schema: any): string[] => {
+const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
-  if (schema.shape) return Object.keys(schema.shape);
-  if (schema._def && schema._def.schema) return getSchemaFields(schema._def.schema);
+  if (typeof schema === 'object' && 'shape' in schema) {
+    return Object.keys((schema as { shape: Record<string, unknown> }).shape);
+  }
+  const s = schema as { _def?: { schema?: unknown } };
+  if (s._def && s._def.schema) return getSchemaFields(s._def.schema);
   return [];
 };
 
-const VenueStep = ({ stepId, title, schemaKey }: any) => {
+interface VenueStepProps {
+  stepId: string;
+  title: string;
+  description?: string;
+  schemaKey: string;
+}
+
+const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -32,25 +42,34 @@ const VenueStep = ({ stepId, title, schemaKey }: any) => {
   const savedValues = useAppSelector((state) => state.auth?.venue?.[stepId] || {});
 
   const schemas = getSchemas('venue');
-  const schema = (schemas as any)[schemaKey];
+  const schema = (schemas as Record<string, unknown>)[schemaKey] as Parameters<typeof zodResolver>[0];
   const totalSteps = venueConfig.length;
 
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === totalSteps - 1;
 
+  const defaultValues = stepId === 'inviteTeam'
+    ? {
+        teamMembers: [{ fullName: '', email: '', position: '', phone: '', permissions: [] }],
+        ...savedValues
+      }
+    : savedValues;
+
   const form = useForm({
     resolver: schema ? zodResolver(schema) : undefined,
-    defaultValues: savedValues,
+    defaultValues: defaultValues,
     mode: 'onTouched',
   });
 
   const onNext = form.handleSubmit((data) => {
-    dispatch(updateVenueData({ step: stepId, data }));
+    dispatch(updateVenueData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
       console.log('Onboarding complete for venue:', data);
-      dispatch(clearAuthData());
-      navigate('/login');
+      navigate('/login?role=venue');
+      setTimeout(() => {
+        dispatch(clearAuthData());
+      }, 0);
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
     }

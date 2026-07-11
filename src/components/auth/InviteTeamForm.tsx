@@ -3,11 +3,12 @@ import { useFieldArray, type Control, type UseFormRegister, type FieldErrors, ty
 import { Trash2, Plus } from 'lucide-react';
 
 interface InviteTeamFormProps {
-  control: Control<FieldValues>;
+  control: Control<FieldValues, unknown, unknown>;
   register: UseFormRegister<FieldValues>;
   errors: FieldErrors<FieldValues>;
   watch: UseFormWatch<FieldValues>;
   setValue: UseFormSetValue<FieldValues>;
+  role?: 'venue' | 'supplier';
 }
 
 const PERMISSION_OPTIONS = [
@@ -20,18 +21,21 @@ const PERMISSION_OPTIONS = [
   { id: 'fullAccess', label: 'Full Access' },
 ];
 
-export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, register, errors, watch, setValue }) => {
+const SUPPLIER_PERMISSION_OPTIONS = [
+  { id: 'updatePriceList', label: 'Update Price List' },
+  { id: 'viewStatements', label: 'View Statements' },
+  { id: 'viewCreditNotes', label: 'View Credit Notes' },
+  { id: 'manageTeam', label: 'Manage Team Members' },
+  { id: 'editAccountDetails', label: 'Edit Account Details' },
+];
+
+export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, register, errors, watch, setValue, role }) => {
+  const options = role === 'supplier' ? SUPPLIER_PERMISSION_OPTIONS : PERMISSION_OPTIONS;
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'teamMembers',
   });
-
-  // Append a default member if the list is empty
-  React.useEffect(() => {
-    if (fields.length === 0) {
-      append({ fullName: '', email: '', position: '', phone: '', permissions: [] });
-    }
-  }, [fields, append]);
+  // Header and buttons for the user to manage team members
 
   const handlePermissionToggle = (userIndex: number, permissionId: string) => {
     const currentPermissions = watch(`teamMembers.${userIndex}.permissions`) || [];
@@ -61,7 +65,11 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
         <button
           type="button"
           onClick={() => append({ fullName: '', email: '', position: '', phone: '', permissions: [] })}
-          className="inline-flex items-center text-sm font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors cursor-pointer"
+          className={
+            role === 'supplier'
+              ? "inline-flex items-center px-4 py-2 border border-[#16A34A] bg-white text-sm font-semibold text-[#16A34A] hover:bg-[#16A34A]/5 rounded-lg transition-colors cursor-pointer shadow-sm animate-fade-in"
+              : "inline-flex items-center text-sm font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors cursor-pointer"
+          }
         >
           <Plus className="w-4 h-4 mr-1.5" />
           Add another user
@@ -71,10 +79,11 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
       {/* Fields list */}
       <div className="space-y-8">
         {fields.map((field, index) => {
-          const emailError = (errors.teamMembers as any)?.[index]?.email;
-          const nameError = (errors.teamMembers as any)?.[index]?.fullName;
-          const posError = (errors.teamMembers as any)?.[index]?.position;
-          const phoneError = (errors.teamMembers as any)?.[index]?.phone;
+          const teamErrors = errors.teamMembers as unknown as Array<Record<string, { message?: string }>> | undefined;
+          const emailError = teamErrors?.[index]?.email;
+          const nameError = teamErrors?.[index]?.fullName;
+          const posError = teamErrors?.[index]?.position;
+          const phoneError = teamErrors?.[index]?.phone;
           const currentPermissions = watch(`teamMembers.${index}.permissions`) || [];
 
           return (
@@ -103,7 +112,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                   </label>
                   <input
                     type="text"
-                    placeholder="type your name"
+                    placeholder={role === 'supplier' ? 'type your full name' : 'type your name'}
                     {...register(`teamMembers.${index}.fullName` as const)}
                     className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
@@ -121,7 +130,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                   </label>
                   <input
                     type="email"
-                    placeholder="type your email"
+                    placeholder={role === 'supplier' ? 'type your e-mail account' : 'type your email'}
                     {...register(`teamMembers.${index}.email` as const)}
                     className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
@@ -135,11 +144,11 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                 {/* Position */}
                 <div>
                   <label className="block text-sm font-semibold text-neutral-dark mb-1">
-                    Position
+                    {role === 'supplier' ? 'Position in Company' : 'Position'}
                   </label>
                   <input
                     type="text"
-                    placeholder="Owner / Director"
+                    placeholder={role === 'supplier' ? undefined : 'Owner / Director'}
                     {...register(`teamMembers.${index}.position` as const)}
                     className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
@@ -153,11 +162,11 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                 {/* Contact Phone */}
                 <div>
                   <label className="block text-sm font-semibold text-neutral-dark mb-1">
-                    Contact phone
+                    {role === 'supplier' ? 'Contact number' : 'Contact phone'}
                   </label>
                   <input
                     type="text"
-                    placeholder="+"
+                    placeholder={role === 'supplier' ? undefined : '+'}
                     {...register(`teamMembers.${index}.phone` as const)}
                     className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
@@ -173,7 +182,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
               <div className="pt-2 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-6">
                 {/* Horizontal permissions row */}
                 <div className="flex flex-wrap gap-x-6 gap-y-4">
-                  {PERMISSION_OPTIONS.map((opt) => {
+                  {options.map((opt) => {
                     const isChecked = currentPermissions.includes(opt.id);
                     return (
                       <button
@@ -209,7 +218,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                   className="hidden"
                   value={currentPermissions}
                 >
-                  {PERMISSION_OPTIONS.map(o => (
+                  {options.map(o => (
                     <option key={o.id} value={o.id}>{o.id}</option>
                   ))}
                 </select>
