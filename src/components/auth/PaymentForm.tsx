@@ -6,84 +6,87 @@ interface PaymentFormProps {
   register: UseFormRegister<FieldValues>;
   errors: FieldErrors<FieldValues>;
   watch: UseFormWatch<FieldValues>;
+  role?: 'venue' | 'supplier';
 }
 
-export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watch }) => {
-  const paymentMethod = watch('paymentMethod') || 'card';
+export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watch, role }) => {
+  const paymentMethod = role === 'supplier' ? 'card' : (watch('paymentMethod') || 'card');
 
   return (
     <div className="space-y-8">
       {/* Payment Selection Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-        {/* Card Payments Option */}
-        <label
-          className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
-            paymentMethod === 'card'
-              ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
-              : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
-          }`}
-        >
-          <input
-            type="radio"
-            value="card"
-            {...register('paymentMethod')}
-            className="sr-only"
-            defaultChecked
-          />
-          {/* Custom Radio Circle */}
-          <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
-            paymentMethod === 'card' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
-          }`}>
-            {paymentMethod === 'card' && (
-              <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
-            )}
-          </div>
-          
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1.5">
-              <CreditCard className={`w-5 h-5 ${paymentMethod === 'card' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
-              <span className="font-semibold text-[#171515] text-[18px]">Card Payments</span>
+      {role !== 'supplier' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+          {/* Card Payments Option */}
+          <label
+            className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
+              paymentMethod === 'card'
+                ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
+                : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
+            }`}
+          >
+            <input
+              type="radio"
+              value="card"
+              {...register('paymentMethod')}
+              className="sr-only"
+              defaultChecked
+            />
+            {/* Custom Radio Circle */}
+            <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
+              paymentMethod === 'card' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+            }`}>
+              {paymentMethod === 'card' && (
+                <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+              )}
             </div>
-            <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
-              Payments will be processed securely through Stripe.
-            </p>
-          </div>
-        </label>
+            
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1.5">
+                <CreditCard className={`w-5 h-5 ${paymentMethod === 'card' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
+                <span className="font-semibold text-[#171515] text-[18px]">Card Payments</span>
+              </div>
+              <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
+                Payments will be processed securely through Stripe.
+              </p>
+            </div>
+          </label>
 
-        {/* Apply for Credit Account Option */}
-        <label
-          className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
-            paymentMethod === 'credit'
-              ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
-              : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
-          }`}
-        >
-          <input
-            type="radio"
-            value="credit"
-            {...register('paymentMethod')}
-            className="sr-only"
-          />
-          {/* Custom Radio Circle */}
-          <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
-            paymentMethod === 'credit' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
-          }`}>
-            {paymentMethod === 'credit' && (
-              <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
-            )}
-          </div>
-          
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1.5">
-              <CreditCard className={`w-5 h-5 ${paymentMethod === 'credit' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
-              <span className="font-semibold text-[#171515] text-[18px]">Apply for Credit Account</span>
+          {/* Apply for Credit Account Option */}
+          <label
+            className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
+              paymentMethod === 'credit'
+                ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
+                : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
+            }`}
+          >
+            <input
+              type="radio"
+              value="credit"
+              {...register('paymentMethod')}
+              className="sr-only"
+            />
+            {/* Custom Radio Circle */}
+            <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
+              paymentMethod === 'credit' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+            }`}>
+              {paymentMethod === 'credit' && (
+                <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+              )}
             </div>
-            <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
-              Approval may take up to 15 days. While you wait, you can place orders instantly using card payments.
-            </p>
-          </div>
-        </label>
-      </div>
+            
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1.5">
+                <CreditCard className={`w-5 h-5 ${paymentMethod === 'credit' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
+                <span className="font-semibold text-[#171515] text-[18px]">Apply for Credit Account</span>
+              </div>
+              <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
+                Approval may take up to 15 days. While you wait, you can place orders instantly using card payments.
+              </p>
+            </div>
+          </label>
+        </div>
+      )}
 
       {/* BANK DETAILS Section */}
       <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left">

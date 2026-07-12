@@ -7,9 +7,10 @@ interface FinishFormProps {
   errors: FieldErrors<FieldValues>;
   watch: UseFormWatch<FieldValues>;
   setValue: UseFormSetValue<FieldValues>;
+  role?: 'venue' | 'supplier';
 }
 
-export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch, setValue }) => {
+export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch, setValue, role }) => {
   const agreeToTerms = watch('agreeToTerms') || false;
 
   const handleCheckboxToggle = () => {
@@ -17,43 +18,47 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
   };
 
   return (
-    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left space-y-6">
+    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left space-y-6 animate-fade-in">
       {/* Header */}
-      <h3 className="text-[18px] font-semibold text-[#171515]">
-        Team member 1
-      </h3>
+      {role !== 'supplier' && (
+        <h3 className="text-[18px] font-semibold text-[#171515]">
+          Team member 1
+        </h3>
+      )}
 
       {/* Dropdown Question */}
-      <div>
-        <label htmlFor="hearAboutUs" className="block text-sm font-semibold text-neutral-dark mb-1">
-          How did you hear about us?
-        </label>
-        <div className="relative max-w-full">
-          <select
-            id="hearAboutUs"
-            {...register('hearAboutUs')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2.5 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer text-gray-700"
-            defaultValue=""
-          >
-            <option value="" disabled hidden>Select an option</option>
-            <option value="google">Google Search</option>
-            <option value="social">Social Media</option>
-            <option value="wordOfMouth">Word of Mouth</option>
-            <option value="supplier">Supplier Recommendation</option>
-            <option value="other">Other</option>
-          </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
-            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-            </svg>
+      {role !== 'supplier' && (
+        <div>
+          <label htmlFor="hearAboutUs" className="block text-sm font-semibold text-neutral-dark mb-1">
+            How did you hear about us?
+          </label>
+          <div className="relative max-w-full">
+            <select
+              id="hearAboutUs"
+              {...register('hearAboutUs')}
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2.5 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer text-gray-700"
+              defaultValue=""
+            >
+              <option value="" disabled hidden>Select an option</option>
+              <option value="google">Google Search</option>
+              <option value="social">Social Media</option>
+              <option value="wordOfMouth">Word of Mouth</option>
+              <option value="supplier">Supplier Recommendation</option>
+              <option value="other">Other</option>
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+              </svg>
+            </div>
           </div>
+          {errors.hearAboutUs && (
+            <p className="mt-1 text-xs text-red-600">
+              {errors.hearAboutUs.message as string}
+            </p>
+          )}
         </div>
-        {errors.hearAboutUs && (
-          <p className="mt-1 text-xs text-red-600">
-            {errors.hearAboutUs.message as string}
-          </p>
-        )}
-      </div>
+      )}
 
       {/* Agreement Checkbox */}
       <div>
@@ -78,9 +83,16 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
             {agreeToTerms && <Check className="w-3 h-3 stroke-3" />}
           </div>
           <span className="text-[14px] font-medium text-gray-700 leading-normal select-none">
-            I agree to 22Veg's T&C's This user will become the Primary Account Owner and will have full access to the account.
+            {role === 'supplier' 
+              ? 'I agree to the 22Veg Terms & Conditions.'
+              : "I agree to 22Veg's T&C's This user will become the Primary Account Owner and will have full access to the account."}
           </span>
         </div>
+        {role === 'supplier' && (
+          <p className="text-[13px] text-gray-500 font-normal leading-relaxed mt-2 text-left pl-1">
+            This user will be registered as the Primary Account Owner and will have full administrative access to the account.
+          </p>
+        )}
         {errors.agreeToTerms && (
           <p className="mt-1 text-xs text-red-600">
             {errors.agreeToTerms.message as string}
@@ -92,7 +104,9 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
       <div className="bg-[#EBFDF0] border border-[#DCFCE7] p-4 rounded-xl flex items-start gap-3">
         <Info className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />
         <p className="text-[14px] text-gray-700 font-normal leading-relaxed">
-          After submission, our team reviews your application — typically within 1–2 business days. Credit applications may take up to 15 days.
+          {role === 'supplier'
+            ? 'Applications are typically reviewed within 1-2 business days. Credit applications may take up to 15 days.'
+            : 'After submission, our team reviews your application — typically within 1–2 business days. Credit applications may take up to 15 days.'}
         </p>
       </div>
 
