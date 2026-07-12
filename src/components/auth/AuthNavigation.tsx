@@ -31,7 +31,7 @@ export const AuthNavigation: React.FC<AuthNavigationProps> = ({ onBack, isLastSt
             whileTap={{ scale: 0.98 }}
             type="button"
             onClick={onSkip}
-            className="flex items-center px-5 py-2 text-[18px] font-bold text-[#16A34A] bg-white border border-[#16A34A] rounded-lg hover:bg-[#16A34A]/5 cursor-pointer transition-colors shadow-sm"
+            className="flex items-center px-5 py-2 text-[18px] font-bold text-primary-green bg-white border border-primary-green hover:bg-primary-green/5 cursor-pointer transition-colors shadow-sm"
           >
             Skip
           </motion.button>
@@ -40,7 +40,7 @@ export const AuthNavigation: React.FC<AuthNavigationProps> = ({ onBack, isLastSt
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           type="submit"
-          className="flex items-center px-5 py-2 text-[18px] font-bold text-white bg-[#16A34A] hover:bg-[#15803d] rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#16A34A] transition-colors cursor-pointer shadow-sm"
+          className="flex items-center px-5 py-2 text-[18px] font-bold text-white bg-forest-green hover:bg-forest-green-hover rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-forest-green transition-colors cursor-pointer shadow-sm"
         >
           {primaryButtonText || (isLastStep ? 'Complete' : 'Continue')}
           {!primaryButtonText && !isLastStep && <ArrowRight className="w-4 h-4 ml-2" />}

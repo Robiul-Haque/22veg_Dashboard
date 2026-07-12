@@ -26,7 +26,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="text"
               placeholder="type your account name"
               {...register('reference1CompanyName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference1CompanyName && (
               <p className="mt-1 text-xs text-red-600">
@@ -45,7 +45,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="email"
               placeholder="Example @ gmail.com"
               {...register('reference1EmailAddress')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference1EmailAddress && (
               <p className="mt-1 text-xs text-red-600">
@@ -64,7 +64,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="text"
               placeholder="Example @ gmail.com"
               {...register('reference1ContactAddress')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference1ContactAddress && (
               <p className="mt-1 text-xs text-red-600">
@@ -83,7 +83,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="text"
               placeholder="+44 7700 900000"
               {...register('reference1PhoneNumber')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference1PhoneNumber && (
               <p className="mt-1 text-xs text-red-600">
@@ -101,7 +101,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               <select
                 id="reference1YearsTrading"
                 {...register('reference1YearsTrading')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer text-gray-700"
+                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors appearance-none cursor-pointer text-gray-700"
               >
                 <option value="">Select years</option>
                 <option value="1">1</option>
@@ -141,7 +141,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="text"
               placeholder="type your account name"
               {...register('reference2CompanyName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference2CompanyName && (
               <p className="mt-1 text-xs text-red-600">
@@ -160,7 +160,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="email"
               placeholder="Example @ gmail.com"
               {...register('reference2EmailAddress')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference2EmailAddress && (
               <p className="mt-1 text-xs text-red-600">
@@ -179,7 +179,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="text"
               placeholder="Example @ gmail.com"
               {...register('reference2ContactAddress')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference2ContactAddress && (
               <p className="mt-1 text-xs text-red-600">
@@ -198,7 +198,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               type="text"
               placeholder="+44 7700 900000"
               {...register('reference2PhoneNumber')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.reference2PhoneNumber && (
               <p className="mt-1 text-xs text-red-600">
@@ -216,7 +216,7 @@ export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ regist
               <select
                 id="reference2YearsTrading"
                 {...register('reference2YearsTrading')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer text-gray-700"
+                className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors appearance-none cursor-pointer text-gray-700"
               >
                 <option value="">Select years</option>
                 <option value="1">1</option>

@@ -46,7 +46,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
               <AlertCircle className="w-6 h-6 animate-pulse" />
             </div>
           ) : (
-            <div className="w-12 h-12 rounded-full bg-[#013220] flex items-center justify-center text-white">
+            <div className="w-12 h-12 rounded-full bg-primary-green flex items-center justify-center text-white">
               <ShoppingCart className="w-5 h-5" />
             </div>
           )}

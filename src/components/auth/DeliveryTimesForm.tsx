@@ -18,7 +18,7 @@ export const DeliveryTimesForm: React.FC<DeliveryTimesFormProps> = ({ register, 
       {/* ASAP Option */}
       <div>
         <label
-          className={`relative inline-flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-200 bg-white w-fit ${deliveryWindow === asapOption ? 'border-[#16A34A] bg-[#16A34A]/5' : 'border-[#F4F4F4] hover:border-gray-300'}`}
+          className={`relative inline-flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-200 bg-white w-fit ${deliveryWindow === asapOption ? 'border-primary-green bg-primary-green/5' : 'border-[#F4F4F4] hover:border-gray-300'}`}
         >
           <input
             type="radio"
@@ -27,8 +27,8 @@ export const DeliveryTimesForm: React.FC<DeliveryTimesFormProps> = ({ register, 
             className="sr-only"
           />
           {/* Custom Radio Circle */}
-          <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${deliveryWindow === asapOption ? 'border-[#16A34A]' : 'border-[#CBD5E1]'}`}>
-            {deliveryWindow === asapOption && (<div className="w-2 h-2 rounded-full bg-[#16A34A]" />)}
+          <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${deliveryWindow === asapOption ? 'border-primary-green' : 'border-[#CBD5E1]'}`}>
+            {deliveryWindow === asapOption && (<div className="w-2 h-2 rounded-full bg-primary-green" />)}
           </div>
           <span className="font-semibold text-neutral-dark text-sm">
             {asapOption}
@@ -43,7 +43,7 @@ export const DeliveryTimesForm: React.FC<DeliveryTimesFormProps> = ({ register, 
           return (
             <label
               key={windowOption}
-              className={`relative flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-200 bg-white ${isSelected ? 'border-[#16A34A] bg-[#16A34A]/5' : 'border-[#F4F4F4] hover:border-gray-300'}`}
+              className={`relative flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-200 bg-white ${isSelected ? 'border-primary-green bg-primary-green/5' : 'border-[#F4F4F4] hover:border-gray-300'}`}
             >
               <input
                 type="radio"
@@ -52,8 +52,8 @@ export const DeliveryTimesForm: React.FC<DeliveryTimesFormProps> = ({ register, 
                 className="sr-only"
               />
               {/* Custom Radio Circle */}
-              <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${isSelected ? 'border-[#16A34A]' : 'border-[#CBD5E1]'}`}>
-                {isSelected && (<div className="w-2 h-2 rounded-full bg-[#16A34A]" />)}
+              <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${isSelected ? 'border-primary-green' : 'border-[#CBD5E1]'}`}>
+                {isSelected && (<div className="w-2 h-2 rounded-full bg-primary-green" />)}
               </div>
               <span className="font-semibold text-neutral-dark text-sm">{windowOption}</span>
             </label>

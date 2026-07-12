@@ -37,7 +37,7 @@ export const StepLayout: React.FC<StepLayoutProps> = ({ role, currentStepIndex, 
             initial={false}
             animate={{ width: `${((currentStepIndex + 1) / totalSteps) * 100}%` }}
             transition={{ type: "spring", stiffness: 80, damping: 15 }}
-            className="h-full bg-[#16A34A] rounded-full"
+            className="h-full bg-primary-green rounded-full"
           />
         </div>
 
