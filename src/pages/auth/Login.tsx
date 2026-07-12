@@ -1,18 +1,44 @@
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Helmet } from "react-helmet-async";
 import { loginSchema, type LoginFormData } from "../../store/features/auth/authSchemas";
-import { useAppDispatch } from "../../store/hooks";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { setLoginData } from "../../store/features/auth/authSlice";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  // Determine role: check query param first, then Redux state, default to 'venue'
+  const roleQuery = searchParams.get('role');
+  const reduxRole = useAppSelector((state) => state.auth?.role);
+  const role = (roleQuery === 'supplier' || roleQuery === 'venue')
+    ? roleQuery
+    : (reduxRole === 'supplier' ? 'supplier' : 'venue');
+
+  // Dynamic content configuration based on role to match both Figma mockups
+  const content = {
+    venue: {
+      headTitle: "Sign In to my Account | Veneta",
+      title: "Sign In to my Account",
+      description: "Start ordering fresh produce from top suppliers across London",
+      buttonText: "Log In",
+      submittingText: "Logging in…",
+    },
+    supplier: {
+      headTitle: "Join as a Suplier | Veneta",
+      title: "Join as a Suplier",
+      description: "Create your account to start ordering fresh produce from top suppliers across London.",
+      buttonText: "Sign In",
+      submittingText: "Signing in…",
+    }
+  }[role];
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -54,21 +80,21 @@ export default function Login() {
 
   const onSubmit = async (data: LoginFormData) => {
     dispatch(setLoginData({ name: data.name }));
-    console.log("Login submitted:", { name: data.name });
+    console.log("Login submitted:", { name: data.name, role });
     navigate("/account-type");
   };
 
   return (
-    <div className="min-h-screen bg-bg-light flex items-center justify-center px-5">
+    <div className="min-h-screen bg-bg-light flex items-center justify-center px-5 py-10">
       <Helmet>
-        <title>Sign In | Veneta</title>
+        <title>{content.headTitle}</title>
       </Helmet>
 
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="flex flex-col items-center w-full max-w-152.25 p-10 gap-8 rounded-3xl bg-white shrink-0 shadow-sm border border-border-light"
+        className="flex flex-col items-center w-full max-w-[560px] p-8 sm:p-12 gap-10 rounded-[32px] bg-white shrink-0 shadow-sm border border-border-light animate-fade-in"
         style={{ fontFamily: '"SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
       >
         {/* Logo */}
@@ -76,18 +102,18 @@ export default function Login() {
           <img
             src="/Icon/Logo.png"
             alt="Logo"
-            className="w-44 h-17px object-contain"
+            className="w-[176px] h-auto object-contain"
           />
         </motion.div>
 
         {/* Heading */}
-        <motion.div variants={childVariants} className="text-center my-5">
-          <h1 className="text-3xl font-bold text-neutral-dark">
-            Sign In to my Account
+        <motion.div variants={childVariants} className="text-center my-1">
+          <h1 className="text-3xl sm:text-4xl font-bold text-neutral-dark tracking-tight">
+            {content.title}
           </h1>
 
-          <p className="mt-3 text-[16px] font-normal leading-6 text-neutral-gray">
-            Start ordering fresh produce from top suppliers across London
+          <p className="mt-4 text-[16px] sm:text-[18px] font-normal leading-relaxed text-neutral-gray px-1 sm:px-4">
+            {content.description}
           </p>
         </motion.div>
 
@@ -95,13 +121,13 @@ export default function Login() {
         <motion.form
           variants={childVariants}
           onSubmit={handleSubmit(onSubmit)}
-          className="w-full mt-1 space-y-6"
+          className="w-full mt-2 space-y-6"
         >
-          {/* Full Name */}
-          <div className="w-full">
+          {/* Full Name / Company Name */}
+          <div className="w-full text-left">
             <label
               htmlFor="name"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-semibold text-neutral-dark"
             >
               Full Name
             </label>
@@ -113,7 +139,7 @@ export default function Login() {
               type="text"
               placeholder="type your company name"
               {...register("name")}
-              className={`h-12 w-full rounded-lg border bg-[#FFF] px-4 text-sm outline-none transition-colors duration-200 ${errors.name
+              className={`h-14 w-full rounded-lg border bg-[#FFF] px-4 text-base outline-none transition-colors duration-200 ${errors.name
                 ? "border-red-400 focus:border-red-500"
                 : "border-border-light focus:border-primary-green"
                 }`}
@@ -127,10 +153,10 @@ export default function Login() {
           </div>
 
           {/* Password */}
-          <div className="w-full">
+          <div className="w-full text-left">
             <label
               htmlFor="password"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-semibold text-neutral-dark"
             >
               Password
             </label>
@@ -143,7 +169,7 @@ export default function Login() {
                 type={showPassword ? "text" : "password"}
                 placeholder="********"
                 {...register("password")}
-                className={`h-12 w-full rounded-lg border bg-[#FFF] px-4 pr-12 text-sm outline-none transition-colors duration-200 ${errors.password
+                className={`h-14 w-full rounded-lg border bg-[#FFF] px-4 pr-12 text-base outline-none transition-colors duration-200 ${errors.password
                   ? "border-red-400 focus:border-red-500"
                   : "border-border-light focus:border-primary-green"
                   }`}
@@ -170,23 +196,22 @@ export default function Login() {
             )}
           </div>
 
-          {/* Login Button */}
+          {/* Login/Sign-In Button */}
           <motion.button
             whileHover={{ scale: 1.02, y: -1 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 15 }}
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-xl bg-primary-green hover:bg-primary-green-hover font-semibold text-white transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 my-8 cursor-pointer shadow-sm"
-            style={{ fontFamily: '"SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
+            className="h-14 w-full rounded-xl bg-primary-green hover:bg-primary-green-hover font-semibold text-white text-lg transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-8 mb-2 cursor-pointer shadow-sm"
           >
             {isSubmitting ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                Signing in…
+                {content.submittingText}
               </>
             ) : (
-              "Log In"
+              content.buttonText
             )}
           </motion.button>
         </motion.form>
@@ -194,13 +219,12 @@ export default function Login() {
         {/* Footer */}
         <motion.p
           variants={childVariants}
-          className="text-center text-sm text-neutral-gray"
-          style={{ fontFamily: '"SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
+          className="text-center text-base text-neutral-gray"
         >
           Don't have account?{" "}
           <Link
             to="/account-type"
-            className="font-semibold text-primary-green hover:text-primary-green-hover transition-colors duration-200"
+            className="font-semibold text-primary-green hover:text-primary-green-hover hover:underline transition-all duration-200"
           >
             Sign Up
           </Link>
