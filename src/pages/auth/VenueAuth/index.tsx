@@ -15,7 +15,7 @@ import { TradeReferencesForm } from '../../../components/auth/TradeReferencesFor
 import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
 import { FinishForm } from '../../../components/auth/FinishForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
-import { updateVenueData, setCurrentStepIndex, clearAuthData } from '../../../store/features/auth/authSlice';
+import { updateVenueData, setCurrentStepIndex } from '../../../store/features/auth/authSlice';
 
 const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
@@ -67,9 +67,6 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
     if (isLastStep) {
       console.log('Onboarding complete for venue:', data);
       navigate('/login?role=venue');
-      setTimeout(() => {
-        dispatch(clearAuthData());
-      }, 0);
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
     }
@@ -197,7 +194,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
                         id={field}
                         type={field === 'email' ? 'email' : 'text'}
                         {...form.register(field)}
-                        className="mt-1 block w-full rounded-md border border-border-light px-3 py-2 shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] sm:text-sm transition-colors duration-200"
+                        className="mt-1 block w-full rounded-md border border-border-light px-3 py-2 shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green sm:text-sm transition-colors duration-200"
                       />
                     </>
                   )}
@@ -221,7 +218,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
           isFirstStep={isFirstStep}
           isLastStep={isLastStep}
           onSkip={isInviteTeamStep || isTradeReferencesStep ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
-          primaryButtonText={isLastStep ? 'Proceed to Payment' : undefined}
+          primaryButtonText={isLastStep ? 'Submit Application' : (stepId === 'payment' ? 'Proceed to Payment' : undefined)}
         />
       </form>
     </>

@@ -184,7 +184,7 @@ export const AccountType: React.FC = () => {
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 15 }}
             onClick={handleContinue}
-            className="px-6 py-2.5 bg-primary-green hover:bg-primary-green-hover text-white font-semibold rounded-xl transition-colors shadow-sm text-[18px] cursor-pointer"
+            className="px-6 py-2.5 bg-forest-green hover:bg-forest-green-hover text-white font-semibold rounded-xl transition-colors shadow-sm text-[18px] cursor-pointer"
           >
             Continue
           </motion.button>

@@ -20,7 +20,7 @@ export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) =>
             type="text"
             placeholder="type your company name"
             {...register('companyName')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
           />
           {errors.companyName && (
             <p className="mt-1 text-xs text-red-600">
@@ -39,7 +39,7 @@ export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) =>
             type="text"
             placeholder="type your trading name"
             {...register('tradingName')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
           />
           {errors.tradingName && (
             <p className="mt-1 text-xs text-red-600">
@@ -58,7 +58,7 @@ export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) =>
             type="text"
             placeholder="type your registration number"
             {...register('registrationNumber')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
           />
           {errors.registrationNumber && (
             <p className="mt-1 text-xs text-red-600">
@@ -77,7 +77,7 @@ export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) =>
             type="text"
             placeholder="type your registration number (ABN/VAT/TIN)"
             {...register('yearsInBusiness')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
           />
           {errors.yearsInBusiness && (
             <p className="mt-1 text-xs text-red-600">
@@ -96,7 +96,7 @@ export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) =>
             type="text"
             placeholder="GB123456789"
             {...register('vatNumber')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
           />
           {errors.vatNumber && (
             <p className="mt-1 text-xs text-red-600">
@@ -115,7 +115,7 @@ export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) =>
             type="text"
             placeholder="YourCompany@gmail.com"
             {...register('tradingAddress')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
           />
           {errors.tradingAddress && (
             <p className="mt-1 text-xs text-red-600">
@@ -134,7 +134,7 @@ export const CompanyForm: React.FC<CompanyFormProps> = ({ register, errors }) =>
             type="text"
             placeholder="YourCompany@gmail.com"
             {...register('registrationAddress')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
           />
           {errors.registrationAddress && (
             <p className="mt-1 text-xs text-red-600">

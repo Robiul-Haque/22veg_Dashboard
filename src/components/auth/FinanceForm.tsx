@@ -35,7 +35,7 @@ const fieldVariants = {
 };
 
 const inputClass =
-  'block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2.5 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-all duration-200 placeholder:text-gray-400 placeholder:italic hover:border-gray-300';
+  'block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2.5 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-all duration-200 placeholder:text-gray-400 placeholder:italic hover:border-gray-300';
 
 const labelClass = 'block text-sm font-semibold text-neutral-dark mb-1.5';
 

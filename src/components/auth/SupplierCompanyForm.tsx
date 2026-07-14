@@ -22,7 +22,7 @@ export const SupplierCompanyForm: React.FC<SupplierCompanyFormProps> = ({ regist
             type="text"
             placeholder="type your company name"
             {...register('companyName')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
           />
           {errors.companyName && (
             <p className="mt-1 text-xs text-red-600">
@@ -41,7 +41,7 @@ export const SupplierCompanyForm: React.FC<SupplierCompanyFormProps> = ({ regist
             type="text"
             placeholder="type your trading name"
             {...register('tradingName')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
           />
           {errors.tradingName && (
             <p className="mt-1 text-xs text-red-600">
@@ -60,7 +60,7 @@ export const SupplierCompanyForm: React.FC<SupplierCompanyFormProps> = ({ regist
             type="text"
             placeholder="type your registration number (ABN/VAT/TIN)"
             {...register('registrationNumber')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
           />
           {errors.registrationNumber && (
             <p className="mt-1 text-xs text-red-600">
@@ -79,7 +79,7 @@ export const SupplierCompanyForm: React.FC<SupplierCompanyFormProps> = ({ regist
             type="text"
             placeholder="GB123456789"
             {...register('vatNumber')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
           />
           {errors.vatNumber && (
             <p className="mt-1 text-xs text-red-600">
@@ -99,7 +99,7 @@ export const SupplierCompanyForm: React.FC<SupplierCompanyFormProps> = ({ regist
               {...register('yearsInBusiness', {
                 onChange: (e) => setSelectedValue(e.target.value)
               })}
-              className={`block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer ${
+              className={`block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors appearance-none cursor-pointer ${
                 selectedValue === '' ? 'text-gray-400 italic' : 'text-gray-700 font-normal'
               }`}
               defaultValue=""
@@ -134,7 +134,7 @@ export const SupplierCompanyForm: React.FC<SupplierCompanyFormProps> = ({ regist
             type="text"
             placeholder="YourCompany@gmail.com"
             {...register('businessAddress')}
-            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+            className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
           />
           {errors.businessAddress && (
             <p className="mt-1 text-xs text-red-600">

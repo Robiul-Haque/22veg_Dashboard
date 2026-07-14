@@ -67,8 +67,8 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
           onClick={() => append({ fullName: '', email: '', position: '', phone: '', permissions: [] })}
           className={
             role === 'supplier'
-              ? "inline-flex items-center px-4 py-2 border border-[#16A34A] bg-white text-sm font-semibold text-[#16A34A] hover:bg-[#16A34A]/5 rounded-lg transition-colors cursor-pointer shadow-sm animate-fade-in"
-              : "inline-flex items-center text-sm font-semibold text-[#16A34A] hover:text-[#15803d] transition-colors cursor-pointer"
+              ? "inline-flex items-center px-4 py-2 border border-primary-green bg-white text-sm font-semibold text-primary-green hover:bg-primary-green/5 rounded-lg transition-colors cursor-pointer shadow-sm animate-fade-in"
+              : "inline-flex items-center text-sm font-semibold text-primary-green hover:text-[#15803d] transition-colors cursor-pointer"
           }
         >
           <Plus className="w-4 h-4 mr-1.5" />
@@ -114,7 +114,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                     type="text"
                     placeholder={role === 'supplier' ? 'type your full name' : 'type your name'}
                     {...register(`teamMembers.${index}.fullName` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {nameError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -132,7 +132,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                     type="email"
                     placeholder={role === 'supplier' ? 'type your e-mail account' : 'type your email'}
                     {...register(`teamMembers.${index}.email` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {emailError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -150,7 +150,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                     type="text"
                     placeholder={role === 'supplier' ? undefined : 'Owner / Director'}
                     {...register(`teamMembers.${index}.position` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {posError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -168,7 +168,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                     type="text"
                     placeholder={role === 'supplier' ? undefined : '+'}
                     {...register(`teamMembers.${index}.phone` as const)}
-                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+                    className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
                   />
                   {phoneError && (
                     <p className="mt-1 text-xs text-red-600">
@@ -195,12 +195,12 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                         <div 
                           className={`w-4 h-4 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
                             isChecked 
-                              ? 'bg-white border-[#16A34A]' 
+                              ? 'bg-white border-primary-green' 
                               : 'border-[#CBD5E1] bg-white group-hover:border-gray-400'
                           }`}
                         >
                           {isChecked && (
-                            <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+                            <div className="w-2.5 h-2.5 rounded-full bg-primary-green" />
                           )}
                         </div>
                         <span className="text-sm font-medium text-gray-700 select-none">
@@ -227,7 +227,7 @@ export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, registe
                 <button
                   type="button"
                   onClick={() => handleSendInvitation(index)}
-                  className="whitespace-nowrap px-5 py-2.5 rounded-lg border border-[#E2E8F0] hover:border-gray-300 text-sm font-semibold text-[#16A34A] bg-white hover:bg-gray-50 transition-colors cursor-pointer shadow-sm w-full lg:w-auto text-center"
+                  className="whitespace-nowrap px-5 py-2.5 rounded-lg border border-[#E2E8F0] hover:border-gray-300 text-sm font-semibold text-primary-green bg-white hover:bg-gray-50 transition-colors cursor-pointer shadow-sm w-full lg:w-auto text-center"
                 >
                   Send Invitation
                 </button>

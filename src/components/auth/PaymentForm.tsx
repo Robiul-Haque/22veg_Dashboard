@@ -21,7 +21,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
           <label
             className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
               paymentMethod === 'card'
-                ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
+                ? 'border-primary-green bg-primary-green/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
                 : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
             }`}
           >
@@ -34,16 +34,16 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
             />
             {/* Custom Radio Circle */}
             <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
-              paymentMethod === 'card' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+              paymentMethod === 'card' ? 'border-primary-green' : 'border-[#CBD5E1]'
             }`}>
               {paymentMethod === 'card' && (
-                <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-primary-green" />
               )}
             </div>
             
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1.5">
-                <CreditCard className={`w-5 h-5 ${paymentMethod === 'card' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
+                <CreditCard className={`w-5 h-5 ${paymentMethod === 'card' ? 'text-primary-green' : 'text-gray-500'}`} />
                 <span className="font-semibold text-[#171515] text-[18px]">Card Payments</span>
               </div>
               <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
@@ -56,7 +56,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
           <label
             className={`relative flex items-start gap-4 p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
               paymentMethod === 'credit'
-                ? 'border-[#16A34A] bg-[#16A34A]/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
+                ? 'border-primary-green bg-primary-green/5 shadow-[0_4px_20px_rgba(22,163,74,0.03)]'
                 : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
             }`}
           >
@@ -68,16 +68,16 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
             />
             {/* Custom Radio Circle */}
             <div className={`mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
-              paymentMethod === 'credit' ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+              paymentMethod === 'credit' ? 'border-primary-green' : 'border-[#CBD5E1]'
             }`}>
               {paymentMethod === 'credit' && (
-                <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-primary-green" />
               )}
             </div>
             
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1.5">
-                <CreditCard className={`w-5 h-5 ${paymentMethod === 'credit' ? 'text-[#16A34A]' : 'text-gray-500'}`} />
+                <CreditCard className={`w-5 h-5 ${paymentMethod === 'credit' ? 'text-primary-green' : 'text-gray-500'}`} />
                 <span className="font-semibold text-[#171515] text-[18px]">Apply for Credit Account</span>
               </div>
               <p className="text-[14px] text-gray-500 font-normal leading-relaxed">
@@ -103,7 +103,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
               type="text"
               placeholder="type your account name"
               {...register('accountName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.accountName && (
               <p className="mt-1 text-xs text-red-600">
@@ -122,7 +122,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
               type="text"
               placeholder="Example: rt.gmafl.com"
               {...register('accountNumber')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.accountNumber && (
               <p className="mt-1 text-xs text-red-600">
@@ -141,7 +141,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
               type="text"
               placeholder="type your account name"
               {...register('bankName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.bankName && (
               <p className="mt-1 text-xs text-red-600">
@@ -160,7 +160,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
               type="text"
               placeholder="type your account name"
               {...register('sortCode')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.sortCode && (
               <p className="mt-1 text-xs text-red-600">
@@ -179,7 +179,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
               type="text"
               placeholder="Example: rt.gmafl.com"
               {...register('bankAddress')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
             />
             {errors.bankAddress && (
               <p className="mt-1 text-xs text-red-600">
