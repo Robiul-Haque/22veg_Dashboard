@@ -36,7 +36,7 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
             <select
               id="hearAboutUs"
               {...register('hearAboutUs')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2.5 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors appearance-none cursor-pointer text-gray-700"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2.5 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors appearance-none cursor-pointer text-gray-700"
               defaultValue=""
             >
               <option value="" disabled hidden>Select an option</option>
@@ -76,7 +76,7 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
           {/* Circular Checked Selector */}
           <div
             className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border transition-colors shrink-0 ${agreeToTerms
-                ? 'bg-[#16A34A] border-[#16A34A] text-white'
+                ? 'bg-primary-green border-primary-green text-white'
                 : 'border-[#CBD5E1] bg-white group-hover:border-gray-400'
               }`}
           >
@@ -101,8 +101,8 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
       </div>
 
       {/* Information Alert Block */}
-      <div className="bg-[#EBFDF0] border border-[#DCFCE7] p-4 rounded-xl flex items-start gap-3">
-        <Info className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />
+      <div className="bg-primary-green/5 border border-primary-green/15 p-4 rounded-xl flex items-start gap-3">
+        <Info className="w-5 h-5 text-primary-green shrink-0 mt-0.5" />
         <p className="text-[14px] text-gray-700 font-normal leading-relaxed">
           {role === 'supplier'
             ? 'Applications are typically reviewed within 1-2 business days. Credit applications may take up to 15 days.'

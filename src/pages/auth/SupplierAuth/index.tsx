@@ -16,7 +16,6 @@ import { SupplierDeliveryForm } from '../../../components/auth/SupplierDeliveryF
 import {
   updateSupplierData,
   setCurrentStepIndex,
-  clearAuthData,
 } from '../../../store/features/auth/authSlice';
 
 const getSchemaFields = (schema: unknown): string[] => {
@@ -79,9 +78,6 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
     if (isLastStep) {
       console.log('Onboarding complete for supplier:', data);
       navigate('/login?role=supplier');
-      setTimeout(() => {
-        dispatch(clearAuthData());
-      }, 0);
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
     }
@@ -177,7 +173,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
                         id={field}
                         type={field === 'email' ? 'email' : 'text'}
                         {...form.register(field)}
-                        className="mt-1 block w-full rounded-md border border-border-light px-3 py-2 shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] sm:text-sm transition-colors duration-200"
+                        className="mt-1 block w-full rounded-md border border-border-light px-3 py-2 shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green sm:text-sm transition-colors duration-200"
                       />
                     </>
                   )}

@@ -72,7 +72,7 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                   type="text"
                   placeholder="50.00"
                   {...register('minOrderValue')}
-                  className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-7 pr-4 py-2.5 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+                  className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-7 pr-4 py-2.5 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
                 />
               </div>
               {errors.minOrderValue && (
@@ -93,7 +93,7 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
           >
             <div 
               className={`w-5 h-5 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
-                dontAcceptBelowMin ? 'bg-[#16A34A] border-[#16A34A] text-white' : 'border-[#CBD5E1] bg-white'
+                dontAcceptBelowMin ? 'bg-primary-green border-primary-green text-white' : 'border-[#CBD5E1] bg-white'
               }`}
             >
               {dontAcceptBelowMin && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -125,7 +125,7 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                   type="text"
                   placeholder="10.00"
                   {...register('deliveryFee')}
-                  className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-7 pr-4 py-2.5 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors placeholder:text-gray-400 placeholder:italic"
+                  className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-7 pr-4 py-2.5 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
                 />
               </div>
               {errors.deliveryFee && (
@@ -151,7 +151,7 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 <span>Customer Order:</span>
                 <span>£{customerOrderNum.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-[#16A34A]">
+              <div className="flex justify-between text-primary-green">
                 <span>Delivery Fee:</span>
                 <span className="font-semibold">+ £{deliveryFeeNum.toFixed(2)}</span>
               </div>
@@ -177,16 +177,16 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 onClick={() => handleToggle('deliveryDays', day, deliveryDays)}
                 className={`flex items-center gap-2 px-4 py-2 bg-white rounded-xl border text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   isSelected 
-                    ? 'border-[#16A34A] bg-[#16A34A]/5 text-[#16A34A] shadow-[0_2px_8px_rgba(22,163,74,0.05)]' 
+                    ? 'border-primary-green bg-primary-green/5 text-primary-green shadow-[0_2px_8px_rgba(22,163,74,0.05)]' 
                     : 'border-[#E2E8F0] hover:border-gray-300 text-gray-700'
                 }`}
               >
                 <div 
                   className={`w-4 h-4 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
-                    isSelected ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+                    isSelected ? 'border-primary-green' : 'border-[#CBD5E1]'
                   }`}
                 >
-                  {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />}
+                  {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-primary-green" />}
                 </div>
                 <span>{day}</span>
               </button>
@@ -213,16 +213,16 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 onClick={() => handleToggle('deliveryAreas', area, deliveryAreas)}
                 className={`flex items-center gap-2 px-4 py-2 bg-white rounded-xl border text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   isSelected 
-                    ? 'border-[#16A34A] bg-[#16A34A]/5 text-[#16A34A] shadow-[0_2px_8px_rgba(22,163,74,0.05)]' 
+                    ? 'border-primary-green bg-primary-green/5 text-primary-green shadow-[0_2px_8px_rgba(22,163,74,0.05)]' 
                     : 'border-[#E2E8F0] hover:border-gray-300 text-gray-700'
                 }`}
               >
                 <div 
                   className={`w-4 h-4 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
-                    isSelected ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+                    isSelected ? 'border-primary-green' : 'border-[#CBD5E1]'
                   }`}
                 >
-                  {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />}
+                  {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-primary-green" />}
                 </div>
                 <span>{area}</span>
               </button>
@@ -249,16 +249,16 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 onClick={() => handleToggle('deliveryWindows', window, deliveryWindows)}
                 className={`flex items-center gap-2 px-4 py-2 bg-white rounded-xl border text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   isSelected 
-                    ? 'border-[#16A34A] bg-[#16A34A]/5 text-[#16A34A] shadow-[0_2px_8px_rgba(22,163,74,0.05)]' 
+                    ? 'border-primary-green bg-primary-green/5 text-primary-green shadow-[0_2px_8px_rgba(22,163,74,0.05)]' 
                     : 'border-[#E2E8F0] hover:border-gray-300 text-gray-700'
                 }`}
               >
                 <div 
                   className={`w-4 h-4 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
-                    isSelected ? 'border-[#16A34A]' : 'border-[#CBD5E1]'
+                    isSelected ? 'border-primary-green' : 'border-[#CBD5E1]'
                   }`}
                 >
-                  {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />}
+                  {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-primary-green" />}
                 </div>
                 <span>{window}</span>
               </button>

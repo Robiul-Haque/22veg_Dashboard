@@ -45,7 +45,7 @@ const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, pric
       onClick={isLeft ? onClick : undefined}
       style={{ fontFamily: "'Cormorant Garamond', serif" }}
       className={`flex flex-col cursor-pointer transition-all font-cormorant ${isLeft
-        ? 'bg-[#F6F7F4] rounded-[24px] border border-[#013220] p-6'
+        ? 'bg-[#F6F7F4] rounded-[24px] border border-forest-green p-6'
         : 'p-6 rounded-[20px] bg-white border border-[#F2F2F2] shadow-[0_8px_25px_rgba(0,0,0,0.04)] self-start w-full'
         } ${isSelected && isLeft ? 'shadow-[0_12px_40px_rgba(0,0,0,0.06)]' : ''}`}
     >
@@ -55,7 +55,7 @@ const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, pric
           {customIcon ? (
             customIcon
           ) : (
-            <IconComponent className="h-6 w-6 text-[#2F6B49] shrink-0" />
+            <IconComponent className="h-6 w-6 text-primary-green shrink-0" />
           )}
           <h3
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
@@ -158,8 +158,8 @@ const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, pric
         }}
         className={
           isLeft
-            ? 'mt-6 h-11 bg-[#013220] text-[#FFF] text-[18px] rounded-[18px] font-semibold cursor-pointer transition hover:bg-[#002214]'
-            : 'mt-6 h-11 rounded-[18px] text-[18px] font-semibold transition cursor-pointer border border-[#2F6B49] bg-white text-[#2F6B49] hover:bg-[#2F6B49] hover:text-white'
+            ? 'mt-6 h-11 bg-forest-green text-white text-[18px] rounded-[18px] font-semibold cursor-pointer transition hover:bg-forest-green-hover flex items-center justify-center'
+            : 'mt-6 h-11 rounded-[18px] text-[18px] font-semibold transition cursor-pointer border border-forest-green bg-white text-forest-green hover:bg-forest-green hover:text-white flex items-center justify-center'
         }
       >
         {buttonText}
@@ -217,7 +217,11 @@ export const Pricing: React.FC = () => {
 
   const handleProceed = (planId: string) => {
     dispatch(setPricingTier(planId));
-    if (role === 'venue') {
+    if (planId === 'venue-monthly') {
+      navigate('/choose-plan?role=venue');
+    } else if (planId === 'supplier-commission') {
+      navigate('/choose-plan?role=supplier');
+    } else if (role === 'venue') {
       navigate('/auth/venue');
     } else {
       navigate('/auth/supplier');

@@ -75,7 +75,7 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep, role = 'venue' })
                 {isActive && (
                   <motion.div
                     layoutId="activeRing"
-                    className="absolute -inset-1 rounded-full bg-[#16A34A]/10 border border-[#16A34A]/25"
+                    className="absolute -inset-1 rounded-full bg-forest-green/10 border border-forest-green/25"
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1.15 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -84,9 +84,9 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep, role = 'venue' })
 
                 <div
                   className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 shadow-sm ${isActive
-                    ? 'bg-[#16A34A] text-white shadow-md shadow-[#16A34A]/20'
+                    ? 'bg-forest-green text-white shadow-md shadow-forest-green/20'
                     : isCompleted
-                      ? 'bg-[#EBFDF0] border border-[#DCFCE7] text-[#16A34A]'
+                      ? 'bg-primary-green/5 border border-primary-green/15 text-primary-green'
                       : 'bg-[#F8FAFC] border border-[#E2E8F0] text-gray-700 hover:bg-[#F1F5F9] hover:border-gray-300'
                     }`}
                 >
@@ -98,7 +98,7 @@ export const Stepper: React.FC<StepperProps> = ({ currentStep, role = 'venue' })
               <motion.span
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
                 animate={{
-                  color: isActive ? '#16A34A' : '#171515',
+                  color: isActive ? 'var(--forest-green)' : '#171515',
                   scale: isActive ? 1.02 : 1.0,
                   y: isActive ? 1 : 0
                 }}

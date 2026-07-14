@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import Login from '../pages/auth/Login';
 import { AccountType } from '../pages/auth/AccountType';
 import { Pricing } from '../pages/auth/Pricing';
+import ChoosePlan from '../pages/auth/ChoosePlan';
 import { VenueAuth } from '../pages/auth/VenueAuth';
 import { SupplierAuth } from '../pages/auth/SupplierAuth';
 import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
@@ -30,6 +31,10 @@ export const router = createBrowserRouter([
       {
         path: '/pricing',
         element: <Pricing />,
+      },
+      {
+        path: '/choose-plan',
+        element: <ChoosePlan />,
       },
       {
         element: <PricingGuard />,

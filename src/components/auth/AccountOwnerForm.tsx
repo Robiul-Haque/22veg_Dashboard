@@ -25,7 +25,7 @@ export const AccountOwnerForm: React.FC<AccountOwnerFormProps> = ({ register, er
               type="text"
               placeholder="type your name"
               {...register('fullName')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
             />
             {errors.fullName && (
               <p className="mt-1 text-xs text-red-600">
@@ -44,7 +44,7 @@ export const AccountOwnerForm: React.FC<AccountOwnerFormProps> = ({ register, er
               type="email"
               placeholder="type your email address"
               {...register('email')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
             />
             {errors.email && (
               <p className="mt-1 text-xs text-red-600">
@@ -63,7 +63,7 @@ export const AccountOwnerForm: React.FC<AccountOwnerFormProps> = ({ register, er
               type="text"
               placeholder="+44 7700 900000"
               {...register('phoneNumber')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
             />
             {errors.phoneNumber && (
               <p className="mt-1 text-xs text-red-600">
@@ -82,7 +82,7 @@ export const AccountOwnerForm: React.FC<AccountOwnerFormProps> = ({ register, er
               type="text"
               placeholder="Owner / Director"
               {...register('position')}
-              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+              className="block w-full rounded-lg border border-[#F4F4F4] bg-white px-4 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
             />
             {errors.position && (
               <p className="mt-1 text-xs text-red-600">
@@ -102,7 +102,7 @@ export const AccountOwnerForm: React.FC<AccountOwnerFormProps> = ({ register, er
                 type={showPassword ? 'text' : 'password'}
                 placeholder="***************"
                 {...register('password')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-4 pr-10 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+                className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-4 pr-10 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
               />
               <button
                 type="button"
@@ -130,7 +130,7 @@ export const AccountOwnerForm: React.FC<AccountOwnerFormProps> = ({ register, er
                 type={showConfirmPassword ? 'text' : 'password'}
                 placeholder="***************"
                 {...register('confirmPassword')}
-                className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-4 pr-10 py-2 text-sm shadow-sm focus:border-[#16A34A] focus:outline-none focus:ring-1 focus:ring-[#16A34A] transition-colors"
+                className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-4 pr-10 py-2 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors"
               />
               <button
                 type="button"
