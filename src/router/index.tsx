@@ -7,6 +7,7 @@ import { VenueAuth } from '../pages/auth/VenueAuth';
 import { SupplierAuth } from '../pages/auth/SupplierAuth';
 import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
 import { VenueDashboardPage } from '../pages/venueDashboard';
+import { SupplierDashboardPage } from '../pages/supplierDashboard';
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +25,10 @@ export const router = createBrowserRouter([
   {
     path: '/dashboard/venue',
     element: <VenueDashboardPage />,
+  },
+  {
+    path: '/dashboard/supplier',
+    element: <SupplierDashboardPage />,
   },
   {
     element: <RoleGuard />,
@@ -52,7 +57,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    path: '*',
+    path: '*', 
     element: <Navigate to="/" replace />,
   },
 ]);

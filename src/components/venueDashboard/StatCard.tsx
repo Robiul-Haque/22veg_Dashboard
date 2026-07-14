@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp } from 'lucide-react';
 
@@ -21,11 +20,11 @@ export const StatCard: React.FC<StatCardProps> = ({
     <motion.div
       whileHover={{ y: -3 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="bg-white border border-border-light rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[145px]"
+      className="bg-white border border-[#F4F4F4] rounded-[12px] p-6 shadow-sm flex flex-col justify-between min-h-[145px]"
     >
       <div className="flex items-start gap-4">
         {/* Icon Container */}
-        <div className="w-12 h-12 rounded-xl bg-light-green-bg flex items-center justify-center text-primary-green shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-[#F6F7F4] flex items-center justify-center text-forest-green shrink-0">
           {icon}
         </div>
 
@@ -43,7 +42,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       {/* Trend Footer */}
       <div className="mt-4 flex items-center gap-1.5 text-xs text-[#6B7280]">
         {trendValue && (
-          <span className="font-semibold text-primary-green flex items-center gap-1">
+          <span className="font-semibold text-forest-green flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5 shrink-0" />
             {trendValue}
           </span>

@@ -219,7 +219,7 @@ export const Pricing: React.FC = () => {
     dispatch(setPricingTier(planId));
     if (planId === 'venue-monthly') {
       navigate('/choose-plan?role=venue');
-    } else if (planId === 'supplier-commission') {
+    } else if (planId === 'supplier-commission' || planId === 'supplier-monthly') {
       navigate('/choose-plan?role=supplier');
     } else if (role === 'venue') {
       navigate('/auth/venue');

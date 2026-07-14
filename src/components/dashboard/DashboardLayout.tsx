@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { Sidebar } from './Sidebar';
+import { Helmet } from 'react-helmet-async';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu } from 'lucide-react';
+
+interface DashboardLayoutProps {
+  role: 'venue' | 'supplier';
+  title: string;
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  children: React.ReactNode;
+}
+
+export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
+  role,
+  title,
+  activeTab,
+  setActiveTab,
+  children
+}) => {
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-8 flex gap-6 flex-col lg:flex-row font-sans">
+      <Helmet>
+        <title>{title}</title>
+      </Helmet>
+
+      {/* Mobile Sticky Top Header */}
+      <div className="lg:hidden flex items-center justify-between bg-white px-5 py-4 rounded-[16px] border border-[#F4F4F4] w-full z-30 shrink-0">
+        <img
+          src="/Icon/Logo.png"
+          alt="Logo"
+          className="w-28 h-auto object-contain"
+        />
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.94 }}
+          transition={{ type: "spring", stiffness: 600, damping: 15 }}
+          onClick={() => setIsMobileOpen(true)}
+          className="p-2.5 rounded-xl bg-white border border-[#F4F4F4] text-neutral-dark cursor-pointer flex items-center justify-center"
+        >
+          <Menu className="w-5 h-5" />
+        </motion.button>
+      </div>
+
+      {/* Mobile Drawer Sidebar */}
+      <AnimatePresence>
+        {isMobileOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMobileOpen(false)}
+              className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 lg:hidden"
+            />
+
+            {/* Slide-out Panel */}
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+              className="fixed top-6 left-6 bottom-6 z-50 lg:hidden"
+            >
+              <Sidebar
+                role={role}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                onClose={() => setIsMobileOpen(false)}
+              />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Desktop Left Sidebar (always visible on desktop, hidden on mobile) */}
+      <div className="hidden lg:block lg:sticky lg:top-8 self-start shrink-0 z-20">
+        <Sidebar role={role} activeTab={activeTab} setActiveTab={setActiveTab} />
+      </div>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col gap-6 min-w-0">
+        {children}
+      </main>
+    </div>
+  );
+};
