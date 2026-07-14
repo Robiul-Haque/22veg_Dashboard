@@ -1,5 +1,5 @@
-import React from 'react';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
 import type { Order } from './OrderRow';
 
 interface OrderDetailViewProps {
@@ -13,6 +13,9 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
 
   const isConfirm = status === 'confirm';
   const isPending = status === 'pending';
+  const isAwaiting = status === 'awaiting_confirmation';
+  const isCancelled = status === 'cancelled';
+  const isDeliveryDone = status === 'delivery_done';
 
   // Helper to generate dynamic items that sum up exactly to the order's price
   const getItemsForOrder = () => {
@@ -78,22 +81,25 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
   return (
     <div className="flex flex-col gap-6 text-left">
       {/* Back Button */}
-      <button
+      <motion.button
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.95 }}
+        transition={{ type: "spring", stiffness: 600, damping: 15 }}
         onClick={onBack}
         className="flex items-center gap-2 text-neutral-gray hover:text-neutral-dark transition font-semibold text-sm self-start cursor-pointer group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
         <span>Back to Orders</span>
-      </button>
+      </motion.button>
 
       {/* Main Order Details Card */}
-      <div className="bg-white border border-border-light rounded-[32px] p-6 sm:p-8 shadow-sm flex flex-col gap-8">
+      <div className="bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-8">
 
         {/* Header section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-3xl font-bold text-neutral-dark font-cormorant tracking-tight">
+              <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
                 Order {id}
               </h2>
               {/* Badge */}
@@ -104,6 +110,18 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               ) : isPending ? (
                 <span className="bg-[#FEF9C3] text-[#854D0E] border border-[#FEF08A] text-xs font-semibold px-3 py-1 rounded-full select-none capitalize">
                   Pending
+                </span>
+              ) : isAwaiting ? (
+                <span className="bg-[#FEF3C7] text-[#D97706] border border-[#FDE047] text-xs font-semibold px-3 py-1 rounded-full select-none">
+                  Awaiting Confirmation
+                </span>
+              ) : isCancelled ? (
+                <span className="bg-[#FEF2F2] text-[#EF4444] border border-[#FEE2E2] text-xs font-semibold px-3 py-1 rounded-full select-none">
+                  Cancelled
+                </span>
+              ) : isDeliveryDone ? (
+                <span className="bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] text-xs font-semibold px-3 py-1 rounded-full select-none">
+                  Delivery Done
                 </span>
               ) : (
                 <span className="bg-[#EFF6FF] text-[#1E40AF] border border-[#DBEAFE] text-xs font-semibold px-3 py-1 rounded-full select-none capitalize">
@@ -128,7 +146,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               {items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="bg-[#F9FAFB] border border-[#F3F4F6] rounded-2xl p-4 flex items-center justify-between gap-4"
+                  className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-[12px] p-4 flex items-center justify-between gap-4"
                 >
                   <div className="flex flex-col gap-1">
                     <span className="font-bold text-neutral-dark text-sm sm:text-base">
@@ -153,7 +171,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">
                 Supplier
               </h3>
-              <div className="bg-[#F9FAFB] border border-[#F3F4F6] rounded-2xl p-5 flex flex-col gap-2">
+              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-[12px] p-5 flex flex-col gap-2">
                 <span className="font-bold text-neutral-dark text-sm sm:text-base">
                   {supplierName}
                 </span>
@@ -169,7 +187,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">
                 Delivery
               </h3>
-              <div className="bg-[#F9FAFB] border border-[#F3F4F6] rounded-2xl p-5 flex flex-col gap-4">
+              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-[12px] p-5 flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="text-xs text-neutral-gray font-semibold uppercase tracking-wider">
                     Date & Time
@@ -202,30 +220,42 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
         </div>
 
         {/* Action Alert Banner */}
-
-        <div className="bg-[#FFFDF5] border border-[#FDE047] rounded-xl p-4 flex items-center gap-3 mt-4">
-          <AlertCircle className="w-5 h-5 text-[#B45309] shrink-0" />
-          <p className="text-sm font-medium text-[#B45309]">
-            This order has been marked as delivered. Please confirm and rate.
-          </p>
-        </div>
+        {(isConfirm || isAwaiting) && (
+          <div className="bg-[#FFFDF5] border border-[#FDE047] rounded-[12px] p-4 flex items-center gap-3 mt-4">
+            <AlertCircle className="w-5 h-5 text-[#B45309] shrink-0" />
+            <p className="text-sm font-medium text-[#B45309]">
+              {isConfirm 
+                ? "This order has been marked as delivered. Please confirm and rate."
+                : "This order is awaiting your confirmation. Please review and confirm."}
+            </p>
+          </div>
+        )}
 
         {/* Action Buttons */}
-
-        <div className="flex items-center justify-end gap-3.5 mt-5">
-          <button
-            className="border border-[#10B981] text-[#10B981] hover:bg-green-50/50 hover:border-[#059669] hover:text-[#059669] px-6 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-white"
-            onClick={() => alert("Issue reported successfully.")}
-          >
-            Report issue with order
-          </button>
-          <button
-            className="bg-[#10B981] hover:bg-[#059669] text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition cursor-pointer"
-            onClick={() => onConfirm(id)}
-          >
-            Confirm & Rate
-          </button>
-        </div>
+        {(isConfirm || isAwaiting) && (
+          <div className="flex items-center justify-end gap-3.5 mt-5">
+            {isConfirm && (
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: "spring", stiffness: 600, damping: 15 }}
+                className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-6 py-2.5 rounded-[12px] text-sm font-semibold transition cursor-pointer bg-white"
+                onClick={() => alert("Issue reported successfully.")}
+              >
+                Report issue with order
+              </motion.button>
+            )}
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: "spring", stiffness: 600, damping: 15 }}
+              className="bg-forest-green hover:bg-forest-green-hover text-white px-6 py-2.5 rounded-[12px] text-sm font-semibold shadow-sm transition cursor-pointer"
+              onClick={() => onConfirm(id)}
+            >
+              {isConfirm ? "Confirm & Rate" : "Confirm Order"}
+            </motion.button>
+          </div>
+        )}
 
 
       </div>

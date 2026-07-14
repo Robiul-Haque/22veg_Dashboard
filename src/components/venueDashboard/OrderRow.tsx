@@ -1,4 +1,3 @@
-import React from 'react';
 import { ShoppingCart, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -8,7 +7,7 @@ export interface Order {
   itemsCount: number;
   supplierName: string;
   price: number;
-  status: 'confirm' | 'pending' | 'confirmed';
+  status: 'confirm' | 'pending' | 'confirmed' | 'awaiting_confirmation' | 'cancelled' | 'delivery_done';
 }
 
 interface OrderRowProps {
@@ -23,6 +22,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
   // Custom styling depending on status
   const isConfirm = status === 'confirm';
   const isPending = status === 'pending';
+  const isAwaiting = status === 'awaiting_confirmation';
 
   return (
     <motion.div
@@ -32,21 +32,21 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
       exit={{ opacity: 0, y: -10 }}
       transition={{ type: "spring", stiffness: 500, damping: 30 }}
       onClick={() => onClick?.(id)}
-      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 rounded-2xl border transition-all duration-300 gap-4 sm:gap-6 cursor-pointer ${
-        isConfirm
+      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 rounded-[12px] border transition-all duration-300 gap-4 sm:gap-6 cursor-pointer ${
+        isConfirm || isAwaiting
           ? 'bg-[#FFFBEB] border-[#FDE047] shadow-sm hover:shadow-md'
-          : 'bg-white border-border-light hover:border-gray-300 hover:shadow-sm'
+          : 'bg-white border-[#F4F4F4] hover:border-gray-200 hover:shadow-sm'
       }`}
     >
       <div className="flex items-center gap-4 w-full sm:w-auto">
         {/* Status Icon */}
         <div className="shrink-0">
-          {isConfirm ? (
+          {isConfirm || isAwaiting ? (
             <div className="w-12 h-12 rounded-full bg-[#FEF3C7] flex items-center justify-center text-[#D97706]">
               <AlertCircle className="w-6 h-6 animate-pulse" />
             </div>
           ) : (
-            <div className="w-12 h-12 rounded-full bg-primary-green flex items-center justify-center text-white">
+            <div className="w-12 h-12 rounded-full bg-forest-green flex items-center justify-center text-white">
               <ShoppingCart className="w-5 h-5" />
             </div>
           )}
@@ -79,21 +79,43 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
           {isConfirm ? (
             <motion.button
               whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 600, damping: 15 }}
               onClick={(e) => {
                 e.stopPropagation();
                 onConfirm?.(id);
               }}
-              className="bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all duration-200 cursor-pointer"
+              className="bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold px-5 py-2.5 rounded-[12px] shadow-sm hover:shadow transition-all duration-200 cursor-pointer"
             >
               Confirm
             </motion.button>
+          ) : isAwaiting ? (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 600, damping: 15 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onConfirm?.(id);
+              }}
+              className="bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold px-4 py-2 rounded-[12px] shadow-sm hover:shadow transition-all duration-200 cursor-pointer text-center"
+            >
+              Awaiting confirmation
+            </motion.button>
           ) : isPending ? (
-            <span className="bg-[#FEF9C3] text-[#854D0E] border border-[#FEF08A] text-xs font-semibold px-4 py-2 rounded-xl text-center capitalize select-none">
+            <span className="bg-[#FEF9C3] text-[#854D0E] border border-[#FEF08A] text-xs font-semibold px-4 py-2 rounded-[12px] text-center capitalize select-none">
               Pending
             </span>
+          ) : status === 'cancelled' ? (
+            <span className="bg-[#FEF2F2] text-[#EF4444] border border-[#FEE2E2] text-xs font-semibold px-4 py-2 rounded-[12px] text-center select-none">
+              Cancelled
+            </span>
+          ) : status === 'delivery_done' ? (
+            <span className="bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] text-xs font-semibold px-4 py-2 rounded-[12px] text-center select-none">
+              Delivery done
+            </span>
           ) : (
-            <span className="bg-[#EFF6FF] text-[#1E40AF] border border-[#DBEAFE] text-xs font-semibold px-4 py-2 rounded-xl text-center capitalize select-none">
+            <span className="bg-[#EFF6FF] text-[#1E40AF] border border-[#DBEAFE] text-xs font-semibold px-4 py-2 rounded-[12px] text-center capitalize select-none">
               confirmed
             </span>
           )}

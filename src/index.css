@@ -19,6 +19,7 @@
   --color-checkmark-circle-bg: var(--checkmark-circle-bg);
 
   --font-cormorant: 'Cormorant Garamond', serif;
+  --font-plus-jakarta: 'Plus Jakarta Sans', sans-serif;
 }
 
 :root {
