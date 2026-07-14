@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Search, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { OrderRow, type Order } from './OrderRow';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -53,10 +53,10 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
   };
 
   return (
-    <div className="bg-white border border-border-light rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col gap-6">
+    <div className="bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-6">
       {/* Header controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h3 className="text-2xl font-bold text-neutral-dark font-cormorant tracking-tight">
+        <h3 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
           Recent Orders
         </h3>
 
@@ -69,7 +69,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
               placeholder="Search orders..."
               value={searchTerm}
               onChange={handleSearchChange}
-              className="pl-10 pr-4 py-2 border border-border-light rounded-xl text-sm outline-none focus:border-primary-green focus:ring-1 focus:ring-primary-green w-full sm:w-[220px] transition bg-[#F9FAFB] placeholder:text-[#9CA3AF] text-neutral-dark"
+              className="pl-10 pr-4 py-2 border border-[#F4F4F4] rounded-xl text-sm outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green w-full sm:w-[220px] transition bg-[#F9FAFB] placeholder:text-[#9CA3AF] text-neutral-dark"
             />
           </div>
 
@@ -78,7 +78,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
             <select
               value={sortBy}
               onChange={handleSortChange}
-              className="appearance-none pl-4 pr-10 py-2 border border-border-light rounded-xl text-sm outline-none focus:border-primary-green focus:ring-1 focus:ring-primary-green bg-[#F9FAFB] text-[#4B5563] font-medium cursor-pointer transition"
+              className="appearance-none pl-4 pr-10 py-2 border border-[#F4F4F4] rounded-xl text-sm outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green bg-[#F9FAFB] text-[#4B5563] font-medium cursor-pointer transition"
             >
               <option value="date">Sort By: Date</option>
               <option value="price">Sort By: Price</option>
@@ -88,9 +88,14 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
           </div>
 
           {/* View All */}
-          <button className="border border-primary-green text-primary-green hover:bg-light-green-bg px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer">
-            View all order
-          </button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 600, damping: 15 }}
+            className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-4 py-2 rounded-[12px] text-sm font-semibold transition cursor-pointer"
+          >
+            View all orders
+          </motion.button>
         </div>
       </div>
 
@@ -121,38 +126,47 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
       {/* Pagination */}
       <div className="flex justify-center items-center gap-2 mt-4">
         {/* Prev Arrow */}
-        <button
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.92 }}
+          transition={{ type: "spring", stiffness: 600, damping: 15 }}
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
           className="w-10 h-10 rounded-full border border-gray-100 bg-[#F9FAFB] hover:bg-gray-50 flex items-center justify-center text-[#4B5563] transition cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
-        </button>
+        </motion.button>
 
         {/* Pages */}
         {[1, 2, 3, 4].map((page) => {
           const isActive = currentPage === page;
           return (
-            <button
+            <motion.button
               key={page}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 600, damping: 15 }}
               onClick={() => setCurrentPage(page)}
               className={`w-10 h-10 rounded-full text-sm font-semibold transition cursor-pointer ${
                 isActive
-                  ? 'bg-primary-green text-white shadow-sm shadow-primary-green/20'
+                  ? 'bg-forest-green text-white shadow-sm shadow-forest-green/20'
                   : 'border border-gray-100 bg-[#F9FAFB] hover:bg-gray-50 text-[#4B5563]'
               }`}
             >
               {page}
-            </button>
+            </motion.button>
           );
         })}
 
         {/* Next Arrow */}
-        <button
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.92 }}
+          transition={{ type: "spring", stiffness: 600, damping: 15 }}
           onClick={() => setCurrentPage((prev) => Math.min(prev + 1, 4))}
           className="w-10 h-10 rounded-full border border-gray-100 bg-[#F9FAFB] hover:bg-gray-50 flex items-center justify-center text-[#4B5563] transition cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
-        </button>
+        </motion.button>
       </div>
     </div>
   );

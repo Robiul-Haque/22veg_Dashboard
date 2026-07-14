@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -136,23 +136,21 @@ export default function ChoosePlan() {
                   whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => setSelectedPlanId(plan.id)}
-                  className={`p-8 rounded-[20px] border-2 cursor-pointer transition-all duration-200 flex flex-col items-start gap-4 flex-1 ${
+                  className={`p-8 rounded-[20px] border-2 cursor-pointer transition-all duration-200 flex flex-col items-start gap-4 flex-1 font-plus-jakarta ${
                     isSelected
                       ? 'border-primary-green bg-[#F6F7F4]'
                       : 'border-border-light bg-white hover:border-gray-300'
                   }`}
                 >
                   <span
-                    className={`text-3xl font-bold font-cormorant ${
-                      isSelected ? 'text-primary-green' : 'text-neutral-dark'
-                    }`}
+                    className={`text-3xl font-bold font-plus-jakarta ${isSelected ? 'text-primary-green' : 'text-black'}`}
                   >
                     {plan.amount}
-                    <span className="text-sm font-normal text-neutral-gray lowercase font-sans ml-1">
+                    <span className="text-sm font-normal text-neutral-gray lowercase font-plus-jakarta ml-1">
                       /mo
                     </span>
                   </span>
-                  <span className="text-base font-semibold text-neutral-dark font-sans">
+                  <span className="text-base font-semibold text-neutral-dark font-plus-jakarta">
                     {plan.label}
                   </span>
                 </motion.div>
