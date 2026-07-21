@@ -1,4 +1,4 @@
-import { ManagePrices } from '../../components/supplierDashboard/ManagePrices';
+import ManagePrices from '../../components/supplierDashboard/ManagePrices';
 
 export const ManagePricePage: React.FC = () => {
   return (

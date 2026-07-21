@@ -32,7 +32,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
       exit={{ opacity: 0, y: -10 }}
       transition={{ type: "spring", stiffness: 500, damping: 30 }}
       onClick={() => onClick?.(id)}
-      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 rounded-[12px] border transition-all duration-300 gap-4 sm:gap-6 cursor-pointer ${
+      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 rounded-[12px] border transition-all duration-300 gap-4 sm:gap-6 cursor-pointer ${
         isConfirm || isAwaiting
           ? 'bg-[#FFFBEB] border-[#FDE047] shadow-sm hover:shadow-md'
           : 'bg-white border-[#F4F4F4] hover:border-gray-200 hover:shadow-sm'
@@ -54,10 +54,10 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
 
         {/* Order Details */}
         <div className="flex flex-col gap-1.5 text-left">
-          <h4 className="text-lg font-bold text-neutral-dark font-sans tracking-tight">
+          <h4 className="truncate text-[24px] font-medium leading-[36px] text-[#363B54] font-cormorant">
             {id}
           </h4>
-          <div className="flex flex-wrap items-center text-xs text-[#6B7280] font-medium gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 truncate text-[14px] font-normal leading-[24px] text-[#363B54] font-cormorant">
             <span>{date}</span>
             <span className="text-[#D1D5DB]">•</span>
             <span>{itemsCount} items</span>
@@ -70,7 +70,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
       {/* Pricing and Action Button */}
       <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-100">
         {/* Price */}
-        <span className="text-base font-bold text-neutral-dark font-sans">
+        <span className="truncate text-[16px] font-normal leading-[24px] text-[#515151] font-cormorant">
           £{price.toFixed(2)}
         </span>
 
@@ -85,7 +85,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
                 e.stopPropagation();
                 onConfirm?.(id);
               }}
-              className="bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold px-5 py-2.5 rounded-[12px] shadow-sm hover:shadow transition-all duration-200 cursor-pointer"
+              className="bg-[#D97706] hover:bg-[#B45309] text-white text-[16px] font-semibold leading-[16px] font-cormorant px-5 py-2.5 rounded-[12px] shadow-sm hover:shadow transition-all duration-200 cursor-pointer"
             >
               Confirm
             </motion.button>
@@ -98,7 +98,7 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
                 e.stopPropagation();
                 onConfirm?.(id);
               }}
-              className="bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-semibold px-4 py-2 rounded-[12px] shadow-sm hover:shadow transition-all duration-200 cursor-pointer text-center"
+              className="bg-[#D97706] hover:bg-[#B45309] text-white text-[16px] font-semibold leading-[16px] font-cormorant px-4 py-2 rounded-[12px] shadow-sm hover:shadow transition-all duration-200 cursor-pointer text-center"
             >
               Awaiting confirmation
             </motion.button>

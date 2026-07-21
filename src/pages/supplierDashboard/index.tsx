@@ -100,7 +100,7 @@ export const SupplierDashboardPage: React.FC = () => {
       role="supplier"
       title="Supplier Dashboard | Veneta"
       activeTab={activeTab}
-      setActiveTab={() => {}} // Sidebar handles navigation directly for supplier
+      setActiveTab={() => { }} // Sidebar handles navigation directly for supplier
     >
       {isIndexRoute ? (
         selectedOrder ? (
@@ -116,10 +116,10 @@ export const SupplierDashboardPage: React.FC = () => {
               {/* Header Row */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="text-left">
-                  <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+                  <h1 className="text-[24px] font-medium leading-9 text-[#0A0A0A] font-cormorant sm:text-[28px] md:text-[32px] md:leading-10">
                     Welcome back, Sarah!
                   </h1>
-                  <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
+                  <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5 sm:mt-2">
                     Here's what's happening with your orders today.
                   </p>
                 </div>
@@ -131,7 +131,7 @@ export const SupplierDashboardPage: React.FC = () => {
                     whileTap={{ scale: 0.94 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
                     onClick={handleAddProduct}
-                    className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
+                    className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-md shadow-sm flex items-center gap-2 transition cursor-pointer"
                   >
                     <Plus className="w-4.5 h-4.5" />
                     <span>Add New Products</span>
