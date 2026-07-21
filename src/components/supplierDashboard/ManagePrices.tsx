@@ -28,7 +28,7 @@ const initialProducts: PriceProduct[] = [
 export const ManagePrices: React.FC = () => {
   const [products, setProducts] = useState<PriceProduct[]>(initialProducts);
   const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(3); // Match figma showing '3' selected
+  const [currentPage, setCurrentPage] = useState(3);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editedPrices, setEditedPrices] = useState<{ [key: string]: { price: string; unit: string; status: 'active' | 'unlisted' } }>({});
 
@@ -44,9 +44,7 @@ export const ManagePrices: React.FC = () => {
   const filteredProducts = useMemo(() => {
     if (!searchTerm.trim()) return products;
     const term = searchTerm.toLowerCase();
-    return products.filter(
-      p => p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term)
-    );
+    return products.filter(p => p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term));
   }, [products, searchTerm]);
 
   // Handle Edit Price Click
@@ -79,7 +77,7 @@ export const ManagePrices: React.FC = () => {
 
   // Save Edits
   const handleSaveEdits = () => {
-    setProducts(prevProducts => 
+    setProducts(prevProducts =>
       prevProducts.map(p => {
         const edit = editedPrices[p.id];
         if (!edit) return p;
@@ -121,17 +119,17 @@ export const ManagePrices: React.FC = () => {
         <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
           Price List
         </h1>
-        <p className="text-[#64748B] text-[16px] font-normal leading-[24px] font-cormorant mt-1.5">
+        <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
           Manage your product catalogue and pricing.
         </p>
       </div>
 
       {/* Main card panel */}
-      <div className="bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-6">
-        
+      <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6">
+
         {/* Controls Row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          
+
           {/* Search bar */}
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-gray" />
@@ -140,7 +138,7 @@ export const ManagePrices: React.FC = () => {
               placeholder="Search orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-[#F4F4F4] rounded-xl text-sm outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green w-full sm:w-[260px] transition bg-[#F9FAFB] placeholder:text-[#9CA3AF] text-neutral-dark font-medium"
+              className="pl-10 pr-4 py-2 border border-[#F4F4F4] rounded-xl text-sm outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green w-full sm:w-65 transition bg-[#F9FAFB] placeholder:text-[#9CA3AF] text-neutral-dark font-medium"
             />
           </div>
 
@@ -299,11 +297,10 @@ export const ManagePrices: React.FC = () => {
                                   <option value="unlisted">Unlisted</option>
                                 </select>
                               ) : (
-                                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold select-none capitalize ${
-                                  product.status === 'active'
-                                    ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]'
-                                    : 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]'
-                                }`}>
+                                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold select-none capitalize ${product.status === 'active'
+                                  ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]'
+                                  : 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]'
+                                  }`}>
                                   {product.status}
                                 </span>
                               )}
@@ -317,7 +314,7 @@ export const ManagePrices: React.FC = () => {
               </div>
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center py-16 border-2 border-dashed border-[#F4F4F4] rounded-[12px] text-center bg-[#FAFBF9]/10">
+            <div className="flex flex-col items-center justify-center py-16 border-2 border-dashed border-[#F4F4F4] rounded-xl text-center bg-[#FAFBF9]/10">
               <AlertCircle className="w-8 h-8 text-neutral-gray mb-2.5" />
               <p className="text-neutral-gray font-medium">No products found matching your search.</p>
             </div>
@@ -326,14 +323,14 @@ export const ManagePrices: React.FC = () => {
 
         {/* Footer actions row */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-          
+
           {/* Add New Products button */}
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 600, damping: 15 }}
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-forest-green hover:bg-forest-green-hover text-white text-xs font-semibold px-4 py-2.5 rounded-[12px] flex items-center gap-1.5 shadow-sm cursor-pointer self-start sm:self-auto"
+            className="bg-forest-green hover:bg-forest-green-hover text-white text-xs font-semibold px-4 py-2.5 rounded-[xl flex items-center gap-1.5 shadow-sm cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Products</span>
@@ -362,11 +359,10 @@ export const ManagePrices: React.FC = () => {
                   whileTap={{ scale: 0.92 }}
                   transition={{ type: "spring", stiffness: 600, damping: 15 }}
                   onClick={() => setCurrentPage(page)}
-                  className={`w-9 h-9 rounded-full text-xs font-semibold transition cursor-pointer flex items-center justify-center ${
-                    isActive
-                      ? 'bg-forest-green text-white shadow-sm'
-                      : 'border border-gray-100 bg-[#F9FAFB] hover:bg-gray-50 text-[#4B5563]'
-                  }`}
+                  className={`w-9 h-9 rounded-full text-xs font-semibold transition cursor-pointer flex items-center justify-center ${isActive
+                    ? 'bg-forest-green text-white shadow-sm'
+                    : 'border border-gray-100 bg-[#F9FAFB] hover:bg-gray-50 text-[#4B5563]'
+                    }`}
                 >
                   {page}
                 </motion.button>
@@ -392,7 +388,7 @@ export const ManagePrices: React.FC = () => {
         {isAddModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -405,7 +401,7 @@ export const ManagePrices: React.FC = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ type: "spring", stiffness: 500, damping: 28 }}
-              className="relative w-full max-w-md bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-6 shadow-2xl z-10 border border-[#F4F4F4]"
+              className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6 shadow-2xl z-10 border border-[#F4F4F4]"
             >
               <div className="flex items-center justify-between border-b border-[#F4F4F4] pb-4">
                 <h3 className="text-xl font-bold font-cormorant text-neutral-dark tracking-tight">
