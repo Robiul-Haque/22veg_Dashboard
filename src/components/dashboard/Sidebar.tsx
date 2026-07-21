@@ -12,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 interface SidebarItem {
   id: string;
@@ -46,8 +47,33 @@ const supplierSidebarItems: SidebarItem[] = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
+// Route maps for URL-based navigation
+const routeMaps: Record<string, Record<string, string>> = {
+  venue: {
+    'dashboard': '/dashboard/venue',
+    'orders': '/dashboard/venue/orders',
+    'create-order': '/dashboard/venue/create-order',
+    'statements': '/dashboard/venue/statements',
+    'invoices': '/dashboard/venue/invoices',
+    'favourites': '/dashboard/venue/favourites',
+    'settings': '/dashboard/venue/settings',
+  },
+  supplier: {
+    'dashboard': '/dashboard/supplier',
+    'manage-prices': '/dashboard/supplier/manage-price',
+    'orders': '/dashboard/supplier/orders',
+    'reviews': '/dashboard/supplier/reviews',
+    'invoices': '/dashboard/supplier/invoices',
+    'credits': '/dashboard/supplier/credit-requests',
+    'settings': '/dashboard/supplier/settings',
+  },
+};
+
 export const Sidebar: React.FC<SidebarProps> = ({ role, activeTab, setActiveTab, onClose }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const sidebarItems = role === 'venue' ? venueSidebarItems : supplierSidebarItems;
+  const routeMap = routeMaps[role];
 
   return (
     <div className="w-[280px] h-auto lg:h-[calc(100vh-4rem)] bg-white rounded-[24px] p-6 flex flex-col gap-8 overflow-y-auto shrink-0">
@@ -75,13 +101,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, activeTab, setActiveTab,
       <nav className="flex flex-col gap-3.5">
         {sidebarItems.map((item) => {
           const Icon = item.icon;
-          const isActive = activeTab === item.id;
+
+          // Derive active state from current pathname using role-specific route map
+          const isActive = location.pathname === routeMap[item.id];
 
           return (
             <motion.button
               key={item.id}
               onClick={() => {
-                setActiveTab(item.id);
+                navigate(routeMap[item.id]);
                 onClose?.();
               }}
               whileHover={{ scale: 1.02 }}

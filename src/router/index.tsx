@@ -7,7 +7,19 @@ import { VenueAuth } from '../pages/auth/VenueAuth';
 import { SupplierAuth } from '../pages/auth/SupplierAuth';
 import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
 import { VenueDashboardPage } from '../pages/venueDashboard';
+import { OrdersPage as VenueOrdersPage } from '../pages/venueDashboard/OrdersPage';
+import { CreateOrderPage } from '../pages/venueDashboard/CreateOrderPage';
+import { StatementsPage } from '../pages/venueDashboard/StatementsPage';
+import { InvoicesPage as VenueInvoicesPage } from '../pages/venueDashboard/InvoicesPage';
+import { FavouritesPage } from '../pages/venueDashboard/FavouritesPage';
+import { SettingsPage as VenueSettingsPage } from '../pages/venueDashboard/SettingsPage';
 import { SupplierDashboardPage } from '../pages/supplierDashboard';
+import { ManagePricePage } from '../pages/supplierDashboard/ManagePricePage';
+import { OrdersPage } from '../pages/supplierDashboard/OrdersPage';
+import { ReviewsPage } from '../pages/supplierDashboard/ReviewsPage';
+import { InvoicesPage } from '../pages/supplierDashboard/InvoicesPage';
+import { CreditRequestsPage } from '../pages/supplierDashboard/CreditRequestsPage';
+import { SettingsPage } from '../pages/supplierDashboard/SettingsPage';
 
 export const router = createBrowserRouter([
   {
@@ -25,10 +37,62 @@ export const router = createBrowserRouter([
   {
     path: '/dashboard/venue',
     element: <VenueDashboardPage />,
+    children: [
+      {
+        path: 'orders',
+        element: <VenueOrdersPage />,
+      },
+      {
+        path: 'create-order',
+        element: <CreateOrderPage />,
+      },
+      {
+        path: 'statements',
+        element: <StatementsPage />,
+      },
+      {
+        path: 'invoices',
+        element: <VenueInvoicesPage />,
+      },
+      {
+        path: 'favourites',
+        element: <FavouritesPage />,
+      },
+      {
+        path: 'settings',
+        element: <VenueSettingsPage />,
+      },
+    ],
   },
   {
     path: '/dashboard/supplier',
     element: <SupplierDashboardPage />,
+    children: [
+      {
+        path: 'manage-price',
+        element: <ManagePricePage />,
+      },
+      {
+        path: 'orders',
+        element: <OrdersPage />,
+      },
+      {
+        path: 'reviews',
+        element: <ReviewsPage />,
+      },
+      {
+        path: 'invoices',
+        element: <InvoicesPage />,
+      },
+      {
+        path: 'credit-requests',
+        element: <CreditRequestsPage />,
+      },
+      {
+        path: 'settings',
+        element: <SettingsPage />,
+      },
+    ],
   },
   {
     element: <RoleGuard />,
