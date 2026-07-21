@@ -1,12 +1,6 @@
 import { useState } from 'react';
-import { 
-  Clock, 
-  TrendingUp, 
-  Star, 
-  ShieldCheck,
-  Bell, 
-  Plus 
-} from 'lucide-react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
@@ -14,7 +8,6 @@ import { DeliveriesThisWeek } from '../../components/supplierDashboard/Deliverie
 import type { Order } from '../../components/venueDashboard/OrderRow';
 import { motion } from 'framer-motion';
 import { OrderDetailView } from '../../components/venueDashboard/OrderDetailView';
-import { ManagePrices } from '../../components/supplierDashboard/ManagePrices';
 
 const initialOrders: Order[] = [
   { id: '#72648252', date: '15 Feb, 2025', itemsCount: 12, supplierName: 'David Johnson', price: 220.00, status: 'awaiting_confirmation' },
@@ -24,10 +17,24 @@ const initialOrders: Order[] = [
   { id: '#72648255', date: '16 Feb, 2025', itemsCount: 10, supplierName: 'Sarah Brown', price: 75.00, status: 'delivery_done' }
 ];
 
+// Map from URL path to sidebar tab id for active highlighting
+const pathToTab: Record<string, string> = {
+  '/dashboard/supplier': 'dashboard',
+  '/dashboard/supplier/manage-price': 'manage-prices',
+  '/dashboard/supplier/orders': 'orders',
+  '/dashboard/supplier/reviews': 'reviews',
+  '/dashboard/supplier/invoices': 'invoices',
+  '/dashboard/supplier/credit-requests': 'credits',
+  '/dashboard/supplier/settings': 'settings',
+};
+
 export const SupplierDashboardPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const location = useLocation();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+
+  // Derive activeTab from current path for sidebar highlighting
+  const activeTab = pathToTab[location.pathname] || 'dashboard';
 
   // Dashboard stats state
   const [stats, setStats] = useState({
@@ -42,10 +49,10 @@ export const SupplierDashboardPage: React.FC = () => {
     if (!targetOrder) return;
 
     // Update status to delivery_done
-    setOrders(prevOrders => 
-      prevOrders.map(order => 
-        (order.id === orderId || order.id.replace(/-2$/, '') === orderId) 
-          ? { ...order, status: 'delivery_done' } 
+    setOrders(prevOrders =>
+      prevOrders.map(order =>
+        (order.id === orderId || order.id.replace(/-2$/, '') === orderId)
+          ? { ...order, status: 'delivery_done' }
           : order
       )
     );
@@ -85,106 +92,111 @@ export const SupplierDashboardPage: React.FC = () => {
 
   const selectedOrder = displayOrders.find(o => o.id === selectedOrderId);
 
+  // Determine if we're on the index route to show dashboard overview
+  const isIndexRoute = location.pathname === '/dashboard/supplier';
+
   return (
     <DashboardLayout
       role="supplier"
       title="Supplier Dashboard | Veneta"
       activeTab={activeTab}
-      setActiveTab={setActiveTab}
+      setActiveTab={() => {}} // Sidebar handles navigation directly for supplier
     >
-      {activeTab === 'manage-prices' ? (
-        <ManagePrices />
-      ) : selectedOrder ? (
-        <OrderDetailView 
-          order={selectedOrder}
-          onBack={() => setSelectedOrderId(null)}
-          onConfirm={handleConfirmOrder}
-        />
-      ) : (
-        <>
-          {/* Welcome greeting & Stats unified card container */}
-          <div className="bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-6 text-left">
-            {/* Header Row */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="text-left">
-                <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
-                  Welcome back, Sarah!
-                </h1>
-                <p className="text-[#64748B] text-[16px] font-normal leading-[24px] font-cormorant mt-1.5">
-                  Here's what's happening with your orders today.
-                </p>
+      {isIndexRoute ? (
+        selectedOrder ? (
+          <OrderDetailView
+            order={selectedOrder}
+            onBack={() => setSelectedOrderId(null)}
+            onConfirm={handleConfirmOrder}
+          />
+        ) : (
+          <>
+            {/* Welcome greeting & Stats unified card container */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6 text-left">
+              {/* Header Row */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="text-left">
+                  <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+                    Welcome back, Sarah!
+                  </h1>
+                  <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
+                    Here's what's happening with your orders today.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 self-end md:self-auto">
+                  {/* Add New Products Button */}
+                  <motion.button
+                    whileHover={{ scale: 1.02, y: -1 }}
+                    whileTap={{ scale: 0.94 }}
+                    transition={{ type: "spring", stiffness: 600, damping: 15 }}
+                    onClick={handleAddProduct}
+                    className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
+                  >
+                    <Plus className="w-4.5 h-4.5" />
+                    <span>Add New Products</span>
+                  </motion.button>
+
+                  {/* Notification Bell */}
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.92 }}
+                    transition={{ type: "spring", stiffness: 600, damping: 15 }}
+                    className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-sm cursor-pointer"
+                  >
+                    <Bell className="w-5 h-5" />
+                    <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white" />
+                  </motion.button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 self-end md:self-auto">
-                {/* Add New Products Button */}
-                <motion.button
-                  whileHover={{ scale: 1.02, y: -1 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: "spring", stiffness: 600, damping: 15 }}
-                  onClick={handleAddProduct}
-                  className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
-                >
-                  <Plus className="w-4.5 h-4.5" />
-                  <span>Add New Products</span>
-                </motion.button>
-
-                {/* Notification Bell */}
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.92 }}
-                  transition={{ type: "spring", stiffness: 600, damping: 15 }}
-                  className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-sm cursor-pointer"
-                >
-                  <Bell className="w-5 h-5" />
-                  <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white" />
-                </motion.button>
-              </div>
+              {/* Stats Section */}
+              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <StatCard
+                  icon={<Clock className="w-6 h-6" />}
+                  title="Pending Orders"
+                  value={stats.pendingOrders}
+                  trendText="Needs confirmation"
+                />
+                <StatCard
+                  icon={<ShieldCheck className="w-6 h-6" />}
+                  title="Credit Requests"
+                  value={`£${stats.creditRequests}`}
+                  trendText="Needs action"
+                />
+                <StatCard
+                  icon={<TrendingUp className="w-6 h-6" />}
+                  title="Total Sales"
+                  value={`£${stats.totalSales}`}
+                  trendText="This Month"
+                />
+                <StatCard
+                  icon={<Star className="w-6 h-6" />}
+                  title="Rating"
+                  value={stats.rating}
+                  trendValue="+0.2%"
+                  trendText="from last month"
+                />
+              </section>
             </div>
 
-            {/* Stats Section */}
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <StatCard
-                icon={<Clock className="w-6 h-6" />}
-                title="Pending Orders"
-                value={stats.pendingOrders}
-                trendText="Needs confirmation"
-              />
-              <StatCard
-                icon={<ShieldCheck className="w-6 h-6" />}
-                title="Credit Requests"
-                value={`£${stats.creditRequests}`}
-                trendText="Needs action"
-              />
-              <StatCard
-                icon={<TrendingUp className="w-6 h-6" />}
-                title="Total Sales"
-                value={`£${stats.totalSales}`}
-                trendText="This Month"
-              />
-              <StatCard
-                icon={<Star className="w-6 h-6" />}
-                title="Rating"
-                value={stats.rating}
-                trendValue="+0.2%"
-                trendText="from last month"
+            {/* Recent Orders Section */}
+            <section>
+              <RecentOrders
+                orders={displayOrders}
+                onConfirmOrder={handleConfirmOrder}
+                onOrderClick={setSelectedOrderId}
               />
             </section>
-          </div>
 
-          {/* Recent Orders Section */}
-          <section>
-            <RecentOrders 
-              orders={displayOrders} 
-              onConfirmOrder={handleConfirmOrder} 
-              onOrderClick={setSelectedOrderId}
-            />
-          </section>
-
-          {/* Deliveries This Week Section */}
-          <section>
-            <DeliveriesThisWeek />
-          </section>
-        </>
+            {/* Deliveries This Week Section */}
+            <section>
+              <DeliveriesThisWeek />
+            </section>
+          </>
+        )
+      ) : (
+        <Outlet />
       )}
     </DashboardLayout>
   );
