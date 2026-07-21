@@ -10,6 +10,9 @@
   --color-forest-green: var(--forest-green);
   --color-forest-green-hover: var(--forest-green-hover);
 
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
   --color-neutral-dark: var(--neutral-dark);
   --color-neutral-gray: var(--neutral-gray);
   --color-bg-light: var(--bg-light);
@@ -32,6 +35,9 @@
   --forest-green: #013220;
   --forest-green-hover: #002214;
 
+  --primary: #013220;
+  --primary-hover: #002214;
+
   --neutral-dark: #013220;
   --neutral-gray: #6B7280;
   --bg-light: #FAFAFA;
@@ -39,6 +45,11 @@
 
   --border-figma-selected: #7D968D;
   --checkmark-circle-bg: #DEE4DF;
+}
+
+/* Global Font - Cormorant Garamond applied to all elements */
+html, body, #root {
+  font-family: 'Cormorant Garamond', serif;
 }
 
 /* Step Form Font Overrides */

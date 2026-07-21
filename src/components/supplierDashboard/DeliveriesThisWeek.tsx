@@ -32,8 +32,8 @@ const deliveryData: DayGroup[] = [
 
 export const DeliveriesThisWeek: React.FC = () => {
   return (
-    <div className="bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-6">
-      <h3 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight text-left">
+    <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6">
+      <h3 className="text-[24px] font-medium leading-9 text-[#0A0A0A] font-cormorant">
         Deliveries This Week
       </h3>
 
@@ -41,12 +41,12 @@ export const DeliveriesThisWeek: React.FC = () => {
         {deliveryData.map((group, groupIdx) => (
           <div key={group.day} className="flex flex-col gap-3 text-left">
             {/* Day Title */}
-            <span className="text-xs font-semibold text-neutral-gray tracking-wider uppercase px-1">
+            <span className="text-[20px] font-normal leading-5 text-black font-cormorant px-1">
               {group.day}
             </span>
 
             {/* Delivery Items Container (gray background) */}
-            <div className="bg-[#FAFAFA] p-4 rounded-[16px] border border-[#F4F4F4] flex flex-col gap-3">
+            <div className="bg-[#FAFAFA] p-6 rounded-2xl border border-[#F4F4F4] flex flex-col gap-3">
               {group.deliveries.map((delivery, idx) => (
                 <motion.div
                   key={delivery.id}
@@ -59,7 +59,7 @@ export const DeliveriesThisWeek: React.FC = () => {
                     delay: (groupIdx * 3 + idx) * 0.05 
                   }}
                   whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.02)" }}
-                  className="flex items-center gap-4 p-4 rounded-[12px] border border-[#F4F4F4] bg-white"
+                  className="flex items-center gap-4 p-6 rounded-xl border border-[#F4F4F4] bg-white"
                 >
                   {/* Green Shopping Cart Icon Circle */}
                   <div className="w-12 h-12 rounded-full bg-forest-green flex items-center justify-center text-white shrink-0">
@@ -68,10 +68,10 @@ export const DeliveriesThisWeek: React.FC = () => {
 
                   {/* Delivery Details */}
                   <div className="flex flex-col gap-1 text-left">
-                    <span className="text-base font-bold text-neutral-dark font-sans tracking-tight">
+                    <span className="truncate text-[24px] font-medium leading-9 text-[#363B54] font-cormorant">
                       {delivery.id}
                     </span>
-                    <span className="text-xs font-medium text-neutral-gray font-sans">
+                    <span className="text-[14px] font-normal leading-5 text-[#363B54] font-cormorant">
                       {delivery.time}
                     </span>
                   </div>
