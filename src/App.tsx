@@ -4,6 +4,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { store, persistor } from './store/store';
 import { router } from './router';
+import { Toaster } from './components/ui/Toaster';
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
       <PersistGate loading={null} persistor={persistor}>
         <HelmetProvider>
           <RouterProvider router={router} />
+          <Toaster />
         </HelmetProvider>
       </PersistGate>
     </Provider>
