@@ -33,7 +33,7 @@ const deliveryData: DayGroup[] = [
 export const DeliveriesThisWeek: React.FC = () => {
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6">
-      <h3 className="text-[24px] font-medium leading-9 text-[#0A0A0A] font-cormorant">
+      <h3 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
         Deliveries This Week
       </h3>
 
@@ -41,7 +41,7 @@ export const DeliveriesThisWeek: React.FC = () => {
         {deliveryData.map((group, groupIdx) => (
           <div key={group.day} className="flex flex-col gap-3 text-left">
             {/* Day Title */}
-            <span className="text-[20px] font-normal leading-5 text-black font-cormorant px-1">
+            <span className="font-cormorant text-lg font-normal leading-6 text-[#363B54] px-1">
               {group.day}
             </span>
 
@@ -68,10 +68,10 @@ export const DeliveriesThisWeek: React.FC = () => {
 
                   {/* Delivery Details */}
                   <div className="flex flex-col gap-1 text-left">
-                    <span className="truncate text-[24px] font-medium leading-9 text-[#363B54] font-cormorant">
+                    <span className="truncate font-cormorant text-[24px] font-medium leading-9 text-[#363B54]">
                       {delivery.id}
                     </span>
-                    <span className="text-[14px] font-normal leading-5 text-[#363B54] font-cormorant">
+                    <span className="font-cormorant text-sm font-normal leading-5 text-[#363B54]">
                       {delivery.time}
                     </span>
                   </div>
