@@ -1,5 +1,5 @@
 import Card from "../../ui/Card";
-import SearchInput from "./SearchInput";
+import SearchInput from "../../ui/SearchInput";
 import SortDropdown from "./SortDropdown";
 import OrderTabs from "./OrderTabs";
 

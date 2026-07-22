@@ -1,6 +1,6 @@
 import { Search, X } from "lucide-react";
-import { cn } from "../../../lib/cn";
-import { ui } from "../../../constants/ui";
+import { cn } from "../../lib/cn";
+import { ui } from "../../constants/ui";
 
 interface Props {
   value: string;
