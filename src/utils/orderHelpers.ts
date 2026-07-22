@@ -82,11 +82,13 @@ export const sortOrders = (
       );
 
     case "date-newest":
-    default:
       return data.sort(
         (a, b) =>
           new Date(b.createdAt).getTime() -
           new Date(a.createdAt).getTime()
       );
+
+    default:
+      return data;
   }
 };

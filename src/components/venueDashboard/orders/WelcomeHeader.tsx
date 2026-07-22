@@ -36,7 +36,7 @@ const WelcomeHeader = ({
 
           <button
             onClick={onCreateOrder}
-            className="flex h-10 items-center gap-2 rounded-md bg-green-700 px-5 text-sm font-medium text-white transition hover:bg-green-800"
+            className="flex h-10 items-center gap-2 rounded-md bg-forest-green px-5 text-sm font-medium text-white transition hover:bg-forest-green-hover"
           >
             <Plus size={16} />
 

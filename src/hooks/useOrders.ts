@@ -4,7 +4,7 @@ import { searchOrders, sortOrders } from "../utils/orderHelpers";
 
 export const useOrders = () => {
     const [search, setSearch] = useState("");
-    const [sortBy, setSortBy] = useState("date-newest");
+    const [sortBy, setSortBy] = useState("");
     const [tab, setTab] = useState("all");
     const [page, setPage] = useState(1);
 
@@ -24,9 +24,7 @@ export const useOrders = () => {
                 break;
 
             case "confirm":
-                data = data.filter(
-                    (o) => o.status === "Confirmation_Needed"
-                );
+                data = data.filter((o) => o.status === "Confirmation_Needed");
                 break;
 
             default:
@@ -39,31 +37,14 @@ export const useOrders = () => {
         return data;
     }, [search, sortBy, tab]);
 
-    const totalPages = Math.max(
-        1,
-        Math.ceil(filteredOrders.length / PER_PAGE)
-    );
+    const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PER_PAGE));
     const orders = useMemo(() => {
-        return filteredOrders.slice(
-            (page - 1) * PER_PAGE,
-            page * PER_PAGE
-        );
+        return filteredOrders.slice((page - 1) * PER_PAGE, page * PER_PAGE);
     }, [filteredOrders, page]);
 
     useEffect(() => {
         setPage(1);
     }, [search, sortBy, tab]);
 
-    return {
-        orders,
-        search,
-        setSearch,
-        sortBy,
-        setSortBy,
-        tab,
-        setTab,
-        page,
-        setPage,
-        totalPages,
-    };
+    return { orders, search, setSearch, sortBy, setSortBy, tab, setTab, page, setPage, totalPages, };
 };

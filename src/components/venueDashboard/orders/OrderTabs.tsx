@@ -33,8 +33,8 @@ const OrderTabs = ({
   onChange,
 }: Props) => {
   return (
-    <div className="overflow-x-auto">
-      <div className="inline-flex min-w-max rounded-xl border border-[#E9E9E9] bg-[#F8F9FA] p-1">
+    <div className="overflow-x-auto scrollbar-none scroll-smooth snap-x snap-mandatory">
+      <div className="inline-flex min-w-max gap-2 rounded-xl border border-[#E9E9E9] bg-[#F8F9FA] p-2">
         {tabs.map((tab) => {
           const active = value === tab.id;
 
@@ -44,7 +44,7 @@ const OrderTabs = ({
               type="button"
               onClick={() => onChange(tab.id)}
               className={cn(
-                "rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-all duration-200",
+                "rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 snap-start sm:px-4 sm:py-2.5",
                 active
                   ? "bg-white text-primary shadow-sm"
                   : "text-[#64748B] hover:bg-white hover:text-[#363B54]"

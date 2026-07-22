@@ -5,23 +5,7 @@ import OrdersTable from "../../components/venueDashboard/orders/OrdersTable";
 import Pagination from "../../components/venueDashboard/orders/Pagination";
 
 export const OrdersPage = () => {
-    const {
-        orders,
-
-        search,
-        setSearch,
-
-        sortBy,
-        setSortBy,
-
-        tab,
-        setTab,
-
-        page,
-        setPage,
-
-        totalPages,
-    } = useOrders();
+    const { orders, search, setSearch, sortBy, setSortBy, tab, setTab, page, setPage, totalPages } = useOrders();
 
     const handleView = (id: string) => {
         console.log("View", id);

@@ -1,13 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { 
-  Clock, 
-  TrendingUp, 
-  Package, 
-  ShoppingCart, 
-  Bell, 
-  Plus 
-} from 'lucide-react';
+import { Clock, TrendingUp, Package, ShoppingCart, Bell, Plus } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
@@ -39,7 +32,7 @@ export const VenueDashboardPage: React.FC = () => {
   const location = useLocation();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  
+
   // Derive activeTab from current path for sidebar highlighting
   const activeTab = pathToTab[location.pathname] || 'dashboard';
 
@@ -57,12 +50,8 @@ export const VenueDashboardPage: React.FC = () => {
     if (!targetOrder) return;
 
     // Update order status
-    setOrders(prevOrders => 
-      prevOrders.map(order => 
-        (order.id === orderId || order.id.replace(/-2$/, '') === orderId) 
-          ? { ...order, status: 'confirmed' } 
-          : order
-      )
+    setOrders(prevOrders =>
+      prevOrders.map(order => (order.id === orderId || order.id.replace(/-2$/, '') === orderId) ? { ...order, status: 'confirmed' } : order)
     );
 
     // Update stats
@@ -109,11 +98,11 @@ export const VenueDashboardPage: React.FC = () => {
       role="venue"
       title="Venue Dashboard | Veneta"
       activeTab={activeTab}
-      setActiveTab={() => {}} // Sidebar handles navigation via URL routing
+      setActiveTab={() => { }} // Sidebar handles navigation via URL routing
     >
       {isIndexRoute ? (
         selectedOrder ? (
-          <OrderDetailView 
+          <OrderDetailView
             order={selectedOrder}
             onBack={() => setSelectedOrderId(null)}
             onConfirm={handleConfirmOrder}
@@ -121,14 +110,14 @@ export const VenueDashboardPage: React.FC = () => {
         ) : (
           <>
             {/* Welcome greeting & Stats unified card container */}
-            <div className="bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-6 text-left">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6 text-left">
               {/* Header Row */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="text-left">
                   <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
                     Welcome back, Sarah!
                   </h1>
-                  <p className="text-[#64748B] text-[16px] font-normal leading-[24px] font-cormorant mt-1.5">
+                  <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
                     Here's what's happening with your orders today.
                   </p>
                 </div>
@@ -192,9 +181,9 @@ export const VenueDashboardPage: React.FC = () => {
 
             {/* Recent Orders Section */}
             <section>
-              <RecentOrders 
-                orders={displayOrders} 
-                onConfirmOrder={handleConfirmOrder} 
+              <RecentOrders
+                orders={displayOrders}
+                onConfirmOrder={handleConfirmOrder}
                 onOrderClick={setSelectedOrderId}
               />
             </section>
