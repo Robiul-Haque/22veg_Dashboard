@@ -84,7 +84,6 @@ export const SupplierDashboardPage: React.FC = () => {
     }));
   };
 
-  // Suffix strip helper for duplicate display IDs
   const displayOrders = orders.map(o => ({
     ...o,
     id: o.id.replace(/-2$/, ''),
@@ -100,7 +99,7 @@ export const SupplierDashboardPage: React.FC = () => {
       role="supplier"
       title="Supplier Dashboard | Veneta"
       activeTab={activeTab}
-      setActiveTab={() => { }} // Sidebar handles navigation directly for supplier
+      setActiveTab={() => { }}
     >
       {isIndexRoute ? (
         selectedOrder ? (
@@ -116,10 +115,10 @@ export const SupplierDashboardPage: React.FC = () => {
               {/* Header Row */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="text-left">
-                  <h1 className="text-[24px] font-medium leading-9 text-[#0A0A0A] font-cormorant sm:text-[28px] md:text-[32px] md:leading-10">
+                  <h1 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
                     Welcome back, Sarah!
                   </h1>
-                  <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5 sm:mt-2">
+                  <p className="mt-1.5 font-cormorant text-base leading-6 text-[#64748B] sm:mt-2">
                     Here's what's happening with your orders today.
                   </p>
                 </div>
