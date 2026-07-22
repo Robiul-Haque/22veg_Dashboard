@@ -6,22 +6,13 @@ import OrderTabs from "./OrderTabs";
 interface Props {
   search: string;
   onSearch: (value: string) => void;
-
   sortBy: string;
   onSort: (value: string) => void;
-
   tab: string;
   onTab: (value: string) => void;
 }
 
-const Header = ({
-  search,
-  onSearch,
-  sortBy,
-  onSort,
-  tab,
-  onTab,
-}: Props) => {
+const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
   return (
     <Card className="space-y-6 p-5 lg:p-6">
       {/* Top Section */}
@@ -42,13 +33,13 @@ const Header = ({
           <SearchInput
             value={search}
             onChange={onSearch}
-            className="w-full sm:w-[300px]"
+            className="w-full sm:w-75"
           />
 
           <SortDropdown
             value={sortBy}
             onChange={onSort}
-            className="w-full sm:w-[180px]"
+            className="w-full sm:w-40"
           />
         </div>
       </div>
