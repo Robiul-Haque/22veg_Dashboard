@@ -7,7 +7,7 @@ import { VenueAuth } from '../pages/auth/VenueAuth';
 import { SupplierAuth } from '../pages/auth/SupplierAuth';
 import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
 import { VenueDashboardPage } from '../pages/venueDashboard';
-import { OrdersPage as VenueOrdersPage } from '../pages/venueDashboard/OrdersPage';
+import { OrdersPage as VenueOrdersPage } from "../pages/venueDashboard/OrdersPage";
 import { CreateOrderPage } from '../pages/venueDashboard/CreateOrderPage';
 import { StatementsPage } from '../pages/venueDashboard/StatementsPage';
 import { InvoicesPage as VenueInvoicesPage } from '../pages/venueDashboard/InvoicesPage';
@@ -20,6 +20,7 @@ import { ReviewsPage } from '../pages/supplierDashboard/ReviewsPage';
 import { InvoicesPage } from '../pages/supplierDashboard/InvoicesPage';
 import { CreditRequestsPage } from '../pages/supplierDashboard/CreditRequestsPage';
 import { SettingsPage } from '../pages/supplierDashboard/SettingsPage';
+import { StartSearch } from '../pages/venueDashboard/StartSearch';
 
 export const router = createBrowserRouter([
   {
@@ -45,6 +46,18 @@ export const router = createBrowserRouter([
       {
         path: 'create-order',
         element: <CreateOrderPage />,
+      },
+      {
+        path: 'start-search',
+        element: <StartSearch />,
+      },
+      {
+        path: 'view-history',
+        element: <StatementsPage />,
+      },
+      {
+        path: 'custom-templates',
+        element: <StatementsPage />,
       },
       {
         path: 'statements',
@@ -121,7 +134,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    path: '*', 
+    path: '*',
     element: <Navigate to="/" replace />,
   },
 ]);

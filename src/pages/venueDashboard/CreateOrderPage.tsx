@@ -1,7 +1,18 @@
+import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
+import QuickActions from "../../components/venueDashboard/CreateOrder/Overview/QuickActions";
+
 export const CreateOrderPage: React.FC = () => {
   return (
-    <div className="flex items-center justify-center min-h-[400px] bg-white rounded-3xl">
-      <p className="text-lg font-medium text-neutral-dark">Create New Order</p>
+    <div className="space-y-8">
+      {/* Welcome */}
+      <WelcomeHeader
+        userName="Sarah"
+        onCreateOrder={() => { }}
+        onNotification={() => { }}
+      />
+
+      {/* QuickActions */}
+      <QuickActions />
     </div>
   );
 };

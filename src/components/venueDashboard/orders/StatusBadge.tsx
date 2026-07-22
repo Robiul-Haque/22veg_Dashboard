@@ -1,0 +1,44 @@
+import type { OrderStatus } from "../../../types/order";
+import Badge from "../../ui/Badge";
+import Button from "../../ui/Button";
+
+interface Props {
+  status: OrderStatus;
+  onConfirm?: () => void;
+}
+
+const StatusBadge = ({
+  status,
+  onConfirm,
+}: Props) => {
+  switch (status) {
+    case "Delivered":
+      return (
+        <Badge variant="success">
+          Delivered
+        </Badge>
+      );
+
+    case "Pending":
+      return (
+        <Badge variant="warning">
+          Pending
+        </Badge>
+      );
+
+    case "Confirmation_Needed":
+      return (
+        <Button
+          onClick={onConfirm}
+          className="h-8 px-4 text-xs"
+        >
+          Confirm
+        </Button>
+      );
+
+    default:
+      return null;
+  }
+};
+
+export default StatusBadge;
