@@ -7,7 +7,7 @@ import { VenueAuth } from '../pages/auth/VenueAuth';
 import { SupplierAuth } from '../pages/auth/SupplierAuth';
 import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
 import { VenueDashboardPage } from '../pages/venueDashboard';
-import { OrdersPage as VenueOrdersPage } from '../pages/venueDashboard/OrdersPage';
+import { OrdersPage as VenueOrdersPage } from "../pages/venueDashboard/OrdersPage";
 import { CreateOrderPage } from '../pages/venueDashboard/CreateOrderPage';
 import { StatementsPage } from '../pages/venueDashboard/StatementsPage';
 import { InvoicesPage as VenueInvoicesPage } from '../pages/venueDashboard/InvoicesPage';
