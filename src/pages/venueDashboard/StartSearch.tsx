@@ -1,28 +1,13 @@
-import { useNavigate } from "react-router-dom";
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import OrderStepper from "../../components/ui/OrderStepper";
-import ProductGrid from "../../components/venueDashboard/CreateOrder/ProductGrid";
-import { useCreateOrder } from "../../hooks/useCreateOrder";
+import { useNavigate } from "react-router-dom";
+import ProductSection from "../../components/venueDashboard/CreateOrder/SearchProduct/ProductSection";
+import CurrentOrder from "../../components/venueDashboard/CreateOrder/SearchProduct/CurrentOrder";
 
 export const StartSearch: React.FC = () => {
-    const {
-        products,
-        updateQuantity,
-    } = useCreateOrder();
+    const navigate = useNavigate();
 
-    const handleAdd = (
-        productId: string,
-        variantId: string,
-        quantity: number
-    ) => {
-        updateQuantity(
-            productId,
-            variantId,
-            quantity
-        );
-    };
-    const navigate = useNavigate()
     return (
         <div className="space-y-8">
             {/* Welcome */}
@@ -32,20 +17,28 @@ export const StartSearch: React.FC = () => {
                 onNotification={() => { }}
             />
 
-            {/* PageSectionHeader */}
+            {/* Page Header */}
             <PageSectionHeader
                 title="Create New Order"
                 current="Search Products"
                 onBack={() => navigate(-1)}
             />
+
             {/* Stepper */}
             <OrderStepper current={1} />
 
-            {/* Products */}
-            <ProductGrid
-                products={products}
-                onAdd={handleAdd}
-            />
+            {/* Content */}
+            <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(340px,3fr)] gap-6 items-start">
+                {/* Left */}
+                <div className="min-w-0">
+                    <ProductSection />
+                </div>
+
+                {/* Right */}
+                <div className="xl:sticky xl:top-6">
+                    <CurrentOrder />
+                </div>
+            </div>
         </div>
     );
 };

@@ -76,4 +76,11 @@ export const ui = {
 
   productValue:
     "font-cormorant text-sm text-[#64748B]",
+
+    
+  sectionIcon:
+    "flex size-10 items-center justify-center rounded-xl  bg-[#F3F4F6]",
+
+  sectionTitle:
+    "font-cormorant text-xl lg:text-2xl font-semibold text-[#0A0A0A]",
 };
