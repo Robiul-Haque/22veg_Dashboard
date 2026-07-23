@@ -1,0 +1,244 @@
+import { useState } from "react";
+import Card from "../../../ui/Card";
+import { getBadgeIcon } from "../../../ui/getBadgeIcon";
+import { ChevronDown, Star } from "lucide-react";
+import Button from "../../../ui/Button";
+import { useNavigate } from "react-router-dom";
+
+export default function SupplierCard({ supplier }: any) {
+  const [showBreakdown, setShowBreakdown] = useState(false);
+  const navigate =useNavigate()
+
+  const visibleProducts = showBreakdown
+    ? supplier.products
+    : supplier.products.slice(0, 5);
+
+  const getBadgeStyle = (color: string) => {
+    switch (color) {
+      case "green":
+        return {
+          bg: "bg-green-100",
+          text: "text-green-700",
+        };
+
+      case "cyan":
+        return {
+          bg: "bg-cyan-100",
+          text: "text-cyan-700",
+        };
+
+      case "yellow":
+        return {
+          bg: "bg-yellow-100",
+          text: "text-yellow-700",
+        };
+
+      case "pink":
+        return {
+          bg: "bg-pink-100",
+          text: "text-pink-700",
+        };
+
+      default:
+        return {
+          bg: "bg-gray-100",
+          text: "text-gray-700",
+        };
+    }
+  };
+
+  return (
+    <Card className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
+      {/* Header */}
+
+      <div>
+        <h3 className="font-cormorant text-[28px] font-medium text-[#0A0A0A]">
+          {supplier.name}
+        </h3>
+
+        <div className="mt-2 flex items-center gap-1">
+          <Star
+            size={16}
+            className="fill-[#FACC15] text-[#FACC15]"
+          />
+
+          <span className="text-base text-[#4B5563]">
+            {supplier.rating}
+          </span>
+
+          <span className="text-base text-[#9CA3AF]">
+            ({supplier.reviews} Reviews)
+          </span>
+        </div>
+      </div>
+
+      {/* Badges */}
+
+      <div className="pt-4">
+        <div className="flex flex-wrap gap-2">
+          {supplier.badges.map((badge: any) => {
+            const style = getBadgeStyle(badge.color);
+            const Icon = getBadgeIcon(badge.label);
+
+            return (
+              <div
+                key={badge.label}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 ${style.bg}`}
+              >
+                <Icon
+                  className={`size-4 ${style.text}`}
+                  strokeWidth={1.8}
+                />
+
+                <span
+                  className={`font-cormorant text-sm ${style.text}`}
+                >
+                  {badge.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Product Breakdown */}
+
+      <div className="mt-6">
+        <h4 className="font-cormorant text-lg font-medium">
+          Product Breakdown
+        </h4>
+
+        <div className="mt-3 overflow-hidden rounded-xl border border-[#E5E7EB]">
+          <table className="w-full">
+            <thead className="bg-[#F9FAFB]">
+              <tr>
+                <th className="px-3 py-3 text-left text-sm font-medium text-[#374151]">
+                  Product
+                </th>
+
+                <th className="px-3 py-3 text-left text-sm font-medium text-[#374151]">
+                  Unit
+                </th>
+
+                <th className="px-3 py-3 text-right text-sm font-medium text-[#374151]">
+                  Qty
+                </th>
+
+                <th className="px-3 py-3 text-right text-sm font-medium text-[#374151]">
+                  Unit Price
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {visibleProducts.map((item: any) => (
+                <tr
+                  key={item.id}
+                  className="border-t border-[#F3F4F6]"
+                >
+                  <td className="px-3 py-3 text-sm">
+                    {item.name}
+                  </td>
+
+                  <td className="px-3 py-3 text-sm text-[#6B7280]">
+                    {item.unit}
+                  </td>
+
+                  <td className="px-3 py-3 text-right text-sm">
+                    {item.qty}
+                  </td>
+
+                  <td className="px-3 py-3 text-right text-sm">
+                    {item.price}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* View Full Breakdown */}
+
+        {supplier.products.length > 5 && (
+          <div className="flex justify-center pt-3">
+            <button
+              type="button"
+              onClick={() =>
+                setShowBreakdown((prev) => !prev)
+              }
+              className="inline-flex items-center gap-2 text-green-600"
+            >
+              <ChevronDown
+                className={`size-4 transition-transform duration-300 ${showBreakdown ? "rotate-180" : ""
+                  }`}
+              />
+
+              <span className="font-cormorant text-sm font-medium">
+                View Full Breakdown (
+                {supplier.products.length} items)
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Summary */}
+
+      <div className="mt-6 border-t border-[#E5E7EB] pt-4">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-[#6B7280]">
+              Products Total
+            </span>
+
+            <span className="text-sm text-[#6B7280]">
+              {supplier.summary.productTotal}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-[#6B7280]">
+              Delivery Fee
+            </span>
+
+            <span className="text-sm text-[#6B7280]">
+              {supplier.summary.deliveryFee}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-[#6B7280]">
+              VAT
+            </span>
+
+            <span className="text-sm text-[#6B7280]">
+              {supplier.summary.vat}
+            </span>
+          </div>
+        </div>
+
+        <div className="my-4 h-px bg-[#E5E7EB]" />
+
+        <div className="flex items-center justify-between">
+          <span className="font-cormorant text-lg font-semibold text-[#0A0A0A]">
+            Grand Total
+          </span>
+
+          <span className="font-cormorant text-[28px] font-semibold text-[#0A0A0A]">
+            {supplier.summary.grandTotal}
+          </span>
+        </div>
+      </div>
+
+      {/* Button */}
+
+      
+      <Button
+        className="w-full"
+        onClick={()=>{navigate("/dashboard/venue/overview")}}
+      >
+        Select Supplier
+      </Button>
+    </Card>
+  );
+}

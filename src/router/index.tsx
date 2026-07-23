@@ -21,6 +21,9 @@ import { InvoicesPage } from '../pages/supplierDashboard/InvoicesPage';
 import { CreditRequestsPage } from '../pages/supplierDashboard/CreditRequestsPage';
 import { SettingsPage } from '../pages/supplierDashboard/SettingsPage';
 import { StartSearch } from '../pages/venueDashboard/StartSearch';
+import CompareSupplier from '../pages/venueDashboard/CompareSupplier';
+import { Overview } from '../pages/venueDashboard/Overview';
+import { Confirm } from '../pages/venueDashboard/Confirm';
 
 export const router = createBrowserRouter([
   {
@@ -52,12 +55,16 @@ export const router = createBrowserRouter([
         element: <StartSearch />,
       },
       {
-        path: 'view-history',
-        element: <StatementsPage />,
+        path: 'compare-suppliers',
+        element: <CompareSupplier />,
       },
       {
-        path: 'custom-templates',
-        element: <StatementsPage />,
+        path: 'overview',
+        element: <Overview />,
+      },
+      {
+        path: 'confirm',
+        element: <Confirm />,
       },
       {
         path: 'statements',
