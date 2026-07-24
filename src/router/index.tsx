@@ -24,6 +24,7 @@ import { StartSearch } from '../pages/venueDashboard/StartSearch';
 import CompareSupplier from '../pages/venueDashboard/CompareSupplier';
 import { Overview } from '../pages/venueDashboard/Overview';
 import { Confirm } from '../pages/venueDashboard/Confirm';
+import { PreviousOrder } from '../pages/venueDashboard/PreviousOrder';
 
 export const router = createBrowserRouter([
   {
@@ -65,6 +66,10 @@ export const router = createBrowserRouter([
       {
         path: 'confirm',
         element: <Confirm />,
+      },
+      {
+        path: 'previous-order',
+        element: <PreviousOrder />,
       },
       {
         path: 'statements',

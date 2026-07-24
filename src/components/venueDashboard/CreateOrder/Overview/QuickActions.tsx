@@ -24,7 +24,7 @@ const QuickActions = () => {
         title="Previous Orders"
         description="Repeat a past order. We'll recalculate today's best prices."
         buttonText="View History"
-        onClick={() => navigate("/dashboard/venue/view-history")}
+        onClick={() => navigate("/dashboard/venue/previous-order")}
       />
 
       <QuickActionCard

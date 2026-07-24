@@ -21,7 +21,7 @@ const SummaryTable = ({
 }: Props) => {
   return (
     <div className="overflow-hidden rounded-2xl border border-[#ECECEC]">
-      <table className="min-w-[200px] border-collapse">
+      <table className="min-w-[200px] w-full border-collapse">
         <thead>
           <tr className="bg-[#F7F7F7]">
             <th className="px-3 py-4 text-left font-semibold">
