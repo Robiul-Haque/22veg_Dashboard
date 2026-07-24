@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
-import Card from "../../ui/Card";
-import Button from "../../ui/Button";
 
 import SummaryTable from "./SummaryTable";
-import { mockOrderSummary } from "../../../data/mockOrderSummary";
+
 import { useNavigate } from "react-router-dom";
+import { mockOrderSummary } from "../../../../data/mockOrderSummary";
+import Button from "../../../ui/Button";
+import Card from "../../../ui/Card";
 
 const DELIVERY_CHARGE = 6.99;
 
@@ -127,6 +128,8 @@ const OrderSummary = () => {
           <Button
             variant="secondary"
             className="w-full"
+            onClick={()=>{ navigate("/dashboard/venue/compare-suppliers")}}
+            
           >
             Back to Comparison
           </Button>

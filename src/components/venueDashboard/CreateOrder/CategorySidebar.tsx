@@ -3,14 +3,9 @@
 import { cn } from "../../../lib/cn";
 import Card from "../../ui/Card";
 
-export interface CategoryItem {
-  id: string;
-  label: string;
-  count: number;
-}
 
 interface Props {
-  categories: CategoryItem[];
+  categories:any[];
 
   selected: string;
 

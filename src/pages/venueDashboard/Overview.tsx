@@ -2,8 +2,8 @@ import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import OrderStepper from "../../components/ui/OrderStepper";
 import { useNavigate } from "react-router-dom";
-import DeliveryDetails from "../../components/venueDashboard/Overview2/DeliveryDetails";
-import OrderSummary from "../../components/venueDashboard/Overview2/OrderSummary";
+import DeliveryDetails from "../../components/venueDashboard/Confirm/DeliveryDetails";
+import OrderSummary from "../../components/venueDashboard/CreateOrder/Overview2/OrderSummary";
 
 export const Overview: React.FC = () => {
     const navigate = useNavigate();
