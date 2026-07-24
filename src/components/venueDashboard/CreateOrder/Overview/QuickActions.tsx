@@ -24,7 +24,7 @@ const QuickActions = () => {
         title="Previous Orders"
         description="Repeat a past order. We'll recalculate today's best prices."
         buttonText="View History"
-        onClick={() => navigate("/dashboard/venue/view-history")}
+        onClick={() => navigate("/dashboard/venue/previous-order")}
       />
 
       <QuickActionCard
@@ -37,10 +37,10 @@ const QuickActions = () => {
 
       <QuickActionCard
         icon={LayoutTemplate}
-        title="Create Custom Template"
-        description="Create, edit and reuse order templates whenever you need."
-        buttonText="Go to Templates"
-        onClick={() => navigate("/dashboard/venue/custom-templates")}
+        title="Order Templates"
+        description="Quickly select items from your saved favourites list."
+        buttonText="Create Order Templates"
+        onClick={() => navigate("/dashboard/venue/favourites?tab=templates")}
       />
     </div>
   );

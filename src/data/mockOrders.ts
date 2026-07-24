@@ -1,6 +1,5 @@
-import type { Order } from "../types/order";
 
-export const mockOrders: Order[] = [
+export const mockOrders: any = [
   {
     id: "1",
     orderNumber: "#72648252",

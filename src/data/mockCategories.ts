@@ -1,9 +1,7 @@
 // data/mockCategories.ts
 
-import type { CategoryItem } from "../components/venueDashboard/createOrder/CategorySidebar";
 
-
-export const mockCategories: CategoryItem[] =
+export const mockCategories: any[] =
   [
     {
       id: "all",
