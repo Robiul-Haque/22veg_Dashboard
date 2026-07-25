@@ -9,7 +9,6 @@ import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
 import { VenueDashboardPage } from '../pages/venueDashboard';
 import { OrdersPage as VenueOrdersPage } from "../pages/venueDashboard/OrdersPage";
 import { CreateOrderPage } from '../pages/venueDashboard/CreateOrderPage';
-import { StatementsPage } from '../pages/venueDashboard/StatementsPage';
 import { InvoicesPage as VenueInvoicesPage } from '../pages/venueDashboard/InvoicesPage';
 import { FavouritesPage } from '../pages/venueDashboard/FavouritesPage';
 import { SettingsPage as VenueSettingsPage } from '../pages/venueDashboard/SettingsPage';
@@ -25,6 +24,7 @@ import CompareSupplier from '../pages/venueDashboard/CompareSupplier';
 import { Overview } from '../pages/venueDashboard/Overview';
 import { Confirm } from '../pages/venueDashboard/Confirm';
 import { PreviousOrder } from '../pages/venueDashboard/PreviousOrder';
+import StatementsPage from '../pages/venueDashboard/StatementsPage';
 
 export const router = createBrowserRouter([
   {
