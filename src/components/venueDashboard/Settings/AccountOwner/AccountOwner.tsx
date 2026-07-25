@@ -1,50 +1,21 @@
-import { useEffect, useState } from "react";
-import Loading from "../../../ui/Loading";
+import useAccountOwner from "../../../../hooks/useAccountOwner";
+import AvatarUpload from "../../../ui/AvatarUpload";
 import Button from "../../../ui/Button";
 import { Field } from "../../../ui/Field";
-import AvatarUpload from "../../../ui/AvatarUpload";
-import mockAccountOwner from "../../../../data/mockAccountOwner";
+import Loading from "../../../ui/Loading";
 
 export default function AccountOwner() {
-  const [accountOwner, setAccountOwner] = useState<any>(null);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const {
+    loading,
+    saving,
+    accountOwner,
+    avatarFile,
+    setAvatarFile,
+    handleChange,
+    handleSubmit,
+  } = useAccountOwner();
 
-  useEffect(() => {
-    // TODO: Replace with API Call
-    setTimeout(() => {
-      setAccountOwner(mockAccountOwner);
-    }, 500);
-  }, []);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setAccountOwner((prev: any) => ({
-      ...(prev ?? {}),
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = () => {
-    if (!accountOwner) return;
-
-    const formData = new FormData();
-
-    formData.append("fullName", accountOwner.fullName ?? "");
-    formData.append("phoneNumber", accountOwner.phoneNumber ?? "");
-    formData.append("email", accountOwner.email ?? "");
-    formData.append("position", accountOwner.position ?? "");
-
-    if (avatarFile) {
-      formData.append("avatar", avatarFile);
-    }
-
-    console.log(accountOwner, avatarFile);
-
-    // TODO: API Call — formData পাঠাবেন
-  };
-
-  if (!accountOwner) {
+  if (loading) {
     return <Loading />;
   }
 
@@ -53,14 +24,14 @@ export default function AccountOwner() {
       {/* Header */}
       <div className="flex flex-col items-start gap-3">
         <div className="flex flex-col items-start justify-center gap-2">
-          <div className="text-2xl font-semibold leading-9 text-neutral-900">
+          <h2 className="text-2xl font-semibold leading-9 text-neutral-900">
             Account Owner Settings
-          </div>
+          </h2>
         </div>
 
-        <div className="w-96 text-base font-normal leading-6 text-slate-500">
+        <p className="w-96 text-base font-normal leading-6 text-slate-500">
           Manage your account preferences, security, and notifications.
-        </div>
+        </p>
       </div>
 
       <div className="my-8 h-px bg-zinc-100" />
@@ -114,9 +85,9 @@ export default function AccountOwner() {
           </div>
         </div>
 
-        <Button onClick={handleSubmit}>
+        <Button onClick={handleSubmit} disabled={saving}>
           <span className="text-sm font-bold leading-5 text-white">
-            Save Changes
+            {saving ? "Saving..." : "Save Changes"}
           </span>
         </Button>
       </div>

@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 
-import { mockProducts } from "../data/mockProducts";
-
 import type {
     SelectedProduct,
 } from "../types/createOrder";
+import { mockDataProducts } from "../data/mockDataProducts";
 
 export const useCreateOrder = () => {
     const [search, setSearch] = useState("");
@@ -18,7 +17,7 @@ export const useCreateOrder = () => {
         useState<SelectedProduct[]>([]);
 
     const products = useMemo(() => {
-        let data = [...mockProducts];
+        let data = [...mockDataProducts];
 
         if (category !== "all") {
             data = data.filter(
