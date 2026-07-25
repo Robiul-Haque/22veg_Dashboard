@@ -142,7 +142,7 @@ export const StartSearch: React.FC = () => {
     };
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 font-cormorant">
             <WelcomeHeader
                 userName="Sarah"
                 onCreateOrder={() => {}}
