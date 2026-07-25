@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Heart, Minus, Plus } from "lucide-react";
 
 import Card from "./Card";
@@ -6,8 +7,8 @@ import IconButton from "./IconButton";
 interface Props {
   product: any;
   quantity?: number;
-  onIncrease?: () => void;
-  onDecrease?: () => void;
+  onIncrease?: (quantity: number) => void;
+  onDecrease?: (quantity: number) => void;
   onFavourite?: () => void;
 }
 
@@ -18,6 +19,26 @@ export default function ProductCard({
   onDecrease,
   onFavourite,
 }: Props) {
+  const [count, setCount] = useState(quantity);
+
+  useEffect(() => {
+    setCount(quantity);
+  }, [quantity]);
+
+  const handleIncrease = () => {
+    const newCount = count + 1;
+    setCount(newCount);
+    onIncrease?.(newCount);
+  };
+
+  const handleDecrease = () => {
+    if (count === 0) return;
+
+    const newCount = count - 1;
+    setCount(newCount);
+    onDecrease?.(newCount);
+  };
+
   return (
     <Card className="relative flex flex-col gap-6 rounded-2xl border border-[#F0F0F0] p-4">
       {/* Favourite */}
@@ -50,36 +71,26 @@ export default function ProductCard({
       <div className="grid grid-cols-2 gap-4 text-sm">
         <div>
           <span className="font-semibold">Pack: </span>
-          <span className="text-gray-500">
-            {product.pack}
-          </span>
+          <span className="text-gray-500">{product.pack}</span>
         </div>
 
         <div>
           <span className="font-semibold">Unit: </span>
-          <span className="text-gray-500">
-            {product.unit}
-          </span>
+          <span className="text-gray-500">{product.unit}</span>
         </div>
       </div>
 
       {/* Quantity */}
       <div className="flex items-center gap-2">
-        <IconButton
-          size="sm"
-          onClick={onDecrease}
-        >
+        <IconButton size="sm" onClick={handleDecrease}>
           <Minus size={16} />
         </IconButton>
 
         <div className="flex-1 rounded-lg border border-gray-200 py-2 text-center font-semibold">
-          {quantity}
+          {count}
         </div>
 
-        <IconButton
-          size="sm"
-          onClick={onIncrease}
-        >
+        <IconButton size="sm" onClick={handleIncrease}>
           <Plus size={16} />
         </IconButton>
       </div>
