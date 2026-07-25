@@ -4,19 +4,17 @@ import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader"
 
 export const SettingsPage = () => {
   return (
-    <div className="space-y-4 font-cormorant">
+    <div className="space-y-8 font-cormorant">
       {/* Header */}
       <WelcomeHeader
         userName="Sarah"
         onCreateOrder={() => { }}
         onNotification={() => { }}
       />
-
       {/* Body */}
-
       <div className="md:flex flex-1 gap-4">
         <SettingsSidebar />
-        <div className="flex-1 rounded-2xl bg-white p-8">
+        <div className="flex-1 min-w-0 rounded-2xl bg-white p-8">
           <Outlet />
         </div>
       </div>
