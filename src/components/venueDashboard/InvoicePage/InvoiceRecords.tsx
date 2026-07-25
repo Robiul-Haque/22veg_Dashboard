@@ -25,7 +25,7 @@ const columns = [
 
 export default function InvoiceRecords({ data }: Props) {
   return (
-    <div className="hidden overflow-x-auto rounded-2xl border border-zinc-100 bg-white lg:block">
+    <div className="overflow-x-auto rounded-2xl border border-zinc-100 bg-white lg:block">
       <table className="min-w-full">
         <thead>
           <tr className="bg-zinc-100">
