@@ -1,8 +1,14 @@
 {
-  "rewrites": [
+  "framework": "vite",
+  "headers": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://veneta44.com"
+        }
+      ]
     }
   ]
 }
