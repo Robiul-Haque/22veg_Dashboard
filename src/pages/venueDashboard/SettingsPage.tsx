@@ -1,9 +1,25 @@
-export const SettingsPage: React.FC = () => {
+import { Outlet } from "react-router-dom";
+import SettingsSidebar from "../../components/venueDashboard/Settings/SettingsSidebar";
+import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
+
+export const SettingsPage = () => {
   return (
-    <div className="flex items-center justify-center min-h-[400px] bg-white rounded-3xl">
-      <p className="text-lg font-medium text-neutral-dark">Settings</p>
+    <div className="space-y-4 font-cormorant">
+      {/* Header */}
+      <WelcomeHeader
+        userName="Sarah"
+        onCreateOrder={() => { }}
+        onNotification={() => { }}
+      />
+
+      {/* Body */}
+
+      <div className="md:flex flex-1 gap-4">
+        <SettingsSidebar />
+        <div className="flex-1 rounded-2xl bg-white p-8">
+          <Outlet />
+        </div>
+      </div>
     </div>
   );
-};
-
-export default SettingsPage;
+}

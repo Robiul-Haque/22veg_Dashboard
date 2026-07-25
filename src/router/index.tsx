@@ -25,6 +25,14 @@ import { Overview } from '../pages/venueDashboard/Overview';
 import { Confirm } from '../pages/venueDashboard/Confirm';
 import { PreviousOrder } from '../pages/venueDashboard/PreviousOrder';
 import StatementsPage from '../pages/venueDashboard/StatementsPage';
+import CompanyDetails from '../components/venueDashboard/Settings/CompanyDetails/CompanyDetails';
+import AccountOwner from '../components/venueDashboard/Settings/AccountOwner/AccountOwner';
+import PaymentDetails from '../components/venueDashboard/Settings/PaymentDetails/PaymentDetails';
+import TeamMembers from '../components/venueDashboard/Settings/TeamMembers/TeamMembers';
+import Notifications from '../components/venueDashboard/Settings/Notifications/Notifications';
+import Security from '../components/venueDashboard/Settings/Security/Security';
+import BillingSubscription from '../components/venueDashboard/Settings/BillingSubscription/BillingSubscription';
+import HelpSupport from '../components/venueDashboard/Settings/HelpSupport/HelpSupport';
 
 export const router = createBrowserRouter([
   {
@@ -86,6 +94,40 @@ export const router = createBrowserRouter([
       {
         path: 'settings',
         element: <VenueSettingsPage />,
+        children: [
+          {
+            path: 'company-datails',
+            element: <CompanyDetails />,
+          },
+          {
+            path: 'account-owner',
+            element: <AccountOwner />,
+          },
+          {
+            path: 'payment-datails',
+            element: <PaymentDetails />,
+          },
+          {
+            path: 'team-members',
+            element: <TeamMembers />,
+          },
+          {
+            path: 'notifications',
+            element: <Notifications />,
+          },
+          {
+            path: 'security',
+            element: <Security />,
+          },
+          {
+            path: 'billing-subscriptions',
+            element: <BillingSubscription />,
+          },
+          {
+            path: 'help-support',
+            element: <HelpSupport />,
+          },
+        ]
       },
     ],
   },
