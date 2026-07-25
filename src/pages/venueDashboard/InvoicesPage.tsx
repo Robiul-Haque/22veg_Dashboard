@@ -1,8 +1,6 @@
 import StatsCards from "../../components/ui/StatsCards";
 import Tabs from "../../components/ui/Tabs";
 import InvoiceRecords from "../../components/venueDashboard/InvoicePage/InvoiceRecords";
-import InvoiceRecordsCard from "../../components/venueDashboard/InvoicePage/InvoiceRecordsCard";
-import InvoiceTabs from "../../components/venueDashboard/InvoicePage/InvoiceTabs";
 import Pagination from "../../components/venueDashboard/orders/Pagination";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 
@@ -43,7 +41,7 @@ export const InvoicesPage = () => {
       <InvoiceRecords data={invoices} />
 
       {/* Mobile */}
-      <InvoiceRecordsCard data={invoices} />
+      {/* <InvoiceRecordsCard data={invoices} /> */}
 
       <Pagination
         currentPage={page}
