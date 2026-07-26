@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 
 export const InvoicesPage: React.FC = () => {
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6 font-cormorant border border-[#F4F4F4] shadow-xs text-left">
+    <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 font-cormorant border border-[#F4F4F4] shadow-xs text-left">
       {/* Top Header Row */}
       <div className="flex items-center justify-between gap-4">
         <div>

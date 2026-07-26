@@ -98,7 +98,7 @@ export default function Login() {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="flex flex-col items-center w-full p-8 sm:p-12 gap-10 rounded-[32px] bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
+          className="flex flex-col items-center w-full p-6 sm:p-12 gap-10 rounded-[32px] bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
           style={{ fontFamily: '"SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
         >
           {/* Logo */}

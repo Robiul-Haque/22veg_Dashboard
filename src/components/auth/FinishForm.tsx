@@ -18,7 +18,7 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
   };
 
   return (
-    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left space-y-6 animate-fade-in">
+    <div className="bg-[#F8F9FA] p-4 md:p-6 rounded-xl border border-[#F2F2F2] text-left space-y-6 animate-fade-in">
       {/* Header */}
       {role !== 'supplier' && (
         <h3 className="text-[18px] font-semibold text-[#171515]">

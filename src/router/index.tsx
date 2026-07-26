@@ -96,6 +96,10 @@ export const router = createBrowserRouter([
         element: <VenueSettingsPage />,
         children: [
           {
+            index: true,
+            element: <Navigate to="company-datails" replace />,
+          },
+          {
             path: 'company-datails',
             element: <CompanyDetails />,
           },

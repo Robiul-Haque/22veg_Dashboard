@@ -102,7 +102,7 @@ export default function ChoosePlan() {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="flex flex-col w-full p-8 md:p-12 gap-8 rounded-[32px] bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
+          className="flex flex-col w-full p-6 md:p-12 gap-6 rounded-[32px] bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
         >
           {/* Top back arrow navigation */}
           <motion.button
@@ -136,7 +136,7 @@ export default function ChoosePlan() {
                   whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => setSelectedPlanId(plan.id)}
-                  className={`p-8 rounded-[20px] border-2 cursor-pointer transition-all duration-200 flex flex-col items-start gap-4 flex-1 font-plus-jakarta ${
+                  className={`p-6 rounded-[20px] border-2 cursor-pointer transition-all duration-200 flex flex-col items-start gap-4 flex-1 font-plus-jakarta ${
                     isSelected
                       ? 'border-primary-green bg-[#F6F7F4]'
                       : 'border-border-light bg-white hover:border-gray-300'

@@ -33,7 +33,7 @@ export default function MonthRangeFilter({
 }: Props) {
     return (
         <div className="self-stretch rounded-3xl bg-white p-6 flex flex-col lg:flex-row items-end gap-6 ">
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                 {/* From */}
                 <div className="flex flex-col gap-3">
                     <label className="text-primary font-medium ">

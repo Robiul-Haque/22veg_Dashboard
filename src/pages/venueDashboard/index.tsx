@@ -110,7 +110,7 @@ export const VenueDashboardPage: React.FC = () => {
         ) : (
           <>
             {/* Welcome greeting & Stats unified card container */}
-            <div className="bg-white  rounded-3xl p-6 sm:p-8 flex flex-col gap-6 text-left">
+            <div className="bg-white  rounded-3xl p-6 sm:p-6 flex flex-col gap-6 text-left">
               {/* Header Row */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="text-left">
