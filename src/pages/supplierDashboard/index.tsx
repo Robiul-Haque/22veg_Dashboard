@@ -17,24 +17,10 @@ const initialOrders: Order[] = [
   { id: '#72648255', date: '16 Feb, 2025', itemsCount: 10, supplierName: 'Sarah Brown', price: 75.00, status: 'delivery_done' }
 ];
 
-// Map from URL path to sidebar tab id for active highlighting
-const pathToTab: Record<string, string> = {
-  '/dashboard/supplier': 'dashboard',
-  '/dashboard/supplier/manage-price': 'manage-prices',
-  '/dashboard/supplier/orders': 'orders',
-  '/dashboard/supplier/reviews': 'reviews',
-  '/dashboard/supplier/invoices': 'invoices',
-  '/dashboard/supplier/credit-requests': 'credits',
-  '/dashboard/supplier/settings': 'settings',
-};
-
 export const SupplierDashboardPage: React.FC = () => {
   const location = useLocation();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-
-  // Derive activeTab from current path for sidebar highlighting
-  const activeTab = pathToTab[location.pathname] || 'dashboard';
 
   // Dashboard stats state
   const [stats, setStats] = useState({
@@ -98,8 +84,6 @@ export const SupplierDashboardPage: React.FC = () => {
     <DashboardLayout
       role="supplier"
       title="Supplier Dashboard | Veneta"
-      activeTab={activeTab}
-      setActiveTab={() => { }}
     >
       {isIndexRoute ? (
         selectedOrder ? (

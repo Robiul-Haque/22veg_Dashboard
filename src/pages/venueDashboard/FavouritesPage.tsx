@@ -10,7 +10,6 @@ import FavouriteSuppliers from "../../components/venueDashboard/CreateOrder/Favo
 import FavouriteTemplates from "../../components/venueDashboard/CreateOrder/FavouritesPage/FavouriteTemplates";
 
 import { useFavourites } from "../../hooks/useFavourites";
-import Button from "../../components/ui/Button";
 import Tabs from "../../components/ui/Tabs";
 
 export const FavouritesPage = () => {
