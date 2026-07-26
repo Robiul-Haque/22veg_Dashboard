@@ -14,7 +14,7 @@ export const SettingsPage = () => {
       {/* Body */}
       <div className="md:flex flex-1 gap-4">
         <SettingsSidebar />
-        <div className="flex-1 min-w-0 rounded-2xl bg-white p-8">
+        <div className="flex-1 min-w-0 rounded-2xl bg-white p-6">
           <Outlet />
         </div>
       </div>

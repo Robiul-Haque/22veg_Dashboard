@@ -89,7 +89,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ register, errors, watc
       )}
 
       {/* BANK DETAILS Section */}
-      <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left">
+      <div className="bg-[#F8F9FA] p-4 md:p-6 rounded-xl border border-[#F2F2F2] text-left">
         <h4 className="text-sm font-bold text-[#515151] tracking-wider mb-6 uppercase">BANK DETAILS</h4>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">

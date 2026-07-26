@@ -8,7 +8,7 @@ interface TradeReferencesFormProps {
 
 export const TradeReferencesForm: React.FC<TradeReferencesFormProps> = ({ register, errors }) => {
   return (
-    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2]">
+    <div className="bg-[#F8F9FA] p-4 md:p-6 rounded-xl border border-[#F2F2F2]">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 text-left">
         {/* Reference 1 */}
         <div className="space-y-4">

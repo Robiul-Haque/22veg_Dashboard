@@ -63,7 +63,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
       </section>
 
       {/* ========== SECTION 2: CONTENT CARD ========== */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
+      <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         {/* Breadcrumb Navigation Bar */}
         <div className="flex items-center gap-3">
           <motion.button
@@ -108,7 +108,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
         </div>
 
         {/* 2-Column Grid (Items breakdown on left, Client & Delivery info on right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
           {/* Left Column: Items */}
           <div className="lg:col-span-2 flex flex-col gap-4">
             <h3 className="font-cormorant text-2xl font-medium text-[#0A0A0A]">

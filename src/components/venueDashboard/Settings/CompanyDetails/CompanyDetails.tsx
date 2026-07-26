@@ -34,7 +34,7 @@ export default function CompanyDetails() {
 
       <div className="my-8 h-px bg-zinc-100" />
 
-      <div className="flex flex-col items-end gap-8">
+      <div className="flex flex-col items-end gap-6">
         <div className="flex w-full gap-6">
           {/* Left */}
           <div className="flex flex-1 flex-col gap-3">

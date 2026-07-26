@@ -10,7 +10,7 @@ export const SupplierCompanyForm: React.FC<SupplierCompanyFormProps> = ({ regist
   const [selectedValue, setSelectedValue] = React.useState('');
 
   return (
-    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] text-left">
+    <div className="bg-[#F8F9FA] p-4 md:p-6 rounded-xl border border-[#F2F2F2] text-left">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
         {/* Full Company Name */}
         <div>
