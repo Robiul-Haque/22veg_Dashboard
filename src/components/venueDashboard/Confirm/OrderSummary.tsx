@@ -88,7 +88,7 @@ const OrderSummary = ({
             <div className="mt-6 space-y-4 ">
                 <Button
                     onClick={onPayAccount}
-                    className="w-full p-8"
+                    className="w-full p-6"
                 >
                     Confirm and Place Order
                     <br />
@@ -98,7 +98,7 @@ const OrderSummary = ({
                 <Button
                     onClick={onPayCard}
                     variant="secondary"
-                    className="w-full p-8"
+                    className="w-full p-6"
                 >
                     Confirm and Place Order
                     <br />

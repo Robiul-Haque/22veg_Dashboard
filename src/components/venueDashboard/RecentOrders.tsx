@@ -51,7 +51,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
   };
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6">
+    <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6">
       {/* Header controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h3 className="text-[24px] font-medium leading-4 text-[#0A0A0A] font-cormorant">

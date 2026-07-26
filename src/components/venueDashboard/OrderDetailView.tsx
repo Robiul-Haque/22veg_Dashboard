@@ -93,7 +93,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
       </motion.button>
 
       {/* Main Order Details Card */}
-      <div className="bg-white rounded-[24px] p-6 sm:p-8 flex flex-col gap-8">
+      <div className="bg-white rounded-[24px] p-6 sm:p-6 flex flex-col gap-6">
 
         {/* Header section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6">
@@ -136,7 +136,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
         </div>
 
         {/* Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Items */}
           <div className="lg:col-span-2 flex flex-col gap-4">
             <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">

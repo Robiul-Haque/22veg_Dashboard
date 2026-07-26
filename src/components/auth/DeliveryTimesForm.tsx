@@ -14,7 +14,7 @@ export const DeliveryTimesForm: React.FC<DeliveryTimesFormProps> = ({ register, 
   const asapOption = 'ASAP (Additional charges may apply)';
 
   return (
-    <div className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2] space-y-6 text-left">
+    <div className="bg-[#F8F9FA] p-4 md:p-6 rounded-xl border border-[#F2F2F2] space-y-6 text-left">
       {/* ASAP Option */}
       <div>
         <label

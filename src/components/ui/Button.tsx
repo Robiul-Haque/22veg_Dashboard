@@ -4,10 +4,12 @@ import { ui } from "../../constants/ui";
 
 interface Props
   extends ButtonHTMLAttributes<HTMLButtonElement> {
+  loading?: any | null
   variant?: "primary" | "secondary" | "icon";
 }
 
 const Button = ({
+  loading,
   variant = "primary",
   className,
   ...props
@@ -18,7 +20,7 @@ const Button = ({
       className={cn(
         variant === "primary" && ui.primaryButton,
         variant === "secondary" &&
-          ui.secondaryButton,
+        ui.secondaryButton,
         variant === "icon" && ui.iconButton,
         className
       )}

@@ -46,7 +46,7 @@ export const FinanceForm: React.FC<FinanceFormProps> = ({ register, errors }) =>
     <motion.div
       initial="hidden"
       animate="visible"
-      className="bg-[#F8F9FA] p-4 md:p-8 rounded-xl border border-[#F2F2F2]"
+      className="bg-[#F8F9FA] p-4 md:p-6 rounded-xl border border-[#F2F2F2]"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-0 text-left">
         {/* ===== Accountant Section ===== */}

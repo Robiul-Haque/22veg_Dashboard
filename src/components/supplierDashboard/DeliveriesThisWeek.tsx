@@ -32,7 +32,7 @@ const deliveryData: DayGroup[] = [
 
 export const DeliveriesThisWeek: React.FC = () => {
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6">
+    <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6">
       <h3 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
         Deliveries This Week
       </h3>

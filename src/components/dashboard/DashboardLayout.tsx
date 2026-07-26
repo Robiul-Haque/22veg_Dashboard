@@ -22,7 +22,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-8 flex gap-6 flex-col lg:flex-row font-sans">
+    <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-6 flex gap-6 flex-col lg:flex-row font-sans">
       <Helmet>
         <title>{title}</title>
       </Helmet>

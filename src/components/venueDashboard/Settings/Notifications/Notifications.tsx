@@ -14,7 +14,7 @@ export default function Notifications() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl p-8">
+      <div className="bg-white rounded-2xl p-6">
         <Loading />
       </div>
     );

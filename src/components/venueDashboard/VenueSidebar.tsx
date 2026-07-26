@@ -33,7 +33,7 @@ const sidebarItems: SidebarItem[] = [
 
 export const VenueSidebar: React.FC<VenueSidebarProps> = ({ activeTab, setActiveTab }) => {
   return (
-    <div className="w-[280px] min-h-[calc(100vh-2rem)] bg-white rounded-[32px] p-6 border border-border-light flex flex-col gap-8 shadow-sm">
+    <div className="w-[280px] min-h-[calc(100vh-2rem)] bg-white rounded-[32px] p-6 border border-border-light flex flex-col gap-6 shadow-sm">
       {/* Brand Logo */}
       <div className="flex items-center gap-3 px-2 py-1">
         <svg 
