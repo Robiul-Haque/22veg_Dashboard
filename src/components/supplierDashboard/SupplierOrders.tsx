@@ -130,7 +130,7 @@ export const SupplierOrders: React.FC = () => {
           <OrderHeader />
 
           {/* Main Content Section Card */}
-          <section className="bg-white rounded-3xl p-6 sm:p-8 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
+          <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
             {/* Filter Tabs Bar + Controls */}
             <OrderTabsBar
               tabs={TABS}

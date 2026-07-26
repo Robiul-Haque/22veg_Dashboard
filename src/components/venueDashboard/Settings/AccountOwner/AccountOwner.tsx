@@ -36,8 +36,8 @@ export default function AccountOwner() {
 
       <div className="my-8 h-px bg-zinc-100" />
 
-      <div className="flex flex-col items-end gap-8">
-        <div className="flex w-full flex-col gap-8">
+      <div className="flex flex-col items-end gap-6">
+        <div className="flex w-full flex-col gap-6">
           <AvatarUpload
             image={accountOwner?.avatar}
             file={avatarFile}

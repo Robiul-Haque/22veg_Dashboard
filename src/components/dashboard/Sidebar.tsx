@@ -76,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ role, activeTab, setActiveTab,
   const routeMap = routeMaps[role];
 
   return (
-    <div className="w-[280px] h-auto lg:h-[calc(100vh-4rem)] bg-white rounded-[24px] p-6 flex flex-col gap-8 overflow-y-auto shrink-0">
+    <div className="w-[280px] h-auto lg:h-[calc(100vh-4rem)] bg-white rounded-[24px] p-6 flex flex-col gap-6 overflow-y-auto shrink-0">
       {/* Brand Logo & Close button */}
       <div className={`flex items-center px-2 py-1 shrink-0 ${onClose ? 'justify-between' : 'justify-center'}`}>
         <img

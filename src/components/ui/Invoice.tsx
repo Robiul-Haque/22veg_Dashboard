@@ -1,10 +1,10 @@
 
 export default function Invoice() {
     return (
-        <div className="w-[595px] h-[842px] p-8 bg-white inline-flex justify-start items-start gap-2.5 overflow-hidden">
+        <div className="w-[595px] h-[842px] p-6 bg-white inline-flex justify-start items-start gap-2.5 overflow-hidden">
             <div className="w-[531px] h-[778px] inline-flex flex-col justify-start items-center gap-80">
                 <div className="self-stretch flex flex-col justify-start items-start gap-12">
-                    <div className="self-stretch flex flex-col justify-start items-start gap-8">
+                    <div className="self-stretch flex flex-col justify-start items-start gap-6">
                         <div className="self-stretch inline-flex justify-start items-center gap-32">
                             <img className="w-44 h-14" src="https://placehold.co/171x58" />
                             <div className="size- flex justify-start items-center gap-1">

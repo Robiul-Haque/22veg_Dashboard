@@ -52,7 +52,7 @@ export const AccountType: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-bg-light flex items-center justify-center p-4 sm:p-6 lg:p-8"
+      className="min-h-screen bg-bg-light flex items-center justify-center p-4 sm:p-6 lg:p-6"
       style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
     >
       <Helmet>
@@ -63,7 +63,7 @@ export const AccountType: React.FC = () => {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="w-full max-w-4xl bg-white rounded-[32px] p-8 sm:p-12 shadow-sm flex flex-col gap-8 border border-border-light"
+        className="w-full max-w-4xl bg-white rounded-[32px] p-6 sm:p-12 shadow-sm flex flex-col gap-6 border border-border-light"
       >
 
 
@@ -88,7 +88,7 @@ export const AccountType: React.FC = () => {
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             onClick={() => setSelectedRole('venue')}
-            className={`flex flex-col items-start p-8 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'venue'
+            className={`flex flex-col items-start p-6 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'venue'
               ? 'border-primary-green bg-light-green-bg shadow-sm'
               : 'border-border-light hover:border-gray-300 bg-white'
               }`}
@@ -131,7 +131,7 @@ export const AccountType: React.FC = () => {
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             onClick={() => setSelectedRole('supplier')}
-            className={`flex flex-col items-start p-8 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'supplier'
+            className={`flex flex-col items-start p-6 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'supplier'
               ? 'border-primary-green bg-light-green-bg shadow-sm'
               : 'border-border-light hover:border-gray-300 bg-white'
               }`}

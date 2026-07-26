@@ -14,14 +14,14 @@ export default function Security() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8">
+      <div className="rounded-2xl bg-white p-6">
         <Loading />
       </div>
     );
   }
 
   return (
-    <div className="self-stretch rounded-2xl bg-white p-8 flex flex-col gap-8">
+    <div className="self-stretch rounded-2xl bg-white p-6 flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-col gap-3">
         <h2 className="text-2xl font-semibold text-neutral-900">

@@ -16,7 +16,7 @@ export const StepLayout: React.FC<StepLayoutProps> = ({ role, currentStepIndex, 
     <div className="min-h-screen bg-[#FAFAFA] flex flex-col justify-center py-6 md:py-8 px-4 sm:px-6 lg:px-8">
       <div 
         style={{ fontFamily: "'Cormorant Garamond', serif" }}
-        className="mx-auto w-full max-w-6xl bg-white p-6 md:p-8 shadow-[0_4px_25px_rgba(0,0,0,0.02)] border border-[#E2E8F0] rounded-[24px] font-cormorant"
+        className="mx-auto w-full max-w-6xl bg-white p-6 md:p-6 shadow-[0_4px_25px_rgba(0,0,0,0.02)] border border-[#E2E8F0] rounded-[24px] font-cormorant"
       >
         {/* Title and Subtitle at Top Left */}
         <div className="text-left mb-4">
