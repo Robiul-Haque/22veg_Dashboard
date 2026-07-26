@@ -26,20 +26,23 @@ const mockCreditRequest = {
     bankAddress: "",
   },
 
-  tradeReferences: [
-    {
+  tradeReferences: {
+    reference1: {
       companyName: "",
-      contactName: "",
       email: "",
+      address: "",
       phone: "",
+      years: "",
     },
-    {
+
+    reference2: {
       companyName: "",
-      contactName: "",
       email: "",
+      address: "",
       phone: "",
+      years: "",
     },
-  ],
+  },
 };
 
 export default mockCreditRequest;

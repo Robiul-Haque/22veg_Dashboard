@@ -11,7 +11,9 @@ export default function useCreditRequest() {
 
   const handleChange = (
     section: string,
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     const { name, value } = e.target;
 
@@ -25,21 +27,22 @@ export default function useCreditRequest() {
   };
 
   const handleTradeReferenceChange = (
-    index: number,
-    e: React.ChangeEvent<HTMLInputElement>
+    reference: "reference1" | "reference2",
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     const { name, value } = e.target;
 
-    const updated = [...formData.tradeReferences];
-
-    updated[index] = {
-      ...updated[index],
-      [name]: value,
-    };
-
     setFormData((prev: any) => ({
       ...prev,
-      tradeReferences: updated,
+      tradeReferences: {
+        ...prev.tradeReferences,
+        [reference]: {
+          ...prev.tradeReferences[reference],
+          [name]: value,
+        },
+      },
     }));
   };
 
@@ -59,9 +62,9 @@ export default function useCreditRequest() {
     try {
       setSaving(true);
 
-      // TODO API
-
       console.log(formData);
+    } catch (error) {
+      console.error(error);
     } finally {
       setSaving(false);
     }
