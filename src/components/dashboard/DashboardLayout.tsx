@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Sidebar } from './Sidebar';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu } from 'lucide-react';
+import Sidebar from './Sidebar';
 
 interface DashboardLayoutProps {
   role: 'venue' | 'supplier';
@@ -68,8 +68,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             >
               <Sidebar
                 role={role}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
                 onClose={() => setIsMobileOpen(false)}
               />
             </motion.div>
@@ -79,7 +77,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* Desktop Left Sidebar (always visible on desktop, hidden on mobile) */}
       <div className="hidden lg:block lg:sticky lg:top-8 self-start shrink-0 z-20">
-        <Sidebar role={role} activeTab={activeTab} setActiveTab={setActiveTab} />
+        <Sidebar role={role}/>
       </div>
 
       {/* Main Content Area */}
