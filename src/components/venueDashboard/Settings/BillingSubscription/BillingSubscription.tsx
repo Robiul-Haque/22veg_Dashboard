@@ -1,6 +1,5 @@
 import useBillingSubscription from "../../../../hooks/useBillingSubscription";
 import Loading from "../../../ui/Loading";
-import BillingInfoCards from "./BillingInfoCards";
 import CurrentPlanCard from "./CurrentPlanCard";
 import InvoiceTable from "./InvoiceTable";
 

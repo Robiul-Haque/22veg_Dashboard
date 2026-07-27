@@ -17,24 +17,10 @@ const initialOrders: Order[] = [
   { id: '#72648255-2', date: '08 Feb, 2025', itemsCount: 50, supplierName: 'Sarah Brown', price: 75.00, status: 'confirmed' },
 ];
 
-// Map from URL path to sidebar tab id for active highlighting
-const pathToTab: Record<string, string> = {
-  '/dashboard/venue': 'dashboard',
-  '/dashboard/venue/orders': 'orders',
-  '/dashboard/venue/create-order': 'create-order',
-  '/dashboard/venue/statements': 'statements',
-  '/dashboard/venue/invoices': 'invoices',
-  '/dashboard/venue/favourites': 'favourites',
-  '/dashboard/venue/settings': 'settings',
-};
-
 export const VenueDashboardPage: React.FC = () => {
   const location = useLocation();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-
-  // Derive activeTab from current path for sidebar highlighting
-  const activeTab = pathToTab[location.pathname] || 'dashboard';
 
   // Dashboard stats state
   const [stats, setStats] = useState({
@@ -97,8 +83,6 @@ export const VenueDashboardPage: React.FC = () => {
     <DashboardLayout
       role="venue"
       title="Venue Dashboard | Veneta"
-      activeTab={activeTab}
-      setActiveTab={() => { }} // Sidebar handles navigation via URL routing
     >
       {isIndexRoute ? (
         selectedOrder ? (
