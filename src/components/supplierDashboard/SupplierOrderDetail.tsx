@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, AlertCircle } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Bell } from 'lucide-react';
 import type { SupplierOrder, TabType } from '../../types/supplierOrder';
 import { cn } from '../../lib/cn';
 
@@ -10,15 +10,11 @@ interface SupplierOrderDetailProps {
   onBack: () => void;
 }
 
-export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
-  order,
-  currentTab = 'Placed in the last 24hrs',
-  onBack,
-}) => {
+export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order, currentTab = 'Placed in the last 24hrs', onBack }) => {
   const getBadgeStyle = (status: string) => {
     switch (status) {
       case 'Placed in the last 24hrs':
-        return 'bg-[#E6F4EA] text-[#013220] border border-[#A7F3D0]';
+        return 'bg-[rgba(217,119,6,0.17)] text-[#D97706]';
       case 'Delivery soon':
         return 'bg-[#E0F2F1] text-[#004D40] border border-[#B2DFDB]';
       case 'Delivered':
@@ -30,9 +26,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
     }
   };
 
-  const formattedTabName = currentTab === 'All Order History' 
-    ? 'All Orders' 
-    : currentTab;
+  const formattedTabName = currentTab === 'All Order History' ? 'All Orders' : currentTab;
 
   return (
     <motion.div
@@ -53,16 +47,19 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={onBack}
-          className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-forest-green hover:bg-[#F6F7F4] hover:border-forest-green/30 transition shadow-xs cursor-pointer shrink-0"
-          aria-label="Back to orders"
+        {/* Notification Bell Button */}
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.94 }}
+          transition={{ type: "spring", stiffness: 600, damping: 15 }}
+          className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-forest-green hover:border-forest-green/30 transition shadow-xs cursor-pointer shrink-0"
+          aria-label="Notifications"
         >
-          <ArrowLeft className="w-5 h-5 text-[#013220]" />
-        </button>
+          <Bell className="w-5 h-5 text-[#013220]" />
+          <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />
+        </motion.button>
       </section>
 
-      {/* ========== SECTION 2: CONTENT CARD ========== */}
       <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         {/* Breadcrumb Navigation Bar */}
         <div className="flex items-center gap-3">
@@ -75,7 +72,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
           >
             <ArrowLeft className="w-4 h-4" />
           </motion.button>
-          <div className="font-cormorant text-sm sm:text-base text-[#64748B] flex items-center gap-1.5 flex-wrap">
+          <div className="font-cormorant text-sm sm:text-base text-[#64748B] flex items-center gap-1.5 flex-wrap my-6">
             <button onClick={onBack} className="hover:text-[#013220] transition cursor-pointer">
               Orders
             </button>
@@ -85,7 +82,10 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
             </span>
           </div>
         </div>
+      </section>
 
+      {/* ========== SECTION 2: CONTENT CARD ========== */}
+      <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         {/* Order Main Title & Status Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
           <div>
@@ -98,10 +98,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
           </div>
 
           <div className="self-start sm:self-auto">
-            <span className={cn(
-              "px-4 py-1.5 rounded-full font-cormorant text-sm sm:text-base font-medium inline-block select-none",
-              getBadgeStyle(order.status)
-            )}>
+            <span className={cn("inline-flex h-10 items-center justify-start gap-2 overflow-hidden rounded-xl px-7.25 py-1", "font-cormorant text-base font-semibold leading-4 select-none", getBadgeStyle(order.status))}>
               {order.status}
             </span>
           </div>
@@ -234,11 +231,16 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({
         </div>
 
         {/* Bottom Alert Banner */}
-        <div className="bg-[#FFFDF3] border border-[#FDE68A] rounded-2xl p-4 flex items-center gap-3.5 mt-2">
-          <AlertCircle className="w-5 h-5 text-[#D97706] shrink-0" />
-          <p className="font-cormorant text-sm sm:text-base text-[#B45309] leading-tight">
-            {order.statusNote || `Order placed on ${order.placedDate}, please review details.`}
-          </p>
+        <div className="mt-2 flex h-14.5 w-full flex-col items-center justify-center gap-4 rounded-lg bg-[#FEFCE8] p-6 outline-1 -outline-offset-1 outline-[#FEF08A]">
+          <div className="flex w-full items-start justify-start gap-3">
+            <div className="flex h-5.5 w-5 shrink-0 flex-col items-start justify-start">
+              <AlertCircle className="h-5 w-5 text-[#CA8A04]" />
+            </div>
+
+            <p className="flex flex-col justify-center font-['Segoe_UI'] text-sm font-normal leading-5 text-[#854D0E]">
+              {order.statusNote || `Order placed at ${order.placedTime || ""} on ${order.placedDate || ""}, please review the details and get ready for delivery.`}
+            </p>
+          </div>
         </div>
       </section>
     </motion.div>
