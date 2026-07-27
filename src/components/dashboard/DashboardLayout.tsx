@@ -7,16 +7,12 @@ import Sidebar from './Sidebar';
 interface DashboardLayoutProps {
   role: 'venue' | 'supplier';
   title: string;
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
   children: React.ReactNode;
 }
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   role,
   title,
-  activeTab,
-  setActiveTab,
   children
 }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);

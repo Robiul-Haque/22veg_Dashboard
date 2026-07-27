@@ -7,7 +7,6 @@ export default function Notifications() {
   const {
     notifications,
     loading,
-    saving,
     handleToggle,
     handleSave,
   } = useNotification();

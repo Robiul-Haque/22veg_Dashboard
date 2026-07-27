@@ -2,7 +2,7 @@ import { useState } from "react";
 import mockRequestCreditAccount from "../data/mockRequestCreditAccount";
 
 export default function useRequestCreditAccount() {
-    const [loading, setLoading] = useState(false);
+    const [loading] = useState(false);
     const [saving, setSaving] = useState(false);
 
     const [step, setStep] = useState(

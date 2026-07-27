@@ -18,7 +18,6 @@ export const StartSearch: React.FC = () => {
     // ---------------- Products ----------------
 
     const [products, setProducts] = useState<any[]>([]);
-    const [productsLoading, setProductsLoading] = useState(false);
     // const [productsError, setProductsError] = useState("");
 
     const [search, setSearch] = useState("");
@@ -77,7 +76,6 @@ export const StartSearch: React.FC = () => {
     // ---------------- Current Order ----------------
 
     const [currentOrder, setCurrentOrder] = useState<any[]>([]);
-    const [orderLoading, setOrderLoading] = useState(false);
     // const [orderError, setOrderError] = useState("");
 
     useEffect(() => {
