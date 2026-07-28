@@ -7,10 +7,7 @@ interface OrderHeaderProps {
   subtitle?: string;
 }
 
-export const OrderHeader: React.FC<OrderHeaderProps> = ({
-  title = 'Orders',
-  subtitle = 'Manage orders from your clients'
-}) => {
+export const OrderHeader: React.FC<OrderHeaderProps> = ({ title = 'Orders', subtitle = 'Manage orders from your clients' }) => {
   return (
     <section className="flex items-center justify-between rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left">
       <div>
