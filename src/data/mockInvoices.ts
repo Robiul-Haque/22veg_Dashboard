@@ -1,4 +1,12 @@
-const mockInvoices = [
+export interface InvoiceRecord {
+  id: number;
+  invoiceId: string;
+  type: "Subscription" | "Commission";
+  date: string;
+  amount: string;
+}
+
+const mockInvoices: InvoiceRecord[] = [
   {
     id: 1,
     invoiceId: "#72648252",
@@ -8,64 +16,64 @@ const mockInvoices = [
   },
   {
     id: 2,
-    invoiceId: "#72648253",
-    type: "Credit Account",
+    invoiceId: "#72648252",
+    type: "Commission",
     date: "06 Feb, 2025",
     amount: "£19.99",
   },
   {
     id: 3,
-    invoiceId: "#72648254",
-    type: "Subscription",
+    invoiceId: "#72648252",
+    type: "Commission",
     date: "07 Feb, 2025",
     amount: "£40.00",
   },
   {
     id: 4,
-    invoiceId: "#72648255",
-    type: "Credit Account",
+    invoiceId: "#72648252",
+    type: "Commission",
     date: "08 Feb, 2025",
     amount: "£30.00",
   },
   {
     id: 5,
-    invoiceId: "#72648256",
+    invoiceId: "#72648252",
     type: "Subscription",
     date: "09 Feb, 2025",
     amount: "£25.00",
   },
   {
     id: 6,
-    invoiceId: "#72648257",
-    type: "Credit Account",
+    invoiceId: "#72648252",
+    type: "Subscription",
     date: "10 Feb, 2025",
     amount: "£35.75",
   },
   {
     id: 7,
-    invoiceId: "#72648258",
+    invoiceId: "#72648252",
     type: "Subscription",
     date: "11 Feb, 2025",
-    amount: "£18.50",
+    amount: "£16.50",
   },
   {
     id: 8,
-    invoiceId: "#72648259",
-    type: "Credit Account",
+    invoiceId: "#72648252",
+    type: "Commission",
     date: "12 Feb, 2025",
     amount: "£19.99",
   },
   {
     id: 9,
-    invoiceId: "#72648260",
-    type: "Subscription",
-    date: "13 Feb, 2025",
-    amount: "£28.50",
+    invoiceId: "#72648252",
+    type: "Commission",
+    date: "15 Mar, 2025",
+    amount: "£29.99",
   },
   {
     id: 10,
-    invoiceId: "#72648261",
-    type: "Credit Account",
+    invoiceId: "#72648252",
+    type: "Subscription",
     date: "14 Feb, 2025",
     amount: "£15.00",
   },
@@ -79,7 +87,7 @@ const mockInvoices = [
   {
     id: 12,
     invoiceId: "#72648263",
-    type: "Credit Account",
+    type: "Commission",
     date: "16 Feb, 2025",
     amount: "£12.50",
   },
@@ -93,7 +101,7 @@ const mockInvoices = [
   {
     id: 14,
     invoiceId: "#72648265",
-    type: "Credit Account",
+    type: "Commission",
     date: "18 Feb, 2025",
     amount: "£24.99",
   },
@@ -107,7 +115,7 @@ const mockInvoices = [
   {
     id: 16,
     invoiceId: "#72648267",
-    type: "Credit Account",
+    type: "Commission",
     date: "20 Feb, 2025",
     amount: "£17.99",
   },
@@ -121,7 +129,7 @@ const mockInvoices = [
   {
     id: 18,
     invoiceId: "#72648269",
-    type: "Credit Account",
+    type: "Commission",
     date: "22 Feb, 2025",
     amount: "£39.50",
   },
@@ -135,7 +143,7 @@ const mockInvoices = [
   {
     id: 20,
     invoiceId: "#72648271",
-    type: "Credit Account",
+    type: "Commission",
     date: "24 Feb, 2025",
     amount: "£44.00",
   },
@@ -149,7 +157,7 @@ const mockInvoices = [
   {
     id: 22,
     invoiceId: "#72648273",
-    type: "Credit Account",
+    type: "Commission",
     date: "26 Feb, 2025",
     amount: "£31.99",
   },
@@ -163,7 +171,7 @@ const mockInvoices = [
   {
     id: 24,
     invoiceId: "#72648275",
-    type: "Credit Account",
+    type: "Commission",
     date: "28 Feb, 2025",
     amount: "£23.75",
   },
@@ -177,7 +185,7 @@ const mockInvoices = [
   {
     id: 26,
     invoiceId: "#72648277",
-    type: "Credit Account",
+    type: "Commission",
     date: "02 Mar, 2025",
     amount: "£14.99",
   },
@@ -191,7 +199,7 @@ const mockInvoices = [
   {
     id: 28,
     invoiceId: "#72648279",
-    type: "Credit Account",
+    type: "Commission",
     date: "04 Mar, 2025",
     amount: "£20.50",
   },
@@ -205,7 +213,7 @@ const mockInvoices = [
   {
     id: 30,
     invoiceId: "#72648281",
-    type: "Credit Account",
+    type: "Commission",
     date: "06 Mar, 2025",
     amount: "£18.99",
   },
