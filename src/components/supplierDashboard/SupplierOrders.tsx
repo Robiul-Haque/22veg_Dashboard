@@ -10,13 +10,8 @@ import { OrderTabsBar } from './OrderTabsBar';
 import { SupplierOrderDetail } from './SupplierOrderDetail';
 import { cn } from '../../lib/cn';
 
-const TABS: TabType[] = [
-  'All Order History',
-  'Placed in the last 24hrs',
-  'Delivery soon',
-  'Delivered',
-  'Credit Requested'
-];
+const TABS: TabType[] = ['All Order History', 'Placed in the last 24hrs', 'Delivery soon', 'Delivered', 'Credit Requested'];
+const PAGE_SIZE = 5;
 
 export const SupplierOrders: React.FC = () => {
   const [orders] = useState<SupplierOrder[]>(MOCK_SUPPLIER_ORDERS);
@@ -25,8 +20,6 @@ export const SupplierOrders: React.FC = () => {
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'price_high' | 'price_low'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState<SupplierOrder | null>(null);
-
-  const PAGE_SIZE = 5;
 
   // Filter orders based on active tab and search query
   const filteredOrders = useMemo(() => {
@@ -46,12 +39,7 @@ export const SupplierOrders: React.FC = () => {
     // Filter by Search Query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      result = result.filter(
-        o =>
-          o.orderNumber.toLowerCase().includes(q) ||
-          o.client.name.toLowerCase().includes(q) ||
-          o.placedDate.toLowerCase().includes(q)
-      );
+      result = result.filter(o => o.orderNumber.toLowerCase().includes(q) || o.client.name.toLowerCase().includes(q) || o.placedDate.toLowerCase().includes(q));
     }
 
     // Sort orders
@@ -81,13 +69,13 @@ export const SupplierOrders: React.FC = () => {
   const getBadgeStyle = (status: SupplierOrderStatus) => {
     switch (status) {
       case 'Placed in the last 24hrs':
-        return 'bg-[#E6F4EA] text-[#013220] hover:bg-[#D4EDDA] border border-[#A7F3D0]';
+        return 'bg-[rgba(230,144,43,0.17)] text-[#D97706]';
       case 'Delivery soon':
-        return 'bg-[#E0F2F1] text-[#004D40] hover:bg-[#B2DFDB] border border-[#B2DFDB]';
+        return 'bg-[#EAF2FD] text-[#2F78EE] hover:bg-[#EAF2FD] border border-[#ACC9F8] rounded-[6px]';
       case 'Delivered':
         return 'bg-[#F0FDF4] text-[#16A34A] hover:bg-[#DCFCE7] border border-[#86EFAC]';
       case 'Credit Requested':
-        return 'bg-[#FEF2F2] text-[#991B1B] hover:bg-[#FEE2E2] border border-[#FECACA]';
+        return 'bg-[#FCEAEB] text-[#E03137] hover:bg-[#FCEAEB] border border-[#F3ADAF] rounded-[6px]';
       default:
         return 'bg-[#E6F4EA] text-[#013220] border border-[#A7F3D0]';
     }
@@ -167,8 +155,8 @@ export const SupplierOrders: React.FC = () => {
                         className={cn(
                           "flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-6 rounded-2xl md:rounded-3xl border transition-all duration-200 gap-4 sm:gap-6 cursor-pointer group",
                           is24hr
-                            ? "bg-[#F6F7F4] hover:bg-[#EEF1EB] border-[#DCE2DB] shadow-2xs hover:shadow-xs"
-                            : "bg-white border-[#E5E7EB] hover:border-forest-green/40 hover:shadow-xs"
+                            ? "bg-[#FFFBEB] hover:bg-[#FFFBEB] border-[#F4F4F4] shadow-2xs hover:shadow-xs"
+                            : "border-[#F4F4F4] hover:border-forest-green/40 hover:shadow-xs"
                         )}
                       >
                         {/* Left Side: Icon & Details */}
@@ -178,7 +166,7 @@ export const SupplierOrders: React.FC = () => {
                             <div className={cn(
                               "w-12 h-12 md:w-13 md:h-13 rounded-full flex items-center justify-center transition",
                               is24hr
-                                ? "bg-[#E6F4EA] text-[#013220]"
+                                ? "bg-[#FEF3C7] text-[#D97706]"
                                 : "bg-[#013220] text-white group-hover:bg-[#002214]"
                             )}>
                               {getStatusIcon(order.status)}
@@ -207,12 +195,7 @@ export const SupplierOrders: React.FC = () => {
                           </span>
 
                           {/* Status Badge */}
-                          <span
-                            className={cn(
-                              "px-4 py-2 rounded-md font-cormorant text-sm sm:text-base font-normal transition text-center select-none shrink-0",
-                              getBadgeStyle(order.status)
-                            )}
-                          >
+                          <span className={cn("px-4 py-2 rounded-md font-cormorant text-sm sm:text-base font-normal transition text-center select-none shrink-0", getBadgeStyle(order.status))}>
                             {order.status}
                           </span>
                         </div>

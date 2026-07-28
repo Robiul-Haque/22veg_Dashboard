@@ -51,7 +51,7 @@ export const MOCK_SUPPLIER_ORDERS: SupplierOrder[] = [
       address: '42 Baker Street, W1U 8ED',
       notes: 'Deliver directly to kitchen receiving bay'
     },
-    statusNote: 'Order placed recently. Please confirm inventory availability.',
+    statusNote: 'Order placed at 12:12am on 27/06/2026, please review the details and get ready for delivery.',
     items: [
       { id: 'i1', name: 'Potatoes (Mars Piper)', quantityDescription: '10 x 1kg', quantity: 10, unitPrice: 1.50, totalPrice: 15.00 },
       { id: 'i2', name: 'Carrots (Washed)', quantityDescription: '5 x 1kg', quantity: 5, unitPrice: 1.40, totalPrice: 7.00 }

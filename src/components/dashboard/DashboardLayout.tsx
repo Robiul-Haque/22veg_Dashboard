@@ -10,8 +10,6 @@ import SettingsSidebar from "../venueDashboard/Settings/SettingsSidebar";
 interface DashboardLayoutProps {
   role: "venue" | "supplier";
   title: string;
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
   children: React.ReactNode;
 }
 

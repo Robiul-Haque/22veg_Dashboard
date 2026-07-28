@@ -14,15 +14,7 @@ interface OrderTabsBarProps {
   onSortChange: (sort: 'newest' | 'oldest' | 'price_high' | 'price_low') => void;
 }
 
-export const OrderTabsBar: React.FC<OrderTabsBarProps> = ({
-  tabs,
-  activeTab,
-  onTabChange,
-  searchQuery,
-  onSearchChange,
-  sortBy,
-  onSortChange,
-}) => {
+export const OrderTabsBar: React.FC<OrderTabsBarProps> = ({ tabs, activeTab, onTabChange, searchQuery, onSearchChange, sortBy, onSortChange }) => {
   const [isSortOpen, setIsSortOpen] = useState(false);
 
   return (
@@ -35,12 +27,7 @@ export const OrderTabsBar: React.FC<OrderTabsBarProps> = ({
             <button
               key={tab}
               onClick={() => onTabChange(tab)}
-              className={cn(
-                "px-4 py-2 rounded-full font-cormorant text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap select-none",
-                isActive
-                  ? "bg-forest-green text-white shadow-xs font-semibold"
-                  : "text-[#64748B] hover:text-forest-green hover:bg-white/60"
-              )}
+              className={cn("px-4 py-2 rounded-full font-cormorant text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap select-none", isActive ? "bg-forest-green text-white shadow-xs font-semibold" : "text-[#64748B] hover:text-forest-green hover:bg-white/60")}
             >
               {tab}
             </button>

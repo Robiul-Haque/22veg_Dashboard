@@ -33,8 +33,6 @@ const ProductCard = ({
   onDecrease,
   onFavourite,
 }: Props) => {
-  const variant = product.variants[0];
-
   return (
     <Card className="relative rounded-2xl border border-border p-4">
       {/* Favourite */}
