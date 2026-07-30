@@ -1,60 +1,106 @@
-import TicketStatusBadge from "../../../ui/TicketStatusBadge";
+import { motion } from "framer-motion";
+import { cn } from "../../../../lib/cn";
+import type { SupportTicket, TicketStatus } from "../../../../data/mockHelpSupport";
+
+// ─── Status config ────────────────────────────────────────────────────────────
+
+const STATUS_CONFIG: Record<
+  TicketStatus,
+  { label: string; dot: string; bg: string; text: string; border: string }
+> = {
+  "Waiting for Your Reply": {
+    label: "Waiting for Your Reply",
+    dot: "bg-[#0EA5E9]",
+    bg: "bg-[#F0F9FF]",
+    text: "text-[#0369A1]",
+    border: "border-[#BAE6FD]",
+  },
+  "Waiting for Support": {
+    label: "Waiting for Support",
+    dot: "bg-[#F59E0B]",
+    bg: "bg-[#FFFBEB]",
+    text: "text-[#B45309]",
+    border: "border-[#FDE68A]",
+  },
+  Resolved: {
+    label: "Resolved",
+    dot: "bg-[#16A34A]",
+    bg: "bg-[#F0FDF4]",
+    text: "text-[#15803D]",
+    border: "border-[#BBF7D0]",
+  },
+  Closed: {
+    label: "Closed",
+    dot: "bg-[#9CA3AF]",
+    bg: "bg-[#F9FAFB]",
+    text: "text-[#6B7280]",
+    border: "border-[#E5E7EB]",
+  },
+};
 
 interface Props {
-  ticket: any;
+  ticket: SupportTicket;
   active: boolean;
   onClick: () => void;
+  index: number;
 }
 
-export default function SupportTicketCard({
-  ticket,
-  active,
-  onClick,
-}: Props) {
+export default function SupportTicketCard({ ticket, active, onClick, index }: Props) {
+  const cfg = STATUS_CONFIG[ticket.status] ?? STATUS_CONFIG["Closed"];
+
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
-      className={`w-full rounded-2xl border p-4 text-left transition-all duration-200 ${
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, delay: index * 0.04 }}
+      whileHover={{ y: active ? 0 : -1 }}
+      className={cn(
+        "w-full rounded-2xl border p-4 text-left transition-all duration-200 focus:outline-none",
         active
-          ? "border-green-300 bg-green-50"
-          : "border-gray-200 bg-white hover:border-green-200 hover:shadow-sm"
-      }`}
+          ? "border-[#013220]/25 bg-[#F0F7F3] shadow-sm"
+          : "border-[#F0F0F0] bg-white hover:border-[#013220]/20 hover:shadow-xs"
+      )}
     >
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-gray-500">
+      {/* Top row: ID + status badge */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-cormorant text-xs font-semibold text-[#9CA3AF]">
           #{ticket.id}
         </span>
-
-        <TicketStatusBadge status={ticket.status} />
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-cormorant text-[11px] font-semibold leading-4 whitespace-nowrap",
+            cfg.bg, cfg.text, cfg.border
+          )}
+        >
+          <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", cfg.dot)} />
+          {cfg.label}
+        </span>
       </div>
 
-      <h3 className="mt-3 line-clamp-2 text-sm font-semibold text-slate-900">
+      {/* Title */}
+      <h3 className="mt-2.5 line-clamp-2 font-cormorant text-[15px] font-semibold leading-snug text-[#111827]">
         {ticket.title}
       </h3>
 
-      <div className="mt-3 flex items-center gap-2 text-xs">
-        <span className="rounded-md bg-gray-100 px-2 py-1 font-medium text-green-700">
+      {/* Category + date */}
+      <div className="mt-2.5 flex items-center gap-2">
+        <span className="rounded-md bg-[#F3F4F6] px-2 py-0.5 font-cormorant text-xs font-medium text-[#374151]">
           {ticket.category}
         </span>
-
-        <span className="text-gray-400">•</span>
-
-        <span className="text-gray-500">
-          {ticket.createdAt}
-        </span>
+        <span className="text-[#D1D5DB]">·</span>
+        <span className="font-cormorant text-xs text-[#9CA3AF]">{ticket.createdAt}</span>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 text-xs">
-        <span className="h-2 w-2 rounded-full bg-sky-500" />
-
-        <span className="text-gray-500">
+      {/* Last reply */}
+      <div className="mt-3 flex items-center gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#0EA5E9]" />
+        <span className="font-cormorant text-xs text-[#6B7280]">
           Last reply{" "}
-          <span className="font-semibold text-slate-900">
-            {ticket.lastReply}
-          </span>
+          <span className="font-semibold text-[#374151]">{ticket.lastReply}</span>
         </span>
       </div>
-    </button>
+    </motion.button>
   );
 }

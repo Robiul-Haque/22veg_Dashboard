@@ -1,4 +1,109 @@
-const mockHelpSupport = {
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+export type TicketStatus =
+  | "Waiting for Your Reply"
+  | "Waiting for Support"
+  | "Resolved"
+  | "Closed";
+
+export interface SupportTicket {
+  id: string;
+  title: string;
+  category: string;
+  createdAt: string;
+  lastReply: string;
+  status: TicketStatus;
+}
+
+export type MessageSender = "me" | "support";
+export type MessageType = "text" | "file";
+
+export interface SupportMessage {
+  id: number;
+  sender: MessageSender;
+  type: MessageType;
+  avatar?: string;
+  message: string;
+  time?: string;
+  delivered?: boolean;
+  file?: {
+    name: string;
+    size: string;
+    invoiceId?: string; // present when file is a downloadable invoice
+  };
+}
+
+export interface SupportConversation {
+  id: string;
+  title: string;
+  createdAt: string;
+  status: TicketStatus;
+  messages: SupportMessage[];
+}
+
+export interface MockHelpSupport {
+  tickets: SupportTicket[];
+  activeTicketId: string;
+  conversation: SupportConversation;
+}
+
+// ─── Invoice mock (matches Invoice.png) ───────────────────────────────────────
+
+export interface InvoiceLineItem {
+  product: string;
+  category: string;
+  unit: string;
+  price: number;
+  qty: number;
+  amount: number;
+}
+
+export interface InvoiceMock {
+  invoiceNumber: string;
+  date: string;
+  from: {
+    company: string;
+    address1: string;
+    address2: string;
+  };
+  to: {
+    name: string;
+    address1: string;
+    address2: string;
+  };
+  items: InvoiceLineItem[];
+  subtotal: number;
+  delivery: number;
+  vatRate: number;
+  bankDetails: string;
+}
+
+export const MOCK_INVOICE: InvoiceMock = {
+  invoiceNumber: "123456",
+  date: "20/02/2026",
+  from: {
+    company: "T&J Wholesale",
+    address1: "Unit 8",
+    address2: "New Covent Garden London SW2",
+  },
+  to: {
+    name: "Alice Chef",
+    address1: "92–96 De Beauvoire Road",
+    address2: "London N1 4EN",
+  },
+  items: [
+    { product: "Carrots", category: "Dirty", unit: "kg", price: 3000, qty: 1, amount: 3000 },
+    { product: "Onions",  category: "Red",   unit: "kg", price: 3000, qty: 1, amount: 3000 },
+  ],
+  subtotal: 6000,
+  delivery: 600,
+  vatRate: 0.1,
+  bankDetails: "TU Wholesale Ltd  Bank Account 1234 5678  Sort Code 20 20 20",
+};
+
+// ─── Main mock ────────────────────────────────────────────────────────────────
+
+const mockHelpSupport: MockHelpSupport = {
   tickets: [
     {
       id: "SUP-2045",
@@ -41,7 +146,6 @@ const mockHelpSupport = {
     title: "Payment failed for invoice INV-8821",
     createdAt: "2 Jun 2026",
     status: "Waiting for Your Reply",
-
     messages: [
       {
         id: 1,
@@ -49,10 +153,9 @@ const mockHelpSupport = {
         type: "text",
         message:
           "We tried paying invoice INV-8821 twice this morning and the card was declined even though funds are available. Could you check on your end?",
-        time: "09:14",
+        time: "Received at 11",
         delivered: true,
       },
-
       {
         id: 2,
         sender: "support",
@@ -60,18 +163,19 @@ const mockHelpSupport = {
         avatar: "AC",
         message:
           "Thanks for the details. I've pulled the gateway logs — looks like an AVS mismatch. Could you confirm the billing postcode on file matches the card?",
+        time: "09:32",
       },
-
       {
         id: 3,
         sender: "support",
         type: "file",
         avatar: "AC",
-        message:
-          "I've attached a short guide on updating your billing address.",
+        message: "I've attached a short guide on updating your billing address.",
+        time: "09:35",
         file: {
           name: "billing-address-guide.pdf",
           size: "248 KB",
+          invoiceId: "INV-8821",
         },
       },
     ],
