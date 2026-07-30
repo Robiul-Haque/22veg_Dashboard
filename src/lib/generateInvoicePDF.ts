@@ -69,7 +69,7 @@ function createLoadingOverlay(): HTMLDivElement {
   overlay.style.gap = "16px";
   overlay.style.backgroundColor = "rgba(255, 255, 255, 0.92)";
   overlay.style.backdropFilter = "blur(4px)";
-  overlay.style.webkitBackdropFilter = "blur(4px)";
+  (overlay.style as CSSStyleDeclaration & { webkitBackdropFilter: string }).webkitBackdropFilter = "blur(4px)";
 
   const spinner = document.createElement("div");
   spinner.style.width = "40px";
