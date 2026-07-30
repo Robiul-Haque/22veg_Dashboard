@@ -21,7 +21,6 @@ export const StartSearch: React.FC = () => {
     // const [productsError, setProductsError] = useState("");
 
     const [search, setSearch] = useState("");
-    const [category, setCategory] = useState("All");
 
     useEffect(() => {
         // Mock
@@ -53,25 +52,11 @@ export const StartSearch: React.FC = () => {
         */
     }, []);
 
-    const categories = useMemo(() => {
-        return [
-            "All",
-            ...new Set(products.map((item: any) => item.category)),
-        ];
-    }, [products]);
-
     const filteredProducts = useMemo(() => {
-        return products.filter((product: any) => {
-            const matchCategory =
-                category === "All" || product.category === category;
-
-            const matchSearch = product.name
-                .toLowerCase()
-                .includes(search.toLowerCase());
-
-            return matchCategory && matchSearch;
-        });
-    }, [products, search, category]);
+        return products.filter((product: any) =>
+            product.name.toLowerCase().includes(search.toLowerCase())
+        );
+    }, [products, search]);
 
     // ---------------- Current Order ----------------
 
@@ -159,11 +144,8 @@ export const StartSearch: React.FC = () => {
                 <div className="min-w-0">
                     <ProductSection
                         products={filteredProducts}
-                        categories={categories}
                         search={search}
                         onSearchChange={setSearch}
-                        category={category}
-                        onCategoryChange={setCategory}
                         // loading={productsLoading}
                     />
                 </div>

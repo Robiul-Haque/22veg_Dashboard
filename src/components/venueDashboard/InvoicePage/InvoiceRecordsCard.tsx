@@ -14,6 +14,20 @@ export default function InvoiceRecordsCard({ data }: Props) {
         >
           <div className="space-y-3">
             <div className="flex justify-between">
+              <span className="text-neutral-500">Invoice Number</span>
+              <span className="font-medium">
+                {invoice.invoiceNumber}
+              </span>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-neutral-500">Order Number</span>
+              <span className="font-medium">
+                {invoice.orderNumber}
+              </span>
+            </div>
+
+            <div className="flex justify-between">
               <span className="text-neutral-500">Invoice ID</span>
               <span className="font-medium">
                 {invoice.invoiceId}

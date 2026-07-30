@@ -10,6 +10,14 @@ interface Props {
 
 const columns = [
   {
+    key: "invoiceNumber",
+    label: "Invoice Number",
+  },
+  {
+    key: "orderNumber",
+    label: "Order Number",
+  },
+  {
     key: "invoiceId",
     label: "Invoice ID",
   },
@@ -65,6 +73,10 @@ export default function InvoiceRecords({ data }: Props) {
                 key={invoice.id}
                 className="border-t border-zinc-100 hover:bg-zinc-50"
               >
+                <td className="px-6 py-5">{invoice.invoiceNumber}</td>
+
+                <td className="px-6 py-5">{invoice.orderNumber}</td>
+
                 <td className="px-6 py-5">{invoice.invoiceId}</td>
 
                 <td className="px-6 py-5">{invoice.type}</td>
@@ -97,7 +109,7 @@ export default function InvoiceRecords({ data }: Props) {
 
             {!data.length && (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-neutral-500">
+                <td colSpan={7} className="py-10 text-center text-neutral-500">
                   No invoices found.
                 </td>
               </tr>
