@@ -117,7 +117,7 @@ export const SupplierDashboardPage: React.FC = () => {
                     className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-md shadow-sm flex items-center gap-2 transition cursor-pointer"
                   >
                     <Plus className="w-4.5 h-4.5" />
-                    <span>Add New Products</span>
+                    <span>Update prices</span>
                   </motion.button>
 
                   {/* Notification Bell */}

@@ -1,0 +1,434 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { CheckCircle2, Info } from "lucide-react";
+import Button from "../../ui/Button";
+import { SettingsSection } from "./SettingsSection";
+import { cn } from "../../../lib/cn";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+type DeliveryDay =
+  | "Monday"
+  | "Tuesday"
+  | "Wednesday"
+  | "Thursday"
+  | "Friday"
+  | "Saturday"
+  | "Sunday"
+  | "Bank Holidays";
+
+type DeliveryArea =
+  | "London – All"
+  | "Zone 1 & 2"
+  | "Zone 3 & 4"
+  | "Zone 5 & 6"
+  | "Zone 7 & 8"
+  | "Outside London";
+
+type DeliveryWindow =
+  | "ASAP (May incur additional fee)"
+  | "00:00–05:00"
+  | "05:00–07:00"
+  | "07:00–10:00"
+  | "10:00–13:00"
+  | "13:00–15:00"
+  | "15:00–18:00"
+  | "18:00–20:00"
+  | "20:00–24:00";
+
+interface DeliveryFormData {
+  minOrderForFreeDelivery: number;
+  dontAcceptBelowMinimum: boolean;
+  deliveryFee: number;
+  deliveryDays: DeliveryDay[];
+  deliveryArea: DeliveryArea;
+  deliveryWindow: DeliveryWindow;
+}
+
+// ─── Static options ───────────────────────────────────────────────────────────
+
+const DELIVERY_DAYS: DeliveryDay[] = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+  "Bank Holidays",
+];
+
+const DELIVERY_AREAS: DeliveryArea[] = [
+  "London – All",
+  "Zone 1 & 2",
+  "Zone 3 & 4",
+  "Zone 5 & 6",
+  "Zone 7 & 8",
+  "Outside London",
+];
+
+const DELIVERY_WINDOWS: DeliveryWindow[] = [
+  "ASAP (May incur additional fee)",
+  "00:00–05:00",
+  "05:00–07:00",
+  "07:00–10:00",
+  "10:00–13:00",
+  "13:00–15:00",
+  "15:00–18:00",
+  "18:00–20:00",
+  "20:00–24:00",
+];
+
+const INITIAL: DeliveryFormData = {
+  minOrderForFreeDelivery: 50,
+  dontAcceptBelowMinimum: true,
+  deliveryFee: 10,
+  deliveryDays: [],
+  deliveryArea: "London – All",
+  deliveryWindow: "ASAP (May incur additional fee)",
+};
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+/** Styled currency input (£ prefix) */
+const CurrencyInput: React.FC<{
+  value: number;
+  onChange: (v: number) => void;
+  id?: string;
+}> = ({ value, onChange, id }) => (
+  <div className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2.5 outline outline-1 outline-offset-[-1px] outline-zinc-100 focus-within:outline-[#013220] transition-all">
+    <span className="font-cormorant text-sm text-[#9CA3AF] select-none">£</span>
+    <input
+      id={id}
+      type="number"
+      min={0}
+      step={0.01}
+      value={value}
+      onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
+      className="w-full bg-transparent font-cormorant text-sm text-[#0A0A0A] outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+    />
+  </div>
+);
+
+/** Radio-style circle button */
+const RadioCircle: React.FC<{
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+  id: string;
+}> = ({ checked, onChange, label, id }) => (
+  <label
+    htmlFor={id}
+    className="flex cursor-pointer items-center gap-2 select-none"
+  >
+    <button
+      type="button"
+      id={id}
+      role="radio"
+      aria-checked={checked}
+      onClick={onChange}
+      className={cn(
+        "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-150",
+        checked
+          ? "border-[#013220] bg-[#013220]"
+          : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
+      )}
+    >
+      {checked && (
+        <span className="block h-1.5 w-1.5 rounded-full bg-white" />
+      )}
+    </button>
+    <span className="font-cormorant text-sm text-[#374151] leading-tight">
+      {label}
+    </span>
+  </label>
+);
+
+/** Checkbox-style circle (for multi-select delivery days) */
+const CheckCircle: React.FC<{
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+  id: string;
+}> = ({ checked, onChange, label, id }) => (
+  <label
+    htmlFor={id}
+    className="flex cursor-pointer items-center gap-2 select-none"
+  >
+    <button
+      type="button"
+      id={id}
+      role="checkbox"
+      aria-checked={checked}
+      onClick={onChange}
+      className={cn(
+        "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-150",
+        checked
+          ? "border-[#013220] bg-[#013220]"
+          : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
+      )}
+    >
+      {checked && (
+        <span className="block h-1.5 w-1.5 rounded-full bg-white" />
+      )}
+    </button>
+    <span className="font-cormorant text-sm text-[#374151] leading-tight">
+      {label}
+    </span>
+  </label>
+);
+
+/** Section label used for Delivery Area / Delivery Time Windows */
+const RowLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="font-cormorant text-xs font-semibold uppercase tracking-widest text-[#9CA3AF]">
+    {children}
+  </p>
+);
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+
+export const DeliveryDetails: React.FC = () => {
+  const [form, setForm] = useState<DeliveryFormData>(INITIAL);
+  const [saving, setSaving] = useState(false);
+
+  // Derived: example calculation
+  const exampleCustomerOrder = Math.max(0, form.minOrderForFreeDelivery - 10);
+  const exampleTotal = exampleCustomerOrder + form.deliveryFee;
+
+  const toggleDay = (day: DeliveryDay) => {
+    setForm((prev) => ({
+      ...prev,
+      deliveryDays: prev.deliveryDays.includes(day)
+        ? prev.deliveryDays.filter((d) => d !== day)
+        : [...prev.deliveryDays, day],
+    }));
+  };
+
+  const handleSubmit = async () => {
+    setSaving(true);
+    // TODO: connect to API
+    await new Promise((r) => setTimeout(r, 800));
+    setSaving(false);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="flex flex-col gap-0"
+    >
+      {/* Header */}
+      <SettingsSection
+        title="Delivery Details"
+        subtitle="Manage your delivery details Area of delivery, Day of delivery, Time of delivery, Minimum Order etc."
+      />
+
+      {/* Divider */}
+      <div className="my-6 h-px bg-[#F4F4F4]" />
+
+      <div className="flex flex-col gap-5">
+        {/* ── Row 1: Free Delivery + Orders Below Minimum ── */}
+        <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
+          {/* Free Delivery card */}
+          <div className="flex-1 rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
+            <div>
+              <h3 className="font-cormorant text-base font-semibold text-[#0A0A0A]">
+                Free Delivery
+              </h3>
+              <p className="mt-0.5 font-cormorant text-sm text-[#64748B]">
+                Set the minimum order value required for free delivery.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="font-cormorant text-sm font-semibold text-[#0A0A0A]">
+                Minimum Order for Free Delivery (£)
+              </label>
+              <CurrencyInput
+                id="minOrderFreeDelivery"
+                value={form.minOrderForFreeDelivery}
+                onChange={(v) =>
+                  setForm((prev) => ({ ...prev, minOrderForFreeDelivery: v }))
+                }
+              />
+              <p className="font-cormorant text-xs text-[#9CA3AF]">
+                Orders above this amount will qualify for free delivery.
+              </p>
+            </div>
+
+            {/* Don't Accept Below Minimum toggle row */}
+            <button
+              type="button"
+              onClick={() =>
+                setForm((prev) => ({
+                  ...prev,
+                  dontAcceptBelowMinimum: !prev.dontAcceptBelowMinimum,
+                }))
+              }
+              className="flex items-center gap-2.5 cursor-pointer group w-fit"
+              aria-pressed={form.dontAcceptBelowMinimum}
+            >
+              <motion.div
+                animate={{
+                  backgroundColor: form.dontAcceptBelowMinimum
+                    ? "#013220"
+                    : "transparent",
+                  borderColor: form.dontAcceptBelowMinimum
+                    ? "#013220"
+                    : "#D1D5DB",
+                }}
+                transition={{ duration: 0.15 }}
+                className="h-[18px] w-[18px] shrink-0 rounded-full border-2 flex items-center justify-center"
+              >
+                {form.dontAcceptBelowMinimum && (
+                  <CheckCircle2 className="h-3 w-3 text-white" />
+                )}
+              </motion.div>
+              <span className="font-cormorant text-sm text-[#374151]">
+                Don't Accept Orders Below Minimum.
+              </span>
+            </button>
+          </div>
+
+          {/* Orders Below Minimum Threshold card */}
+          <div className="flex-1 rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
+            <div>
+              <h3 className="font-cormorant text-base font-semibold text-[#0A0A0A]">
+                Orders Below Minimum Threshold
+              </h3>
+              <p className="mt-0.5 font-cormorant text-sm text-[#64748B]">
+                Choose how delivery fees should be calculated when the order
+                value is below the free delivery threshold.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="font-cormorant text-sm font-semibold text-[#0A0A0A]">
+                Delivery Fee (£)
+              </label>
+              <CurrencyInput
+                id="deliveryFee"
+                value={form.deliveryFee}
+                onChange={(v) =>
+                  setForm((prev) => ({ ...prev, deliveryFee: v }))
+                }
+              />
+            </div>
+
+            {/* Calculation Example box */}
+            <div className="rounded-xl border border-[#E8F5EE] bg-[#F6FBF8] p-4 flex flex-col gap-2.5">
+              <div className="flex items-center gap-1.5">
+                <Info className="h-3.5 w-3.5 text-[#013220] shrink-0" />
+                <span className="font-cormorant text-xs font-semibold text-[#013220]">
+                  Calculation Example
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-cormorant text-sm text-[#4B5563]">
+                    Minimum Order:
+                  </span>
+                  <span className="font-cormorant text-sm text-[#4B5563] tabular-nums">
+                    £{form.minOrderForFreeDelivery.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="font-cormorant text-sm text-[#4B5563]">
+                    Customer Order:
+                  </span>
+                  <span className="font-cormorant text-sm text-[#4B5563] tabular-nums">
+                    £{exampleCustomerOrder.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="font-cormorant text-sm font-semibold text-[#013220]">
+                    Delivery Fee:
+                  </span>
+                  <span className="font-cormorant text-sm font-semibold text-[#013220] tabular-nums">
+                    + £{form.deliveryFee.toFixed(2)}
+                  </span>
+                </div>
+                <div className="mt-1 h-px bg-[#D1FAE5]" />
+                <div className="flex items-center justify-between">
+                  <span className="font-cormorant text-sm font-semibold text-[#0A0A0A]">
+                    Total Charge:
+                  </span>
+                  <span className="font-cormorant text-sm font-semibold text-[#0A0A0A] tabular-nums">
+                    £{exampleTotal.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Row 2: Delivery Days ── */}
+        <div className="rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
+          <h3 className="font-cormorant text-sm font-semibold text-[#0A0A0A] uppercase tracking-wide">
+            Delivery Days
+          </h3>
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
+            {DELIVERY_DAYS.map((day) => (
+              <CheckCircle
+                key={day}
+                id={`day-${day}`}
+                checked={form.deliveryDays.includes(day)}
+                onChange={() => toggleDay(day)}
+                label={day}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* ── Row 3: Delivery Area ── */}
+        <div className="rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
+          <RowLabel>Delivery Area</RowLabel>
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
+            {DELIVERY_AREAS.map((area) => (
+              <RadioCircle
+                key={area}
+                id={`area-${area}`}
+                checked={form.deliveryArea === area}
+                onChange={() =>
+                  setForm((prev) => ({ ...prev, deliveryArea: area }))
+                }
+                label={area}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* ── Row 4: Delivery Time Windows ── */}
+        <div className="rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
+          <RowLabel>Delivery Time Windows</RowLabel>
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
+            {DELIVERY_WINDOWS.map((window) => (
+              <RadioCircle
+                key={window}
+                id={`window-${window}`}
+                checked={form.deliveryWindow === window}
+                onChange={() =>
+                  setForm((prev) => ({ ...prev, deliveryWindow: window }))
+                }
+                label={window}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Save */}
+        <div className="flex justify-end pt-2">
+          <Button onClick={handleSubmit} disabled={saving}>
+            <span className="text-sm font-bold text-white">
+              {saving ? "Saving..." : "Save Changes"}
+            </span>
+          </Button>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+export default DeliveryDetails;
