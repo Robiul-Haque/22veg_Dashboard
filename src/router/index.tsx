@@ -19,6 +19,14 @@ import { ReviewsPage } from '../pages/supplierDashboard/ReviewsPage';
 import { InvoicesPage } from '../pages/supplierDashboard/InvoicesPage';
 import { CreditRequestsPage } from '../pages/supplierDashboard/CreditRequestsPage';
 import { SettingsPage } from '../pages/supplierDashboard/SettingsPage';
+import SupplierCompanyDetails from '../components/supplierDashboard/Settings/CompanyDetails';
+import SupplierAccountOwner from '../components/supplierDashboard/Settings/AccountOwner';
+import SupplierPaymentDetails from '../components/supplierDashboard/Settings/PaymentDetails';
+import SupplierDeliveryDetails from '../components/supplierDashboard/Settings/DeliveryDetails';
+import SupplierTeamMembers from '../components/supplierDashboard/Settings/TeamMembers';
+import SupplierNotifications from '../components/supplierDashboard/Settings/Notifications';
+import SupplierSecurity from '../components/supplierDashboard/Settings/Security';
+import SupplierBillingSubscription from '../components/supplierDashboard/Settings/BillingSubscription';
 import { StartSearch } from '../pages/venueDashboard/StartSearch';
 import CompareSupplier from '../pages/venueDashboard/CompareSupplier';
 import { Overview } from '../pages/venueDashboard/Overview';
@@ -162,6 +170,44 @@ export const router = createBrowserRouter([
       {
         path: 'settings',
         element: <SettingsPage />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to="company-details" replace />,
+          },
+          {
+            path: 'company-details',
+            element: <SupplierCompanyDetails />,
+          },
+          {
+            path: 'account-owner',
+            element: <SupplierAccountOwner />,
+          },
+          {
+            path: 'payment-details',
+            element: <SupplierPaymentDetails />,
+          },
+          {
+            path: 'delivery-details',
+            element: <SupplierDeliveryDetails />,
+          },
+          {
+            path: 'team-members',
+            element: <SupplierTeamMembers />,
+          },
+          {
+            path: 'notifications',
+            element: <SupplierNotifications />,
+          },
+          {
+            path: 'security',
+            element: <SupplierSecurity />,
+          },
+          {
+            path: 'billing-subscription',
+            element: <SupplierBillingSubscription />,
+          },
+        ],
       },
     ],
   },

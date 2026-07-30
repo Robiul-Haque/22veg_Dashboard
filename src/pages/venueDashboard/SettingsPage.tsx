@@ -1,29 +1,19 @@
 import { Outlet } from "react-router-dom";
 import SettingsSidebar from "../../components/venueDashboard/Settings/SettingsSidebar";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
-import { useState } from "react";
 
 export const SettingsPage = () => {
-  const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(false);
   return (
     <div className="space-y-8 font-cormorant">
       {/* Header */}
       <WelcomeHeader
         userName="Sarah"
-        onCreateOrder={() => { }}
-        onNotification={() => { }}
+        onCreateOrder={() => {}}
+        onNotification={() => {}}
       />
 
-      <button
-        onClick={() => setIsSettingsMenuOpen(true)}
-        className="lg:hidden ..."
-      >
-        Settings Menu
-      </button>
-      
       {/* Body */}
       <div className="md:flex flex-1 gap-4">
-
         <div className="hidden lg:block">
           <SettingsSidebar />
         </div>
@@ -33,4 +23,4 @@ export const SettingsPage = () => {
       </div>
     </div>
   );
-}
+};

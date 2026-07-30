@@ -11,13 +11,13 @@ interface DashboardLayoutProps {
   role: "venue" | "supplier";
   title: string;
   children: React.ReactNode;
+  activeTab?: string;
+  setActiveTab?: (tab: string) => void;
 }
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   role,
   title,
-  activeTab,
-  setActiveTab,
   children,
 }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
