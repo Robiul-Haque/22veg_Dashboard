@@ -108,7 +108,7 @@ export const Confirm: React.FC = () => {
 
             <PageSectionHeader
                 title="Create New Order"
-                current="Search Products"
+                current="Confirm Order"
                 onBack={() => navigate(-1)}
             />
 

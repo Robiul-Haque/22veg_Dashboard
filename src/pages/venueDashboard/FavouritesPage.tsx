@@ -30,10 +30,6 @@ export const FavouritesPage = () => {
     search,
     setSearch,
 
-    category,
-    setCategory,
-
-    categories,
     filteredProducts,
 
     handleIncrease,
@@ -70,11 +66,9 @@ export const FavouritesPage = () => {
               <ProductSection
                 loading={productsLoading}
                 products={filteredProducts}
-                categories={categories}
                 search={search}
                 onSearchChange={setSearch}
-                category={category}
-                onCategoryChange={setCategory}
+                showCategories={false}
               />
             </div>
 

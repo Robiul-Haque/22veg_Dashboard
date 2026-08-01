@@ -59,30 +59,26 @@ interface CreditRequestDetailProps {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({
-  request,
-  onBack,
-}) => {
+export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ request, onBack }) => {
   // Modal state
   const [reviewOpen, setReviewOpen] = useState(false);
   const [confirmedOpen, setConfirmedOpen] = useState(false);
 
   // Resolve detail data
-  const detail: CreditRequestDetail | undefined =
-    MOCK_CREDIT_REQUEST_DETAILS[request.id];
+  const detail: CreditRequestDetail | undefined = MOCK_CREDIT_REQUEST_DETAILS[request.id];
 
-  const creditNoteRef  = detail?.creditNoteRef  ?? "—";
-  const lineItems      = detail?.lineItems      ?? [];
-  const subtotal       = detail?.subtotal       ?? request.amount;
-  const creditNoteTotal= detail?.creditNoteTotal?? request.amount;
-  const venueName      = detail?.venueName      ?? request.clientName;
-  const clientEmail    = detail?.clientEmail    ?? "";
+  const creditNoteRef = detail?.creditNoteRef ?? "—";
+  const lineItems = detail?.lineItems ?? [];
+  const subtotal = detail?.subtotal ?? request.amount;
+  const creditNoteTotal = detail?.creditNoteTotal ?? request.amount;
+  const venueName = detail?.venueName ?? request.clientName;
+  const clientEmail = detail?.clientEmail ?? "";
 
   // ── Handlers ────────────────────────────────────────────────────────────
   const handleRaiseCreditReport = () => setReviewOpen(true);
-  const handleDispute           = () => { setReviewOpen(false); };
-  const handleApprove           = () => { setReviewOpen(false); setConfirmedOpen(true); };
-  const handleBackToDashboard   = () => { setConfirmedOpen(false); onBack(); };
+  const handleDispute = () => { setReviewOpen(false); };
+  const handleApprove = () => { setReviewOpen(false); setConfirmedOpen(true); };
+  const handleBackToDashboard = () => { setConfirmedOpen(false); onBack(); };
 
   return (
     <>
@@ -302,7 +298,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({
                   )}
                 >
                   <FileText className="w-4 h-4 shrink-0" />
-                  Raise Credit Report
+                  Review Credit Request
                 </motion.button>
               </div>
             </motion.div>

@@ -10,7 +10,7 @@ const PreviousOrderHeader = ({
   onSearch,
 }: Props) => {
   return (
-    <div className="p-6 bg-white rounded-3xl">
+    <div className="rounded-3xl bg-white p-6 sm:p-6">
       <SearchInput
         value={search}
         onChange={onSearch}

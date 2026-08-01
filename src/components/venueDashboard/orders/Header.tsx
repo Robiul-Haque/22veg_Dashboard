@@ -1,7 +1,15 @@
 import Card from "../../ui/Card";
 import SearchInput from "../../ui/SearchInput";
 import SortDropdown from "./SortDropdown";
-import OrderTabs from "./OrderTabs";
+import Tabs from "../../ui/Tabs";
+
+const ORDER_TABS = [
+  { id: "all", label: "All Order History" },
+  { id: "confirm", label: "Delivery Confirmation" },
+  { id: "invoice", label: "Invoices" },
+  { id: "credit", label: "Credit Notes" },
+  { id: "claim", label: "Claims" },
+];
 
 interface Props {
   search: string;
@@ -18,12 +26,12 @@ const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
       {/* Top Section */}
       <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
         {/* Title */}
-        <div className="space-y-1">
-          <h2 className="font-cormorant text-[30px] font-semibold leading-none text-[#363B54] lg:text-[32px]">
+        <div className="space-y-1.5">
+          <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
             Orders
           </h2>
 
-          <p className="max-w-lg text-sm leading-6 text-[#64748B]">
+          <p className="max-w-lg text-[#64748B] text-[16px] font-normal leading-6 font-cormorant">
             Track deliveries, invoices, credit notes and claim requests.
           </p>
         </div>
@@ -45,8 +53,9 @@ const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
       </div>
 
       {/* Tabs */}
-      <OrderTabs
-        value={tab}
+      <Tabs
+        tabs={ORDER_TABS}
+        activeTab={tab}
         onChange={onTab}
       />
     </Card>

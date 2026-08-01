@@ -13,11 +13,11 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const backdropVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.2 } as Transition },
-  exit:   { opacity: 0, transition: { duration: 0.18 } as Transition },
+  exit: { opacity: 0, transition: { duration: 0.18 } as Transition },
 };
 
 const panelVariants = {
-  hidden:  { opacity: 0, scale: 0.96, y: 12 },
+  hidden: { opacity: 0, scale: 0.96, y: 12 },
   visible: {
     opacity: 1, scale: 1, y: 0,
     transition: { duration: 0.22, ease } as Transition,
@@ -40,13 +40,7 @@ interface CreditNoteConfirmedModalProps {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export const CreditNoteConfirmedModal: React.FC<CreditNoteConfirmedModalProps> = ({
-  isOpen,
-  venueName = "The Grand Hotel",
-  clientEmail = "contact@thegrandhotel.com",
-  onClose,
-  onBackToDashboard,
-}) => {
+export const CreditNoteConfirmedModal: React.FC<CreditNoteConfirmedModalProps> = ({ isOpen, venueName = "The Grand Hotel", clientEmail = "contact@thegrandhotel.com", onClose, onBackToDashboard }) => {
   return (
     <AnimatePresence>
       {isOpen && (

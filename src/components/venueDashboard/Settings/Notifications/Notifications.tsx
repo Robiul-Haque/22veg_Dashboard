@@ -23,11 +23,11 @@ export default function Notifications() {
     <div >
       {/* Header */}
       <div className="flex flex-col gap-3">
-        <h2 className="text-neutral-900 text-2xl font-semibold font-['Cormorant_Garamond']">
+        <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
           Manage Notification
         </h2>
 
-        <p className="text-slate-500 text-base font-normal font-['Cormorant_Garamond'] leading-6 max-w-4xl">
+        <p className="max-w-4xl text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
           Manage how and when you receive updates about orders,
           deliveries, payments, and account activity.
         </p>

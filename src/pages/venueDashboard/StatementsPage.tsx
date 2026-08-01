@@ -1,12 +1,14 @@
 import MonthRangeFilter from "../../components/ui/MonthRangeFilter";
 import StatsCards from "../../components/ui/StatsCards";
-import Pagination from "../../components/venueDashboard/orders/Pagination";
+import Pagination from "../../components/ui/Pagination";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import StatementRecords from "../../components/venueDashboard/Statements/StatementRecords";
 import { useStatements } from "../../hooks/useStatements";
 
 export default function StatementsPage() {
   const {
+    loading,
+
     stats,
     records,
 
@@ -59,6 +61,8 @@ export default function StatementsPage() {
         currentPage={page}
         totalPages={totalPages}
         onChange={setPage}
+        loading={loading}
+        className="mt-8"
       />
     </div>
   );

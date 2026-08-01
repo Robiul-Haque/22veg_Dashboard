@@ -9,11 +9,11 @@ export default function SupportHeader({ onNewRequest }: Props) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <h2 className="font-cormorant text-[22px] font-semibold leading-tight text-[#111827]">
+        <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
           Help &amp; Support
         </h2>
-        <p className="mt-1 font-cormorant text-sm text-[#6B7280]">
-          Manage your subscription, invoices, payment methods, and billing preferences.
+        <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
+          Get help with your orders, invoices, payments, and account.
         </p>
       </div>
 
