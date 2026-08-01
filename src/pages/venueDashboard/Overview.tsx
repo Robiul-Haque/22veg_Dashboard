@@ -20,7 +20,7 @@ export const Overview: React.FC = () => {
             {/* Page Header */}
             <PageSectionHeader
                 title="Create New Order"
-                current="Search Products"
+                current="Delivery Details"
                 onBack={() => navigate(-1)}
             />
 

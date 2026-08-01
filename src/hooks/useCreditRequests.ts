@@ -12,16 +12,14 @@ const TABS: CreditRequestTab[] = [
   { id: "dispute", label: "Dispute" },
 ];
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 9;
 
 export default function useCreditRequests() {
   const [activeTab, setActiveTabState] = useState("all");
   const [page, setPage] = useState(1);
 
   const filtered: CreditRequest[] = useMemo(() => {
-    if (activeTab === "dispute") {
-      return MOCK_CREDIT_REQUESTS.filter((r) => r.status === "Credit Rejected");
-    }
+    // Both tabs show all requests; "Dispute" tab adds the Dispute Status column
     return MOCK_CREDIT_REQUESTS;
   }, [activeTab]);
 

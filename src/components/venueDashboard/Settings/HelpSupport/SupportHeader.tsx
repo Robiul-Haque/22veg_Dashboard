@@ -13,7 +13,7 @@ export default function SupportHeader({ onNewRequest }: Props) {
           Help &amp; Support
         </h2>
         <p className="mt-1 font-cormorant text-sm text-[#6B7280]">
-          Manage your subscription, invoices, payment methods, and billing preferences.
+          Get help with your orders, invoices, payments, and account.
         </p>
       </div>
 

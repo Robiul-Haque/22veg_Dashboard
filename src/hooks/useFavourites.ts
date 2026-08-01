@@ -23,7 +23,6 @@ export const useFavourites = () => {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
   const tabs = [
     {
       id: "products",
@@ -111,28 +110,13 @@ export const useFavourites = () => {
     fetchFavouriteData();
   }, []);
 
-  const categories = useMemo(() => {
-    return [
-      "All",
-      ...new Set(
-        products.map((item: any) => item.category)
-      ),
-    ];
-  }, [products]);
-
   const filteredProducts = useMemo(() => {
-    return products.filter((product: any) => {
-      const matchCategory =
-        category === "All" ||
-        product.category === category;
-
-      const matchSearch = product.name
+    return products.filter((product: any) =>
+      product.name
         .toLowerCase()
-        .includes(search.toLowerCase());
-
-      return matchCategory && matchSearch;
-    });
-  }, [products, search, category]);
+        .includes(search.toLowerCase())
+    );
+  }, [products, search]);
 
   const handleIncrease = (id: string) => {
     setCurrentOrder((prev: any[]) =>
@@ -176,11 +160,6 @@ export const useFavourites = () => {
 
     search,
     setSearch,
-
-    category,
-    setCategory,
-
-    categories,
 
     filteredProducts,
 

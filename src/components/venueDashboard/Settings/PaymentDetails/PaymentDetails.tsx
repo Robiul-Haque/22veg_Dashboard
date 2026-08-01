@@ -34,7 +34,7 @@ export default function PaymentDetails() {
         <Button
           onClick={() => setOpenCreditModal(true)}
         >
-          Credit Request
+          Credit Account Request
         </Button>
 
         <CreditRequestModal

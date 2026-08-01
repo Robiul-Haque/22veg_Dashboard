@@ -1,81 +1,71 @@
 "use client";
 
 import React, { useState } from "react";
-import { ShoppingCart, Eye, ShieldAlert, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { OrderHeader } from "./OrderHeader";
 import { CreditRequestDetailView } from "./CreditRequestDetail";
 import useCreditRequests from "../../hooks/useCreditRequests";
-import type { CreditRequest, CreditRequestStatus } from "../../types/creditRequest";
+import type { CreditRequest, DisputeStatus } from "../../types/creditRequest";
 
-// ─── Easing constant (matches project-wide pattern) ──────────────────────────
+// ─── Animation constants ──────────────────────────────────────────────────────
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
-// ─── Animation variants ───────────────────────────────────────────────────────
-
 const containerVariants = {
   hidden: { opacity: 0, y: 10 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.25, ease } as Transition,
-  },
-  exit: {
-    opacity: 0,
-    y: -10,
-    transition: { duration: 0.2, ease } as Transition,
-  },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.25, ease } as Transition },
+  exit:    { opacity: 0, y: -10, transition: { duration: 0.2, ease } as Transition },
 };
 
 const rowVariants = {
-  hidden: { opacity: 0, y: 8 },
+  hidden:   { opacity: 0, y: 6 },
   visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.2, delay: i * 0.05, ease } as Transition,
+    opacity: 1, y: 0,
+    transition: { duration: 0.18, delay: i * 0.04, ease } as Transition,
   }),
-  exit: {
-    opacity: 0,
-    y: -6,
-    transition: { duration: 0.14 } as Transition,
+  exit: { opacity: 0, transition: { duration: 0.12 } as Transition },
+};
+
+const btnSpring: Transition = { type: "spring", stiffness: 500, damping: 20 };
+
+// ─── Dispute Status Badge ─────────────────────────────────────────────────────
+// Matches screenshot exactly:
+//   Pending       → amber border + amber text, white bg
+//   Solved        → green border + green text, light green bg
+//   Solved by Admin → green border + green text, white bg
+
+const DISPUTE_BADGE: Record<
+  DisputeStatus,
+  { bg: string; text: string; border: string }
+> = {
+  Pending: {
+    bg: "bg-white",
+    text: "text-[#D97706]",
+    border: "border-[#FCD34D]",
+  },
+  "Solved by Admin": {
+    bg: "bg-white",
+    text: "text-[#16A34A]",
+    border: "border-[#86EFAC]",
+  },
+  Solved: {
+    bg: "bg-[#F0FDF4]",
+    text: "text-[#16A34A]",
+    border: "border-[#86EFAC]",
   },
 };
 
-// ─── Status badge config ──────────────────────────────────────────────────────
-
-interface BadgeConfig {
-  bg: string;
-  text: string;
-  border: string;
-}
-
-function getBadgeConfig(status: CreditRequestStatus): BadgeConfig {
-  switch (status) {
-    case "Review Credit Request":
-      return { bg: "bg-[#FFF4E5]", text: "text-[#D97706]", border: "border-[#FBBF24]" };
-    case "Credit Rejected":
-      return { bg: "bg-[#FFF0F0]", text: "text-[#E03137]", border: "border-[#F3ADAF]" };
-    case "Credit Note created":
-      return { bg: "bg-[#EAF2FD]", text: "text-[#2F78EE]", border: "border-[#ACC9F8]" };
-  }
-}
-
-// ─── Status Badge ─────────────────────────────────────────────────────────────
-
-interface StatusBadgeProps {
-  status: CreditRequestStatus;
-}
-
-const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
-  const { bg, text, border } = getBadgeConfig(status);
+const DisputeBadge: React.FC<{ status: DisputeStatus }> = ({ status }) => {
+  const { bg, text, border } = DISPUTE_BADGE[status];
   return (
     <span
       className={cn(
-        "inline-flex items-center whitespace-nowrap rounded-md border px-3 py-1",
-        "font-cormorant text-sm font-medium leading-5 select-none",
+        "inline-flex items-center justify-center whitespace-nowrap",
+        "rounded-full border px-4 py-1",
+        "font-cormorant text-sm font-medium select-none",
         bg, text, border
       )}
     >
@@ -84,132 +74,170 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   );
 };
 
-// ─── Tab Button ───────────────────────────────────────────────────────────────
+// ─── Tab Buttons ──────────────────────────────────────────────────────────────
+// Screenshot: simple border-outlined pills, active one has slightly darker border
 
-interface TabButtonProps {
+const TabButton: React.FC<{
   id: string;
   label: string;
   active: boolean;
   onClick: () => void;
-}
-
-const TabButton: React.FC<TabButtonProps> = ({ id, label, active, onClick }) => (
+}> = ({ id, label, active, onClick }) => (
   <motion.button
     key={id}
     whileTap={{ scale: 0.97 }}
-    transition={{ type: "spring", stiffness: 500, damping: 20 }}
+    transition={btnSpring}
     onClick={onClick}
     aria-pressed={active}
     className={cn(
-      "px-4 py-2 rounded-full",
-      "font-cormorant text-xs sm:text-sm font-medium",
-      "transition-all duration-200 cursor-pointer whitespace-nowrap select-none",
+      "px-4 py-1.5 rounded-full",
+      "font-cormorant text-sm font-medium",
+      "border transition-all duration-200 cursor-pointer whitespace-nowrap select-none",
       active
-        ? "bg-forest-green text-white shadow-xs font-semibold"
-        : "text-[#64748B] hover:text-forest-green hover:bg-white/60"
+        ? "border-[#9CA3AF] bg-white text-[#111827] shadow-xs"
+        : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#9CA3AF] hover:text-[#374151]"
     )}
   >
     {label}
   </motion.button>
 );
 
-// ─── Request Row ──────────────────────────────────────────────────────────────
+// ─── Table header cell ────────────────────────────────────────────────────────
 
-interface RequestRowProps {
+const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" | "right" }> = ({
+  children,
+  align = "left",
+}) => (
+  <th
+    className={cn(
+      "px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap",
+      align === "center" && "text-center",
+      align === "right"  && "text-right",
+      align === "left"   && "text-left"
+    )}
+  >
+    {children}
+  </th>
+);
+
+// ─── Table row ────────────────────────────────────────────────────────────────
+
+const TableRow: React.FC<{
   request: CreditRequest;
   index: number;
   isLast: boolean;
-  onView: (request: CreditRequest) => void;
-}
-
-const RequestRow: React.FC<RequestRowProps> = ({ request, index, isLast, onView }) => (
-  <motion.div
+  showDisputeStatus: boolean;
+  onView: (r: CreditRequest) => void;
+}> = ({ request, index, isLast, showDisputeStatus, onView }) => (
+  <motion.tr
     custom={index}
     variants={rowVariants}
     initial="hidden"
     animate="visible"
     exit="exit"
     layout
+    onClick={() => onView(request)}
     className={cn(
-      "flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6",
-      "px-5 sm:px-6 py-5",
-      "transition-colors duration-150 hover:bg-[#FAFAFA] group",
+      "group cursor-pointer transition-colors duration-150 hover:bg-[#FAFAFA]",
       !isLast && "border-b border-[#F0F0F0]"
     )}
   >
-    {/* Avatar + order info */}
-    <div className="flex items-center gap-4 flex-1 min-w-0">
-      <div className="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#013220] flex items-center justify-center">
-        <ShoppingCart className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white" />
-      </div>
+    {/* Order ID */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm text-[#374151] tabular-nums">
+        {request.orderNumber}
+      </span>
+    </td>
 
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="font-cormorant text-lg sm:text-xl font-semibold text-[#0A0A0A] leading-tight tabular-nums">
-          {request.orderNumber}
-        </span>
-        <div className="flex flex-wrap items-center gap-1 font-cormorant text-sm text-[#9CA3AF]">
-          <span>{request.date}</span>
-          <span className="text-[#D1D5DB]">•</span>
-          <span>{request.itemsCount} items</span>
-          <span className="text-[#D1D5DB]">•</span>
-          <span>{request.clientName}</span>
-        </div>
-      </div>
-    </div>
+    {/* Date */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm text-[#374151] whitespace-nowrap">
+        {request.date}
+      </span>
+    </td>
 
-    {/* Right: amount + badge + view */}
-    <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-5 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#F0F0F0]">
-      <span className="font-cormorant text-base sm:text-lg text-[#374151] tabular-nums whitespace-nowrap">
+    {/* Venue Name */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm text-[#374151]">
+        {request.clientName}
+      </span>
+    </td>
+
+    {/* Item count */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm text-[#374151]">
+        {request.itemsCount} items
+      </span>
+    </td>
+
+    {/* Amount */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm text-[#374151] tabular-nums whitespace-nowrap">
         {request.amount}
       </span>
+    </td>
 
-      <StatusBadge status={request.status} />
+    {/* Dispute Status (Dispute tab only) */}
+    {showDisputeStatus && (
+      <td className="px-5 py-4 text-center">
+        {request.disputeStatus ? (
+          <DisputeBadge status={request.disputeStatus} />
+        ) : (
+          <span className="font-cormorant text-sm text-[#9CA3AF]">—</span>
+        )}
+      </td>
+    )}
 
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ type: "spring", stiffness: 500, damping: 20 }}
-        onClick={() => onView(request)}
-        className="flex items-center gap-1.5 font-cormorant text-sm sm:text-base text-[#374151] hover:text-[#013220] transition-colors cursor-pointer whitespace-nowrap"
-        aria-label={`View credit request ${request.orderNumber}`}
-      >
-        <Eye className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0" />
-        <span>View</span>
-      </motion.button>
-    </div>
-  </motion.div>
+    {/* View action (All Credit Requests tab only) */}
+    {!showDisputeStatus && (
+      <td className="px-5 py-4 text-center">
+        <motion.button
+          whileHover={{ scale: 1.07 }}
+          whileTap={{ scale: 0.93 }}
+          transition={btnSpring}
+          onClick={(e) => { e.stopPropagation(); onView(request); }}
+          className="inline-flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
+          aria-label={`View ${request.orderNumber}`}
+        >
+          <Eye className="w-4 h-4 shrink-0" />
+          View
+        </motion.button>
+      </td>
+    )}
+  </motion.tr>
 );
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
 const EmptyState: React.FC = () => (
-  <motion.div
+  <motion.tr
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
     transition={{ duration: 0.2 }}
-    className="flex flex-col items-center justify-center py-16 text-center"
   >
-    <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center mb-3">
-      <ShieldAlert className="w-6 h-6 text-[#9CA3AF]" />
-    </div>
-    <p className="font-cormorant text-xl font-medium text-[#374151]">
-      No credit requests found
-    </p>
-    <p className="font-cormorant text-base text-[#9CA3AF] mt-1">
-      There are no requests matching this filter.
-    </p>
-  </motion.div>
+    <td colSpan={7}>
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center mb-3">
+          <ShieldAlert className="w-6 h-6 text-[#9CA3AF]" />
+        </div>
+        <p className="font-cormorant text-xl font-medium text-[#374151]">
+          No credit requests found
+        </p>
+        <p className="font-cormorant text-base text-[#9CA3AF] mt-1">
+          There are no requests matching this filter.
+        </p>
+      </div>
+    </td>
+  </motion.tr>
 );
 
 // ─── Pagination ───────────────────────────────────────────────────────────────
 
-interface PaginationProps {
+const Pagination: React.FC<{
   currentPage: number;
   totalPages: number;
-  onChange: (page: number) => void;
-}
-
-const CreditPagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onChange }) => {
+  onChange: (p: number) => void;
+}> = ({ currentPage, totalPages, onChange }) => {
   const getPages = (): (number | "...")[] => {
     if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
     if (currentPage <= 4) return [1, 2, 3, 4, 5, "...", totalPages];
@@ -218,30 +246,37 @@ const CreditPagination: React.FC<PaginationProps> = ({ currentPage, totalPages, 
     return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages];
   };
 
-  const btnSpring: Transition = { type: "spring", stiffness: 500, damping: 20 };
-
   return (
-    <nav className="flex items-center justify-center gap-1.5 sm:gap-2" aria-label="Credit requests pagination">
+    <nav
+      className="flex items-center justify-center gap-1.5 sm:gap-2"
+      aria-label="Credit requests pagination"
+    >
+      {/* Prev */}
       <motion.button
         whileHover={{ scale: currentPage > 1 ? 1.08 : 1 }}
         whileTap={{ scale: currentPage > 1 ? 0.94 : 1 }}
         transition={btnSpring}
-        onClick={() => onChange(currentPage - 1)}
+        onClick={() => currentPage > 1 && onChange(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label="Previous page"
         className={cn(
-          "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center border transition-all duration-200",
+          "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center",
+          "border transition-all duration-200",
           currentPage === 1
             ? "border-[#E5E7EB] bg-white text-[#9CA3AF] opacity-50 cursor-not-allowed"
-            : "border-[#E5E7EB] bg-white text-[#363B54] hover:border-[#013220] hover:bg-[#F0F7F4] cursor-pointer"
+            : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#013220] hover:bg-[#F0F7F4] cursor-pointer"
         )}
       >
         <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </motion.button>
 
+      {/* Pages */}
       {getPages().map((p, idx) =>
         p === "..." ? (
-          <span key={`ellipsis-${idx}`} className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center font-cormorant text-sm text-[#9CA3AF]">
+          <span
+            key={`ellipsis-${idx}`}
+            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center font-cormorant text-sm text-[#9CA3AF]"
+          >
             ...
           </span>
         ) : (
@@ -257,7 +292,7 @@ const CreditPagination: React.FC<PaginationProps> = ({ currentPage, totalPages, 
               "font-cormorant text-sm font-medium border transition-all duration-200 cursor-pointer select-none",
               p === currentPage
                 ? "bg-[#013220] border-[#013220] text-white shadow-sm"
-                : "border-[#E5E7EB] bg-white text-[#363B54] hover:border-[#013220] hover:bg-[#F0F7F4]"
+                : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#013220] hover:bg-[#F0F7F4]"
             )}
           >
             {p}
@@ -265,18 +300,20 @@ const CreditPagination: React.FC<PaginationProps> = ({ currentPage, totalPages, 
         )
       )}
 
+      {/* Next */}
       <motion.button
         whileHover={{ scale: currentPage < totalPages ? 1.08 : 1 }}
         whileTap={{ scale: currentPage < totalPages ? 0.94 : 1 }}
         transition={btnSpring}
-        onClick={() => onChange(currentPage + 1)}
+        onClick={() => currentPage < totalPages && onChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label="Next page"
         className={cn(
-          "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center border transition-all duration-200",
+          "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center",
+          "border transition-all duration-200",
           currentPage === totalPages
             ? "border-[#E5E7EB] bg-white text-[#9CA3AF] opacity-50 cursor-not-allowed"
-            : "border-[#E5E7EB] bg-white text-[#363B54] hover:border-[#013220] hover:bg-[#F0F7F4] cursor-pointer"
+            : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#013220] hover:bg-[#F0F7F4] cursor-pointer"
         )}
       >
         <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -291,20 +328,21 @@ export const SupplierCreditRequests: React.FC = () => {
   const { tabs, activeTab, setActiveTab, requests, page, setPage, totalPages } =
     useCreditRequests();
 
-  // Detail view state — mirrors SupplierOrders selectedOrder pattern
   const [selectedRequest, setSelectedRequest] = useState<CreditRequest | null>(null);
+
+  const isDisputeTab = activeTab === "dispute";
 
   return (
     <AnimatePresence mode="wait">
       {selectedRequest ? (
-        // ── Detail view ──────────────────────────────────────────────────────
+        /* ── Detail view (unchanged) ──────────────────────────────────── */
         <CreditRequestDetailView
           key="credit-detail"
           request={selectedRequest}
           onBack={() => setSelectedRequest(null)}
         />
       ) : (
-        // ── List view ────────────────────────────────────────────────────────
+        /* ── Table list view ──────────────────────────────────────────── */
         <motion.div
           key="credit-list"
           variants={containerVariants}
@@ -319,56 +357,78 @@ export const SupplierCreditRequests: React.FC = () => {
             subtitle="Manage orders from your clients"
           />
 
-          {/* Tab Bar Card */}
-          <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs px-4 sm:px-6 py-4">
-            <div className="bg-[#F6F7F4] rounded-full p-1 sm:p-1.5 inline-flex flex-wrap items-center gap-1 sm:gap-1.5 border border-gray-100 overflow-x-auto max-w-full">
-              {tabs.map((tab) => (
-                <TabButton
-                  key={tab.id}
-                  id={tab.id}
-                  label={tab.label}
-                  active={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* Requests List Card */}
+          {/* Card: tabs + table */}
           <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
-            <AnimatePresence mode="wait">
-              {requests.length > 0 ? (
-                <motion.div
-                  key={activeTab + page}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {requests.map((request, idx) => (
-                    <RequestRow
-                      key={request.id}
-                      request={request}
-                      index={idx}
-                      isLast={idx === requests.length - 1}
-                      onView={setSelectedRequest}
-                    />
-                  ))}
-                </motion.div>
-              ) : (
-                <EmptyState key="empty" />
-              )}
-            </AnimatePresence>
 
-            {/* Pagination */}
+            {/* ── Tab bar ── */}
+            <div className="px-5 sm:px-6 pt-5 pb-0">
+              <div className="inline-flex items-center gap-2">
+                {tabs.map((tab) => (
+                  <TabButton
+                    key={tab.id}
+                    id={tab.id}
+                    label={tab.label}
+                    active={activeTab === tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* ── Table ── */}
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse">
+                {/* Table head */}
+                <thead>
+                  <tr className="bg-[#F9FAFB] border-y border-[#F0F0F0]">
+                    <TH>Order ID</TH>
+                    <TH>Date</TH>
+                    <TH>Venue Name</TH>
+                    <TH>Item</TH>
+                    <TH>Amount</TH>
+                    {isDisputeTab
+                      ? <TH align="center">Dispute Status</TH>
+                      : <TH align="center">Action</TH>
+                    }
+                  </tr>
+                </thead>
+
+                {/* Table body */}
+                <tbody>
+                  <AnimatePresence mode="wait">
+                    {requests.length > 0 ? (
+                      requests.map((request, idx) => (
+                        <TableRow
+                          key={request.id}
+                          request={request}
+                          index={idx}
+                          isLast={idx === requests.length - 1}
+                          showDisputeStatus={isDisputeTab}
+                          onView={setSelectedRequest}
+                        />
+                      ))
+                    ) : (
+                      <EmptyState key="empty" />
+                    )}
+                  </AnimatePresence>
+                </tbody>
+              </table>
+            </div>
+
+            {/* ── Pagination ── */}
             {totalPages > 1 && (
-              <div className="px-4 sm:px-6 py-5 border-t border-[#F0F0F0]">
-                <CreditPagination
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2 }}
+                className="px-5 sm:px-6 py-5 border-t border-[#F0F0F0]"
+              >
+                <Pagination
                   currentPage={page}
                   totalPages={totalPages}
                   onChange={setPage}
                 />
-              </div>
+              </motion.div>
             )}
           </section>
         </motion.div>

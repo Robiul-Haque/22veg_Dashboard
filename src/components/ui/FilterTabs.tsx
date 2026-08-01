@@ -9,6 +9,8 @@ export default function FilterTabs({
     value,
     onChange,
 }: Props) {
+    if (!tabs || tabs.length === 0) return null;
+
     return (
         <div className="w-full p-1.5 bg-white rounded-2xl border border-[#E5E7EB] overflow-x-auto">
             <div className="flex items-center gap-2 w-max">

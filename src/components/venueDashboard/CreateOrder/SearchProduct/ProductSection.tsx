@@ -13,9 +13,10 @@ export default function ProductSection({
     onSearchChange,
     category,
     onCategoryChange,
+    showCategories = true,
 }: any) {
     if (loading) {
-        <Loading />
+        return <Loading />;
     }
     return (
         <div className="space-y-6">
@@ -26,11 +27,13 @@ export default function ProductSection({
                 className="w-full"
             />
 
-            <FilterTabs
-                tabs={categories}
-                value={category}
-                onChange={onCategoryChange}
-            />
+            {showCategories && (
+                <FilterTabs
+                    tabs={categories}
+                    value={category}
+                    onChange={onCategoryChange}
+                />
+            )}
 
             <ProductGrid products={products} />
         </div>

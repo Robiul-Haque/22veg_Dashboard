@@ -28,7 +28,7 @@ export default function CompanyDetails() {
         </div>
 
         <p className="w-96 text-base font-normal leading-6 text-slate-500">
-          Manage your account preferences, security, and notifications.
+          Manage your company information, registration, and trading details.
         </p>
       </div>
 

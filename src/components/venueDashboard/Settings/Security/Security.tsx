@@ -29,8 +29,7 @@ export default function Security() {
         </h2>
 
         <p className="text-base text-slate-500">
-          Stay informed about your orders, deliveries, payments, and account
-          activity by customizing your update preferences.
+          Update your password and keep your account secure.
         </p>
       </div>
 

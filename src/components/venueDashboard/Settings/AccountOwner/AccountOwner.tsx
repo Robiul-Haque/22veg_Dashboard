@@ -30,7 +30,7 @@ export default function AccountOwner() {
         </div>
 
         <p className="w-96 text-base font-normal leading-6 text-slate-500">
-          Manage your account preferences, security, and notifications.
+          Manage the primary account owner's profile and contact details.
         </p>
       </div>
 
