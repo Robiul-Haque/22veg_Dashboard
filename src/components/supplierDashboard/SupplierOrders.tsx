@@ -8,9 +8,10 @@ import type { SupplierOrder, SupplierOrderStatus, TabType } from '../../types/su
 import { OrderHeader } from './OrderHeader';
 import { OrderTabsBar } from './OrderTabsBar';
 import { SupplierOrderDetail } from './SupplierOrderDetail';
+import { SupplierOrderInvoices } from './SupplierOrderInvoices';
 import { cn } from '../../lib/cn';
 
-const TABS: TabType[] = ['All Order History', 'Placed in the last 24hrs', 'Delivery soon', 'Delivered', 'Credit Requested'];
+const TABS: TabType[] = ['All Order History', 'Placed in the last 24hrs', 'Delivery soon', 'Delivered', 'Credit Requested', 'Order Invoices'];
 const PAGE_SIZE = 5;
 
 export const SupplierOrders: React.FC = () => {
@@ -24,6 +25,11 @@ export const SupplierOrders: React.FC = () => {
   // Filter orders based on active tab and search query
   const filteredOrders = useMemo(() => {
     let result = [...orders];
+
+    // Order Invoices tab is rendered separately (see below)
+    if (activeTab === 'Order Invoices') {
+      return [];
+    }
 
     // Filter by Tab
     if (activeTab === 'Placed in the last 24hrs') {
@@ -134,9 +140,11 @@ export const SupplierOrders: React.FC = () => {
                 setSortBy(s);
                 setCurrentPage(1);
               }}
+              showControls={activeTab !== 'Order Invoices'}
             />
 
-            {/* Orders List */}
+            {/* Orders List (hidden on the Order Invoices tab) */}
+            {activeTab !== 'Order Invoices' && (
             <div className="flex flex-col gap-4 min-h-90 mt-2">
               <AnimatePresence mode="wait">
                 {displayedOrders.length > 0 ? (
@@ -217,9 +225,15 @@ export const SupplierOrders: React.FC = () => {
                 )}
               </AnimatePresence>
             </div>
+            )}
+
+            {/* Order Invoices tab */}
+            {activeTab === 'Order Invoices' && (
+              <SupplierOrderInvoices />
+            )}
 
             {/* Pagination Controls */}
-            {totalPages > 1 && (
+            {activeTab !== 'Order Invoices' && totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 pt-4">
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}

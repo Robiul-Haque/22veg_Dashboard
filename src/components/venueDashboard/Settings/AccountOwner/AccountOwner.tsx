@@ -24,12 +24,12 @@ export default function AccountOwner() {
       {/* Header */}
       <div className="flex flex-col items-start gap-3">
         <div className="flex flex-col items-start justify-center gap-2">
-          <h2 className="text-2xl font-semibold leading-9 text-neutral-900">
+          <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
             Account Owner Settings
           </h2>
         </div>
 
-        <p className="w-96 text-base font-normal leading-6 text-slate-500">
+        <p className="w-96 text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
           Manage the primary account owner's profile and contact details.
         </p>
       </div>

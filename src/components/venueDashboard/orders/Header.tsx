@@ -18,12 +18,12 @@ const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
       {/* Top Section */}
       <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
         {/* Title */}
-        <div className="space-y-1">
-          <h2 className="font-cormorant text-[30px] font-semibold leading-none text-[#363B54] lg:text-[32px]">
+        <div className="space-y-1.5">
+          <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
             Orders
           </h2>
 
-          <p className="max-w-lg text-sm leading-6 text-[#64748B]">
+          <p className="max-w-lg text-[#64748B] text-[16px] font-normal leading-6 font-cormorant">
             Track deliveries, invoices, credit notes and claim requests.
           </p>
         </div>

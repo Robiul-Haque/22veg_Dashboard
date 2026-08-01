@@ -1,4 +1,5 @@
 import { ChevronLeft } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface Props {
   title: string;
@@ -13,16 +14,20 @@ const PageSectionHeader = ({
   onBack,
 }: Props) => {
   return (
-    <div className="rounded-3xl bg-white p-6">
+    <div className="rounded-3xl bg-white p-6 sm:p-6 text-left">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 600, damping: 15 }}
             onClick={onBack}
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5F5F5] transition hover:bg-[#ECECEC]"
+            className="w-8 h-8 rounded-full bg-[#F6F7F4] hover:bg-[#EAECE9] border border-[#E0E2DF] flex items-center justify-center text-[#013220] transition cursor-pointer shrink-0"
+            aria-label="Go back"
           >
-            <ChevronLeft size={18} />
-          </button>
+            <ChevronLeft className="w-4 h-4" />
+          </motion.button>
 
           <div className="flex items-center gap-2">
             <span className="font-cormorant text-xl font-medium text-[#737373]">

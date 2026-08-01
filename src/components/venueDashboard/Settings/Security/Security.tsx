@@ -24,11 +24,11 @@ export default function Security() {
     <div className="self-stretch rounded-2xl bg-white p-6 flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-col gap-3">
-        <h2 className="text-2xl font-semibold text-neutral-900">
+        <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
           Change Password
         </h2>
 
-        <p className="text-base text-slate-500">
+        <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
           Update your password and keep your account secure.
         </p>
       </div>

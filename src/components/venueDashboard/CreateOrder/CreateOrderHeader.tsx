@@ -26,11 +26,11 @@ const CreateOrderHeader = ({
       {/* Title */}
       <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h1 className="font-cormorant text-[30px] font-semibold leading-none text-[#363B54]">
+          <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
             Create New Order
           </h1>
 
-          <p className="mt-2 text-sm text-[#64748B]">
+          <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
             Search products and create a new supplier order.
           </p>
         </div>

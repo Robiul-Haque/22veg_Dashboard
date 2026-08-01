@@ -1,11 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import QuickActionCard from "./QuickActionCard";
-import {
-  ClipboardList,
-  PackageSearch,
-  Star,
-  LayoutTemplate,
-} from "lucide-react";
+import { ClipboardList, PackageSearch, Star, LayoutTemplate } from "lucide-react";
+
 const QuickActions = () => {
   const navigate = useNavigate();
 
@@ -22,7 +18,7 @@ const QuickActions = () => {
       <QuickActionCard
         icon={ClipboardList}
         title="Previous Orders"
-        description="Repeat a past order. We'll recalculate today's best prices."
+        description="Repeat a past order, We'll re-calculate the best prices for today,"
         buttonText="View History"
         onClick={() => navigate("/dashboard/venue/previous-order")}
       />
@@ -30,16 +26,16 @@ const QuickActions = () => {
       <QuickActionCard
         icon={Star}
         title="Favourites"
-        description="Quickly select items from your saved favourites."
+        description="Quickly select items from your saved favorites list."
         buttonText="Go to Favourites"
         onClick={() => navigate("/dashboard/venue/favourites")}
       />
 
       <QuickActionCard
         icon={LayoutTemplate}
-        title="Order Templates"
-        description="Quickly select items from your saved favourites list."
-        buttonText="Create Order Templates"
+        title="Create custom template for your orders"
+        description="Create, edit, and reuse order templates whenever you need them."
+        buttonText="Go to Templates"
         onClick={() => navigate("/dashboard/venue/favourites?tab=templates")}
       />
     </div>
