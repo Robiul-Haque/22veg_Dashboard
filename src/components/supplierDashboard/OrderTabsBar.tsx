@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ChevronDown, X } from 'lucide-react';
 import type { TabType } from '../../types/supplierOrder';
 import { cn } from '../../lib/cn';
+import Tabs from '../ui/Tabs';
 
 interface OrderTabsBarProps {
   tabs: TabType[];
@@ -21,20 +22,12 @@ export const OrderTabsBar: React.FC<OrderTabsBarProps> = ({ tabs, activeTab, onT
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2 font-cormorant text-left">
       {/* Left Side: Filter Tabs Pills Container */}
-      <div className="bg-[#F6F7F4] rounded-full p-1 sm:p-1.5 flex flex-wrap items-center gap-1 sm:gap-1.5 self-start lg:self-auto overflow-x-auto max-w-full border border-gray-100">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab;
-          return (
-            <button
-              key={tab}
-              onClick={() => onTabChange(tab)}
-              className={cn("px-4 py-2 rounded-full font-cormorant text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap select-none", isActive ? "bg-forest-green text-white shadow-xs font-semibold" : "text-[#64748B] hover:text-forest-green hover:bg-white/60")}
-            >
-              {tab}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        tabs={tabs}
+        activeTab={activeTab}
+        onChange={(id) => onTabChange(id as TabType)}
+        className="flex-wrap self-start lg:self-auto"
+      />
 
       {/* Right Side: Search and Sort Controls */}
       {showControls && (

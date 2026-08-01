@@ -1,7 +1,15 @@
 import Card from "../../ui/Card";
 import SearchInput from "../../ui/SearchInput";
 import SortDropdown from "./SortDropdown";
-import OrderTabs from "./OrderTabs";
+import Tabs from "../../ui/Tabs";
+
+const ORDER_TABS = [
+  { id: "all", label: "All Order History" },
+  { id: "confirm", label: "Delivery Confirmation" },
+  { id: "invoice", label: "Invoices" },
+  { id: "credit", label: "Credit Notes" },
+  { id: "claim", label: "Claims" },
+];
 
 interface Props {
   search: string;
@@ -45,8 +53,9 @@ const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
       </div>
 
       {/* Tabs */}
-      <OrderTabs
-        value={tab}
+      <Tabs
+        tabs={ORDER_TABS}
+        activeTab={tab}
         onChange={onTab}
       />
     </Card>

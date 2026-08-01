@@ -2,7 +2,7 @@ import { useOrders } from "../../hooks/useOrders";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import Header from "../../components/venueDashboard/orders/Header";
 import OrdersTable from "../../components/venueDashboard/orders/OrdersTable";
-import Pagination from "../../components/venueDashboard/orders/Pagination";
+import Pagination from "../../components/ui/Pagination";
 
 export const OrdersPage = () => {
     const { orders, search, setSearch, sortBy, setSortBy, tab, setTab, page, setPage, totalPages } = useOrders();
@@ -42,6 +42,7 @@ export const OrdersPage = () => {
                 currentPage={page}
                 totalPages={totalPages}
                 onChange={setPage}
+                className="mt-8"
             />
         </div>
     );

@@ -2,7 +2,7 @@ import { useState } from "react";
 import StatsCards from "../../components/ui/StatsCards";
 import Tabs from "../../components/ui/Tabs";
 import InvoiceRecords from "../../components/venueDashboard/InvoicePage/InvoiceRecords";
-import Pagination from "../../components/venueDashboard/orders/Pagination";
+import Pagination from "../../components/ui/Pagination";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import MonthRangeFilter from "../../components/ui/MonthRangeFilter";
 
@@ -66,6 +66,7 @@ export const InvoicesPage = () => {
         currentPage={page}
         totalPages={totalPages}
         onChange={setPage}
+        className="mt-8"
       />
     </div>
   );

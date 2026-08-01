@@ -10,8 +10,9 @@ import useInvoice from "../../hooks/useInvoice";
 import type { InvoiceRecord } from "../../data/mockInvoices";
 import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
 import { MOCK_INVOICE } from "../../data/mockHelpSupport";
-import { InvoicePagination } from "../ui/InvoicePagination";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
+import Tabs from "../ui/Tabs";
+import { Pagination } from "../ui/Pagination";
 
 // ─── Shared transition helper ─────────────────────────────────────────────────
 
@@ -70,33 +71,6 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, index }) => (
       {value}
     </h3>
   </motion.div>
-);
-
-// ─── Tab Button ──────────────────────────────────────────────────────────────
-
-interface TabButtonProps {
-  id: string;
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}
-
-const TabButton: React.FC<TabButtonProps> = ({ id, label, active, onClick }) => (
-  <motion.button
-    key={id}
-    whileTap={{ scale: 0.97 }}
-    transition={{ type: "spring", stiffness: 500, damping: 20 }}
-    onClick={onClick}
-    className={cn(
-      "relative px-4 py-2 sm:px-5 rounded-lg font-cormorant text-sm sm:text-base font-medium transition-all duration-200 cursor-pointer whitespace-nowrap",
-      active
-        ? "bg-[#013220] text-white shadow-sm"
-        : "bg-transparent text-[#374151] hover:text-[#013220] hover:bg-[#F0F7F4]"
-    )}
-    aria-pressed={active}
-  >
-    {label}
-  </motion.button>
 );
 
 // ─── Invoice Table Row ────────────────────────────────────────────────────────
@@ -251,17 +225,11 @@ export const SupplierInvoices: React.FC = () => {
       <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
         {/* Tab Bar */}
         <div className="px-4 sm:px-6 py-4 border-b border-[#F0F0F0]">
-          <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-0.5">
-            {tabs.map((tab) => (
-              <TabButton
-                key={tab.id}
-                id={tab.id}
-                label={tab.label}
-                active={activeTab === tab.id}
-                onClick={() => setActiveTab(tab.id)}
-              />
-            ))}
-          </div>
+          <Tabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
         </div>
 
         {/* Table */}
@@ -309,7 +277,7 @@ export const SupplierInvoices: React.FC = () => {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="px-4 sm:px-6 py-5 border-t border-[#F0F0F0]">
-            <InvoicePagination
+            <Pagination
               currentPage={page}
               totalPages={totalPages}
               onChange={setPage}

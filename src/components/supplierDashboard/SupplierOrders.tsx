@@ -2,13 +2,14 @@
 
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingCart, AlertCircle, ChevronLeft, ChevronRight, Package, Truck, CheckCircle2, FileText } from 'lucide-react';
+import { ShoppingCart, AlertCircle, Package, Truck, CheckCircle2, FileText } from 'lucide-react';
 import { MOCK_SUPPLIER_ORDERS } from '../../data/mockSupplierOrders';
 import type { SupplierOrder, SupplierOrderStatus, TabType } from '../../types/supplierOrder';
 import { OrderHeader } from './OrderHeader';
 import { OrderTabsBar } from './OrderTabsBar';
 import { SupplierOrderDetail } from './SupplierOrderDetail';
 import { SupplierOrderInvoices } from './SupplierOrderInvoices';
+import { Pagination } from '../ui/Pagination';
 import { cn } from '../../lib/cn';
 
 const TABS: TabType[] = ['All Order History', 'Placed in the last 24hrs', 'Delivery soon', 'Delivered', 'Credit Requested', 'Order Invoices'];
@@ -154,7 +155,6 @@ export const SupplierOrders: React.FC = () => {
                     return (
                       <motion.div
                         key={order.id}
-                        layout
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -12 }}
@@ -234,48 +234,12 @@ export const SupplierOrders: React.FC = () => {
 
             {/* Pagination Controls */}
             {activeTab !== 'Order Invoices' && totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 pt-4">
-                <button
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className={cn(
-                    "w-9 h-9 rounded-full bg-[#F3F4F6] flex items-center justify-center text-gray-600 transition cursor-pointer",
-                    currentPage === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-200"
-                  )}
-                  aria-label="Previous Page"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
-                  const isActive = currentPage === pageNum;
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={cn(
-                        "w-9 h-9 rounded-full font-cormorant text-sm font-medium transition flex items-center justify-center cursor-pointer select-none",
-                        isActive
-                          ? "bg-forest-green text-white shadow-xs"
-                          : "bg-[#F3F4F6] text-gray-700 hover:bg-gray-200"
-                      )}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-
-                <button
-                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  className={cn(
-                    "w-9 h-9 rounded-full bg-[#F3F4F6] flex items-center justify-center text-gray-600 transition cursor-pointer",
-                    currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-200"
-                  )}
-                  aria-label="Next Page"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+              <div className="pt-4">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onChange={setCurrentPage}
+                />
               </div>
             )}
           </section>

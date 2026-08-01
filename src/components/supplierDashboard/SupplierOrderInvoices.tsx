@@ -9,8 +9,8 @@ import { MOCK_ORDER_INVOICES } from "../../data/mockSupplierOrderInvoices";
 import type { OrderInvoiceRecord, OrderInvoiceStatus } from "../../data/mockSupplierOrderInvoices";
 import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
 import { MOCK_INVOICE } from "../../data/mockHelpSupport";
-import { InvoicePagination } from "../ui/InvoicePagination";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
+import { Pagination } from "../ui/Pagination";
 
 // ─── Shared transition helper ─────────────────────────────────────────────────
 
@@ -274,7 +274,7 @@ export const SupplierOrderInvoices: React.FC = () => {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="px-5 py-5 border-t border-[#F0F0F0]">
-            <InvoicePagination
+            <Pagination
               currentPage={page}
               totalPages={totalPages}
               onChange={setPage}

@@ -1,5 +1,5 @@
 import SearchInput from "../../../ui/SearchInput";
-import FilterTabs from "../../../ui/FilterTabs";
+import Tabs from "../../../ui/Tabs";
 import ProductGrid from "../../../ui/ProductGrid";
 import Loading from "../../../ui/Loading";
 
@@ -28,9 +28,9 @@ export default function ProductSection({
             />
 
             {showCategories && (
-                <FilterTabs
+                <Tabs
                     tabs={categories}
-                    value={category}
+                    activeTab={category}
                     onChange={onCategoryChange}
                 />
             )}
