@@ -1,0 +1,53 @@
+"use client";
+
+import React from "react";
+import { Download, X } from "lucide-react";
+import Invoice from "./Invoice";
+import type { InvoiceMock } from "../../data/mockHelpSupport";
+
+interface InvoicePreviewModalProps {
+  title: string;
+  invoice: InvoiceMock;
+  onDownload: () => void;
+  onClose: () => void;
+}
+
+export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
+  title,
+  invoice,
+  onDownload,
+  onClose,
+}) => {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 font-sans">
+        <div className="flex justify-between items-center pb-4 mb-4 border-b border-gray-100">
+          <h2 className="text-xl font-bold text-[#013220]">
+            {title}
+          </h2>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={onDownload}
+              className="flex items-center gap-2 px-4 py-2 bg-[#013220] text-white rounded-lg text-sm font-medium hover:bg-[#01422b] transition-colors cursor-pointer"
+            >
+              <Download size={16} />
+              Download PDF
+            </button>
+            <button
+              onClick={onClose}
+              className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X size={20} />
+            </button>
+          </div>
+        </div>
+        <div className="overflow-x-auto flex justify-center bg-gray-50 p-4 rounded-xl">
+          <Invoice invoice={invoice} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default InvoicePreviewModal;

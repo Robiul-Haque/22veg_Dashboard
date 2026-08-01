@@ -28,12 +28,12 @@ export default function TeamMembers() {
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-3">
             <div>
-              <h2 className="text-2xl font-semibold text-neutral-900">
+              <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
                 Team Members
               </h2>
             </div>
 
-            <p className="text-base text-slate-500">
+            <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
               Manage staff access and permissions.
             </p>
           </div>

@@ -25,7 +25,7 @@ export default function PreviousOrderCard({
           </span>
 
           <div className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center">
-            <RotateCcw size={18} className="text-green-600" />
+            <RotateCcw size={18} className="text-primary" />
           </div>
         </div>
 
@@ -63,7 +63,7 @@ export default function PreviousOrderCard({
       {/* Order Breakdown */}
       {showBreakdown && (
         <div className="p-6 rounded-xl border border-zinc-100 bg-neutral-50/90 space-y-6">
-          <h3 className="text-2xl font-semibold text-[#326BFF]">
+          <h3 className="text-2xl font-semibold text-primary">
             Order Breakdown
           </h3>
 
@@ -121,8 +121,8 @@ export default function PreviousOrderCard({
 
       {/* Button */}
       <Button
-        onClick={() => navigate("/dashboard/venue/overview")}
-        className="w-full bg-blue-50 hover:bg-blue-100 rounded-md py-3 flex items-center justify-center gap-2 text-blue-700 font-semibold transition"
+        onClick={() => navigate("/dashboard/venue/start-search")}
+        className="w-full rounded-md py-3 flex items-center justify-center gap-2 font-semibold transition"
       >
         <RotateCcw size={18} />
         Reorder Again

@@ -14,11 +14,11 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const backdropVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.2 } as Transition },
-  exit:   { opacity: 0, transition: { duration: 0.18 } as Transition },
+  exit: { opacity: 0, transition: { duration: 0.18 } as Transition },
 };
 
 const panelVariants = {
-  hidden:  { opacity: 0, scale: 0.96, y: 12 },
+  hidden: { opacity: 0, scale: 0.96, y: 12 },
   visible: {
     opacity: 1, scale: 1, y: 0,
     transition: { duration: 0.22, ease } as Transition,
@@ -30,7 +30,7 @@ const panelVariants = {
 };
 
 const rowVariants = {
-  hidden:  { opacity: 0, y: 6 },
+  hidden: { opacity: 0, y: 6 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
     transition: { duration: 0.16, delay: i * 0.05, ease } as Transition,
@@ -49,13 +49,7 @@ interface CreditNoteReviewModalProps {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export const CreditNoteReviewModal: React.FC<CreditNoteReviewModalProps> = ({
-  isOpen,
-  detail,
-  onClose,
-  onDispute,
-  onApprove,
-}) => {
+export const CreditNoteReviewModal: React.FC<CreditNoteReviewModalProps> = ({ isOpen, detail, onClose, onDispute, onApprove }) => {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -200,7 +194,7 @@ export const CreditNoteReviewModal: React.FC<CreditNoteReviewModalProps> = ({
                   "hover:bg-[#002214] transition-colors duration-200 cursor-pointer"
                 )}
               >
-                Approve and Raise Note
+                Approve and Create Note
               </motion.button>
             </div>
           </motion.div>

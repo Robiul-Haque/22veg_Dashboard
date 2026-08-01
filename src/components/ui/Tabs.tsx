@@ -1,43 +1,104 @@
-import Button from "./Button";
+import { useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { motion } from "framer-motion";
+import type { Transition } from "framer-motion";
+import { cn } from "../../lib/cn";
 
-interface Tab {
-    id: string;
-    label: string;
+export interface TabItem {
+  id: string;
+  label: string;
 }
 
 interface Props {
-    tabs: Tab[];
-    activeTab: string;
-    onChange: (id: string) => void;
-    className?: string;
+  tabs: TabItem[] | string[];
+  activeTab: string;
+  onChange: (id: string) => void;
+  /** Modifier classes for the outer pill container (e.g. flex-wrap, alignment). */
+  className?: string;
+  /** Modifier classes for each pill button. */
+  pillClassName?: string;
+  /** Accessible name for the tablist region. */
+  ariaLabel?: string;
+  /** Prefix for the generated tab ids (`${idPrefix}-tab-${tab.id}`). */
+  idPrefix?: string;
 }
 
-export default function Tabs({
-    tabs,
-    activeTab,
-    onChange,
-    className = "",
-}: Props) {
-    return (
-        <div
-            className={`inline-flex items-center gap-3 rounded-xl border border-zinc-100 bg-white p-2 ${className}`}
-        >
-            {tabs.map((tab) => {
-                const active = activeTab === tab.id;
+const btnSpring: Transition = { type: "spring", stiffness: 500, damping: 20 };
 
-                return (
-                    <Button
-                        key={tab.id}
-                        onClick={() => onChange(tab.id)}
-                        className={`rounded-xl px-5 py-2.5 transition-all ${active
-                                ? "bg-primary font-semibold text-white"
-                                : "bg-secondary text-black hover:bg-neutral-50"
-                            }`}
-                    >
-                        {tab.label}
-                    </Button>
-                );
-            })}
-        </div>
-    );
+export default function Tabs({
+  tabs,
+  activeTab,
+  onChange,
+  className,
+  pillClassName,
+  ariaLabel = "Tabs",
+  idPrefix = "tabs",
+}: Props) {
+  if (!tabs || tabs.length === 0) return null;
+
+  const items: TabItem[] = tabs.map((tab) =>
+    typeof tab === "string" ? { id: tab, label: tab } : tab
+  );
+
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleKeyDown = (
+    e: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+
+    let nextIndex: number;
+    if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = items.length - 1;
+    else if (e.key === "ArrowRight") nextIndex = (index + 1) % items.length;
+    else nextIndex = (index - 1 + items.length) % items.length;
+
+    onChange(items[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className={cn(
+        "inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#F6F7F4]",
+        "p-1 sm:p-1.5 border border-gray-100 max-w-full",
+        "overflow-x-auto scrollbar-none scroll-smooth snap-x snap-mandatory",
+        className
+      )}
+    >
+      {items.map((tab, index) => {
+        const active = activeTab === tab.id;
+
+        return (
+          <motion.button
+            key={tab.id}
+            ref={(el) => {
+              tabRefs.current[index] = el;
+            }}
+            id={`${idPrefix}-tab-${tab.id}`}
+            role="tab"
+            aria-selected={active}
+            tabIndex={active ? 0 : -1}
+            whileTap={{ scale: 0.97 }}
+            transition={btnSpring}
+            onClick={() => onChange(tab.id)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            className={cn(
+              "px-4 py-2 rounded-full font-cormorant text-xs sm:text-sm font-medium",
+              "whitespace-nowrap select-none cursor-pointer transition-all duration-200 snap-start",
+              active
+                ? "bg-forest-green text-white shadow-xs font-semibold"
+                : "text-[#64748B] hover:text-forest-green hover:bg-white/60",
+              pillClassName
+            )}
+          >
+            {tab.label}
+          </motion.button>
+        );
+      })}
+    </div>
+  );
 }

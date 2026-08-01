@@ -1,5 +1,5 @@
 import SearchInput from "../../../ui/SearchInput";
-import FilterTabs from "../../../ui/FilterTabs";
+import Tabs from "../../../ui/Tabs";
 import ProductGrid from "../../../ui/ProductGrid";
 import Loading from "../../../ui/Loading";
 
@@ -13,9 +13,10 @@ export default function ProductSection({
     onSearchChange,
     category,
     onCategoryChange,
+    showCategories = true,
 }: any) {
     if (loading) {
-        <Loading />
+        return <Loading />;
     }
     return (
         <div className="space-y-6">
@@ -26,11 +27,13 @@ export default function ProductSection({
                 className="w-full"
             />
 
-            <FilterTabs
-                tabs={categories}
-                value={category}
-                onChange={onCategoryChange}
-            />
+            {showCategories && (
+                <Tabs
+                    tabs={categories}
+                    activeTab={category}
+                    onChange={onCategoryChange}
+                />
+            )}
 
             <ProductGrid products={products} />
         </div>

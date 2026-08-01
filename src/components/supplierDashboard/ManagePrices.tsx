@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bell, ChevronLeft, ChevronRight, Download, Pencil, Plus, Search, Upload } from "lucide-react";
-import { cn } from "../../lib/cn";
+import { Bell, Download, Pencil, Plus, Search, Upload } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { Pagination } from "../ui/Pagination";
 import AddProductModal from "./AddProductModal";
 import ConfirmPasswordModal from "./ConfirmPasswordModal";
 import type { Product as ImportedProduct } from "./AddProductModal";
@@ -122,45 +122,6 @@ export default function ManagePrices() {
     toast.success(
       `${newProducts.length} product${newProducts.length > 1 ? "s" : ""} added successfully!`
     );
-  };
-
-  const getPages = () => {
-    if (totalPages <= 7) {
-      return Array.from(
-        { length: totalPages },
-        (_, i) => i + 1
-      );
-    }
-
-    if (currentPage <= 4) {
-      return [1, 2, 3, 4, 5, "...", totalPages];
-    }
-
-    if (currentPage >= totalPages - 3) {
-      return [
-        1,
-        "...",
-        totalPages - 4,
-        totalPages - 3,
-        totalPages - 2,
-        totalPages - 1,
-        totalPages,
-      ];
-    }
-
-    return [
-      1,
-      "...",
-      currentPage - 1,
-      currentPage,
-      currentPage + 1,
-      "...",
-      totalPages,
-    ];
-  };
-
-  const goToPage = (page: number) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
 
   return (
@@ -398,58 +359,12 @@ export default function ManagePrices() {
 
             {/* ---------- Pagination ---------- */}
             {totalPages > 1 && (
-              <nav
-                className="mt-8 flex items-center justify-center gap-2"
-                aria-label="Pagination"
-              >
-                <button
-                  type="button"
-                  aria-label="Previous page"
-                  disabled={currentPage === 1}
-                  onClick={() => goToPage(currentPage - 1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#363B54] transition-all duration-200 hover:border-primary hover:bg-primary/5 disabled:pointer-events-none disabled:opacity-40"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-
-                {getPages().map((page, index) =>
-                  page === "..." ? (
-                    <span
-                      key={`ellipsis-${index}`}
-                      className="flex h-10 w-10 items-center justify-center text-sm font-medium text-[#94A3B8]"
-                    >
-                      ...
-                    </span>
-                  ) : (
-                    <button
-                      key={page}
-                      type="button"
-                      aria-current={
-                        page === currentPage ? "page" : undefined
-                      }
-                      onClick={() => goToPage(Number(page))}
-                      className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-full border text-sm font-semibold transition-all duration-200",
-                        page === currentPage
-                          ? "border-primary bg-primary text-white shadow-sm"
-                          : "border-[#E5E7EB] bg-white text-[#363B54] hover:border-primary hover:bg-primary/5"
-                      )}
-                    >
-                      {page}
-                    </button>
-                  )
-                )}
-
-                <button
-                  type="button"
-                  aria-label="Next page"
-                  disabled={currentPage === totalPages}
-                  onClick={() => goToPage(currentPage + 1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#363B54] transition-all duration-200 hover:border-primary hover:bg-primary/5 disabled:pointer-events-none disabled:opacity-40"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </nav>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onChange={setCurrentPage}
+                className="mt-8"
+              />
             )}
           </section>
         </div>

@@ -1,9 +1,11 @@
 import { useState } from "react";
 
 import SupplierGrid from "./SupplierGrid";
-import SupplierTabs from "./SupplierTabs";
+import Tabs from "../../../ui/Tabs";
 
 import mockSupplierData from "../../../../data/mockSupplierData";
+
+const SUPPLIER_TABS = ["All", "Best Value", "Second Best Value", "Best Reviews"];
 
 export default function CompareSupplierSection() {
   const [activeTab, setActiveTab] = useState("All");
@@ -37,9 +39,11 @@ export default function CompareSupplierSection() {
 
   return (
     <div className="space-y-6">
-      <SupplierTabs
-        value={activeTab}
+      <Tabs
+        tabs={SUPPLIER_TABS}
+        activeTab={activeTab}
         onChange={setActiveTab}
+        className="w-full"
       />
 
       <SupplierGrid suppliers={filteredSuppliers} />

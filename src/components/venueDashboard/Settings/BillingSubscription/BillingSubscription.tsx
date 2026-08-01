@@ -30,11 +30,11 @@ export default function BillingSubscription() {
     <div className="space-y-8 ">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-semibold text-neutral-900">
+        <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
           Billing & Subscription
         </h2>
 
-        <p className="mt-2 text-base text-slate-500">
+        <p className="mt-1.5 text-[#64748B] text-[16px] font-normal leading-6 font-cormorant">
           Manage your subscription, invoices, payment methods, and billing
           preferences.
         </p>

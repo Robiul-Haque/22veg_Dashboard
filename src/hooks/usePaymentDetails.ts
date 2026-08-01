@@ -59,7 +59,7 @@ export default function usePaymentDetails() {
 
   const handleCreditRequest = () => {
     // TODO:
-    console.log("Credit Request");
+    console.log("Credit Account Request");
   };
 
   return {

@@ -3,6 +3,11 @@ export type CreditRequestStatus =
   | "Credit Rejected"
   | "Credit Note created";
 
+export type DisputeStatus =
+  | "Pending"
+  | "Solved"
+  | "Solved by Admin";
+
 export interface CreditRequest {
   id: string;
   orderNumber: string;
@@ -11,6 +16,8 @@ export interface CreditRequest {
   clientName: string;
   amount: string;
   status: CreditRequestStatus;
+  /** Optional — only present / displayed in the Dispute tab */
+  disputeStatus?: DisputeStatus;
 }
 
 // ─── Detail view types ────────────────────────────────────────────────────────
