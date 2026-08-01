@@ -1,13 +1,16 @@
 "use client";
 
-import React from "react";
-import { Eye, Download, ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import React, { useState } from "react";
+import { Eye, Download, ChevronLeft, ChevronRight, FileText, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { OrderHeader } from "./OrderHeader";
 import useInvoice from "../../hooks/useInvoice";
 import type { InvoiceRecord } from "../../data/mockInvoices";
+import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
+import { MOCK_INVOICE } from "../../data/mockHelpSupport";
+import Invoice from "../ui/Invoice";
 
 // ─── Shared transition helper ─────────────────────────────────────────────────
 
@@ -101,9 +104,17 @@ interface InvoiceRowProps {
   invoice: InvoiceRecord;
   index: number;
   isLast: boolean;
+  onView: (inv: InvoiceRecord) => void;
+  onDownload: (inv: InvoiceRecord) => void;
 }
 
-const InvoiceRow: React.FC<InvoiceRowProps> = ({ invoice, index, isLast }) => (
+const InvoiceRow: React.FC<InvoiceRowProps> = ({
+  invoice,
+  index,
+  isLast,
+  onView,
+  onDownload,
+}) => (
   <motion.tr
     custom={index}
     variants={tableRowVariants}
@@ -150,6 +161,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({ invoice, index, isLast }) => (
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
+          onClick={() => onView(invoice)}
           className="flex items-center gap-1.5 font-cormorant text-sm sm:text-base text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`View invoice ${invoice.invoiceId}`}
         >
@@ -161,6 +173,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({ invoice, index, isLast }) => (
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
+          onClick={() => onDownload(invoice)}
           className="flex items-center gap-1.5 font-cormorant text-sm sm:text-base text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`Download PDF for invoice ${invoice.invoiceId}`}
         >
@@ -201,6 +214,15 @@ const EmptyState: React.FC = () => (
 export const SupplierInvoices: React.FC = () => {
   const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } =
     useInvoice();
+  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
+
+  const handleDownloadPDF = (invRecord: InvoiceRecord) => {
+    generateInvoicePDF({
+      ...MOCK_INVOICE,
+      invoiceNumber: invRecord.invoiceId,
+      date: invRecord.date,
+    });
+  };
 
   return (
     <motion.div
@@ -271,6 +293,8 @@ export const SupplierInvoices: React.FC = () => {
                       invoice={invoice}
                       index={idx}
                       isLast={idx === invoices.length - 1}
+                      onView={setSelectedInvoice}
+                      onDownload={handleDownloadPDF}
                     />
                   ))
                 ) : (
@@ -292,6 +316,44 @@ export const SupplierInvoices: React.FC = () => {
           </div>
         )}
       </section>
+
+      {/* Invoice View Modal */}
+      {selectedInvoice && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 font-sans">
+            <div className="flex justify-between items-center pb-4 mb-4 border-b border-gray-100">
+              <h2 className="text-xl font-bold text-[#013220]">
+                Invoice Preview — {selectedInvoice.invoiceId}
+              </h2>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => handleDownloadPDF(selectedInvoice)}
+                  className="flex items-center gap-2 px-4 py-2 bg-[#013220] text-white rounded-lg text-sm font-medium hover:bg-[#01422b] transition-colors cursor-pointer"
+                >
+                  <Download size={16} />
+                  Download PDF
+                </button>
+                <button
+                  onClick={() => setSelectedInvoice(null)}
+                  className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                  aria-label="Close"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+            <div className="overflow-x-auto flex justify-center bg-gray-50 p-4 rounded-xl">
+              <Invoice
+                invoice={{
+                  ...MOCK_INVOICE,
+                  invoiceNumber: selectedInvoice.invoiceId,
+                  date: selectedInvoice.date,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };

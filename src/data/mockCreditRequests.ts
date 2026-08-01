@@ -10,7 +10,7 @@ export const MOCK_CREDIT_REQUESTS: CreditRequest[] = [
     itemsCount: 12,
     clientName: "David Johnson",
     amount: "£22.00",
-    status: "Credit Request",
+    status: "Review Credit Request",
   },
   {
     id: "2",
@@ -46,7 +46,7 @@ export const MOCK_CREDIT_REQUESTS: CreditRequest[] = [
     itemsCount: 5,
     clientName: "Sophie Turner",
     amount: "£33.00",
-    status: "Credit Request",
+    status: "Review Credit Request",
   },
   {
     id: "6",
@@ -73,7 +73,7 @@ export const MOCK_CREDIT_REQUESTS: CreditRequest[] = [
     itemsCount: 9,
     clientName: "Charlotte Davis",
     amount: "£28.75",
-    status: "Credit Request",
+    status: "Review Credit Request",
   },
 ];
 

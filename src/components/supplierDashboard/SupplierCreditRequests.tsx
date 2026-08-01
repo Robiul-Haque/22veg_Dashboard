@@ -54,7 +54,7 @@ interface BadgeConfig {
 
 function getBadgeConfig(status: CreditRequestStatus): BadgeConfig {
   switch (status) {
-    case "Credit Request":
+    case "Review Credit Request":
       return { bg: "bg-[#FFF4E5]", text: "text-[#D97706]", border: "border-[#FBBF24]" };
     case "Credit Rejected":
       return { bg: "bg-[#FFF0F0]", text: "text-[#E03137]", border: "border-[#F3ADAF]" };

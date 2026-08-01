@@ -1,39 +1,78 @@
-import { Paperclip, SendHorizonal } from "lucide-react";
-import Button from "../../../ui/Button";
+import { Paperclip, Smile, SendHorizonal } from "lucide-react";
+import { motion } from "framer-motion";
+
+interface Props {
+  reply: string;
+  saving: boolean;
+  handleReplyChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  handleSendReply: () => void;
+}
 
 export default function ReplyBox({
   reply,
   saving,
   handleReplyChange,
   handleSendReply,
-}: any) {
+}: Props) {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      handleSendReply();
+    }
+  };
+
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4">
+    <div className="flex flex-col gap-0 rounded-xl border border-[#E5E7EB] bg-white overflow-hidden">
+      {/* Textarea */}
       <textarea
-        rows={4}
+        rows={3}
         value={reply}
         onChange={handleReplyChange}
+        onKeyDown={handleKeyDown}
         placeholder="Write your reply..."
-        className="w-full resize-none rounded-xl border border-gray-200 p-4 text-sm outline-none transition focus:border-green-500"
+        className="w-full resize-none border-none bg-transparent px-4 pt-4 pb-2 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none"
       />
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium transition hover:bg-gray-50"
-        >
-          <Paperclip className="h-4 w-4" />
-          Attach File
-        </button>
+      {/* Bottom toolbar */}
+      <div className="flex items-center justify-between border-t border-[#F4F4F4] px-3 py-2.5">
+        {/* Left: attachment + emoji icons */}
+        <div className="flex items-center gap-1">
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            transition={{ type: "spring", stiffness: 500, damping: 20 }}
+            title="Attach file"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] transition-colors hover:bg-[#F3F4F6] hover:text-[#374151]"
+          >
+            <Paperclip className="h-4 w-4" />
+          </motion.button>
 
-        <Button
-          loading={saving}
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            transition={{ type: "spring", stiffness: 500, damping: 20 }}
+            title="Emoji"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#9CA3AF] transition-colors hover:bg-[#F3F4F6] hover:text-[#374151]"
+          >
+            <Smile className="h-4 w-4" />
+          </motion.button>
+        </div>
+
+        {/* Right: send button */}
+        <motion.button
+          type="button"
           onClick={handleSendReply}
-          className="inline-flex items-center gap-2"
+          disabled={saving || !reply.trim()}
+          whileHover={{ scale: saving || !reply.trim() ? 1 : 1.02 }}
+          whileTap={{ scale: saving || !reply.trim() ? 1 : 0.97 }}
+          transition={{ type: "spring", stiffness: 500, damping: 20 }}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#013220] px-4 py-2 font-cormorant text-sm font-semibold text-white transition-colors hover:bg-[#002214] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <SendHorizonal className="h-4 w-4" />
-          Send Reply
-        </Button>
+          <SendHorizonal className="h-3.5 w-3.5" />
+          {saving ? "Sending..." : "Send reply"}
+        </motion.button>
       </div>
     </div>
   );

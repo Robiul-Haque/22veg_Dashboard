@@ -1,60 +1,164 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Plus } from "lucide-react";
 
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (title: string, description: string) => void;
+}
 
-export default function SupportModal() {
-    return (
-        <div className="w-[470px] p-5 relative bg-white rounded-2xl inline-flex flex-col justify-start items-start gap-10">
-            <div className="self-stretch flex flex-col justify-start items-start gap-6">
-                <div className="w-96 flex flex-col justify-start items-start">
-                    <div className="self-stretch pb-1.5 flex flex-col justify-start items-start">
-                        <div className="self-stretch flex flex-col justify-start items-start">
-                            <div className="self-stretch justify-center text-color-azure-7 text-lg font-semibold font-['Cormorant_Garamond'] leading-4">Create new support requiest</div>
-                        </div>
-                    </div>
-                    <div className="self-stretch flex flex-col justify-start items-start">
-                        <div className="self-stretch justify-center text-color-grey-40 text-sm font-normal font-['Cormorant_Garamond'] leading-5">Manage your subscription, invoices, payment methods, and billing preferences.</div>
-                    </div>
+const inputCls =
+  "w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none transition-colors focus:border-[#013220]/50 focus:shadow-[0_0_0_3px_rgba(1,50,32,0.06)]";
+
+export default function SupportModal({ open, onClose, onSubmit }: Props) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+
+    setSubmitting(true);
+    // TODO: Replace with real API call
+    await new Promise((r) => setTimeout(r, 600));
+    onSubmit(title.trim(), description.trim());
+    setSubmitting(false);
+    setTitle("");
+    setDescription("");
+    onClose();
+  };
+
+  const handleClose = () => {
+    if (submitting) return;
+    setTitle("");
+    setDescription("");
+    onClose();
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            key="backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+            onClick={handleClose}
+          />
+
+          {/* Dialog */}
+          <motion.div
+            key="dialog"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ type: "spring", stiffness: 420, damping: 28 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div
+              className="w-full max-w-[440px] overflow-hidden rounded-2xl bg-white shadow-2xl border border-[#E5E7EB]"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-title"
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between px-6 pt-6 pb-1">
+                <div>
+                  <h2
+                    id="modal-title"
+                    className="font-cormorant text-[18px] font-semibold text-[#111827]"
+                  >
+                    Create new support request
+                  </h2>
+                  <p className="mt-1 font-cormorant text-sm text-[#6B7280]">
+                    Manage your subscription, invoices, payment methods, and billing preferences.
+                  </p>
                 </div>
-                <div className="self-stretch h-52 flex flex-col justify-start items-start gap-5">
-                    <div className="self-stretch pt-[2.50px] flex flex-col justify-start items-start gap-[1.50px]">
-                        <div className="justify-center text-color-azure-7 text-sm font-semibold font-['Cormorant_Garamond'] leading-5">Title </div>
-                        <div className="self-stretch h-9 relative bg-color-white--0_2% rounded-[10px] shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.10)] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.10)] outline outline-1 outline-offset-[-1px] outline-color-azure-90 overflow-hidden">
-                            <div className="h-5 pr-96 left-[13px] top-[8.50px] absolute inline-flex flex-col justify-start items-start overflow-hidden">
-                                <div className="justify-center text-color-grey-40 text-sm font-normal font-['Cormorant_Garamond']">Alex Johnson</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="self-stretch pt-[2.50px] flex flex-col justify-start items-start gap-[1.50px]">
-                        <div className="justify-center text-color-azure-7 text-sm font-semibold font-['Cormorant_Garamond'] leading-5">Description</div>
-                        <div className="self-stretch h-28 relative bg-color-white--0_2% rounded-[10px] shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.10)] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.10)] outline outline-1 outline-offset-[-1px] outline-color-azure-90 overflow-hidden">
-                            <div className="h-24 pr-80 left-[13px] top-[8.50px] absolute inline-flex flex-col justify-start items-start overflow-hidden">
-                                <div className="justify-center text-color-grey-40 text-sm font-normal font-['Cormorant_Garamond']">alex@acme.co.uk</div>
-                            </div>
-                        </div>
-                    </div>
+
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="ml-3 mt-0.5 shrink-0 rounded-lg p-1 text-[#9CA3AF] transition-colors hover:bg-[#F3F4F6] hover:text-[#374151]"
+                  aria-label="Close modal"
+                >
+                  <X className="h-4.5 w-4.5" />
+                </button>
+              </div>
+
+              {/* Form */}
+              <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
+                {/* Title field */}
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="support-title"
+                    className="font-cormorant text-sm font-semibold text-[#111827]"
+                  >
+                    Title
+                  </label>
+                  <input
+                    id="support-title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Alex Johnson"
+                    className={inputCls}
+                    required
+                    autoFocus
+                  />
                 </div>
+
+                {/* Description field */}
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="support-description"
+                    className="font-cormorant text-sm font-semibold text-[#111827]"
+                  >
+                    Description
+                  </label>
+                  <textarea
+                    id="support-description"
+                    rows={4}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="alex@acme.co.uk"
+                    className={`${inputCls} resize-none`}
+                  />
+                </div>
+
+                {/* Footer buttons */}
+                <div className="flex items-center justify-end gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    disabled={submitting}
+                    className="rounded-lg border border-[#E5E7EB] bg-white px-5 py-2.5 font-cormorant text-sm font-semibold text-[#374151] transition-colors hover:bg-[#F9FAFB] disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+
+                  <motion.button
+                    type="submit"
+                    disabled={submitting || !title.trim()}
+                    whileHover={{ scale: submitting ? 1 : 1.02 }}
+                    whileTap={{ scale: submitting ? 1 : 0.97 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#013220] px-5 py-2.5 font-cormorant text-sm font-semibold text-white transition-colors hover:bg-[#002214] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {submitting ? "Submitting..." : "New Support Request"}
+                  </motion.button>
+                </div>
+              </form>
             </div>
-            <div className="self-stretch h-9 inline-flex justify-end items-start gap-[0px]">
-                <div className="h-9 pr-2 inline-flex flex-col justify-start items-start">
-                    <div className="h-9 px-4 pt-1.5 pb-2 relative bg-white rounded-[10px] outline outline-1 outline-offset-[-1px] outline-color-azure-90 inline-flex justify-center items-center">
-                        <div className="w-20 h-9 left-0 top-0 absolute bg-color-white--0_2% rounded-[10px] shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.10)] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.10)]" />
-                        <div className="text-center justify-center text-color-azure-7 text-sm font-semibold font-['Cormorant_Garamond'] leading-5">Cancel</div>
-                    </div>
-                </div>
-                <div className="h-9 px-4 py-2 relative bg-color-green-38 rounded-[10px] flex justify-center items-center gap-2">
-                    <div className="w-44 h-9 left-0 top-0 absolute bg-color-white--0_2% rounded-[10px] shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.10)] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.10)]" />
-                    <div className="size-4 relative overflow-hidden">
-                        <div className="w-2.5 h-0 left-[3.33px] top-[8px] absolute outline outline-[1.33px] outline-offset-[-0.67px] outline-color-grey-99-2" />
-                        <div className="w-0 h-2.5 left-[8px] top-[3.33px] absolute outline outline-[1.33px] outline-offset-[-0.67px] outline-color-grey-99-2" />
-                    </div>
-                    <div className="text-center justify-center text-color-grey-99-2 text-sm font-semibold font-['Cormorant_Garamond'] leading-5">New Support Request</div>
-                </div>
-            </div>
-            <div className="size- left-[434px] top-[20px] absolute opacity-70 rounded-lg flex flex-col justify-start items-start">
-                <div className="size-4 relative overflow-hidden">
-                    <div className="size-2 left-[4px] top-[4px] absolute outline outline-[1.33px] outline-offset-[-0.67px] outline-color-azure-7" />
-                    <div className="size-2 left-[4px] top-[4px] absolute outline outline-[1.33px] outline-offset-[-0.67px] outline-color-azure-7" />
-                </div>
-            </div>
-        </div>
-    )
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
 }

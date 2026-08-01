@@ -41,7 +41,7 @@ const rowVariants = {
 
 function getStatusBadgeClasses(status: CreditRequestStatus): string {
   switch (status) {
-    case "Credit Request":
+    case "Review Credit Request":
       return "bg-[#FFF4E5] text-[#D97706] border border-[#FBBF24]";
     case "Credit Rejected":
       return "bg-[#FFF0F0] text-[#E03137] border border-[#F3ADAF]";
@@ -257,54 +257,56 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({
           </motion.div>
 
           {/* ── Confirmation banner ──────────────────────────────────────────── */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, delay: 0.25, ease } as Transition}
-            className="mx-4 sm:mx-6 mb-5 sm:mb-6 mt-1 rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-4 sm:p-5"
-          >
-            <div className="flex items-start gap-3 mb-4">
-              <CheckCircle2 className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />
-              <p className="font-cormorant text-sm sm:text-base text-[#166534] leading-relaxed">
-                Order confirmed by client and Credit Request raised. Please review the request.
-              </p>
-            </div>
+          {request.status !== "Credit Note created" && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: 0.25, ease } as Transition}
+              className="mx-4 sm:mx-6 mb-5 sm:mb-6 mt-1 rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-4 sm:p-5"
+            >
+              <div className="flex items-start gap-3 mb-4">
+                <CheckCircle2 className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />
+                <p className="font-cormorant text-sm sm:text-base text-[#166534] leading-relaxed">
+                  Order confirmed by client and Credit Request raised. Please review the request.
+                </p>
+              </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
-              {/* Download Invoice — no modal, just a placeholder action */}
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                className={cn(
-                  "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",
-                  "border border-[#16A34A] bg-white text-[#16A34A]",
-                  "font-cormorant text-sm sm:text-base font-medium",
-                  "hover:bg-[#F0FDF4] transition-colors cursor-pointer whitespace-nowrap"
-                )}
-              >
-                <Download className="w-4 h-4 shrink-0" />
-                Download Invoice
-              </motion.button>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+                {/* Download Invoice — no modal, just a placeholder action */}
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                  className={cn(
+                    "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",
+                    "border border-[#16A34A] bg-white text-[#16A34A]",
+                    "font-cormorant text-sm sm:text-base font-medium",
+                    "hover:bg-[#F0FDF4] transition-colors cursor-pointer whitespace-nowrap"
+                  )}
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  Download Invoice
+                </motion.button>
 
-              {/* Raise Credit Report → opens Modal 1 */}
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                onClick={handleRaiseCreditReport}
-                className={cn(
-                  "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",
-                  "bg-[#013220] text-white",
-                  "font-cormorant text-sm sm:text-base font-semibold",
-                  "hover:bg-[#002214] transition-colors cursor-pointer whitespace-nowrap"
-                )}
-              >
-                <FileText className="w-4 h-4 shrink-0" />
-                Raise Credit Report
-              </motion.button>
-            </div>
-          </motion.div>
+                {/* Raise Credit Report → opens Modal 1 */}
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                  onClick={handleRaiseCreditReport}
+                  className={cn(
+                    "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",
+                    "bg-[#013220] text-white",
+                    "font-cormorant text-sm sm:text-base font-semibold",
+                    "hover:bg-[#002214] transition-colors cursor-pointer whitespace-nowrap"
+                  )}
+                >
+                  <FileText className="w-4 h-4 shrink-0" />
+                  Raise Credit Report
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
         </section>
       </motion.div>
 

@@ -13,8 +13,8 @@ export const SettingsPage = () => {
       />
 
       {/* Body */}
-      <div className="md:flex flex-1 gap-4">
-        <div className="hidden lg:block">
+      <div className="flex flex-col lg:flex-row flex-1 gap-4">
+        <div className="w-full lg:w-auto">
           <SettingsSidebar />
         </div>
         <div className="flex-1 min-w-0 rounded-2xl bg-white p-6">

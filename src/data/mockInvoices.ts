@@ -1,6 +1,8 @@
 export interface InvoiceRecord {
   id: number;
   invoiceId: string;
+  invoiceNumber: string;
+  orderNumber: string;
   type: "Subscription" | "Commission";
   date: string;
   amount: string;
@@ -10,6 +12,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 1,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-001",
+    orderNumber: "ORD-72648252",
     type: "Subscription",
     date: "05 Feb, 2025",
     amount: "£22.00",
@@ -17,6 +21,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 2,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-002",
+    orderNumber: "ORD-72648252",
     type: "Commission",
     date: "06 Feb, 2025",
     amount: "£19.99",
@@ -24,6 +30,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 3,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-003",
+    orderNumber: "ORD-72648253",
     type: "Commission",
     date: "07 Feb, 2025",
     amount: "£40.00",
@@ -31,6 +39,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 4,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-004",
+    orderNumber: "ORD-72648254",
     type: "Commission",
     date: "08 Feb, 2025",
     amount: "£30.00",
@@ -38,6 +48,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 5,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-005",
+    orderNumber: "ORD-72648255",
     type: "Subscription",
     date: "09 Feb, 2025",
     amount: "£25.00",
@@ -45,6 +57,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 6,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-006",
+    orderNumber: "ORD-72648256",
     type: "Subscription",
     date: "10 Feb, 2025",
     amount: "£35.75",
@@ -52,6 +66,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 7,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-007",
+    orderNumber: "ORD-72648257",
     type: "Subscription",
     date: "11 Feb, 2025",
     amount: "£16.50",
@@ -59,6 +75,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 8,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-008",
+    orderNumber: "ORD-72648258",
     type: "Commission",
     date: "12 Feb, 2025",
     amount: "£19.99",
@@ -66,6 +84,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 9,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-009",
+    orderNumber: "ORD-72648259",
     type: "Commission",
     date: "15 Mar, 2025",
     amount: "£29.99",
@@ -73,6 +93,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 10,
     invoiceId: "#72648252",
+    invoiceNumber: "INV-2025-010",
+    orderNumber: "ORD-72648260",
     type: "Subscription",
     date: "14 Feb, 2025",
     amount: "£15.00",
@@ -80,6 +102,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 11,
     invoiceId: "#72648262",
+    invoiceNumber: "INV-2025-011",
+    orderNumber: "ORD-72648262",
     type: "Subscription",
     date: "15 Feb, 2025",
     amount: "£42.99",
@@ -87,6 +111,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 12,
     invoiceId: "#72648263",
+    invoiceNumber: "INV-2025-012",
+    orderNumber: "ORD-72648263",
     type: "Commission",
     date: "16 Feb, 2025",
     amount: "£12.50",
@@ -94,6 +120,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 13,
     invoiceId: "#72648264",
+    invoiceNumber: "INV-2025-013",
+    orderNumber: "ORD-72648264",
     type: "Subscription",
     date: "17 Feb, 2025",
     amount: "£55.00",
@@ -101,6 +129,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 14,
     invoiceId: "#72648265",
+    invoiceNumber: "INV-2025-014",
+    orderNumber: "ORD-72648265",
     type: "Commission",
     date: "18 Feb, 2025",
     amount: "£24.99",
@@ -108,6 +138,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 15,
     invoiceId: "#72648266",
+    invoiceNumber: "INV-2025-015",
+    orderNumber: "ORD-72648266",
     type: "Subscription",
     date: "19 Feb, 2025",
     amount: "£33.25",
@@ -115,6 +147,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 16,
     invoiceId: "#72648267",
+    invoiceNumber: "INV-2025-016",
+    orderNumber: "ORD-72648267",
     type: "Commission",
     date: "20 Feb, 2025",
     amount: "£17.99",
@@ -122,6 +156,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 17,
     invoiceId: "#72648268",
+    invoiceNumber: "INV-2025-017",
+    orderNumber: "ORD-72648268",
     type: "Subscription",
     date: "21 Feb, 2025",
     amount: "£29.99",
@@ -129,6 +165,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 18,
     invoiceId: "#72648269",
+    invoiceNumber: "INV-2025-018",
+    orderNumber: "ORD-72648269",
     type: "Commission",
     date: "22 Feb, 2025",
     amount: "£39.50",
@@ -136,6 +174,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 19,
     invoiceId: "#72648270",
+    invoiceNumber: "INV-2025-019",
+    orderNumber: "ORD-72648270",
     type: "Subscription",
     date: "23 Feb, 2025",
     amount: "£21.75",
@@ -143,6 +183,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 20,
     invoiceId: "#72648271",
+    invoiceNumber: "INV-2025-020",
+    orderNumber: "ORD-72648271",
     type: "Commission",
     date: "24 Feb, 2025",
     amount: "£44.00",
@@ -150,6 +192,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 21,
     invoiceId: "#72648272",
+    invoiceNumber: "INV-2025-021",
+    orderNumber: "ORD-72648272",
     type: "Subscription",
     date: "25 Feb, 2025",
     amount: "£27.49",
@@ -157,6 +201,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 22,
     invoiceId: "#72648273",
+    invoiceNumber: "INV-2025-022",
+    orderNumber: "ORD-72648273",
     type: "Commission",
     date: "26 Feb, 2025",
     amount: "£31.99",
@@ -164,6 +210,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 23,
     invoiceId: "#72648274",
+    invoiceNumber: "INV-2025-023",
+    orderNumber: "ORD-72648274",
     type: "Subscription",
     date: "27 Feb, 2025",
     amount: "£26.00",
@@ -171,6 +219,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 24,
     invoiceId: "#72648275",
+    invoiceNumber: "INV-2025-024",
+    orderNumber: "ORD-72648275",
     type: "Commission",
     date: "28 Feb, 2025",
     amount: "£23.75",
@@ -178,6 +228,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 25,
     invoiceId: "#72648276",
+    invoiceNumber: "INV-2025-025",
+    orderNumber: "ORD-72648276",
     type: "Subscription",
     date: "01 Mar, 2025",
     amount: "£49.99",
@@ -185,6 +237,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 26,
     invoiceId: "#72648277",
+    invoiceNumber: "INV-2025-026",
+    orderNumber: "ORD-72648277",
     type: "Commission",
     date: "02 Mar, 2025",
     amount: "£14.99",
@@ -192,6 +246,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 27,
     invoiceId: "#72648278",
+    invoiceNumber: "INV-2025-027",
+    orderNumber: "ORD-72648278",
     type: "Subscription",
     date: "03 Mar, 2025",
     amount: "£36.00",
@@ -199,6 +255,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 28,
     invoiceId: "#72648279",
+    invoiceNumber: "INV-2025-028",
+    orderNumber: "ORD-72648279",
     type: "Commission",
     date: "04 Mar, 2025",
     amount: "£20.50",
@@ -206,6 +264,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 29,
     invoiceId: "#72648280",
+    invoiceNumber: "INV-2025-029",
+    orderNumber: "ORD-72648280",
     type: "Subscription",
     date: "05 Mar, 2025",
     amount: "£32.99",
@@ -213,6 +273,8 @@ const mockInvoices: InvoiceRecord[] = [
   {
     id: 30,
     invoiceId: "#72648281",
+    invoiceNumber: "INV-2025-030",
+    orderNumber: "ORD-72648281",
     type: "Commission",
     date: "06 Mar, 2025",
     amount: "£18.99",
