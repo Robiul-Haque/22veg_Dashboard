@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn";
 import { ui } from "../../constants/ui";
 
 interface Props
-  extends InputHTMLAttributes<HTMLInputElement> {}
+  extends InputHTMLAttributes<HTMLInputElement> { }
 
 const Input = ({
   className,

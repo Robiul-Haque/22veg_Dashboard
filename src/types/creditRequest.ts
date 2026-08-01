@@ -1,5 +1,5 @@
 export type CreditRequestStatus =
-  | "Credit Request"
+  | "Review Credit Request"
   | "Credit Rejected"
   | "Credit Note created";
 

@@ -2,10 +2,8 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu } from "lucide-react";
-import { useLocation } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
-import SettingsSidebar from "../venueDashboard/Settings/SettingsSidebar";
 
 interface DashboardLayoutProps {
   role: "venue" | "supplier";
@@ -21,9 +19,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
 }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-
-  const location = useLocation();
-  const isSettingsPage = location.pathname.includes("/settings");
 
   return (
     <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-6 flex gap-6 flex-col lg:flex-row font-sans">
@@ -79,14 +74,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               }}
               className="fixed top-6 left-6 bottom-6 z-50 lg:hidden"
             >
-              {isSettingsPage ? (
-                <SettingsSidebar />
-              ) : (
-                <Sidebar
-                  role={role}
-                  onClose={() => setIsMobileOpen(false)}
-                />
-              )}
+              <Sidebar
+                role={role}
+                onClose={() => setIsMobileOpen(false)}
+              />
             </motion.div>
           </>
         )}
