@@ -178,6 +178,8 @@ function buildInvoiceHTML(invoice: InvoiceMock): string {
   .inv-meta { display: flex; align-items: center; gap: 6px; font-size: 15px; }
   .inv-word { font-size: 15px; font-weight: 700; color: #013220; letter-spacing: 0.03em; text-transform: uppercase; }
   .inv-ref { font-size: 15px; font-weight: 600; color: #4B5563; }
+  .inv-refs { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12px; font-weight: 600; color: #4B5563; }
+  .inv-refs b { color: #111827; font-weight: 700; }
   .inv-addrs { display: flex; justify-content: space-between; padding-top: 8px; }
   .inv-addr { display: flex; flex-direction: column; gap: 3px; line-height: 1.5; width: 48%; }
   .inv-al { font-size: 12px; font-weight: 700; color: #111827; margin-bottom: 2px; }
@@ -217,6 +219,15 @@ function buildInvoiceHTML(invoice: InvoiceMock): string {
         <span class="inv-ref">- ${invoice.invoiceNumber || "123456"} - ${invoice.date || "20/02/2026"}</span>
       </div>
     </div>
+    ${
+      invoice.orderNumber || invoice.deliveryDate || invoice.status
+        ? `<div class="inv-refs">
+            ${invoice.orderNumber ? `<span><b>Order:</b> ${invoice.orderNumber}</span>` : ""}
+            ${invoice.deliveryDate ? `<span><b>Delivery:</b> ${invoice.deliveryDate}</span>` : ""}
+            ${invoice.status ? `<span><b>Status:</b> ${invoice.status}</span>` : ""}
+          </div>`
+        : ""
+    }
     <div class="inv-addrs">
       <div class="inv-addr">
         <div class="inv-al">From:</div>
@@ -226,9 +237,9 @@ function buildInvoiceHTML(invoice: InvoiceMock): string {
       </div>
       <div class="inv-addr">
         <div class="inv-al">To:</div>
-        <div class="inv-ab">${invoice.to?.name || "Alice Chef"}</div>
-        <div class="inv-an">${invoice.to?.address1 || "92-96 De Beauvoire Road"}</div>
-        <div class="inv-an">${invoice.to?.address2 || "London N1 4EN"}</div>
+        <div class="inv-ab">${invoice.to?.name || ""}</div>
+        <div class="inv-an">${invoice.to?.address1 || ""}</div>
+        <div class="inv-an">${invoice.to?.address2 || ""}</div>
       </div>
     </div>
     <div class="inv-tw">
@@ -270,6 +281,53 @@ function buildInvoiceHTML(invoice: InvoiceMock): string {
  * 7. Trigger the browser download
  * 8. Clean up the DOM
  */
+/**
+ * Open the invoice in a popup window and trigger the browser print dialog.
+ *
+ * Reuses the same inlined HTML builder as generateInvoicePDF so the printed
+ * document matches the downloaded PDF. The popup is closed after printing.
+ */
+export async function printInvoicePDF(invoice: InvoiceMock): Promise<void> {
+  // Open the popup synchronously (within the user gesture) so popup blockers
+  // do not reject it before we start any async work.
+  const printWindow = window.open("", "_blank", "width=900,height=1000");
+  if (!printWindow) return; // popup blocked — nothing to do
+
+  const logoDataUri = await getLogoDataUri();
+  const html = buildInvoiceHTML(invoice).replace("{{LOGO}}", logoDataUri);
+
+  printWindow.document.open();
+  printWindow.document.write(`<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoice ${invoice.invoiceNumber || "123456"}</title>
+    <style>
+      @page { size: A4; margin: 0; }
+      body { margin: 0; background: #ffffff; }
+      .inv-root { margin: 0 auto; }
+    </style>
+  </head>
+  <body>${html}</body>
+</html>`);
+  printWindow.document.close();
+
+  // Wait for the logo image and fonts so the print output is complete
+  const img = printWindow.document.querySelector("img");
+  await new Promise<void>((resolve) => {
+    if (!img || img.complete) resolve();
+    else {
+      img.onload = () => resolve();
+      img.onerror = () => resolve();
+    }
+  });
+  await (printWindow.document.fonts?.ready ?? Promise.resolve());
+
+  printWindow.onafterprint = () => printWindow.close();
+  printWindow.focus();
+  printWindow.print();
+}
+
 export async function generateInvoicePDF(invoice: InvoiceMock): Promise<void> {
   // Pre-load the logo as a data URI so html2canvas doesn't need network access
   const logoDataUri = await getLogoDataUri();

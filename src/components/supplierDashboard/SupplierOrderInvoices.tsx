@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, Download, FileText } from "lucide-react";
+import { Eye, Download, Printer, FileText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { MOCK_ORDER_INVOICES } from "../../data/mockSupplierOrderInvoices";
 import type { OrderInvoiceRecord, OrderInvoiceStatus } from "../../data/mockSupplierOrderInvoices";
-import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
-import { MOCK_INVOICE } from "../../data/mockHelpSupport";
+import { toInvoiceMock } from "../../lib/orderInvoice";
+import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { Pagination } from "../ui/Pagination";
 
@@ -76,6 +76,7 @@ interface InvoiceRowProps {
   isLast: boolean;
   onView: (inv: OrderInvoiceRecord) => void;
   onDownload: (inv: OrderInvoiceRecord) => void;
+  onPrint: (inv: OrderInvoiceRecord) => void;
 }
 
 const InvoiceRow: React.FC<InvoiceRowProps> = ({
@@ -84,6 +85,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
   isLast,
   onView,
   onDownload,
+  onPrint,
 }) => (
   <motion.tr
     custom={index}
@@ -91,8 +93,18 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
     initial="hidden"
     animate="visible"
     exit="exit"
+    onClick={() => onView(invoice)}
+    onKeyDown={(e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onView(invoice);
+      }
+    }}
+    role="button"
+    tabIndex={0}
+    aria-label={`Open invoice ${invoice.invoiceNumber}`}
     className={cn(
-      "group transition-colors duration-150 hover:bg-[#F9FAFB]",
+      "group transition-colors duration-150 hover:bg-[#F9FAFB] cursor-pointer outline-none focus-visible:bg-[#F9FAFB]",
       !isLast && "border-b border-[#F0F0F0]"
     )}
   >
@@ -155,7 +167,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={() => onView(invoice)}
+          onClick={(e) => { e.stopPropagation(); onView(invoice); }}
           className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`View invoice ${invoice.invoiceNumber}`}
         >
@@ -167,12 +179,24 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={() => onDownload(invoice)}
+          onClick={(e) => { e.stopPropagation(); onDownload(invoice); }}
           className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`Download PDF for invoice ${invoice.invoiceNumber}`}
         >
           <Download className="w-4 h-4 shrink-0" />
           <span>PDF</span>
+        </motion.button>
+
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ type: "spring", stiffness: 500, damping: 20 }}
+          onClick={(e) => { e.stopPropagation(); onPrint(invoice); }}
+          className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
+          aria-label={`Print invoice ${invoice.invoiceNumber}`}
+        >
+          <Printer className="w-4 h-4 shrink-0" />
+          <span>Print</span>
         </motion.button>
       </div>
     </td>
@@ -209,19 +233,12 @@ export const SupplierOrderInvoices: React.FC = () => {
   const totalPages = Math.max(1, Math.ceil(MOCK_ORDER_INVOICES.length / PER_PAGE));
   const invoices = MOCK_ORDER_INVOICES.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const toInvoiceMock = (record: OrderInvoiceRecord) => ({
-    ...MOCK_INVOICE,
-    invoiceNumber: record.invoiceNumber,
-    date: record.invoiceDate,
-    to: {
-      ...MOCK_INVOICE.to,
-      name: record.venue.name,
-      address1: record.venue.address,
-    },
-  });
-
   const handleDownloadPDF = (record: OrderInvoiceRecord) => {
     generateInvoicePDF(toInvoiceMock(record));
+  };
+
+  const handlePrint = (record: OrderInvoiceRecord) => {
+    printInvoicePDF(toInvoiceMock(record));
   };
 
   return (
@@ -261,6 +278,7 @@ export const SupplierOrderInvoices: React.FC = () => {
                       isLast={idx === invoices.length - 1}
                       onView={setSelectedInvoice}
                       onDownload={handleDownloadPDF}
+                      onPrint={handlePrint}
                     />
                   ))
                 ) : (
@@ -289,6 +307,7 @@ export const SupplierOrderInvoices: React.FC = () => {
           title={`Invoice Preview — ${selectedInvoice.invoiceNumber}`}
           invoice={toInvoiceMock(selectedInvoice)}
           onDownload={() => handleDownloadPDF(selectedInvoice)}
+          onPrint={() => handlePrint(selectedInvoice)}
           onClose={() => setSelectedInvoice(null)}
         />
       )}
