@@ -61,6 +61,9 @@ export interface InvoiceLineItem {
 export interface InvoiceMock {
   invoiceNumber: string;
   date: string;
+  orderNumber?: string;   // linked order, when available (e.g. order invoices)
+  deliveryDate?: string;  // scheduled delivery date, when available
+  status?: string;        // invoice status, when available
   from: {
     company: string;
     address1: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Download, X } from "lucide-react";
+import { Download, Printer, X } from "lucide-react";
 import Invoice from "./Invoice";
 import type { InvoiceMock } from "../../data/mockHelpSupport";
 
@@ -9,6 +9,7 @@ interface InvoicePreviewModalProps {
   title: string;
   invoice: InvoiceMock;
   onDownload: () => void;
+  onPrint?: () => void;
   onClose: () => void;
 }
 
@@ -16,6 +17,7 @@ export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
   title,
   invoice,
   onDownload,
+  onPrint,
   onClose,
 }) => {
   return (
@@ -26,6 +28,15 @@ export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
             {title}
           </h2>
           <div className="flex items-center gap-3">
+            {onPrint && (
+              <button
+                onClick={onPrint}
+                className="flex items-center gap-2 px-4 py-2 bg-white text-[#013220] border border-[#013220]/20 rounded-lg text-sm font-medium hover:bg-[#013220]/5 transition-colors cursor-pointer"
+              >
+                <Printer size={16} />
+                Print
+              </button>
+            )}
             <button
               onClick={onDownload}
               className="flex items-center gap-2 px-4 py-2 bg-[#013220] text-white rounded-lg text-sm font-medium hover:bg-[#01422b] transition-colors cursor-pointer"
