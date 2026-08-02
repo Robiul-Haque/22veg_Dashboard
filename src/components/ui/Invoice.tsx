@@ -39,6 +39,27 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
           </div>
         </div>
 
+        {/* ── Order Meta (order number / delivery date / status) ── */}
+        {(invoice.orderNumber || invoice.deliveryDate || invoice.status) && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 w-full pt-1 text-xs font-semibold text-[#4B5563]">
+            {invoice.orderNumber && (
+              <span>
+                Order: <span className="text-[#111827]">{invoice.orderNumber}</span>
+              </span>
+            )}
+            {invoice.deliveryDate && (
+              <span>
+                Delivery: <span className="text-[#111827]">{invoice.deliveryDate}</span>
+              </span>
+            )}
+            {invoice.status && (
+              <span>
+                Status: <span className="font-bold text-[#013220]">{invoice.status}</span>
+              </span>
+            )}
+          </div>
+        )}
+
         {/* ── Address Block (From / To) ── */}
         <div className="grid grid-cols-2 gap-12 w-full pt-2">
           {/* From */}
@@ -59,13 +80,13 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
           <div className="flex flex-col gap-1 text-xs">
             <span className="font-bold text-[#111827]">To:</span>
             <span className="font-semibold text-[#4B5563] pt-0.5">
-              {invoice.to?.name || "Alice Chef"}
+              {invoice.to?.name || ""}
             </span>
             <span className="font-normal text-[#6B7280]">
-              {invoice.to?.address1 || "92-96 De Beauvoire Road"}
+              {invoice.to?.address1 || ""}
             </span>
             <span className="font-normal text-[#6B7280]">
-              {invoice.to?.address2 || "London N1 4EN"}
+              {invoice.to?.address2 || ""}
             </span>
           </div>
         </div>
