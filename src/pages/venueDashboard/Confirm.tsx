@@ -102,7 +102,6 @@ export const Confirm: React.FC = () => {
 
             <WelcomeHeader
                 userName="Sarah"
-                onCreateOrder={() => { }}
                 onNotification={() => { }}
             />
 

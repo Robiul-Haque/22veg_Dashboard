@@ -4,15 +4,7 @@ import { Plus, Pencil, Copy, Trash2, X, Check } from "lucide-react";
 import { SettingsSection } from "./SettingsSection";
 import { cn } from "../../../lib/cn";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type PermissionKey =
-  | "order"
-  | "credit"
-  | "invoices"
-  | "statements"
-  | "manageProduct"
-  | "manageTeam";
+type PermissionKey = | "order" | "credit" | "invoices" | "statements" | "manageProduct" | "manageTeam";
 
 interface TeamMember {
   id: string;
@@ -23,13 +15,7 @@ interface TeamMember {
   permissions: Record<PermissionKey, boolean>;
 }
 
-type InviteRole =
-  | "Accountant"
-  | "Director"
-  | "Manager"
-  | "Chef"
-  | "Front of House Staff"
-  | "Kitchen Staff";
+type InviteRole = | "Accountant" | "Director" | "Manager" | "Chef" | "Front of House Staff" | "Kitchen Staff";
 
 interface InvitePermissions {
   manageProducts: boolean;
@@ -39,7 +25,7 @@ interface InvitePermissions {
   manageTeamMembers: boolean;
 }
 
-// ─── Mock data ────────────────────────────────────────────────────────────────
+// Mock data
 
 const MOCK_MEMBERS: TeamMember[] = [
   {
@@ -116,14 +102,7 @@ const MOCK_MEMBERS: TeamMember[] = [
   },
 ];
 
-const INVITE_ROLES: InviteRole[] = [
-  "Accountant",
-  "Director",
-  "Manager",
-  "Chef",
-  "Front of House Staff",
-  "Kitchen Staff",
-];
+const INVITE_ROLES: InviteRole[] = ["Accountant", "Director", "Manager", "Chef", "Front of House Staff", "Kitchen Staff"];
 
 const PERMISSION_COLUMNS: { key: PermissionKey; label: string }[] = [
   { key: "order", label: "Order" },
@@ -134,36 +113,26 @@ const PERMISSION_COLUMNS: { key: PermissionKey; label: string }[] = [
   { key: "manageTeam", label: "Manage Team" },
 ];
 
-// ─── Toggle Switch ────────────────────────────────────────────────────────────
+// Toggle Switch
 
-const Toggle: React.FC<{
-  checked: boolean;
-  onChange: () => void;
-  ariaLabel?: string;
-}> = ({ checked, onChange, ariaLabel }) => (
+const Toggle: React.FC<{ checked: boolean; onChange: () => void; ariaLabel?: string; }> = ({ checked, onChange, ariaLabel }) => (
   <button
     type="button"
     role="switch"
     aria-checked={checked}
     aria-label={ariaLabel}
     onClick={onChange}
-    className={cn(
-      "relative inline-flex h-[22px] w-[42px] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200",
-      checked ? "bg-[#1DB954]" : "bg-[#D1D5DB]"
-    )}
+    className={cn("relative inline-flex h-5.5 w-10.5 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200", checked ? "bg-[#1DB954]" : "bg-[#D1D5DB]")}
   >
     <motion.span
       layout
       transition={{ type: "spring", stiffness: 700, damping: 30 }}
-      className={cn(
-        "inline-block h-[16px] w-[16px] rounded-full bg-white shadow-sm transition-transform duration-200",
-        checked ? "translate-x-[20px]" : "translate-x-[1px]"
-      )}
+      className={cn("inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200", checked ? "translate-x-5" : "translate-x-px")}
     />
   </button>
 );
 
-// ─── Invite Modal ─────────────────────────────────────────────────────────────
+// Invite Modal
 
 interface InviteModalProps {
   open: boolean;
@@ -183,8 +152,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
     manageTeamMembers: false,
   });
 
-  const togglePerm = (key: keyof InvitePermissions) =>
-    setPerms((p) => ({ ...p, [key]: !p[key] }));
+  const togglePerm = (key: keyof InvitePermissions) => setPerms((p) => ({ ...p, [key]: !p[key] }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,13 +171,12 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
         manageTeam: perms.manageTeamMembers,
       },
     });
-    setName(""); setEmail(""); setRole(""); 
+    setName(""); setEmail(""); setRole("");
     setPerms({ manageProducts: true, manageOrders: true, manageDelivery: true, received: true, manageTeamMembers: false });
     onClose();
   };
 
-  const inputCls =
-    "w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none focus:border-[#013220] transition-colors";
+  const inputCls = "w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none focus:border-[#013220] transition-colors";
 
   const PERM_LABELS: { key: keyof InvitePermissions; label: string }[] = [
     { key: "manageProducts", label: "Manage Products" },
@@ -242,7 +209,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
             transition={{ type: "spring", stiffness: 400, damping: 28 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
-            <div className="w-full max-w-[420px] rounded-2xl bg-white shadow-2xl border border-[#E5E7EB] overflow-hidden">
+            <div className="w-full max-w-105 rounded-2xl bg-white shadow-2xl border border-[#E5E7EB] overflow-hidden">
               {/* Header */}
               <div className="flex items-start justify-between px-6 pt-6 pb-0">
                 <div>
@@ -312,7 +279,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
                     </select>
                     <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                        <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
                   </div>
@@ -332,16 +299,9 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
                         <button
                           type="button"
                           onClick={() => togglePerm(key)}
-                          className={cn(
-                            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all",
-                            perms[key]
-                              ? "border-[#16A34A] bg-[#16A34A]"
-                              : "border-[#D1D5DB] bg-white"
-                          )}
+                          className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all", perms[key] ? "border-[#16A34A] bg-[#16A34A]" : "border-[#D1D5DB] bg-white")}
                         >
-                          {perms[key] && (
-                            <Check className="h-3 w-3 text-white stroke-[3]" />
-                          )}
+                          {perms[key] && (<Check className="h-3 w-3 text-white stroke-3" />)}
                         </button>
                         <span className="font-cormorant text-sm text-[#374151]">
                           {label}
@@ -377,20 +337,14 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// Main Component
 
 export const TeamMembers: React.FC = () => {
   const [members, setMembers] = useState<TeamMember[]>(MOCK_MEMBERS);
   const [showInvite, setShowInvite] = useState(false);
 
   const handleToggle = (memberId: string, key: PermissionKey) => {
-    setMembers((prev) =>
-      prev.map((m) =>
-        m.id === memberId
-          ? { ...m, permissions: { ...m.permissions, [key]: !m.permissions[key] } }
-          : m
-      )
-    );
+    setMembers((prev) => prev.map((m) => m.id === memberId ? { ...m, permissions: { ...m.permissions, [key]: !m.permissions[key] } } : m));
   };
 
   const handleRemove = (id: string) => {
@@ -398,10 +352,7 @@ export const TeamMembers: React.FC = () => {
   };
 
   const handleInvite = (member: Omit<TeamMember, "id">) => {
-    setMembers((prev) => [
-      ...prev,
-      { ...member, id: Date.now().toString() },
-    ]);
+    setMembers((prev) => [...prev,{ ...member, id: Date.now().toString() }]);
   };
 
   return (
@@ -429,7 +380,7 @@ export const TeamMembers: React.FC = () => {
 
         {/* Table */}
         <div className="mt-6 overflow-x-auto -mx-1">
-          <table className="w-full min-w-[900px] border-collapse">
+          <table className="w-full min-w-225 border-collapse">
             {/* Table Head */}
             <thead>
               <tr className="bg-[#F9FAFB] border-y border-[#F0F0F0]">
@@ -469,14 +420,13 @@ export const TeamMembers: React.FC = () => {
                     >
                       {/* Member name + avatar */}
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-3 min-w-[180px]">
+                        <div className="flex items-center gap-3 min-w-45">
                           <img
                             src={member.avatar}
                             alt={member.name}
                             className="h-9 w-9 rounded-full object-cover shrink-0"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src =
-                                `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=013220&color=fff&size=40`;
+                              (e.target as HTMLImageElement).src =`https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=013220&color=fff&size=40`;
                             }}
                           />
                           <div className="min-w-0">
