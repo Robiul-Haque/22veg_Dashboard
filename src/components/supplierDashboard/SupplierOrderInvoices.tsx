@@ -6,9 +6,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { MOCK_ORDER_INVOICES } from "../../data/mockSupplierOrderInvoices";
-import type { OrderInvoiceRecord, OrderInvoiceStatus } from "../../data/mockSupplierOrderInvoices";
+import type {
+  OrderInvoiceRecord,
+  OrderInvoiceStatus,
+} from "../../data/mockSupplierOrderInvoices";
 import { toInvoiceMock } from "../../lib/orderInvoice";
-import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
+import {
+  generateInvoicePDF,
+  printInvoicePDF,
+} from "../../lib/generateInvoicePDF";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { Pagination } from "../ui/Pagination";
 
@@ -30,10 +36,20 @@ const tableRowVariants = {
 
 // ─── Status badge config ─────────────────────────────────────────────────────
 
-const STATUS_BADGE: Record<OrderInvoiceStatus, { bg: string; text: string; border: string }> = {
-  Paid: { bg: "bg-[#F0FDF4]", text: "text-[#16A34A]", border: "border-[#86EFAC]" },
-  Pending: { bg: "bg-[#FFFBEB]", text: "text-[#D97706]", border: "border-[#FCD34D]" },
-  Overdue: { bg: "bg-[#FCEAEB]", text: "text-[#E03137]", border: "border-[#F3ADAF]" },
+const STATUS_BADGE: Record<
+  OrderInvoiceStatus,
+  { bg: string; text: string; border: string }
+> = {
+  Paid: {
+    bg: "bg-[#F0FDF4]",
+    text: "text-[#16A34A]",
+    border: "border-[#86EFAC]",
+  },
+  OnAccount: {
+    bg: "bg-[#FFFBEB]",
+    text: "text-[#D97706]",
+    border: "border-[#FCD34D]",
+  },
 };
 
 const StatusBadge: React.FC<{ status: OrderInvoiceStatus }> = ({ status }) => {
@@ -44,24 +60,26 @@ const StatusBadge: React.FC<{ status: OrderInvoiceStatus }> = ({ status }) => {
         "inline-flex items-center justify-center whitespace-nowrap",
         "rounded-full border px-3.5 py-1",
         "font-cormorant text-sm font-medium select-none",
-        bg, text, border
+        bg,
+        text,
+        border,
       )}
     >
-      {status}
+      {status == "OnAccount" ? "On Account" : "Paid"}
     </span>
   );
 };
 
 // ─── Table header cell ────────────────────────────────────────────────────────
 
-const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" }> = ({
-  children,
-  align = "left",
-}) => (
+const TH: React.FC<{
+  children: React.ReactNode;
+  align?: "left" | "center";
+}> = ({ children, align = "left" }) => (
   <th
     className={cn(
       "px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap",
-      align === "center" ? "text-center" : "text-left"
+      align === "center" ? "text-center" : "text-left",
     )}
   >
     {children}
@@ -105,7 +123,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
     aria-label={`Open invoice ${invoice.invoiceNumber}`}
     className={cn(
       "group transition-colors duration-150 hover:bg-[#F9FAFB] cursor-pointer outline-none focus-visible:bg-[#F9FAFB]",
-      !isLast && "border-b border-[#F0F0F0]"
+      !isLast && "border-b border-[#F0F0F0]",
     )}
   >
     {/* Invoice Number */}
@@ -167,7 +185,10 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={(e) => { e.stopPropagation(); onView(invoice); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onView(invoice);
+          }}
           className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`View invoice ${invoice.invoiceNumber}`}
         >
@@ -179,7 +200,10 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={(e) => { e.stopPropagation(); onDownload(invoice); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDownload(invoice);
+          }}
           className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`Download PDF for invoice ${invoice.invoiceNumber}`}
         >
@@ -191,7 +215,10 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={(e) => { e.stopPropagation(); onPrint(invoice); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPrint(invoice);
+          }}
           className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`Print invoice ${invoice.invoiceNumber}`}
         >
@@ -206,7 +233,11 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
 const EmptyState: React.FC = () => (
-  <motion.tr initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+  <motion.tr
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.2 }}
+  >
     <td colSpan={8}>
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center mb-3">
@@ -227,11 +258,18 @@ const EmptyState: React.FC = () => (
 
 export const SupplierOrderInvoices: React.FC = () => {
   const [page, setPage] = useState(1);
-  const [selectedInvoice, setSelectedInvoice] = useState<OrderInvoiceRecord | null>(null);
+  const [selectedInvoice, setSelectedInvoice] =
+    useState<OrderInvoiceRecord | null>(null);
 
   const PER_PAGE = 6;
-  const totalPages = Math.max(1, Math.ceil(MOCK_ORDER_INVOICES.length / PER_PAGE));
-  const invoices = MOCK_ORDER_INVOICES.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const totalPages = Math.max(
+    1,
+    Math.ceil(MOCK_ORDER_INVOICES.length / PER_PAGE),
+  );
+  const invoices = MOCK_ORDER_INVOICES.slice(
+    (page - 1) * PER_PAGE,
+    page * PER_PAGE,
+  );
 
   const handleDownloadPDF = (record: OrderInvoiceRecord) => {
     generateInvoicePDF(toInvoiceMock(record));
