@@ -8,7 +8,6 @@ export const SettingsPage = () => {
       {/* Header */}
       <WelcomeHeader
         userName="Sarah"
-        onCreateOrder={() => {}}
         onNotification={() => {}}
       />
 

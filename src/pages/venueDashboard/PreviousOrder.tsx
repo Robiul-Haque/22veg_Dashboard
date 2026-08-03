@@ -27,7 +27,6 @@ export const PreviousOrder: React.FC = () => {
         <div className="space-y-8">
             <WelcomeHeader
                 userName="Sarah"
-                onCreateOrder={() => { }}
                 onNotification={() => { }}
             />
 
