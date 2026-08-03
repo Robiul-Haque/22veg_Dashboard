@@ -18,14 +18,23 @@ const ease = [0.25, 0.1, 0.25, 1] as const;
 
 const containerVariants = {
   hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.25, ease } as Transition },
-  exit:    { opacity: 0, y: -10, transition: { duration: 0.2, ease } as Transition },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.25, ease } as Transition,
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    transition: { duration: 0.2, ease } as Transition,
+  },
 };
 
 const rowVariants = {
-  hidden:   { opacity: 0, y: 6 },
+  hidden: { opacity: 0, y: 6 },
   visible: (i: number) => ({
-    opacity: 1, y: 0,
+    opacity: 1,
+    y: 0,
     transition: { duration: 0.18, delay: i * 0.04, ease } as Transition,
   }),
   exit: { opacity: 0, transition: { duration: 0.12 } as Transition },
@@ -68,7 +77,9 @@ const DisputeBadge: React.FC<{ status: DisputeStatus }> = ({ status }) => {
         "inline-flex items-center justify-center whitespace-nowrap",
         "rounded-full border px-4 py-1",
         "font-cormorant text-sm font-medium select-none",
-        bg, text, border
+        bg,
+        text,
+        border,
       )}
     >
       {status}
@@ -81,16 +92,16 @@ const DisputeBadge: React.FC<{ status: DisputeStatus }> = ({ status }) => {
 
 // ─── Table header cell ────────────────────────────────────────────────────────
 
-const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" | "right" }> = ({
-  children,
-  align = "left",
-}) => (
+const TH: React.FC<{
+  children: React.ReactNode;
+  align?: "left" | "center" | "right";
+}> = ({ children, align = "left" }) => (
   <th
     className={cn(
       "px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap",
       align === "center" && "text-center",
-      align === "right"  && "text-right",
-      align === "left"   && "text-left"
+      align === "right" && "text-right",
+      align === "left" && "text-left",
     )}
   >
     {children}
@@ -115,7 +126,7 @@ const TableRow: React.FC<{
     onClick={() => onView(request)}
     className={cn(
       "group cursor-pointer transition-colors duration-150 hover:bg-[#FAFAFA]",
-      !isLast && "border-b border-[#F0F0F0]"
+      !isLast && "border-b border-[#F0F0F0]",
     )}
   >
     {/* Order ID */}
@@ -171,7 +182,10 @@ const TableRow: React.FC<{
           whileHover={{ scale: 1.07 }}
           whileTap={{ scale: 0.93 }}
           transition={btnSpring}
-          onClick={(e) => { e.stopPropagation(); onView(request); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onView(request);
+          }}
           className="inline-flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
           aria-label={`View ${request.orderNumber}`}
         >
@@ -213,7 +227,9 @@ export const SupplierCreditRequests: React.FC = () => {
   const { tabs, activeTab, setActiveTab, requests, page, setPage, totalPages } =
     useCreditRequests();
 
-  const [selectedRequest, setSelectedRequest] = useState<CreditRequest | null>(null);
+  const [selectedRequest, setSelectedRequest] = useState<CreditRequest | null>(
+    null,
+  );
 
   const isDisputeTab = activeTab === "dispute";
 
@@ -244,14 +260,9 @@ export const SupplierCreditRequests: React.FC = () => {
 
           {/* Card: tabs + table */}
           <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
-
             {/* ── Tab bar ── */}
             <div className="px-5 sm:px-6 pt-5 pb-0">
-              <Tabs
-                tabs={tabs}
-                activeTab={activeTab}
-                onChange={setActiveTab}
-              />
+              <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
             </div>
 
             {/* ── Table ── */}
@@ -265,10 +276,11 @@ export const SupplierCreditRequests: React.FC = () => {
                     <TH>Venue Name</TH>
                     <TH>Item</TH>
                     <TH>Amount</TH>
-                    {isDisputeTab
-                      ? <TH align="center">Dispute Status</TH>
-                      : <TH align="center">Action</TH>
-                    }
+                    {isDisputeTab ? (
+                      <TH align="center">Dispute Status</TH>
+                    ) : (
+                      <TH align="center">Action</TH>
+                    )}
                   </tr>
                 </thead>
 

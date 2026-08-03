@@ -1,18 +1,18 @@
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type OrderInvoiceStatus = "Paid" | "Pending" | "Overdue";
+export type OrderInvoiceStatus = "Paid" | "OnAccount";
 
 export interface OrderInvoiceRecord {
   id: string;
   invoiceNumber: string; // e.g. "INV-2025-101"
-  orderNumber: string;   // e.g. "#72648252"
+  orderNumber: string; // e.g. "#72648252"
   venue: {
     name: string;
     address: string;
   };
   deliveryDate: string;
   invoiceDate: string;
-  amount: number;        // GBP
+  amount: number; // GBP
   status: OrderInvoiceStatus;
 }
 
@@ -50,7 +50,7 @@ export const MOCK_ORDER_INVOICES: OrderInvoiceRecord[] = [
     deliveryDate: "08 Feb, 2025",
     invoiceDate: "09 Feb, 2025",
     amount: 75.0,
-    status: "Pending",
+    status: "OnAccount",
   },
   {
     id: "oinv-4",
@@ -60,7 +60,7 @@ export const MOCK_ORDER_INVOICES: OrderInvoiceRecord[] = [
     deliveryDate: "07 Feb, 2025",
     invoiceDate: "08 Feb, 2025",
     amount: 15.5,
-    status: "Overdue",
+    status: "OnAccount",
   },
   {
     id: "oinv-5",
@@ -80,7 +80,7 @@ export const MOCK_ORDER_INVOICES: OrderInvoiceRecord[] = [
     deliveryDate: "08 Feb, 2025",
     invoiceDate: "09 Feb, 2025",
     amount: 20.0,
-    status: "Pending",
+    status: "OnAccount",
   },
   {
     id: "oinv-7",
@@ -100,7 +100,7 @@ export const MOCK_ORDER_INVOICES: OrderInvoiceRecord[] = [
     deliveryDate: "12 Feb, 2025",
     invoiceDate: "13 Feb, 2025",
     amount: 35.75,
-    status: "Overdue",
+    status: "OnAccount",
   },
   {
     id: "oinv-9",
@@ -120,7 +120,7 @@ export const MOCK_ORDER_INVOICES: OrderInvoiceRecord[] = [
     deliveryDate: "14 Feb, 2025",
     invoiceDate: "15 Feb, 2025",
     amount: 42.99,
-    status: "Pending",
+    status: "OnAccount",
   },
   {
     id: "oinv-11",
@@ -140,7 +140,7 @@ export const MOCK_ORDER_INVOICES: OrderInvoiceRecord[] = [
     deliveryDate: "16 Feb, 2025",
     invoiceDate: "17 Feb, 2025",
     amount: 64.2,
-    status: "Overdue",
+    status: "OnAccount",
   },
 ];
 

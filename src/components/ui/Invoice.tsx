@@ -6,10 +6,15 @@ interface InvoiceProps {
 }
 
 export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
-  const fmt = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) =>
+    `£${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-  const safeItems = invoice.items && invoice.items.length > 0 ? invoice.items : MOCK_INVOICE.items;
-  const safeSubtotal = invoice.subtotal || safeItems.reduce((acc, item) => acc + item.amount, 0);
+  const safeItems =
+    invoice.items && invoice.items.length > 0
+      ? invoice.items
+      : MOCK_INVOICE.items;
+  const safeSubtotal =
+    invoice.subtotal || safeItems.reduce((acc, item) => acc + item.amount, 0);
   const safeDelivery = invoice.delivery ?? 600;
   const safeVatRate = invoice.vatRate ?? 0.1;
   const safeVatAmount = Math.round(safeSubtotal * safeVatRate * 100) / 100;
@@ -34,7 +39,8 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
               INVOICE
             </span>
             <span className="font-semibold text-[#4B5563]">
-              - {invoice.invoiceNumber || "123456"} - {invoice.date || "20/02/2026"}
+              - {invoice.invoiceNumber || "123456"} -{" "}
+              {invoice.date || "20/02/2026"}
             </span>
           </div>
         </div>
@@ -44,17 +50,22 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 w-full pt-1 text-xs font-semibold text-[#4B5563]">
             {invoice.orderNumber && (
               <span>
-                Order: <span className="text-[#111827]">{invoice.orderNumber}</span>
+                Order:{" "}
+                <span className="text-[#111827]">{invoice.orderNumber}</span>
               </span>
             )}
             {invoice.deliveryDate && (
               <span>
-                Delivery: <span className="text-[#111827]">{invoice.deliveryDate}</span>
+                Delivery:{" "}
+                <span className="text-[#111827]">{invoice.deliveryDate}</span>
               </span>
             )}
             {invoice.status && (
               <span>
-                Status: <span className="font-bold text-[#013220]">{invoice.status}</span>
+                Status:{" "}
+                <span className="font-bold text-[#013220]">
+                  {invoice.status}
+                </span>
               </span>
             )}
           </div>
@@ -138,19 +149,25 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
         <div className="flex flex-col gap-2.5 w-full pt-2 text-xs">
           <div className="flex justify-between items-center">
             <span className="font-semibold text-[#6B7280]">Subtotal</span>
-            <span className="font-semibold text-[#111827]">{fmt(safeSubtotal)}</span>
+            <span className="font-semibold text-[#111827]">
+              {fmt(safeSubtotal)}
+            </span>
           </div>
 
           <div className="flex justify-between items-center">
             <span className="font-semibold text-[#6B7280]">Delivery</span>
-            <span className="font-semibold text-[#111827]">{fmt(safeDelivery)}</span>
+            <span className="font-semibold text-[#111827]">
+              {fmt(safeDelivery)}
+            </span>
           </div>
 
           <div className="flex justify-between items-center">
             <span className="font-semibold text-[#6B7280]">
               VAT ({safeVatRate * 100}%)
             </span>
-            <span className="font-semibold text-[#111827]">{fmt(safeVatAmount)}</span>
+            <span className="font-semibold text-[#111827]">
+              {fmt(safeVatAmount)}
+            </span>
           </div>
 
           {/* Divider before Total */}
@@ -160,7 +177,7 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
           <div className="flex justify-between items-center text-sm pt-1">
             <div className="flex items-center gap-1">
               <span className="font-bold text-[#111827]">Total</span>
-              <span className="font-bold text-[#6B7280]">(USD)</span>
+              <span className="font-bold text-[#6B7280]">(GBP)</span>
             </div>
             <span className="font-bold text-[#013220] text-base">
               {fmt(safeTotal)}
@@ -171,7 +188,8 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 
       {/* ── Footer Section (Pinned to absolute bottom, no bottom border) ── */}
       <div className="w-full text-center pt-8 pb-2 text-[10px] sm:text-xs font-semibold text-[#6B7280]">
-        {invoice.bankDetails || "TU Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}
+        {invoice.bankDetails ||
+          "TU Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}
       </div>
     </div>
   );
