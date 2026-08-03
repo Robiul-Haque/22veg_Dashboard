@@ -1,20 +1,22 @@
 import { Bell, Plus } from "lucide-react";
 import { motion } from "framer-motion";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 interface Props {
   userName?: string;
-  onCreateOrder?: () => void;
   onNotification?: () => void;
 }
 
-// ─── Route-specific heading/description ───────────────────────────────────────
+// ─── Route config ─────────────────────────────────────────────────────────────
 // The shared header renders route-aware copy so the title & description switch
 // immediately when the route changes. Unlisted routes fall back to the default
 // welcome copy below.
 
+const ORDERS_ROUTE = "/dashboard/venue/orders";
+const CREATE_ORDER_ROUTE = "/dashboard/venue/create-order";
+
 const ROUTE_HEADERS: Record<string, { title: string; description: string }> = {
-  "/dashboard/venue/create-order": {
+  [CREATE_ORDER_ROUTE]: {
     title: "Create Order",
     description: "Choose how you want to start your order.",
   },
@@ -39,16 +41,18 @@ const SETTINGS_HEADER = {
   description: "Manage your account preferences, security, and notifications.",
 };
 
-const WelcomeHeader = ({ userName = "Sarah", onCreateOrder, onNotification }: Props) => {
+const WelcomeHeader = ({ userName = "Sarah", onNotification }: Props) => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   // Resolve route-aware copy (settings prefix covers all settings sub-routes)
-  const header =
-    ROUTE_HEADERS[pathname] ??
-    (pathname.startsWith(SETTINGS_PREFIX) ? SETTINGS_HEADER : null);
+  const header = ROUTE_HEADERS[pathname] ?? (pathname.startsWith(SETTINGS_PREFIX) ? SETTINGS_HEADER : null);
 
   const title = header?.title ?? `Welcome back, ${userName}!`;
   const description = header?.description ?? "Here is your activity up to date.";
+
+  // "Create New Order" CTA is only shown on the orders page
+  const showCreateOrder = pathname === ORDERS_ROUTE;
 
   return (
     <section className="rounded-3xl bg-white p-6 sm:p-6 flex flex-col gap-6 text-left">
@@ -65,16 +69,18 @@ const WelcomeHeader = ({ userName = "Sarah", onCreateOrder, onNotification }: Pr
 
         {/* ── Actions ── */}
         <div className="flex items-center gap-3 self-end md:self-auto">
-          <motion.button
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 600, damping: 15 }}
-            onClick={onCreateOrder}
-            className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
-          >
-            <Plus className="w-4.5 h-4.5" />
-            <span>Create New Order</span>
-          </motion.button>
+          {showCreateOrder && (
+            <motion.button
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: "spring", stiffness: 600, damping: 15 }}
+              onClick={() => navigate(CREATE_ORDER_ROUTE)}
+              className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
+            >
+              <Plus className="w-4.5 h-4.5" />
+              <span>Create New Order</span>
+            </motion.button>
+          )}
 
           <motion.button
             whileHover={{ scale: 1.05 }}

@@ -13,7 +13,6 @@ export const Overview: React.FC = () => {
             {/* Welcome */}
             <WelcomeHeader
                 userName="Sarah"
-                onCreateOrder={() => { }}
                 onNotification={() => { }}
             />
 

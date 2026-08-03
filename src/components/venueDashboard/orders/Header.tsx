@@ -8,7 +8,7 @@ const ORDER_TABS = [
   { id: "confirm", label: "Delivery Confirmation" },
   { id: "invoice", label: "Invoices" },
   { id: "credit", label: "Credit Notes" },
-  { id: "claim", label: "Claims" },
+  { id: "disputes", label: "Disputes" },
 ];
 
 interface Props {

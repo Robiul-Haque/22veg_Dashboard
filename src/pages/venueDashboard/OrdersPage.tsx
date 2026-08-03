@@ -19,7 +19,6 @@ export const OrdersPage = () => {
         <div className="space-y-8">
             <WelcomeHeader
                 userName="Sarah"
-                onCreateOrder={() => console.log("Create")}
                 onNotification={() => console.log("Notification")}
             />
 

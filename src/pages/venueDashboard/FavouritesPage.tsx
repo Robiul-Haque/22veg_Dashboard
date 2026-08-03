@@ -43,7 +43,6 @@ export const FavouritesPage = () => {
     <div className="space-y-8 font-cormorant">
       <WelcomeHeader
         userName="Sarah"
-        onCreateOrder={() => { }}
         onNotification={() => { }}
       />
 
