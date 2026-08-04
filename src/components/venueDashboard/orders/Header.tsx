@@ -23,33 +23,30 @@ interface Props {
 const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
   return (
     <Card className="space-y-6 p-5 lg:p-6">
-      {/* Top Section */}
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-        {/* Title */}
-        <div className="space-y-1.5">
-          <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
-            Orders
-          </h2>
+      {/* Title & Subtitle */}
+      <div className="space-y-1.5">
+        <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+          Orders
+        </h2>
 
-          <p className="max-w-lg text-[#64748B] text-[16px] font-normal leading-6 font-cormorant">
-            Track deliveries, invoices, credit notes and claim requests.
-          </p>
-        </div>
+        <p className="max-w-lg text-[#64748B] text-[16px] font-normal leading-6 font-cormorant">
+          Track deliveries, invoices, credit notes and claim requests.
+        </p>
+      </div>
 
-        {/* Actions */}
-        <div className="flex w-full flex-col gap-3 sm:flex-row xl:w-auto">
-          <SearchInput
-            value={search}
-            onChange={onSearch}
-            className="w-full sm:w-75"
-          />
+      {/* Search & Sort Dropdown (Below title & subtitle) */}
+      <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+        <SearchInput
+          value={search}
+          onChange={onSearch}
+          className="w-full sm:w-75"
+        />
 
-          <SortDropdown
-            value={sortBy}
-            onChange={onSort}
-            className="w-full sm:w-40"
-          />
-        </div>
+        <SortDropdown
+          value={sortBy}
+          onChange={onSort}
+          className="w-full sm:w-40"
+        />
       </div>
 
       {/* Tabs */}

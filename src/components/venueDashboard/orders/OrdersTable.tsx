@@ -6,16 +6,15 @@ import OrderRow from "./OrderRow";
 
 interface Props {
   orders: Order[];
-  onView: (id: string) => void;
   onConfirm: (id: string) => void;
   onViewPdf?: (order: Order) => void;
   onDownloadPdf?: (order: Order) => void;
   showPdfActions?: boolean;
 }
 
-const OrdersTable = ({ orders, onView, onConfirm, onViewPdf, onDownloadPdf, showPdfActions }: Props) => {
+const OrdersTable = ({ orders, onConfirm, onViewPdf, onDownloadPdf, showPdfActions = true }: Props) => {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-white">
+    <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-white shadow-xs">
       <div className="overflow-x-auto">
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
@@ -50,7 +49,6 @@ const OrdersTable = ({ orders, onView, onConfirm, onViewPdf, onDownloadPdf, show
                 <OrderRow
                   key={order.id}
                   order={order}
-                  onView={onView}
                   onConfirm={onConfirm}
                   onViewPdf={onViewPdf}
                   onDownloadPdf={onDownloadPdf}
@@ -71,4 +69,4 @@ const OrdersTable = ({ orders, onView, onConfirm, onViewPdf, onDownloadPdf, show
   );
 };
 
-export default OrdersTable;
+export default OrdersTable;

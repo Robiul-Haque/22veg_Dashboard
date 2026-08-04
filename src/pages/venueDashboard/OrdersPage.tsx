@@ -9,8 +9,8 @@ import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePD
 import { toOrderInvoiceMock } from "../../lib/orderPdf";
 import type { Order } from "../../types/order";
 
-// Sections that expose the View PDF / Download PDF actions in the Action column
-const PDF_TABS = ["all", "invoice", "credit"];
+// Sections that expose PDF actions in the Action column (All Orders, Invoices, Credit Notes, etc.)
+const PDF_TABS = ["all", "invoice", "credit", "confirm", "disputes"];
 
 export const OrdersPage = () => {
     const { orders, search, setSearch, sortBy, setSortBy, tab, setTab, page, setPage, totalPages } = useOrders();
@@ -18,12 +18,8 @@ export const OrdersPage = () => {
 
     const showPdfActions = PDF_TABS.includes(tab);
 
-    const handleView = (id: string) => {
-        console.log("View", id);
-    };
-
     const handleConfirm = (id: string) => {
-        console.log("Confirm", id);
+        console.log("Confirm order:", id);
     };
 
     const handleViewPdf = (order: Order) => {
@@ -39,7 +35,7 @@ export const OrdersPage = () => {
     };
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 font-cormorant">
             <WelcomeHeader
                 userName="Sarah"
                 onNotification={() => console.log("Notification")}
@@ -56,7 +52,6 @@ export const OrdersPage = () => {
 
             <OrdersTable
                 orders={orders}
-                onView={handleView}
                 onConfirm={handleConfirm}
                 onViewPdf={handleViewPdf}
                 onDownloadPdf={handleDownloadPdf}
@@ -81,4 +76,4 @@ export const OrdersPage = () => {
             )}
         </div>
     );
-};
+};

@@ -10,6 +10,8 @@ import { CreditNoteReviewModal } from "./CreditNoteReviewModal";
 import { CreditNoteConfirmedModal } from "./CreditNoteConfirmedModal";
 import type { CreditRequest, CreditRequestDetail, CreditRequestStatus } from "../../types/creditRequest";
 import { MOCK_CREDIT_REQUEST_DETAILS } from "../../data/mockCreditRequests";
+import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
+import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
 
 // ─── Easing ───────────────────────────────────────────────────────────────────
 
@@ -268,11 +270,15 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
-                {/* Download Invoice — no modal, just a placeholder action */}
+                {/* Download Invoice */}
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                  onClick={async () => {
+                    const invoice = toCreditNoteInvoiceMock(request);
+                    await generateInvoicePDF(invoice, { isSupplier: true });
+                  }}
                   className={cn(
                     "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",
                     "border border-[#16A34A] bg-white text-[#16A34A]",

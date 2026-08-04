@@ -17,6 +17,7 @@ import {
 } from "../../lib/generateInvoicePDF";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { Pagination } from "../ui/Pagination";
+import { pdfActionClass } from "../venueDashboard/orders/PdfActions";
 
 // ─── Shared transition helper ─────────────────────────────────────────────────
 
@@ -179,52 +180,37 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
     </td>
 
     {/* Actions */}
-    <td className="px-5 py-4">
-      <div className="flex items-center justify-center gap-4 sm:gap-5">
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onView(invoice);
-          }}
-          className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
+    <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => onView(invoice)}
+          title="View"
           aria-label={`View invoice ${invoice.invoiceNumber}`}
+          className={pdfActionClass}
         >
-          <Eye className="w-4 h-4 shrink-0" />
-          <span>View</span>
-        </motion.button>
+          <Eye className="h-4 w-4 shrink-0 transition-colors" />
+        </button>
 
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDownload(invoice);
-          }}
-          className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
+        <button
+          type="button"
+          onClick={() => onDownload(invoice)}
+          title="Download PDF"
           aria-label={`Download PDF for invoice ${invoice.invoiceNumber}`}
+          className={pdfActionClass}
         >
-          <Download className="w-4 h-4 shrink-0" />
-          <span>PDF</span>
-        </motion.button>
+          <Download className="h-4 w-4 shrink-0 transition-colors" />
+        </button>
 
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onPrint(invoice);
-          }}
-          className="flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
+        <button
+          type="button"
+          onClick={() => onPrint(invoice)}
+          title="Print"
           aria-label={`Print invoice ${invoice.invoiceNumber}`}
+          className={pdfActionClass}
         >
-          <Printer className="w-4 h-4 shrink-0" />
-          <span>Print</span>
-        </motion.button>
+          <Printer className="h-4 w-4 shrink-0 transition-colors" />
+        </button>
       </div>
     </td>
   </motion.tr>
@@ -272,11 +258,11 @@ export const SupplierOrderInvoices: React.FC = () => {
   );
 
   const handleDownloadPDF = (record: OrderInvoiceRecord) => {
-    generateInvoicePDF(toInvoiceMock(record));
+    generateInvoicePDF(toInvoiceMock(record), { isSupplier: true });
   };
 
   const handlePrint = (record: OrderInvoiceRecord) => {
-    printInvoicePDF(toInvoiceMock(record));
+    printInvoicePDF(toInvoiceMock(record), { isSupplier: true });
   };
 
   return (
@@ -344,6 +330,7 @@ export const SupplierOrderInvoices: React.FC = () => {
         <InvoicePreviewModal
           title={`Invoice Preview — ${selectedInvoice.invoiceNumber}`}
           invoice={toInvoiceMock(selectedInvoice)}
+          isSupplier={true}
           onDownload={() => handleDownloadPDF(selectedInvoice)}
           onPrint={() => handlePrint(selectedInvoice)}
           onClose={() => setSelectedInvoice(null)}

@@ -8,9 +8,12 @@ import { cn } from "../../lib/cn";
 import { OrderHeader } from "./OrderHeader";
 import { CreditRequestDetailView } from "./CreditRequestDetail";
 import useCreditRequests from "../../hooks/useCreditRequests";
-import type { CreditRequest, DisputeStatus } from "../../types/creditRequest";
+import type { CreditRequest, CreditRequestStatus, DisputeStatus } from "../../types/creditRequest";
 import Tabs from "../ui/Tabs";
 import { Pagination } from "../ui/Pagination";
+import PdfActions, { pdfActionClass } from "../venueDashboard/orders/PdfActions";
+import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
+import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
 
 // ─── Animation constants ──────────────────────────────────────────────────────
 
@@ -40,13 +43,7 @@ const rowVariants = {
   exit: { opacity: 0, transition: { duration: 0.12 } as Transition },
 };
 
-const btnSpring: Transition = { type: "spring", stiffness: 500, damping: 20 };
-
 // ─── Dispute Status Badge ─────────────────────────────────────────────────────
-// Matches screenshot exactly:
-//   Pending       → amber border + amber text, white bg
-//   Solved        → green border + green text, light green bg
-//   Solved by Admin → green border + green text, white bg
 
 const DISPUTE_BADGE: Record<
   DisputeStatus,
@@ -87,8 +84,54 @@ const DisputeBadge: React.FC<{ status: DisputeStatus }> = ({ status }) => {
   );
 };
 
-// ─── Tab Buttons ──────────────────────────────────────────────────────────────
-// Screenshot: simple border-outlined pills, active one has slightly darker border
+// ─── Credit Request Status Badge ──────────────────────────────────────────────
+
+const CREDIT_REQUEST_STATUS_BADGE: Record<
+  CreditRequestStatus,
+  { label: string; bg: string; text: string; border: string }
+> = {
+  "Review Credit Request": {
+    label: "Review",
+    bg: "bg-[#FFF4E5]",
+    text: "text-[#D97706]",
+    border: "border-[#FBBF24]",
+  },
+  "Credit Rejected": {
+    label: "Credit Rejected",
+    bg: "bg-[#FFF0F0]",
+    text: "text-[#E03137]",
+    border: "border-[#F3ADAF]",
+  },
+  "Credit Note created": {
+    label: "Approved",
+    bg: "bg-[#F0FDF4]",
+    text: "text-[#16A34A]",
+    border: "border-[#86EFAC]",
+  },
+};
+
+const CreditRequestStatusBadge: React.FC<{ status: CreditRequestStatus }> = ({ status }) => {
+  const badge = CREDIT_REQUEST_STATUS_BADGE[status] || {
+    label: status,
+    bg: "bg-white",
+    text: "text-[#374151]",
+    border: "border-[#E5E7EB]",
+  };
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center justify-center whitespace-nowrap",
+        "rounded-full border px-3 py-1",
+        "font-cormorant text-xs font-semibold select-none",
+        badge.bg,
+        badge.text,
+        badge.border,
+      )}
+    >
+      {badge.label}
+    </span>
+  );
+};
 
 // ─── Table header cell ────────────────────────────────────────────────────────
 
@@ -116,86 +159,95 @@ const TableRow: React.FC<{
   isLast: boolean;
   showDisputeStatus: boolean;
   onView: (r: CreditRequest) => void;
-}> = ({ request, index, isLast, showDisputeStatus, onView }) => (
-  <motion.tr
-    custom={index}
-    variants={rowVariants}
-    initial="hidden"
-    animate="visible"
-    exit="exit"
-    onClick={() => onView(request)}
-    className={cn(
-      "group cursor-pointer transition-colors duration-150 hover:bg-[#FAFAFA]",
-      !isLast && "border-b border-[#F0F0F0]",
-    )}
-  >
-    {/* Order ID */}
-    <td className="px-5 py-4">
-      <span className="font-cormorant text-sm text-[#374151] tabular-nums">
-        {request.orderNumber}
-      </span>
-    </td>
+  onDownloadPdf: (r: CreditRequest) => void;
+}> = ({ request, index, isLast, showDisputeStatus, onView, onDownloadPdf }) => {
+  const isApproved = request.status === "Credit Note created";
 
-    {/* Date */}
-    <td className="px-5 py-4">
-      <span className="font-cormorant text-sm text-[#374151] whitespace-nowrap">
-        {request.date}
-      </span>
-    </td>
+  return (
+    <motion.tr
+      custom={index}
+      variants={rowVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      onClick={() => onView(request)}
+      className={cn(
+        "group cursor-pointer transition-colors duration-150 hover:bg-[#FAFAFA]",
+        !isLast && "border-b border-[#F0F0F0]",
+      )}
+    >
+      {/* Order ID */}
+      <td className="px-5 py-4">
+        <span className="font-cormorant text-sm text-[#374151] tabular-nums">
+          {request.orderNumber}
+        </span>
+      </td>
 
-    {/* Venue Name */}
-    <td className="px-5 py-4">
-      <span className="font-cormorant text-sm text-[#374151]">
-        {request.clientName}
-      </span>
-    </td>
+      {/* Date */}
+      <td className="px-5 py-4">
+        <span className="font-cormorant text-sm text-[#374151] whitespace-nowrap">
+          {request.date}
+        </span>
+      </td>
 
-    {/* Item count */}
-    <td className="px-5 py-4">
-      <span className="font-cormorant text-sm text-[#374151]">
-        {request.itemsCount} items
-      </span>
-    </td>
+      {/* Venue Name */}
+      <td className="px-5 py-4">
+        <span className="font-cormorant text-sm text-[#374151]">
+          {request.clientName}
+        </span>
+      </td>
 
-    {/* Amount */}
-    <td className="px-5 py-4">
-      <span className="font-cormorant text-sm text-[#374151] tabular-nums whitespace-nowrap">
-        {request.amount}
-      </span>
-    </td>
+      {/* Item count */}
+      <td className="px-5 py-4">
+        <span className="font-cormorant text-sm text-[#374151]">
+          {request.itemsCount} items
+        </span>
+      </td>
 
-    {/* Dispute Status (Dispute tab only) */}
-    {showDisputeStatus && (
+      {/* Amount */}
+      <td className="px-5 py-4">
+        <span className="font-cormorant text-sm text-[#374151] tabular-nums whitespace-nowrap">
+          {request.amount}
+        </span>
+      </td>
+
+      {/* Status (All Credit Requests tab) or Dispute Status (Dispute tab) */}
       <td className="px-5 py-4 text-center">
-        {request.disputeStatus ? (
-          <DisputeBadge status={request.disputeStatus} />
+        {showDisputeStatus ? (
+          request.disputeStatus ? (
+            <DisputeBadge status={request.disputeStatus} />
+          ) : (
+            <span className="font-cormorant text-sm text-[#9CA3AF]">—</span>
+          )
         ) : (
-          <span className="font-cormorant text-sm text-[#9CA3AF]">—</span>
+          <CreditRequestStatusBadge status={request.status} />
         )}
       </td>
-    )}
 
-    {/* View action (All Credit Requests tab only) */}
-    {!showDisputeStatus && (
-      <td className="px-5 py-4 text-center">
-        <motion.button
-          whileHover={{ scale: 1.07 }}
-          whileTap={{ scale: 0.93 }}
-          transition={btnSpring}
-          onClick={(e) => {
-            e.stopPropagation();
-            onView(request);
-          }}
-          className="inline-flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
-          aria-label={`View ${request.orderNumber}`}
-        >
-          <Eye className="w-4 h-4 shrink-0" />
-          View
-        </motion.button>
+      {/* Action */}
+      <td className="px-5 py-4 text-center" onClick={(e) => e.stopPropagation()}>
+        {isApproved ? (
+          <PdfActions
+            onView={() => onView(request)}
+            onDownload={() => onDownloadPdf(request)}
+          />
+        ) : (
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => onView(request)}
+              title="View"
+              aria-label={`View ${request.orderNumber}`}
+              className={pdfActionClass}
+            >
+              <Eye className="h-4 w-4 shrink-0 transition-colors" />
+            </button>
+          </div>
+        )}
       </td>
-    )}
-  </motion.tr>
-);
+    </motion.tr>
+  );
+};
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
@@ -233,10 +285,15 @@ export const SupplierCreditRequests: React.FC = () => {
 
   const isDisputeTab = activeTab === "dispute";
 
+  const handleDownloadPdf = async (request: CreditRequest) => {
+    const invoice = toCreditNoteInvoiceMock(request);
+    await generateInvoicePDF(invoice, { isSupplier: true });
+  };
+
   return (
     <AnimatePresence mode="wait">
       {selectedRequest ? (
-        /* ── Detail view (unchanged) ──────────────────────────────────── */
+        /* ── Detail view ─────────────────────────────────────────────── */
         <CreditRequestDetailView
           key="credit-detail"
           request={selectedRequest}
@@ -276,11 +333,10 @@ export const SupplierCreditRequests: React.FC = () => {
                     <TH>Venue Name</TH>
                     <TH>Item</TH>
                     <TH>Amount</TH>
-                    {isDisputeTab ? (
-                      <TH align="center">Dispute Status</TH>
-                    ) : (
-                      <TH align="center">Action</TH>
-                    )}
+                    <TH align="center">
+                      {isDisputeTab ? "Dispute Status" : "Status"}
+                    </TH>
+                    <TH align="center">Action</TH>
                   </tr>
                 </thead>
 
@@ -296,6 +352,7 @@ export const SupplierCreditRequests: React.FC = () => {
                           isLast={idx === requests.length - 1}
                           showDisputeStatus={isDisputeTab}
                           onView={setSelectedRequest}
+                          onDownloadPdf={handleDownloadPdf}
                         />
                       ))
                     ) : (
@@ -329,3 +386,4 @@ export const SupplierCreditRequests: React.FC = () => {
 };
 
 export default SupplierCreditRequests;
+
