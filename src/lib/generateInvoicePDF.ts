@@ -22,6 +22,10 @@ import type { InvoiceMock, InvoiceLineItem } from "../data/mockHelpSupport";
 const PAGE_WIDTH = 595;   // A4 width  in points
 const PAGE_HEIGHT = 842;  // A4 height in points
 
+export interface PDFOptions {
+  isSupplier?: boolean;
+}
+
 // ─── Logo helpers ─────────────────────────────────────────────────────────────
 
 /**
@@ -85,7 +89,7 @@ function createLoadingOverlay(): HTMLDivElement {
   overlay.appendChild(spinner);
 
   const label = document.createElement("span");
-  label.textContent = "Generating invoice PDF\u2026";
+  label.textContent = "Generating PDF\u2026";
   label.style.fontFamily = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   label.style.fontSize = "15px";
   label.style.fontWeight = "500";
@@ -131,13 +135,140 @@ const FALLBACK_ITEMS: InvoiceLineItem[] = [
   { product: "Onions",  category: "Red",   unit: "kg", price: 3000, qty: 1, amount: 3000 },
 ];
 
-// ─── Invoice HTML builder ─────────────────────────────────────────────────────
+// ─── Supplier PDF HTML builder ─────────────────────────────────────────────
 
-/**
- * Build the full invoice HTML string with inlined styles so html2canvas can
- * render it identically regardless of the host page's stylesheets.
- */
-function buildInvoiceHTML(invoice: InvoiceMock): string {
+function buildSupplierInvoiceHTML(invoice: InvoiceMock): string {
+  const items =
+    invoice.items && invoice.items.length > 0 ? invoice.items : FALLBACK_ITEMS;
+
+  const subtotal  = invoice.subtotal > 0 ? invoice.subtotal : items.reduce((s, i) => s + i.amount, 0);
+  const delivery  = invoice.delivery >= 0 ? invoice.delivery : 600;
+  const discount  = invoice.discount ?? 0;
+  const netSubtotal = Math.max(0, subtotal - discount);
+  const vatRate   = invoice.vatRate >= 0 ? invoice.vatRate : 0.1;
+  const vatAmount = Math.round(netSubtotal * vatRate * 100) / 100;
+  const total     = netSubtotal + delivery + vatAmount;
+
+  const fmt = (n: number) =>
+    `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  const itemRows = items
+    .map(
+      (item, idx) =>
+        `<tr${idx === items.length - 1 ? ' class="inv-last-item"' : ""}>
+          <td class="inv-td inv-col-p">${item.product}</td>
+          <td class="inv-td inv-col-u">${item.unit}</td>
+          <td class="inv-td inv-col-pr">${fmt(item.price)}</td>
+          <td class="inv-td inv-col-q">${item.qty}</td>
+          <td class="inv-td inv-col-a">${fmt(item.amount)}</td>
+        </tr>`
+    )
+    .join("");
+
+  return `<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .inv-root {
+    width: ${PAGE_WIDTH}px; height: ${PAGE_HEIGHT}px;
+    background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 36px 32px 28px 32px; color: #111827; position: relative;
+  }
+  .sup-bar { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #013220; }
+  .inv-content { display: flex; flex-direction: column; gap: 20px; }
+  .inv-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; border-bottom: 2px solid #F3F4F6; }
+  .inv-logo { width: 150px; height: 50px; object-fit: contain; }
+  .sup-title-box { text-align: right; }
+  .sup-tag { display: inline-block; background: #013220; color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; margin-bottom: 4px; }
+  .inv-ref { font-size: 14px; font-weight: 700; color: #111827; }
+  .inv-refs { display: flex; gap: 16px; font-size: 12px; font-weight: 600; color: #4B5563; background: #F9FAFB; padding: 10px 14px; border-radius: 8px; border: 1px solid #F3F4F6; }
+  .inv-refs b { color: #111827; font-weight: 700; }
+  .inv-addrs { display: flex; justify-content: space-between; gap: 20px; }
+  .inv-addr { display: flex; flex-direction: column; gap: 3px; line-height: 1.4; width: 48%; background: #FAFAFA; padding: 12px; border-radius: 8px; border: 1px solid #F0F0F0; }
+  .inv-al { font-size: 11px; font-weight: 700; color: #013220; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+  .inv-ab { font-size: 13px; font-weight: 700; color: #111827; }
+  .inv-an { font-size: 12px; font-weight: 400; color: #6B7280; }
+  .inv-tw { width: 100%; }
+  .inv-tab { width: 100%; border-collapse: collapse; }
+  .inv-tab thead th { font-size: 11px; font-weight: 700; color: #374151; text-transform: uppercase; padding: 10px 8px; background: #F3F4F6; border-bottom: 1px solid #E5E7EB; text-align: left; }
+  .inv-tab thead th.c { text-align: center; }
+  .inv-tab thead th.r { text-align: right; }
+  .inv-td { padding: 10px 8px; font-size: 12px; border-bottom: 1px solid #F3F4F6; vertical-align: top; }
+  .inv-last-item .inv-td { border-bottom: none; }
+  .inv-col-p { font-weight: 600; text-align: left; color: #111827; }
+  .inv-col-u { font-weight: 400; text-align: left; color: #4B5563; }
+  .inv-col-pr { font-weight: 600; text-align: right; color: #111827; }
+  .inv-col-q { font-weight: 500; text-align: center; color: #111827; }
+  .inv-col-a { font-weight: 700; text-align: right; color: #013220; }
+  .inv-tsec { display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 240px; margin-left: auto; background: #FAFAFA; padding: 12px; border-radius: 8px; border: 1px solid #F0F0F0; }
+  .inv-trow { display: flex; justify-content: space-between; align-items: center; }
+  .inv-tl { font-size: 12px; font-weight: 600; color: #6B7280; }
+  .inv-tv { font-size: 12px; font-weight: 600; color: #111827; }
+  .inv-tbox { display: flex; justify-content: space-between; align-items: center; background: #013220; color: #ffffff; padding: 8px 10px; border-radius: 6px; margin-top: 4px; }
+  .inv-tlb { font-size: 13px; font-weight: 700; color: #ffffff; }
+  .inv-tfi { font-size: 15px; font-weight: 700; color: #ffffff; }
+  .sup-foot { width: 100%; text-align: center; font-size: 11px; font-weight: 500; color: #9CA3AF; border-top: 1px solid #F3F4F6; padding-top: 12px; }
+</style>
+<div class="inv-root">
+  <div class="sup-bar"></div>
+  <div class="inv-content">
+    <div class="inv-header">
+      <img src="{{LOGO}}" alt="22 Veg Logo" class="inv-logo"/>
+      <div class="sup-title-box">
+        <div class="sup-tag">Supplier Invoice Record</div>
+        <div class="inv-ref">${invoice.invoiceNumber || "123456"}</div>
+      </div>
+    </div>
+    ${
+      invoice.orderNumber || invoice.date || invoice.deliveryDate || invoice.status
+        ? `<div class="inv-refs">
+            ${invoice.orderNumber ? `<span><b>Order:</b> ${invoice.orderNumber}</span>` : ""}
+            ${invoice.date ? `<span><b>Date:</b> ${invoice.date}</span>` : ""}
+            ${invoice.deliveryDate ? `<span><b>Delivery:</b> ${invoice.deliveryDate}</span>` : ""}
+            ${invoice.status ? `<span><b>Status:</b> ${invoice.status}</span>` : ""}
+          </div>`
+        : ""
+    }
+    <div class="inv-addrs">
+      <div class="inv-addr">
+        <div class="inv-al">Supplier (From)</div>
+        <div class="inv-ab">${invoice.from?.company || "T&J Wholesale"}</div>
+        <div class="inv-an">${invoice.from?.address1 || "Unit 8"} ${invoice.from?.address2 || ""}</div>
+      </div>
+      <div class="inv-addr">
+        <div class="inv-al">Venue (Deliver To)</div>
+        <div class="inv-ab">${invoice.to?.name || "Customer Venue"}</div>
+        <div class="inv-an">${invoice.to?.address1 || ""} ${invoice.to?.address2 || ""}</div>
+      </div>
+    </div>
+    <div class="inv-tw">
+      <table class="inv-tab">
+        <thead><tr>
+          <th>Product</th><th>Unit</th><th class="r">Price</th><th class="c">Qty</th><th class="r">Amount</th>
+        </tr></thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+    </div>
+    <div class="inv-tsec">
+      <div class="inv-trow"><span class="inv-tl">Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
+      <div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>
+      <div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>
+      <div class="inv-tbox">
+        <span class="inv-tlb">Total Amount</span>
+        <span class="inv-tfi">${fmt(total)}</span>
+      </div>
+    </div>
+  </div>
+  <div class="sup-foot">22 Veg — Official Supplier Dispatch Record</div>
+</div>`;
+}
+
+// ─── Standard Venue Invoice HTML builder ──────────────────────────────────────
+
+function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): string {
+  if (options.isSupplier) {
+    return buildSupplierInvoiceHTML(invoice);
+  }
+
   const items =
     invoice.items && invoice.items.length > 0 ? invoice.items : FALLBACK_ITEMS;
 
@@ -271,33 +402,12 @@ function buildInvoiceHTML(invoice: InvoiceMock): string {
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-/**
- * Generate and download an invoice PDF.
- *
- * Flow:
- * 1. Build the invoice HTML with inlined styles
- * 2. Insert a hidden (but visible) wrapper into the DOM
- * 3. Show a loading overlay so the user never sees the raw HTML
- * 4. Wait for images / fonts / paint to settle
- * 5. Capture the wrapper with html2canvas
- * 6. Add the resulting image to a jsPDF document
- * 7. Trigger the browser download
- * 8. Clean up the DOM
- */
-/**
- * Open the invoice in a popup window and trigger the browser print dialog.
- *
- * Reuses the same inlined HTML builder as generateInvoicePDF so the printed
- * document matches the downloaded PDF. The popup is closed after printing.
- */
-export async function printInvoicePDF(invoice: InvoiceMock): Promise<void> {
-  // Open the popup synchronously (within the user gesture) so popup blockers
-  // do not reject it before we start any async work.
+export async function printInvoicePDF(invoice: InvoiceMock, options: PDFOptions = {}): Promise<void> {
   const printWindow = window.open("", "_blank", "width=900,height=1000");
-  if (!printWindow) return; // popup blocked — nothing to do
+  if (!printWindow) return;
 
   const logoDataUri = await getLogoDataUri();
-  const html = buildInvoiceHTML(invoice).replace("{{LOGO}}", logoDataUri);
+  const html = buildInvoiceHTML(invoice, options).replace("{{LOGO}}", logoDataUri);
 
   printWindow.document.open();
   printWindow.document.write(`<!doctype html>
@@ -315,7 +425,6 @@ export async function printInvoicePDF(invoice: InvoiceMock): Promise<void> {
 </html>`);
   printWindow.document.close();
 
-  // Wait for the logo image and fonts so the print output is complete
   const img = printWindow.document.querySelector("img");
   await new Promise<void>((resolve) => {
     if (!img || img.complete) resolve();
@@ -331,20 +440,15 @@ export async function printInvoicePDF(invoice: InvoiceMock): Promise<void> {
   printWindow.print();
 }
 
-export async function generateInvoicePDF(invoice: InvoiceMock): Promise<void> {
-  // Pre-load the logo as a data URI so html2canvas doesn't need network access
+export async function generateInvoicePDF(invoice: InvoiceMock, options: PDFOptions = {}): Promise<void> {
   const logoDataUri = await getLogoDataUri();
+  const html = buildInvoiceHTML(invoice, options).replace("{{LOGO}}", logoDataUri);
+  const fileName = `${options.isSupplier ? "Supplier_Invoice_" : "Invoice_"}${invoice.invoiceNumber || "123456"}.pdf`;
 
-  const html = buildInvoiceHTML(invoice).replace("{{LOGO}}", logoDataUri);
-
-  const fileName = `Invoice_${invoice.invoiceNumber || "123456"}.pdf`;
-
-  // ── Loading overlay ──
   const overlay = createLoadingOverlay();
   document.body.appendChild(overlay);
   const overlayTimeoutId = setTimeout(() => removeLoadingOverlay(), 30_000);
 
-  // ── Create visible wrapper (opacity: 1) with a fixed A4 size ──
   const wrapper = document.createElement("div");
   wrapper.id = "inv-pdf-wrapper";
   wrapper.style.position = "fixed";
@@ -361,7 +465,6 @@ export async function generateInvoicePDF(invoice: InvoiceMock): Promise<void> {
 
   document.body.appendChild(wrapper);
 
-  // ── Wait for images ──
   const images = wrapper.querySelectorAll("img");
   await Promise.all(
     Array.from(images).map(
@@ -373,11 +476,9 @@ export async function generateInvoicePDF(invoice: InvoiceMock): Promise<void> {
     )
   );
 
-  // ── Wait for paint + fonts ──
   await waitForNextPaint();
   await document.fonts.ready;
 
-  // ── Capture → PDF → download ──
   try {
     const canvas = await html2canvas(wrapper, {
       scale: 2,
@@ -406,3 +507,4 @@ export async function generateInvoicePDF(invoice: InvoiceMock): Promise<void> {
     }
   }
 }
+

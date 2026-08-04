@@ -164,6 +164,8 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export const SupplierReviews: React.FC = () => {
+  const totalReviews = MOCK_SUPPLIER_REVIEWS.length;
+
   return (
     <motion.div
       variants={containerVariants}
@@ -174,6 +176,7 @@ export const SupplierReviews: React.FC = () => {
       <OrderHeader
         title="Reviews"
         subtitle="View customer feedback and ratings for your business"
+        totalReviews={totalReviews}
       />
 
       <div className="flex flex-col gap-4 sm:gap-5">

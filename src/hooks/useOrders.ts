@@ -27,6 +27,21 @@ export const useOrders = () => {
                 data = data.filter((o) => o.status === "Confirmation_Needed");
                 break;
 
+            case "invoice":
+                // Invoices section: filter for delivered/completed orders with invoices
+                data = data.filter((o) => o.status === "Delivered");
+                break;
+
+            case "credit":
+                // Credit Notes section: filter orders requiring credit/adjustments
+                data = data.filter((o) => o.status === "Confirmation_Needed" || o.status === "Pending");
+                break;
+
+            case "disputes":
+                data = data.filter((o) => o.status === "Pending");
+                break;
+
+            case "all":
             default:
                 break;
         }
