@@ -91,3 +91,49 @@ export const toInvoiceMock = (record: OrderInvoiceRecord): InvoiceMock => {
     bankDetails: MOCK_INVOICE.bankDetails,
   };
 };
+
+/**
+ * Build an InvoiceMock from a CreditRequest, for generating Approved Credit Note PDFs.
+ */
+export const toCreditNoteInvoiceMock = (request: {
+  id: string;
+  orderNumber: string;
+  date: string;
+  itemsCount: number;
+  clientName: string;
+  amount: string;
+  status: string;
+}): InvoiceMock => {
+  const amountNumber = parseFloat(request.amount.replace(/[^0-9.]/g, "")) || 0;
+  const creditNoteRef = `CN-${request.orderNumber.replace(/^#/, "")}`;
+
+  const items: InvoiceLineItem[] = [
+    {
+      product: `Credit Note Adjustment (${request.orderNumber})`,
+      category: "Credit Note",
+      unit: "Unit",
+      price: amountNumber,
+      qty: 1,
+      amount: amountNumber,
+    },
+  ];
+
+  return {
+    invoiceNumber: creditNoteRef,
+    orderNumber: request.orderNumber,
+    date: request.date,
+    status: request.status === "Credit Note created" ? "Approved Credit Note" : request.status,
+    from: MOCK_INVOICE.from,
+    to: {
+      name: request.clientName,
+      address1: "Customer Venue",
+      address2: "",
+    },
+    items,
+    subtotal: amountNumber,
+    delivery: 0,
+    vatRate: 0,
+    bankDetails: "22 Veg — Approved Credit Note Certificate",
+  };
+};
+

@@ -14,6 +14,8 @@ import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import Tabs from "../ui/Tabs";
 import { Pagination } from "../ui/Pagination";
 
+import PdfActions from "../venueDashboard/orders/PdfActions";
+
 // ─── Shared transition helper ─────────────────────────────────────────────────
 
 const ease = [0.25, 0.1, 0.25, 1] as const; // cubic-bezier easeOut
@@ -130,32 +132,11 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
     </td>
 
     {/* Actions */}
-    <td className="px-4 sm:px-6 py-4 sm:py-5">
-      <div className="flex items-center justify-center gap-4 sm:gap-6">
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={() => onView(invoice)}
-          className="flex items-center gap-1.5 font-cormorant text-sm sm:text-base text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
-          aria-label={`View invoice ${invoice.invoiceId}`}
-        >
-          <Eye className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0" />
-          <span>View</span>
-        </motion.button>
-
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          onClick={() => onDownload(invoice)}
-          className="flex items-center gap-1.5 font-cormorant text-sm sm:text-base text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
-          aria-label={`Download PDF for invoice ${invoice.invoiceId}`}
-        >
-          <Download className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0" />
-          <span>PDF</span>
-        </motion.button>
-      </div>
+    <td className="px-4 sm:px-6 py-4 sm:py-5" onClick={(e) => e.stopPropagation()}>
+      <PdfActions
+        onView={() => onView(invoice)}
+        onDownload={() => onDownload(invoice)}
+      />
     </td>
   </motion.tr>
 );
@@ -196,7 +177,7 @@ export const SupplierInvoices: React.FC = () => {
       ...MOCK_INVOICE,
       invoiceNumber: invRecord.invoiceId,
       date: invRecord.date,
-    });
+    }, { isSupplier: true });
   };
 
   return (
@@ -295,6 +276,7 @@ export const SupplierInvoices: React.FC = () => {
             invoiceNumber: selectedInvoice.invoiceId,
             date: selectedInvoice.date,
           }}
+          isSupplier={true}
           onDownload={() => handleDownloadPDF(selectedInvoice)}
           onClose={() => setSelectedInvoice(null)}
         />

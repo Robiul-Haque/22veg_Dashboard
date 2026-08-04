@@ -8,6 +8,7 @@ import type { InvoiceMock } from "../../data/mockHelpSupport";
 interface InvoicePreviewModalProps {
   title: string;
   invoice: InvoiceMock;
+  isSupplier?: boolean;
   onDownload: () => void;
   onPrint?: () => void;
   onClose: () => void;
@@ -16,6 +17,7 @@ interface InvoicePreviewModalProps {
 export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
   title,
   invoice,
+  isSupplier = false,
   onDownload,
   onPrint,
   onClose,
@@ -54,7 +56,7 @@ export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
           </div>
         </div>
         <div className="overflow-x-auto flex justify-center bg-gray-50 p-4 rounded-xl">
-          <Invoice invoice={invoice} />
+          <Invoice invoice={invoice} isSupplier={isSupplier} />
         </div>
       </div>
     </div>
@@ -62,3 +64,4 @@ export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({
 };
 
 export default InvoicePreviewModal;
+
