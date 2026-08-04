@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, ShieldAlert, Download } from "lucide-react";
+import { Eye, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
@@ -42,8 +42,6 @@ const rowVariants = {
   }),
   exit: { opacity: 0, transition: { duration: 0.12 } as Transition },
 };
-
-const btnSpring: Transition = { type: "spring", stiffness: 500, damping: 20 };
 
 // ─── Dispute Status Badge ─────────────────────────────────────────────────────
 

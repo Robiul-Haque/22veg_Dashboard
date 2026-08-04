@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, Download, FileText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
@@ -15,6 +14,7 @@ import Tabs from "../ui/Tabs";
 import { Pagination } from "../ui/Pagination";
 
 import PdfActions from "../venueDashboard/orders/PdfActions";
+import { FileText } from "lucide-react";
 
 // ─── Shared transition helper ─────────────────────────────────────────────────
 
