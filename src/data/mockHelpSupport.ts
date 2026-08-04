@@ -77,6 +77,7 @@ export interface InvoiceMock {
   items: InvoiceLineItem[];
   subtotal: number;
   delivery: number;
+  discount?: number;  // optional discount in GBP, deducted from subtotal before VAT
   vatRate: number;
   bankDetails: string;
 }

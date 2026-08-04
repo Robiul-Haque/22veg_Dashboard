@@ -8,9 +8,12 @@ interface Props {
   orders: Order[];
   onView: (id: string) => void;
   onConfirm: (id: string) => void;
+  onViewPdf?: (order: Order) => void;
+  onDownloadPdf?: (order: Order) => void;
+  showPdfActions?: boolean;
 }
 
-const OrdersTable = ({ orders, onView, onConfirm }: Props) => {
+const OrdersTable = ({ orders, onView, onConfirm, onViewPdf, onDownloadPdf, showPdfActions }: Props) => {
   return (
     <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-white">
       <div className="overflow-x-auto">
@@ -43,7 +46,17 @@ const OrdersTable = ({ orders, onView, onConfirm }: Props) => {
 
           <tbody>
             {orders.length ? (
-              orders.map((order) => <OrderRow key={order.id} order={order} onView={onView} onConfirm={onConfirm} />)
+              orders.map((order) => (
+                <OrderRow
+                  key={order.id}
+                  order={order}
+                  onView={onView}
+                  onConfirm={onConfirm}
+                  onViewPdf={onViewPdf}
+                  onDownloadPdf={onDownloadPdf}
+                  showPdfActions={showPdfActions}
+                />
+              ))
             ) : (
               <tr>
                 <td colSpan={7} className="px-6 py-20 text-center text-sm text-[#94A3B8]">

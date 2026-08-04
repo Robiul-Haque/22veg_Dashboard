@@ -93,7 +93,7 @@ describe("toInvoiceMock — line items", () => {
       deliveryDate: "01 Jan, 2026",
       invoiceDate: "02 Jan, 2026",
       amount: 25,
-      status: "Pending",
+      status: "OnAccount",
     };
 
     const invoice = toInvoiceMock(record);
@@ -115,7 +115,7 @@ describe("toInvoiceMock — line items", () => {
       deliveryDate: "01 Jan, 2026",
       invoiceDate: "02 Jan, 2026",
       amount: 2,
-      status: "Pending",
+      status: "OnAccount",
     };
 
     const invoice = toInvoiceMock(record);
