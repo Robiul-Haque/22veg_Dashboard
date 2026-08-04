@@ -143,9 +143,11 @@ function buildInvoiceHTML(invoice: InvoiceMock): string {
 
   const subtotal  = invoice.subtotal > 0 ? invoice.subtotal : items.reduce((s, i) => s + i.amount, 0);
   const delivery  = invoice.delivery >= 0 ? invoice.delivery : 600;
+  const discount  = invoice.discount ?? 0;
+  const netSubtotal = Math.max(0, subtotal - discount);
   const vatRate   = invoice.vatRate >= 0 ? invoice.vatRate : 0.1;
-  const vatAmount = Math.round(subtotal * vatRate * 100) / 100;
-  const total     = subtotal + delivery + vatAmount;
+  const vatAmount = Math.round(netSubtotal * vatRate * 100) / 100;
+  const total     = netSubtotal + delivery + vatAmount;
 
   const fmt = (n: number) =>
     `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -253,11 +255,12 @@ function buildInvoiceHTML(invoice: InvoiceMock): string {
     </div>
     <div class="inv-tsec">
       <div class="inv-trow"><span class="inv-tl">Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
+      ${invoice.discount !== undefined ? `<div class="inv-trow"><span class="inv-tl">Discount</span><span class="inv-tv">${fmt(discount)}</span></div>` : ""}
       <div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>
       <div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>
       <div class="inv-db"></div>
       <div class="inv-trow">
-        <div class="inv-tg"><span class="inv-tlb">Total</span><span class="inv-tcu">(USD)</span></div>
+        <div class="inv-tg"><span class="inv-tlb">Total</span><span class="inv-tcu">(GBP)</span></div>
         <span class="inv-tfi">${fmt(total)}</span>
       </div>
     </div>

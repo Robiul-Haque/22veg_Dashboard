@@ -16,9 +16,11 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
   const safeSubtotal =
     invoice.subtotal || safeItems.reduce((acc, item) => acc + item.amount, 0);
   const safeDelivery = invoice.delivery ?? 600;
+  const safeDiscount = invoice.discount ?? 0;
+  const safeNetSubtotal = Math.max(0, safeSubtotal - safeDiscount);
   const safeVatRate = invoice.vatRate ?? 0.1;
-  const safeVatAmount = Math.round(safeSubtotal * safeVatRate * 100) / 100;
-  const safeTotal = safeSubtotal + safeDelivery + safeVatAmount;
+  const safeVatAmount = Math.round(safeNetSubtotal * safeVatRate * 100) / 100;
+  const safeTotal = safeNetSubtotal + safeDelivery + safeVatAmount;
 
   return (
     <div className="w-[595px] min-h-[842px] p-[32px] bg-white font-['Inter',sans-serif] text-[#111827] flex flex-col justify-between box-border rounded-lg shadow-sm border border-gray-100 mx-auto">
@@ -153,6 +155,15 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
               {fmt(safeSubtotal)}
             </span>
           </div>
+
+          {invoice.discount !== undefined && (
+            <div className="flex justify-between items-center">
+              <span className="font-semibold text-[#6B7280]">Discount</span>
+              <span className="font-semibold text-[#111827]">
+                {fmt(safeDiscount)}
+              </span>
+            </div>
+          )}
 
           <div className="flex justify-between items-center">
             <span className="font-semibold text-[#6B7280]">Delivery</span>
