@@ -1,0 +1,301 @@
+"use client";
+
+import React, { useState } from "react";
+import { Eye, Download, Printer, FileText } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import type { Transition } from "framer-motion";
+import { cn } from "../../lib/cn";
+import { MOCK_SUPPLIER_CREDIT_NOTES } from "../../data/mockSupplierCreditNotes";
+import type { SupplierCreditNoteRecord, SupplierCreditNoteStatus } from "../../data/mockSupplierCreditNotes";
+import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
+import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
+import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
+import { Pagination } from "../ui/Pagination";
+import { pdfActionClass } from "../venueDashboard/orders/PdfActions";
+
+const ease = [0.25, 0.1, 0.25, 1] as const;
+
+const tableRowVariants = {
+  hidden: { opacity: 0, y: 6 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.18, delay: i * 0.04, ease } as Transition,
+  }),
+  exit: { opacity: 0, y: -4, transition: { duration: 0.12 } as Transition },
+};
+
+const STATUS_BADGE: Record<SupplierCreditNoteStatus, { bg: string; text: string; border: string }> = {
+  Approved: {
+    bg: "bg-[#F0FDF4]",
+    text: "text-[#16A34A]",
+    border: "border-[#86EFAC]",
+  },
+  Applied: {
+    bg: "bg-[#EAF2FD]",
+    text: "text-[#2F78EE]",
+    border: "border-[#ACC9F8]",
+  },
+  Pending: {
+    bg: "bg-[#FFFBEB]",
+    text: "text-[#D97706]",
+    border: "border-[#FCD34D]",
+  },
+};
+
+const StatusBadge: React.FC<{ status: SupplierCreditNoteStatus }> = ({ status }) => {
+  const { bg, text, border } = STATUS_BADGE[status] || STATUS_BADGE.Approved;
+  return (
+    <span className={cn("inline-flex items-center justify-center whitespace-nowrap", "rounded-full border px-3.5 py-1", "font-cormorant text-sm font-medium select-none", bg, text, border,)}>
+      {status}
+    </span>
+  );
+};
+
+const TH: React.FC<{
+  children: React.ReactNode;
+  align?: "left" | "center";
+}> = ({ children, align = "left" }) => (
+  <th className={cn("px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap", align === "center" ? "text-center" : "text-left")}>
+    {children}
+  </th>
+);
+
+interface CreditNoteRowProps {
+  creditNote: SupplierCreditNoteRecord;
+  index: number;
+  isLast: boolean;
+  onView: (cnRec: SupplierCreditNoteRecord) => void;
+  onDownload: (cnRec: SupplierCreditNoteRecord) => void;
+  onPrint: (cnRec: SupplierCreditNoteRecord) => void;
+}
+
+const CreditNoteRow: React.FC<CreditNoteRowProps> = ({ creditNote, index, isLast, onView, onDownload, onPrint }) => (
+  <motion.tr
+    custom={index}
+    variants={tableRowVariants}
+    initial="hidden"
+    animate="visible"
+    exit="exit"
+    onClick={() => onView(creditNote)}
+    className={cn("group transition-colors duration-150 hover:bg-[#F9FAFB] cursor-pointer", !isLast && "border-b border-[#F0F0F0]")}
+  >
+    {/* Credit Note Number */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-base font-semibold text-[#111827] group-hover:text-[#013220] transition-colors">
+        {creditNote.creditNoteNumber}
+      </span>
+    </td>
+
+    {/* Order Number */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm font-medium text-[#6B7280]">
+        {creditNote.orderNumber}
+      </span>
+    </td>
+
+    {/* Venue / Client */}
+    <td className="px-5 py-4">
+      <div className="flex flex-col">
+        <span className="font-cormorant text-base font-medium text-[#111827]">
+          {creditNote.venue.name}
+        </span>
+        <span className="font-cormorant text-xs text-[#9CA3AF]">
+          {creditNote.venue.address}
+        </span>
+      </div>
+    </td>
+
+    {/* Issue Date */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm text-[#374151] whitespace-nowrap">
+        {creditNote.issueDate}
+      </span>
+    </td>
+
+    {/* Reason */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-sm text-[#374151]">
+        {creditNote.reason}
+      </span>
+    </td>
+
+    {/* Amount */}
+    <td className="px-5 py-4">
+      <span className="font-cormorant text-base font-bold text-[#111827] tabular-nums whitespace-nowrap">
+        -£{creditNote.amount.toFixed(2)}
+      </span>
+    </td>
+
+    {/* Status */}
+    <td className="px-5 py-4 text-center">
+      <StatusBadge status={creditNote.status} />
+    </td>
+
+    {/* Actions */}
+    <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => onView(creditNote)}
+          title="View Credit Note"
+          aria-label={`View credit note ${creditNote.creditNoteNumber}`}
+          className={pdfActionClass}
+        >
+          <Eye className="h-4 w-4 shrink-0 transition-colors" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onDownload(creditNote)}
+          title="Download PDF"
+          aria-label={`Download PDF for credit note ${creditNote.creditNoteNumber}`}
+          className={pdfActionClass}
+        >
+          <Download className="h-4 w-4 shrink-0 transition-colors" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onPrint(creditNote)}
+          title="Print"
+          aria-label={`Print credit note ${creditNote.creditNoteNumber}`}
+          className={pdfActionClass}
+        >
+          <Printer className="h-4 w-4 shrink-0 transition-colors" />
+        </button>
+      </div>
+    </td>
+  </motion.tr>
+);
+
+const PAGE_SIZE = 5;
+
+export const SupplierOrderCreditNotes: React.FC = () => {
+  const [creditNotes] = useState<SupplierCreditNoteRecord[]>(MOCK_SUPPLIER_CREDIT_NOTES);
+  const [page, setPage] = useState(1);
+  const [selectedCreditNote, setSelectedCreditNote] = useState<SupplierCreditNoteRecord | null>(null);
+
+  const totalPages = Math.max(1, Math.ceil(creditNotes.length / PAGE_SIZE));
+  const displayedNotes = creditNotes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const handleDownloadPDF = (cnRec: SupplierCreditNoteRecord) => {
+    const mock = toCreditNoteInvoiceMock({
+      id: cnRec.id,
+      orderNumber: cnRec.orderNumber,
+      date: cnRec.issueDate,
+      itemsCount: 1,
+      clientName: cnRec.venue.name,
+      amount: `£${cnRec.amount.toFixed(2)}`,
+      status: "Credit Note created",
+      disputeStatus: "Solved",
+    });
+
+    generateInvoicePDF(mock, { isSupplier: true });
+  };
+
+  const handlePrintPDF = (cnRec: SupplierCreditNoteRecord) => {
+    const mock = toCreditNoteInvoiceMock({
+      id: cnRec.id,
+      orderNumber: cnRec.orderNumber,
+      date: cnRec.issueDate,
+      itemsCount: 1,
+      clientName: cnRec.venue.name,
+      amount: `£${cnRec.amount.toFixed(2)}`,
+      status: "Credit Note created",
+      disputeStatus: "Solved",
+    });
+
+    printInvoicePDF(mock);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Table Container */}
+      <div className="overflow-x-auto rounded-2xl border border-[#ECECEC] bg-white shadow-xs">
+        <table className="min-w-full border-separate border-spacing-0">
+          <thead>
+            <tr className="bg-[#F8F9FA] border-b border-[#ECECEC]">
+              <TH>Credit Note</TH>
+              <TH>Order Number</TH>
+              <TH>Venue / Client</TH>
+              <TH>Issue Date</TH>
+              <TH>Reason</TH>
+              <TH>Amount</TH>
+              <TH align="center">Status</TH>
+              <TH align="center">Action</TH>
+            </tr>
+          </thead>
+
+          <tbody>
+            <AnimatePresence mode="wait">
+              {displayedNotes.length > 0 ? (
+                displayedNotes.map((cnRec, idx) => (
+                  <CreditNoteRow
+                    key={cnRec.id}
+                    creditNote={cnRec}
+                    index={idx}
+                    isLast={idx === displayedNotes.length - 1}
+                    onView={setSelectedCreditNote}
+                    onDownload={handleDownloadPDF}
+                    onPrint={handlePrintPDF}
+                  />
+                ))
+              ) : (
+                <motion.tr
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <td colSpan={8}>
+                    <div className="flex flex-col items-center justify-center py-16 text-center">
+                      <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center mb-3">
+                        <FileText className="w-6 h-6 text-[#9CA3AF]" />
+                      </div>
+                      <p className="font-cormorant text-xl font-medium text-[#374151]">
+                        No credit notes found
+                      </p>
+                    </div>
+                  </td>
+                </motion.tr>
+              )}
+            </AnimatePresence>
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="pt-2">
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onChange={setPage}
+          />
+        </div>
+      )}
+
+      {/* Credit Note Preview Modal */}
+      {selectedCreditNote && (
+        <InvoicePreviewModal
+          title={`Credit Note Preview — ${selectedCreditNote.creditNoteNumber}`}
+          invoice={toCreditNoteInvoiceMock({
+            id: selectedCreditNote.id,
+            orderNumber: selectedCreditNote.orderNumber,
+            date: selectedCreditNote.issueDate,
+            itemsCount: 1,
+            clientName: selectedCreditNote.venue.name,
+            amount: `£${selectedCreditNote.amount.toFixed(2)}`,
+            status: "Credit Note created",
+            disputeStatus: "Solved",
+          })}
+          isSupplier={true}
+          onDownload={() => handleDownloadPDF(selectedCreditNote)}
+          onClose={() => setSelectedCreditNote(null)}
+        />
+      )}
+    </div>
+  );
+};
+
+export default SupplierOrderCreditNotes;

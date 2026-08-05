@@ -170,3 +170,5 @@ export const Confirm: React.FC = () => {
         </div>
     );
 };
+
+export default Confirm;

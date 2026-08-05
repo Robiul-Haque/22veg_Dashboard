@@ -101,9 +101,9 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
       <div className="flex flex-col gap-4 min-h-75">
         <AnimatePresence mode="popLayout">
           {filteredAndSortedOrders.length > 0 ? (
-            filteredAndSortedOrders.map((order) => (
+            filteredAndSortedOrders.map((order, index) => (
               <OrderRow 
-                key={order.id} 
+                key={`${order.id}-${index}`} 
                 order={order} 
                 onConfirm={onConfirmOrder} 
                 onClick={onOrderClick}

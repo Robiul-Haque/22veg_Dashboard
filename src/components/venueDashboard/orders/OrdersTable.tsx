@@ -45,9 +45,9 @@ const OrdersTable = ({ orders, onConfirm, onViewPdf, onDownloadPdf, showPdfActio
 
           <tbody>
             {orders.length ? (
-              orders.map((order) => (
+              orders.map((order, idx) => (
                 <OrderRow
-                  key={order.id}
+                  key={`${order.id}-${idx}`}
                   order={order}
                   onConfirm={onConfirm}
                   onViewPdf={onViewPdf}

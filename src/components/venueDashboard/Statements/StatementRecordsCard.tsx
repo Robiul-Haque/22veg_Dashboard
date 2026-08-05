@@ -6,11 +6,7 @@ interface Props {
   onPdf?: (record: any) => void;
 }
 
-export default function StatementRecordsCard({
-  record,
-  onView,
-  onPdf,
-}: Props) {
+export default function StatementRecordsCard({ record, onView, onPdf }: Props) {
   return (
     <tr className="border-b border-zinc-100">
       <td className="h-16 px-4 text-center">
@@ -34,21 +30,25 @@ export default function StatementRecordsCard({
       </td>
 
       <td className="px-4">
-        <div className="flex items-center justify-center gap-6">
+        <div className="flex items-center justify-center gap-2">
           <button
+            type="button"
             onClick={() => onView?.(record)}
-            className="flex items-center gap-2 text-emerald-950 font-semibold"
+            title="View Statement"
+            aria-label="View Statement"
+            className="btn-table-action"
           >
-            <Eye size={16} />
-            View
+            <Eye className="h-4.5 w-4.5 shrink-0" />
           </button>
 
           <button
+            type="button"
             onClick={() => onPdf?.(record)}
-            className="flex items-center gap-2 text-emerald-950 font-semibold"
+            title="Download PDF"
+            aria-label="Download PDF"
+            className="btn-table-action"
           >
-            <FileText size={16} />
-            PDF
+            <FileText className="h-4.5 w-4.5 shrink-0" />
           </button>
         </div>
       </td>

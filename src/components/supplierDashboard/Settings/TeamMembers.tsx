@@ -462,35 +462,34 @@ export const TeamMembers: React.FC = () => {
 
                       {/* Actions */}
                       <td className="px-4 py-3">
-                        <div className="flex items-center justify-center gap-3">
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                            className="text-[#9CA3AF] hover:text-[#374151] transition-colors"
-                            aria-label="Edit"
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            type="button"
+                            title="Edit Member"
+                            aria-label="Edit Member"
+                            className="btn-table-action"
                           >
-                            <Pencil className="h-4 w-4" />
-                          </motion.button>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                            className="text-[#9CA3AF] hover:text-[#374151] transition-colors"
-                            aria-label="Copy"
+                            <Pencil className="h-4.5 w-4.5 shrink-0" />
+                          </button>
+
+                          <button
+                            type="button"
+                            title="Copy Details"
+                            aria-label="Copy Details"
+                            className="btn-table-action"
                           >
-                            <Copy className="h-4 w-4" />
-                          </motion.button>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                            <Copy className="h-4.5 w-4.5 shrink-0" />
+                          </button>
+
+                          <button
+                            type="button"
                             onClick={() => handleRemove(member.id)}
-                            className="text-[#9CA3AF] hover:text-red-500 transition-colors"
-                            aria-label="Delete"
+                            title="Delete Member"
+                            aria-label="Delete Member"
+                            className="btn-table-action text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200"
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </motion.button>
+                            <Trash2 className="h-4.5 w-4.5 shrink-0" />
+                          </button>
                         </div>
                       </td>
                     </motion.tr>

@@ -10,7 +10,8 @@ export type TabType =
   | "Delivery soon"
   | "Delivered"
   | "Credit Requested"
-  | "Invoices";
+  | "Invoices"
+  | "Credit Note";
 
 export interface OrderItem {
   id: string;

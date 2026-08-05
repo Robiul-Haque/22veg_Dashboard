@@ -103,6 +103,7 @@ export const toCreditNoteInvoiceMock = (request: {
   clientName: string;
   amount: string;
   status: string;
+  disputeStatus?: string;
 }): InvoiceMock => {
   const amountNumber = parseFloat(request.amount.replace(/[^0-9.]/g, "")) || 0;
   const creditNoteRef = `CN-${request.orderNumber.replace(/^#/, "")}`;

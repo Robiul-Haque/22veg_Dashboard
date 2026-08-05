@@ -8,11 +8,7 @@ interface OrderHeaderProps {
   totalReviews?: number | string;
 }
 
-export const OrderHeader: React.FC<OrderHeaderProps> = ({
-  title = 'Orders',
-  subtitle = 'Manage orders from your clients',
-  totalReviews,
-}) => {
+export const OrderHeader: React.FC<OrderHeaderProps> = ({ title = 'Orders', subtitle = 'Manage orders from your clients', totalReviews }) => {
   return (
     <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left">
       <div>
@@ -27,9 +23,9 @@ export const OrderHeader: React.FC<OrderHeaderProps> = ({
       {/* Action Cluster (Total Reviews badge + Notification Bell) */}
       <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
         {totalReviews !== undefined && (
-          <div className="flex h-10.5 items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#EDF8F2] px-4 shadow-xs font-cormorant text-sm select-none">
-            <span className="text-[#013220] font-medium whitespace-nowrap">Total Reviews:</span>
-            <span className="font-bold text-[#013220] tabular-nums">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#013220]/5 border border-[#013220]/10 font-cormorant select-none">
+            <span className="text-[#013220] font-bold text-lg sm:text-xl whitespace-nowrap">Total Reviews:</span>
+            <span className="font-bold text-[#013220] text-xl sm:text-2xl tabular-nums">
               {totalReviews}
             </span>
           </div>

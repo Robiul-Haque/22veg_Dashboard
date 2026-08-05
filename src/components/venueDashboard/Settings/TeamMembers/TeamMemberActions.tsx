@@ -14,27 +14,36 @@ export default function TeamMemberActions({
     onDelete,
 }: Props) {
     return (
-        <div className="flex items-center justify-center gap-3">
-            <Button
+        <div className="flex items-center justify-center gap-2">
+            <button
+                type="button"
                 onClick={() => onView?.(member)}
-                className="text-primary bg-secondary hover:text-white "
+                title="View Member"
+                aria-label="View Member"
+                className="btn-table-action"
             >
-                <Eye size={18} />
-            </Button>
+                <Eye className="h-4.5 w-4.5 shrink-0" />
+            </button>
 
-            <Button
+            <button
+                type="button"
                 onClick={() => onEdit?.(member)}
-                className="text-primary bg-secondary hover:text-white"
+                title="Edit Member"
+                aria-label="Edit Member"
+                className="btn-table-action"
             >
-                <Pencil size={18} />
-            </Button>
+                <Pencil className="h-4.5 w-4.5 shrink-0" />
+            </button>
 
-            <Button
+            <button
+                type="button"
                 onClick={() => onDelete?.(member)}
-                className="text-primary bg-secondary hover:text-white"
+                title="Delete Member"
+                aria-label="Delete Member"
+                className="btn-table-action text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200"
             >
-                <Trash2 size={18} />
-            </Button>
+                <Trash2 className="h-4.5 w-4.5 shrink-0" />
+            </button>
         </div>
     );
 }

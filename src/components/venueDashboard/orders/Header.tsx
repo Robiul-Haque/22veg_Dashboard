@@ -34,27 +34,29 @@ const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
         </p>
       </div>
 
-      {/* Search & Sort Dropdown (Below title & subtitle) */}
-      <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
-        <SearchInput
-          value={search}
-          onChange={onSearch}
-          className="w-full sm:w-75"
+      <div className="flex items-center justify-between w-full">
+        {/* Tabs */}
+        <Tabs
+          tabs={ORDER_TABS}
+          activeTab={tab}
+          onChange={onTab}
         />
 
-        <SortDropdown
-          value={sortBy}
-          onChange={onSort}
-          className="w-full sm:w-40"
-        />
+        {/* Search & Sort Dropdown (Below title & subtitle) */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <SearchInput
+            value={search}
+            onChange={onSearch}
+            className="w-full sm:w-75"
+          />
+
+          <SortDropdown
+            value={sortBy}
+            onChange={onSort}
+            className="w-full sm:w-40"
+          />
+        </div>
       </div>
-
-      {/* Tabs */}
-      <Tabs
-        tabs={ORDER_TABS}
-        activeTab={tab}
-        onChange={onTab}
-      />
     </Card>
   );
 };
