@@ -47,3 +47,5 @@ export const PreviousOrder: React.FC = () => {
         </div>
     );
 };
+
+export default PreviousOrder;

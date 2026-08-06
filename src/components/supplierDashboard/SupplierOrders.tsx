@@ -2,57 +2,35 @@
 
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ShoppingCart,
-  AlertCircle,
-  Package,
-  Truck,
-  CheckCircle2,
-  FileText,
-} from "lucide-react";
+import { ShoppingCart, AlertCircle, Package, Truck, CheckCircle2, FileText } from "lucide-react";
 import { MOCK_SUPPLIER_ORDERS } from "../../data/mockSupplierOrders";
-import type {
-  SupplierOrder,
-  SupplierOrderStatus,
-  TabType,
-} from "../../types/supplierOrder";
+import type { SupplierOrder, SupplierOrderStatus, TabType } from "../../types/supplierOrder";
 import { OrderHeader } from "./OrderHeader";
 import { OrderTabsBar } from "./OrderTabsBar";
 import { SupplierOrderDetail } from "./SupplierOrderDetail";
 import { SupplierOrderInvoices } from "./SupplierOrderInvoices";
+import { SupplierOrderCreditNotes } from "./SupplierOrderCreditNotes";
 import { Pagination } from "../ui/Pagination";
 import { cn } from "../../lib/cn";
 
-const TABS: TabType[] = [
-  "All Order History",
-  "Placed in the last 24hrs",
-  "Delivery soon",
-  "Delivered",
-  "Credit Requested",
-  "Invoices",
-];
+const TABS: TabType[] = ["All Order History", "Placed in the last 24hrs", "Delivery soon", "Delivered", "Credit Requested", "Invoices", "Credit Note"];
+
 const PAGE_SIZE = 5;
 
 export const SupplierOrders: React.FC = () => {
   const [orders] = useState<SupplierOrder[]>(MOCK_SUPPLIER_ORDERS);
   const [activeTab, setActiveTab] = useState<TabType>("All Order History");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<
-    "newest" | "oldest" | "price_high" | "price_low"
-  >("newest");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "price_high" | "price_low">("newest");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedOrder, setSelectedOrder] = useState<SupplierOrder | null>(
-    null,
-  );
+  const [selectedOrder, setSelectedOrder] = useState<SupplierOrder | null>(null);
 
   // Filter orders based on active tab and search query
   const filteredOrders = useMemo(() => {
     let result = [...orders];
 
-    // Order Invoices tab is rendered separately (see below)
-    if (activeTab === "Invoices") {
-      return [];
-    }
+    // Order Invoices and Credit Note tabs are rendered separately
+    if (activeTab === "Invoices" || activeTab === "Credit Note") return [];
 
     // Filter by Tab
     if (activeTab === "Placed in the last 24hrs") {
@@ -68,12 +46,7 @@ export const SupplierOrders: React.FC = () => {
     // Filter by Search Query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (o) =>
-          o.orderNumber.toLowerCase().includes(q) ||
-          o.client.name.toLowerCase().includes(q) ||
-          o.placedDate.toLowerCase().includes(q),
-      );
+      result = result.filter((o) => o.orderNumber.toLowerCase().includes(q) || o.client.name.toLowerCase().includes(q) || o.placedDate.toLowerCase().includes(q));
     }
 
     // Sort orders
@@ -168,11 +141,11 @@ export const SupplierOrders: React.FC = () => {
                 setSortBy(s);
                 setCurrentPage(1);
               }}
-              showControls={activeTab !== "Invoices"}
+              showControls={activeTab !== "Invoices" && activeTab !== "Credit Note"}
             />
 
-            {/* Orders List (hidden on the Order Invoices tab) */}
-            {activeTab !== "Invoices" && (
+            {/* Orders List (hidden on Invoices and Credit Note tabs) */}
+            {activeTab !== "Invoices" && activeTab !== "Credit Note" && (
               <div className="flex flex-col gap-4 min-h-90 mt-2">
                 <AnimatePresence mode="wait">
                   {displayedOrders.length > 0 ? (
@@ -182,7 +155,7 @@ export const SupplierOrders: React.FC = () => {
 
                       return (
                         <motion.div
-                          key={order.id}
+                          key={`${order.id}-${idx}`}
                           initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -12 }}
@@ -268,8 +241,11 @@ export const SupplierOrders: React.FC = () => {
             {/* Order Invoices tab */}
             {activeTab === "Invoices" && <SupplierOrderInvoices />}
 
+            {/* Credit Note tab */}
+            {activeTab === "Credit Note" && <SupplierOrderCreditNotes />}
+
             {/* Pagination Controls */}
-            {activeTab !== "Invoices" && totalPages > 1 && (
+            {activeTab !== "Invoices" && activeTab !== "Credit Note" && totalPages > 1 && (
               <div className="pt-4">
                 <Pagination
                   currentPage={currentPage}

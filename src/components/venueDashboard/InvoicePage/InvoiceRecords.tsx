@@ -74,33 +74,31 @@ export default function InvoiceRecords({ data }: Props) {
                 className="border-t border-zinc-100 hover:bg-zinc-50"
               >
                 <td className="px-6 py-5">{invoice.invoiceNumber}</td>
-
                 <td className="px-6 py-5">{invoice.orderNumber}</td>
-
                 <td className="px-6 py-5">{invoice.invoiceId}</td>
-
                 <td className="px-6 py-5">{invoice.type}</td>
-
                 <td className="px-6 py-5">{invoice.date}</td>
-
                 <td className="px-6 py-5">{invoice.amount}</td>
-
                 <td className="px-6 py-5">
-                  <div className="flex items-center justify-center gap-5">
+                  <div className="flex items-center justify-center gap-2">
                     <button
+                      type="button"
                       onClick={() => setSelectedInvoice(invoice)}
-                      className="flex items-center gap-2 font-medium hover:text-[#013220] transition-colors cursor-pointer"
+                      title="View Invoice"
+                      aria-label="View Invoice"
+                      className="btn-table-action"
                     >
-                      <Eye size={18} />
-                      View
+                      <Eye className="h-4.5 w-4.5 shrink-0" />
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => handleDownloadPDF(invoice)}
-                      className="flex items-center gap-2 font-medium hover:text-[#013220] transition-colors cursor-pointer"
+                      title="Download PDF"
+                      aria-label="Download PDF"
+                      className="btn-table-action"
                     >
-                      <Download size={18} />
-                      PDF
+                      <Download className="h-4.5 w-4.5 shrink-0" />
                     </button>
                   </div>
                 </td>

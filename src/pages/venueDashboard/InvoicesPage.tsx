@@ -70,3 +70,5 @@ export const InvoicesPage = () => {
     </div>
   );
 }
+
+export default InvoicesPage;
