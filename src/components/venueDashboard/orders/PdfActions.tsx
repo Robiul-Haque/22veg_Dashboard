@@ -13,13 +13,7 @@ interface Props {
  * Hover state follows the deep green brand design language:
  * background #EDF8F2, border #A7F3D0, icon #013220, plus scale animation (1 -> 1.05).
  */
-export const pdfActionClass = cn(
-  "flex h-9 w-9 items-center justify-center rounded-lg",
-  "border border-[#E9E9E9] bg-white text-[#64748B]",
-  "transition-all duration-200 ease-out cursor-pointer",
-  "hover:scale-105 hover:bg-[#EDF8F2] hover:border-[#A7F3D0] hover:text-[#013220]",
-  "active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#013220]/30",
-);
+export const pdfActionClass = cn("flex h-9 w-9 items-center justify-center rounded-lg", "border border-[#013220]/20 bg-white text-[#013220]", "transition-all duration-200 ease-out cursor-pointer", "hover:scale-108 hover:bg-[#E8F5EE] hover:border-[#013220]/40 hover:text-[#013220]", "active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#013220]/30");
 
 const PdfActions = ({ onView, onDownload, className }: Props) => {
   return (
@@ -48,4 +42,3 @@ const PdfActions = ({ onView, onDownload, className }: Props) => {
 };
 
 export default PdfActions;
-

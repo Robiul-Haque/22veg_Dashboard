@@ -155,10 +155,10 @@ export const CreditNoteReviewModal: React.FC<CreditNoteReviewModalProps> = ({ is
                 transition={{ duration: 0.2, delay: 0.2 }}
                 className="flex items-center justify-between pt-3 border-t-2 border-[#0A0A0A]"
               >
-                <span className="font-cormorant text-base sm:text-lg font-semibold text-[#0A0A0A]">
+                <span className="font-cormorant text-lg sm:text-xl font-bold text-[#0A0A0A]">
                   Total Refund
                 </span>
-                <span className="font-cormorant text-base sm:text-lg font-semibold text-[#0A0A0A] tabular-nums">
+                <span className="font-cormorant text-xl sm:text-2xl font-bold text-[#0A0A0A] tabular-nums">
                   {detail.creditNoteTotal}
                 </span>
               </motion.div>

@@ -9,9 +9,9 @@ export default function PreviousOrderGrid({
 }: Props) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-      {orders.map((order) => (
+      {orders.map((order, idx) => (
         <PreviousOrderCard
-          key={order.id}
+          key={`${order.id}-${idx}`}
           order={order}
           onReorder={(item) => console.log(item)}
         />

@@ -1,13 +1,4 @@
-import {
-  Building2,
-  User,
-  CreditCard,
-  Users,
-  Bell,
-  Shield,
-  Receipt,
-  CircleHelp,
-} from "lucide-react";
+import { Building2, User, CreditCard, Users, Bell, Shield, PoundSterling, CircleHelp } from "lucide-react";
 
 export const settingsMenu = [
   {
@@ -43,7 +34,7 @@ export const settingsMenu = [
   {
     label: "Billing & Subscription",
     path: "billing-subscriptions",
-    icon: Receipt,
+    icon: PoundSterling,
   },
   {
     label: "Help & Support",

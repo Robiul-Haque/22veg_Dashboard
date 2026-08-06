@@ -9,11 +9,11 @@ import { MOCK_SUPPLIER_REVIEWS } from '../../data/mockSupplierReviews';
 import type { SupplierReview } from '../../types/supplierReview';
 import { cn } from '../../lib/cn';
 
-// ─── Shared ease ─────────────────────────────────────────────────────────────
+// Shared ease
 
 const easeOut = [0.25, 0.1, 0.25, 1] as const;
 
-// ─── Animation Variants ──────────────────────────────────────────────────────
+// Animation Variants
 
 const containerVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -33,11 +33,11 @@ const cardVariants = {
   }),
 };
 
-// ─── Constants ───────────────────────────────────────────────────────────────
+//  Constants
 
 const MAX_STARS = 10;
 
-// ─── Star Rating ─────────────────────────────────────────────────────────────
+// Star Rating
 
 interface StarRatingProps {
   score: number;
@@ -52,10 +52,7 @@ const StarRating: React.FC<StarRatingProps> = ({ score }) => {
           return (
             <Star
               key={index}
-              className={cn(
-                'w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 shrink-0',
-                filled ? 'fill-[#E6A817] text-[#E6A817]' : 'fill-none text-[#E8D4A8]'
-              )}
+              className={cn('w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 shrink-0', filled ? 'fill-[#E6A817] text-[#E6A817]' : 'fill-none text-[#E8D4A8]')}
               strokeWidth={1.5}
             />
           );
@@ -68,7 +65,7 @@ const StarRating: React.FC<StarRatingProps> = ({ score }) => {
   );
 };
 
-// ─── Rating Row ───────────────────────────────────────────────────────────────
+// Rating Row
 
 interface RatingRowProps {
   label: string;
@@ -86,7 +83,7 @@ const RatingRow: React.FC<RatingRowProps> = ({ label, score }) => {
   );
 };
 
-// ─── Score Bar ────────────────────────────────────────────────────────────────
+// Score Bar
 
 interface ScoreBarProps {
   score: number;
@@ -114,7 +111,7 @@ const ScoreBar: React.FC<ScoreBarProps> = ({ score, label, delay = 0 }) => {
   );
 };
 
-// ─── Review Card ──────────────────────────────────────────────────────────────
+// Review Card
 
 interface ReviewCardProps {
   review: SupplierReview;
@@ -153,7 +150,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
         transition={{ duration: 0.3, delay: index * 0.06 + 0.15 }}
         className="mt-4 sm:mt-5 rounded-2xl bg-[#F0F0F0] px-4 sm:px-5 py-3.5 sm:py-4"
       >
-        <p className="font-cormorant text-base sm:text-lg text-[#374151] leading-relaxed">
+        <p className="font-cormorant text-lg sm:text-xl text-[#374151] leading-relaxed font-medium">
           &ldquo;{review.comment}&rdquo;
         </p>
       </motion.div>
@@ -161,7 +158,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// Main Component
 
 export const SupplierReviews: React.FC = () => {
   const totalReviews = MOCK_SUPPLIER_REVIEWS.length;
@@ -180,9 +177,7 @@ export const SupplierReviews: React.FC = () => {
       />
 
       <div className="flex flex-col gap-4 sm:gap-5">
-        {MOCK_SUPPLIER_REVIEWS.map((review, index) => (
-          <ReviewCard key={review.id} review={review} index={index} />
-        ))}
+        {MOCK_SUPPLIER_REVIEWS.map((review, index) => (<ReviewCard key={review.id} review={review} index={index} />))}
       </div>
     </motion.div>
   );

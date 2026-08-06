@@ -14,13 +14,13 @@ export default function BillingInfoCards({
   const getIcon = (label: string) => {
     switch (label) {
       case "Renewal Date":
-        return <CalendarDays className="h-4 w-4 text-primary" />;
+        return <CalendarDays className="h-6 w-6 text-primary" />;
 
       case "Auto Renewal":
-        return <RefreshCcw className="h-4 w-4 text-primary" />;
+        return <RefreshCcw className="h-6 w-6 text-primary" />;
 
       case "Billing Cycle":
-        return <Repeat className="h-4 w-4 text-primary" />;
+        return <Repeat className="h-6 w-6 text-primary" />;
 
       default:
         return null;
@@ -32,10 +32,10 @@ export default function BillingInfoCards({
       {cards.map((card) => (
         <div
           key={card.id}
-          className="rounded-xl border border-gray-100 bg-white p-3"
+          className="rounded-xl border border-gray-100 bg-white p-4"
         >
           <div className="flex flex-col items-center gap-3">
-            <div className="flex h-4 w-4 items-center justify-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50/70 text-primary">
               {getIcon(card.label)}
             </div>
 

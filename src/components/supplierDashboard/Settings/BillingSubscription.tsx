@@ -8,8 +8,7 @@ import { InvoicePreviewModal } from "../../ui/InvoicePreviewModal";
 import type { InvoiceMock } from "../../../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../../../data/mockHelpSupport";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
+// Types
 type InvoiceStatus = "Paid" | "Failed" | "Pending" | "On Account";
 
 interface BillingInvoice {
@@ -19,8 +18,7 @@ interface BillingInvoice {
   status: InvoiceStatus;
 }
 
-// ─── Mock data — matches client Figma screenshot ──────────────────────────────
-
+// Mock data
 const MOCK_INVOICES: BillingInvoice[] = [
   { id: "#74648252", date: "05 Feb, 2025", amount: "£22.00", status: "Paid" },
   { id: "#C3B9D8F4", date: "06 Feb, 2025", amount: "£19.99", status: "On Account" },
@@ -33,28 +31,14 @@ const MOCK_INVOICES: BillingInvoice[] = [
   { id: "#A3C8C9D4", date: "13 Mar, 2025", amount: "£29.99", status: "Failed" },
 ];
 
-// ─── Status Dot (Matches Client Screenshot: Bullet Dot + Colored Text) ─────────
-
+// Status Dot
 const StatusDot: React.FC<{ status: InvoiceStatus }> = ({ status }) => {
   const isPaid = status === "Paid";
   const isOnAccount = status === "On Account";
   const isFailed = status === "Failed";
 
-  const dotColor = isPaid
-    ? "bg-[#16A34A]"
-    : isOnAccount
-    ? "bg-[#2563EB]"
-    : isFailed
-    ? "bg-[#DC2626]"
-    : "bg-[#D97706]";
-
-  const textColor = isPaid
-    ? "text-[#16A34A]"
-    : isOnAccount
-    ? "text-[#2563EB]"
-    : isFailed
-    ? "text-[#DC2626]"
-    : "text-[#D97706]";
+  const dotColor = isPaid ? "bg-[#16A34A]" : isOnAccount ? "bg-[#2563EB]" : isFailed ? "bg-[#DC2626]" : "bg-[#D97706]";
+  const textColor = isPaid ? "text-[#16A34A]" : isOnAccount ? "text-[#2563EB]" : isFailed ? "text-[#DC2626]" : "text-[#D97706";
 
   return (
     <span className={cn("inline-flex items-center gap-1.5 font-cormorant text-sm font-medium", textColor)}>
@@ -64,8 +48,7 @@ const StatusDot: React.FC<{ status: InvoiceStatus }> = ({ status }) => {
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
+// Main Component
 export const BillingSubscription: React.FC = () => {
   const [cancelling, setCancelling] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceMock | null>(null);
@@ -121,7 +104,7 @@ export const BillingSubscription: React.FC = () => {
 
       <div className="flex flex-col gap-6">
 
-        {/* ── Current Plan Card ── */}
+        {/* Current Plan Card */}
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6 shadow-xs">
           {/* Plan label row */}
           <div className="flex items-start justify-between gap-3 mb-5">
@@ -150,20 +133,26 @@ export const BillingSubscription: React.FC = () => {
           {/* Plan stats row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
             {/* Renewal Date */}
-            <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#F0F0F0] bg-[#FAFAFA] px-4 py-4 text-center">
-              <Calendar className="h-4 w-4 text-[#9CA3AF] mb-0.5" />
+            <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#F0F0F0] bg-[#FAFAFA] px-4 py-4 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50/70 mb-1">
+                <Calendar className="h-6 w-6 text-[#013220]" />
+              </div>
               <p className="font-cormorant text-xs text-[#9CA3AF]">Renewal Date</p>
               <p className="font-cormorant text-sm font-semibold text-[#111827]">22 July 2026</p>
             </div>
             {/* Auto Renewal */}
-            <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#F0F0F0] bg-[#FAFAFA] px-4 py-4 text-center">
-              <RefreshCw className="h-4 w-4 text-[#9CA3AF] mb-0.5" />
+            <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#F0F0F0] bg-[#FAFAFA] px-4 py-4 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50/70 mb-1">
+                <RefreshCw className="h-6 w-6 text-[#013220]" />
+              </div>
               <p className="font-cormorant text-xs text-[#9CA3AF]">Auto Renewal</p>
               <p className="font-cormorant text-sm font-semibold text-[#111827]">Enabled</p>
             </div>
             {/* Billing Cycle */}
-            <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#F0F0F0] bg-[#FAFAFA] px-4 py-4 text-center">
-              <Clock className="h-4 w-4 text-[#9CA3AF] mb-0.5" />
+            <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#F0F0F0] bg-[#FAFAFA] px-4 py-4 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50/70 mb-1">
+                <Clock className="h-6 w-6 text-[#013220]" />
+              </div>
               <p className="font-cormorant text-xs text-[#9CA3AF]">Billing Cycle</p>
               <p className="font-cormorant text-sm font-semibold text-[#111827]">Monthly</p>
             </div>
@@ -187,7 +176,7 @@ export const BillingSubscription: React.FC = () => {
 
         {/* ── Invoice Table ── */}
         <div className="overflow-x-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xs">
-          <table className="w-full min-w-[560px] border-collapse">
+          <table className="w-full min-w-140 border-collapse">
             {/* Table head */}
             <thead>
               <tr className="bg-white border-b border-[#E5E7EB]">
@@ -240,29 +229,29 @@ export const BillingSubscription: React.FC = () => {
 
                   {/* Actions */}
                   <td className="px-5 py-4 text-right">
-                    <div className="inline-flex items-center justify-end gap-4 sm:gap-5">
+                    <div className="inline-flex items-center justify-end gap-1.5">
                       <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.92 }}
                         transition={{ type: "spring", stiffness: 500, damping: 20 }}
                         onClick={() => handleView(inv)}
-                        className="inline-flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
+                        title="View Invoice"
                         aria-label={`View invoice ${inv.id}`}
+                        className="p-2 rounded-lg text-[#6B7280] hover:text-[#013220] hover:bg-[#E8F5EE] transition-colors cursor-pointer"
                       >
-                        <Eye className="h-4 w-4 shrink-0 text-[#6B7280]" />
-                        <span>View</span>
+                        <Eye className="h-4.5 w-4.5 shrink-0" />
                       </motion.button>
 
                       <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.92 }}
                         transition={{ type: "spring", stiffness: 500, damping: 20 }}
                         onClick={() => handleDownloadPdf(inv)}
-                        className="inline-flex items-center gap-1.5 font-cormorant text-sm text-[#374151] hover:text-[#013220] transition-colors cursor-pointer"
+                        title="Download PDF"
                         aria-label={`Download PDF for ${inv.id}`}
+                        className="p-2 rounded-lg text-[#6B7280] hover:text-[#013220] hover:bg-[#E8F5EE] transition-colors cursor-pointer"
                       >
-                        <Download className="h-4 w-4 shrink-0 text-[#6B7280]" />
-                        <span>PDF</span>
+                        <Download className="h-4.5 w-4.5 shrink-0" />
                       </motion.button>
                     </div>
                   </td>

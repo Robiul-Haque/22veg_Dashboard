@@ -1,46 +1,52 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import Login from '../pages/auth/Login';
-import { AccountType } from '../pages/auth/AccountType';
+import AccountType from '../pages/auth/AccountType';
 import { Pricing } from '../pages/auth/Pricing';
 import ChoosePlan from '../pages/auth/ChoosePlan';
-import { VenueAuth } from '../pages/auth/VenueAuth';
-import { SupplierAuth } from '../pages/auth/SupplierAuth';
-import { RoleGuard, PricingGuard } from '../components/auth/RouteGuards';
-import { VenueDashboardPage } from '../pages/venueDashboard';
-import { OrdersPage as VenueOrdersPage } from "../pages/venueDashboard/OrdersPage";
-import { CreateOrderPage } from '../pages/venueDashboard/CreateOrderPage';
-import { InvoicesPage as VenueInvoicesPage } from '../pages/venueDashboard/InvoicesPage';
-import { FavouritesPage } from '../pages/venueDashboard/FavouritesPage';
-import { SettingsPage as VenueSettingsPage } from '../pages/venueDashboard/SettingsPage';
-import { SupplierDashboardPage } from '../pages/supplierDashboard';
-import { ManagePricePage } from '../pages/supplierDashboard/ManagePricePage';
-import { OrdersPage } from '../pages/supplierDashboard/OrdersPage';
-import { ReviewsPage } from '../pages/supplierDashboard/ReviewsPage';
-import { InvoicesPage } from '../pages/supplierDashboard/InvoicesPage';
-import { CreditRequestsPage } from '../pages/supplierDashboard/CreditRequestsPage';
-import { SettingsPage } from '../pages/supplierDashboard/SettingsPage';
-import SupplierCompanyDetails from '../components/supplierDashboard/Settings/CompanyDetails';
-import SupplierAccountOwner from '../components/supplierDashboard/Settings/AccountOwner';
-import SupplierPaymentDetails from '../components/supplierDashboard/Settings/PaymentDetails';
-import SupplierDeliveryDetails from '../components/supplierDashboard/Settings/DeliveryDetails';
-import SupplierTeamMembers from '../components/supplierDashboard/Settings/TeamMembers';
-import SupplierNotifications from '../components/supplierDashboard/Settings/Notifications';
-import SupplierSecurity from '../components/supplierDashboard/Settings/Security';
-import SupplierBillingSubscription from '../components/supplierDashboard/Settings/BillingSubscription';
-import { StartSearch } from '../pages/venueDashboard/StartSearch';
+import VenueAuth from '../pages/auth/VenueAuth';
+import SupplierAuth from '../pages/auth/SupplierAuth';
+import VenueDashboardPage from '../pages/venueDashboard';
+import SupplierDashboardPage from '../pages/supplierDashboard';
+
+// Venue Dashboard Subpages
+import Overview from '../pages/venueDashboard/Overview';
+import { OrdersPage } from '../pages/venueDashboard/OrdersPage';
+import CreateOrderPage from '../pages/venueDashboard/CreateOrderPage';
 import CompareSupplier from '../pages/venueDashboard/CompareSupplier';
-import { Overview } from '../pages/venueDashboard/Overview';
-import { Confirm } from '../pages/venueDashboard/Confirm';
-import { PreviousOrder } from '../pages/venueDashboard/PreviousOrder';
+import PreviousOrder from '../pages/venueDashboard/PreviousOrder';
+import FavouritesPage from '../pages/venueDashboard/FavouritesPage';
+import Confirm from '../pages/venueDashboard/Confirm';
+import InvoicesPage from '../pages/venueDashboard/InvoicesPage';
 import StatementsPage from '../pages/venueDashboard/StatementsPage';
-import CompanyDetails from '../components/venueDashboard/Settings/CompanyDetails/CompanyDetails';
+import SettingsPage from '../pages/venueDashboard/SettingsPage';
+
+// Venue Settings Subcomponents
 import AccountOwner from '../components/venueDashboard/Settings/AccountOwner/AccountOwner';
-import PaymentDetails from '../components/venueDashboard/Settings/PaymentDetails/PaymentDetails';
-import TeamMembers from '../components/venueDashboard/Settings/TeamMembers/TeamMembers';
-import Notifications from '../components/venueDashboard/Settings/Notifications/Notifications';
-import Security from '../components/venueDashboard/Settings/Security/Security';
 import BillingSubscription from '../components/venueDashboard/Settings/BillingSubscription/BillingSubscription';
+import CompanyDetails from '../components/venueDashboard/Settings/CompanyDetails/CompanyDetails';
 import HelpSupport from '../components/venueDashboard/Settings/HelpSupport/HelpSupport';
+import Notifications from '../components/venueDashboard/Settings/Notifications/Notifications';
+import PaymentDetails from '../components/venueDashboard/Settings/PaymentDetails/PaymentDetails';
+import Security from '../components/venueDashboard/Settings/Security/Security';
+import TeamMembers from '../components/venueDashboard/Settings/TeamMembers/TeamMembers';
+
+// Supplier Dashboard Subpages
+import SupplierOrdersPage from '../pages/supplierDashboard/OrdersPage';
+import SupplierCreditRequestsPage from '../pages/supplierDashboard/CreditRequestsPage';
+import SupplierInvoicesPage from '../pages/supplierDashboard/InvoicesPage';
+import SupplierManagePricePage from '../pages/supplierDashboard/ManagePricePage';
+import SupplierReviewsPage from '../pages/supplierDashboard/ReviewsPage';
+import SupplierSettingsPage from '../pages/supplierDashboard/SettingsPage';
+
+// Supplier Settings Subcomponents
+import SupplierAccountOwner from '../components/supplierDashboard/Settings/AccountOwner';
+import SupplierBillingSubscription from '../components/supplierDashboard/Settings/BillingSubscription';
+import SupplierCompanyDetails from '../components/supplierDashboard/Settings/CompanyDetails';
+import SupplierDeliveryDetails from '../components/supplierDashboard/Settings/DeliveryDetails';
+import SupplierNotifications from '../components/supplierDashboard/Settings/Notifications';
+import SupplierPaymentDetails from '../components/supplierDashboard/Settings/PaymentDetails';
+import SupplierSecurity from '../components/supplierDashboard/Settings/Security';
+import SupplierTeamMembers from '../components/supplierDashboard/Settings/TeamMembers';
 
 export const router = createBrowserRouter([
   {
@@ -56,90 +62,48 @@ export const router = createBrowserRouter([
     element: <AccountType />,
   },
   {
+    path: '/pricing',
+    element: <Pricing />,
+  },
+  {
+    path: '/choose-plan',
+    element: <ChoosePlan />,
+  },
+  {
+    path: '/signup/venue',
+    element: <VenueAuth />,
+  },
+  {
+    path: '/signup/supplier',
+    element: <SupplierAuth />,
+  },
+  {
     path: '/dashboard/venue',
     element: <VenueDashboardPage />,
     children: [
-      {
-        path: 'orders',
-        element: <VenueOrdersPage />,
-      },
-      {
-        path: 'create-order',
-        element: <CreateOrderPage />,
-      },
-      {
-        path: 'start-search',
-        element: <StartSearch />,
-      },
-      {
-        path: 'compare-suppliers',
-        element: <CompareSupplier />,
-      },
-      {
-        path: 'overview',
-        element: <Overview />,
-      },
-      {
-        path: 'confirm',
-        element: <Confirm />,
-      },
-      {
-        path: 'previous-order',
-        element: <PreviousOrder />,
-      },
-      {
-        path: 'statements',
-        element: <StatementsPage />,
-      },
-      {
-        path: 'invoices',
-        element: <VenueInvoicesPage />,
-      },
-      {
-        path: 'favourites',
-        element: <FavouritesPage />,
-      },
+      { index: true, element: <Overview /> },
+      { path: 'orders', element: <OrdersPage /> },
+      { path: 'create-order', element: <CreateOrderPage /> },
+      { path: 'compare-supplier', element: <CompareSupplier /> },
+      { path: 'previous-order', element: <PreviousOrder /> },
+      { path: 'favourites', element: <FavouritesPage /> },
+      { path: 'confirm', element: <Confirm /> },
+      { path: 'invoices', element: <InvoicesPage /> },
+      { path: 'statements', element: <StatementsPage /> },
       {
         path: 'settings',
-        element: <VenueSettingsPage />,
+        element: <SettingsPage />,
         children: [
-          {
-            index: true,
-            element: <Navigate to="company-datails" replace />,
-          },
-          {
-            path: 'company-datails',
-            element: <CompanyDetails />,
-          },
-          {
-            path: 'account-owner',
-            element: <AccountOwner />,
-          },
-          {
-            path: 'payment-datails',
-            element: <PaymentDetails />,
-          },
-          {
-            path: 'team-members',
-            element: <TeamMembers />,
-          },
-          {
-            path: 'notifications',
-            element: <Notifications />,
-          },
-          {
-            path: 'security',
-            element: <Security />,
-          },
-          {
-            path: 'billing-subscriptions',
-            element: <BillingSubscription />,
-          },
-          {
-            path: 'help-support',
-            element: <HelpSupport />,
-          },
-        ]
+          { index: true, element: <Navigate to="company" replace /> },
+          { path: 'company', element: <CompanyDetails /> },
+          { path: 'owner', element: <AccountOwner /> },
+          { path: 'payment', element: <PaymentDetails /> },
+          { path: 'notifications', element: <Notifications /> },
+          { path: 'team', element: <TeamMembers /> },
+          { path: 'security', element: <Security /> },
+          { path: 'billing', element: <BillingSubscription /> },
+          { path: 'help', element: <HelpSupport /> },
+        ],
       },
     ],
   },
@@ -147,98 +111,33 @@ export const router = createBrowserRouter([
     path: '/dashboard/supplier',
     element: <SupplierDashboardPage />,
     children: [
-      {
-        path: 'manage-price',
-        element: <ManagePricePage />,
-      },
-      {
-        path: 'orders',
-        element: <OrdersPage />,
-      },
-      {
-        path: 'reviews',
-        element: <ReviewsPage />,
-      },
-      {
-        path: 'invoices',
-        element: <InvoicesPage />,
-      },
-      {
-        path: 'credit-requests',
-        element: <CreditRequestsPage />,
-      },
+      { index: true, element: <SupplierOrdersPage /> },
+      { path: 'orders', element: <SupplierOrdersPage /> },
+      { path: 'credit-requests', element: <SupplierCreditRequestsPage /> },
+      { path: 'invoices', element: <SupplierInvoicesPage /> },
+      { path: 'manage-price', element: <SupplierManagePricePage /> },
+      { path: 'reviews', element: <SupplierReviewsPage /> },
       {
         path: 'settings',
-        element: <SettingsPage />,
+        element: <SupplierSettingsPage />,
         children: [
-          {
-            index: true,
-            element: <Navigate to="company-details" replace />,
-          },
-          {
-            path: 'company-details',
-            element: <SupplierCompanyDetails />,
-          },
-          {
-            path: 'account-owner',
-            element: <SupplierAccountOwner />,
-          },
-          {
-            path: 'payment-details',
-            element: <SupplierPaymentDetails />,
-          },
-          {
-            path: 'delivery-details',
-            element: <SupplierDeliveryDetails />,
-          },
-          {
-            path: 'team-members',
-            element: <SupplierTeamMembers />,
-          },
-          {
-            path: 'notifications',
-            element: <SupplierNotifications />,
-          },
-          {
-            path: 'security',
-            element: <SupplierSecurity />,
-          },
-          {
-            path: 'billing-subscription',
-            element: <SupplierBillingSubscription />,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    element: <RoleGuard />,
-    children: [
-      {
-        path: '/pricing',
-        element: <Pricing />,
-      },
-      {
-        path: '/choose-plan',
-        element: <ChoosePlan />,
-      },
-      {
-        element: <PricingGuard />,
-        children: [
-          {
-            path: '/auth/venue',
-            element: <VenueAuth />,
-          },
-          {
-            path: '/auth/supplier',
-            element: <SupplierAuth />,
-          },
+          { index: true, element: <Navigate to="company" replace /> },
+          { path: 'company', element: <SupplierCompanyDetails /> },
+          { path: 'delivery', element: <SupplierDeliveryDetails /> },
+          { path: 'owner', element: <SupplierAccountOwner /> },
+          { path: 'payment', element: <SupplierPaymentDetails /> },
+          { path: 'notifications', element: <SupplierNotifications /> },
+          { path: 'team', element: <SupplierTeamMembers /> },
+          { path: 'security', element: <SupplierSecurity /> },
+          { path: 'billing', element: <SupplierBillingSubscription /> },
         ],
       },
     ],
   },
   {
     path: '*',
-    element: <Navigate to="/" replace />,
+    element: <Navigate to="/login" replace />,
   },
 ]);
+
+export default router;

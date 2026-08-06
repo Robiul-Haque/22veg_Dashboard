@@ -48,7 +48,9 @@
 }
 
 /* Global Font - Cormorant Garamond applied to all elements */
-html, body, #root {
+html,
+body,
+#root {
   font-family: 'Cormorant Garamond', serif;
 }
 
@@ -69,13 +71,42 @@ html, body, #root {
   .font-cormorant label {
     font-size: 15px !important;
   }
+
   .font-cormorant input,
   .font-cormorant select,
   .font-cormorant textarea {
     font-size: 15px !important;
   }
+
   .font-cormorant p.text-xs,
   .font-cormorant .text-xs {
     font-size: 13px !important;
   }
+}
+
+/* Global Table Action Icon Buttons - Deep Green Brand Theme */
+.btn-table-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  width: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1.5px solid #013220;
+  background-color: #ffffff;
+  color: #013220;
+  box-shadow: 0 1px 2px 0 rgba(1, 50, 32, 0.08);
+  transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+  cursor: pointer;
+}
+
+.btn-table-action:hover {
+  background-color: #E8F5EE;
+  color: #013220;
+  border-color: #013220;
+  transform: scale(1.08);
+}
+
+.btn-table-action:active {
+  transform: scale(0.95);
 }
