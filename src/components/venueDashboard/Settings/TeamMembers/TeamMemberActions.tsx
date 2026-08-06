@@ -1,5 +1,4 @@
 import { Pencil, Eye, Trash2 } from "lucide-react";
-import Button from "../../../ui/Button";
 type Props = {
     member: any;
     onView?: (member: any) => void;
