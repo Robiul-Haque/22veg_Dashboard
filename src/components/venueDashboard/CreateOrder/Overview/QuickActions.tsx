@@ -36,7 +36,7 @@ const QuickActions = () => {
         title="Create custom template for your orders"
         description="Create, edit, and reuse order templates whenever you need them."
         buttonText="Go to Templates"
-        onClick={() => navigate("/dashboard/venue/favourites?tab=templates")}
+        onClick={() => navigate("/dashboard/venue/order-templates")}
       />
     </div>
   );

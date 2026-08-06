@@ -1,24 +1,29 @@
-import { Building2, User, CreditCard, Users, Bell, Shield, PoundSterling } from "lucide-react";
+import { Building2, User, CreditCard, Users, Bell, Shield, PoundSterling, Truck } from "lucide-react";
 
 export const supplierSettingsMenu = [
   {
     label: "Company Details",
-    path: "company-details",
+    path: "company",
     icon: Building2,
   },
   {
-    label: "Account owner",
-    path: "account-owner",
+    label: "Delivery Details",
+    path: "delivery",
+    icon: Truck,
+  },
+  {
+    label: "Account Owner",
+    path: "owner",
     icon: User,
   },
   {
     label: "Payment Details",
-    path: "payment-details",
+    path: "payment",
     icon: CreditCard,
   },
   {
     label: "Team Members",
-    path: "team-members",
+    path: "team",
     icon: Users,
   },
   {
@@ -33,7 +38,7 @@ export const supplierSettingsMenu = [
   },
   {
     label: "Billing & Subscription",
-    path: "billing-subscription",
+    path: "billing",
     icon: PoundSterling,
   },
 ];

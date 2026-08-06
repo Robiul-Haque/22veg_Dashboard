@@ -287,7 +287,7 @@ export const SupplierCreditRequests: React.FC = () => {
 
   const handleDownloadPdf = async (request: CreditRequest) => {
     const invoice = toCreditNoteInvoiceMock(request);
-    await generateInvoicePDF(invoice, { isSupplier: true });
+    await generateInvoicePDF(invoice, { isSupplier: true, documentTitle: "CREDIT NOTE" });
   };
 
   return (

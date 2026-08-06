@@ -19,6 +19,9 @@ import Confirm from '../pages/venueDashboard/Confirm';
 import InvoicesPage from '../pages/venueDashboard/InvoicesPage';
 import StatementsPage from '../pages/venueDashboard/StatementsPage';
 import SettingsPage from '../pages/venueDashboard/SettingsPage';
+import OrderTemplatesOverviewPage from '../pages/venueDashboard/OrderTemplatesOverviewPage';
+import CreateTemplateOrderPage from '../pages/venueDashboard/CreateTemplateOrderPage';
+import TemplateDetailsPage from '../pages/venueDashboard/TemplateDetailsPage';
 
 // Venue Settings Subcomponents
 import AccountOwner from '../components/venueDashboard/Settings/AccountOwner/AccountOwner';
@@ -90,6 +93,10 @@ export const router = createBrowserRouter([
       { path: 'confirm', element: <Confirm /> },
       { path: 'invoices', element: <InvoicesPage /> },
       { path: 'statements', element: <StatementsPage /> },
+      { path: 'order-templates', element: <OrderTemplatesOverviewPage /> },
+      { path: 'order-templates/create', element: <CreateTemplateOrderPage /> },
+      { path: 'order-templates/edit/:id', element: <CreateTemplateOrderPage /> },
+      { path: 'order-templates/:id', element: <TemplateDetailsPage /> },
       {
         path: 'settings',
         element: <SettingsPage />,
