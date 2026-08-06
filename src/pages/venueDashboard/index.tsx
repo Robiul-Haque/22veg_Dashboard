@@ -16,6 +16,8 @@ const initialOrders: Order[] = [
   { id: '#72648255-2', date: '08 Feb, 2025', itemsCount: 50, supplierName: 'Sarah Brown', price: 75.00, status: 'confirmed' },
 ];
 
+import { OrderTemplatesProvider } from '../../context/OrderTemplatesContext';
+
 export const VenueDashboardPage: React.FC = () => {
   const location = useLocation();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
@@ -79,73 +81,75 @@ export const VenueDashboardPage: React.FC = () => {
   const isIndexRoute = location.pathname === '/dashboard/venue';
 
   return (
-    <DashboardLayout
-      role="venue"
-      title="Venue Dashboard | Veneta"
-    >
-      {isIndexRoute ? (
-        selectedOrder ? (
-          <OrderDetailView
-            order={selectedOrder}
-            onBack={() => setSelectedOrderId(null)}
-            onConfirm={handleConfirmOrder}
-          />
-        ) : (
-          <>
-            {/* Welcome + Stats section */}
-            <DashboardHero
-              title="Welcome back, Sarah!"
-              subtitle="Here's what's happening with your orders today."
-              actionButton={{
-                label: "Create New Order",
-                icon: <Plus className="w-4.5 h-4.5" />,
-                onClick: handleCreateOrder,
-              }}
-              stats={[
-                {
-                  icon: <Clock className="w-6 h-6" />,
-                  title: "Active Orders",
-                  value: stats.activeOrders,
-                  trendValue: "+4%",
-                  trendText: "from last month",
-                },
-                {
-                  icon: <TrendingUp className="w-6 h-6" />,
-                  title: "Monthly spent",
-                  value: `£${stats.monthlySpent}`,
-                  trendText: "from last month",
-                },
-                {
-                  icon: <Package className="w-6 h-6" />,
-                  title: "Pending Credits",
-                  value: `£${stats.pendingCredits}`,
-                  trendText: "1 request under review",
-                },
-                {
-                  icon: <ShoppingCart className="w-6 h-6" />,
-                  title: "Total Orders",
-                  value: stats.totalOrders,
-                  trendValue: "+12%",
-                  trendText: "from last month",
-                },
-              ]}
-              onNotification={() => {}}
+    <OrderTemplatesProvider>
+      <DashboardLayout
+        role="venue"
+        title="Venue Dashboard | Veneta"
+      >
+        {isIndexRoute ? (
+          selectedOrder ? (
+            <OrderDetailView
+              order={selectedOrder}
+              onBack={() => setSelectedOrderId(null)}
+              onConfirm={handleConfirmOrder}
             />
-
-            {/* Recent Orders Section */}
-            <section>
-              <RecentOrders
-                orders={displayOrders}
-                onConfirmOrder={handleConfirmOrder}
-                onOrderClick={setSelectedOrderId}
+          ) : (
+            <>
+              {/* Welcome + Stats section */}
+              <DashboardHero
+                title="Welcome back, Sarah!"
+                subtitle="Here's what's happening with your orders today."
+                actionButton={{
+                  label: "Create New Order",
+                  icon: <Plus className="w-4.5 h-4.5" />,
+                  onClick: handleCreateOrder,
+                }}
+                stats={[
+                  {
+                    icon: <Clock className="w-6 h-6" />,
+                    title: "Active Orders",
+                    value: stats.activeOrders,
+                    trendValue: "+4%",
+                    trendText: "from last month",
+                  },
+                  {
+                    icon: <TrendingUp className="w-6 h-6" />,
+                    title: "Monthly spent",
+                    value: `£${stats.monthlySpent}`,
+                    trendText: "from last month",
+                  },
+                  {
+                    icon: <Package className="w-6 h-6" />,
+                    title: "Pending Credits",
+                    value: `£${stats.pendingCredits}`,
+                    trendText: "1 request under review",
+                  },
+                  {
+                    icon: <ShoppingCart className="w-6 h-6" />,
+                    title: "Total Orders",
+                    value: stats.totalOrders,
+                    trendValue: "+12%",
+                    trendText: "from last month",
+                  },
+                ]}
+                onNotification={() => {}}
               />
-            </section>
-          </>
-        )
-      ) : (
-        <Outlet />
-      )}
-    </DashboardLayout>
+
+              {/* Recent Orders Section */}
+              <section>
+                <RecentOrders
+                  orders={displayOrders}
+                  onConfirmOrder={handleConfirmOrder}
+                  onOrderClick={setSelectedOrderId}
+                />
+              </section>
+            </>
+          )
+        ) : (
+          <Outlet />
+        )}
+      </DashboardLayout>
+    </OrderTemplatesProvider>
   );
 };
 

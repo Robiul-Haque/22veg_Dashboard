@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Download, Eye, X } from "lucide-react";
-import { generateInvoicePDF } from "../../../lib/generateInvoicePDF";
-import { MOCK_INVOICE } from "../../../data/mockHelpSupport";
-import Invoice from "../../ui/Invoice";
+import { Download, Eye } from "lucide-react";
+import { generateInvoicePDF, printInvoicePDF } from "../../../lib/generateInvoicePDF";
+import { toVenueInvoiceRecordMock } from "../../../lib/orderPdf";
+import InvoicePreviewModal from "../../ui/InvoicePreviewModal";
 
 interface Props {
   data: any[];
@@ -39,11 +39,11 @@ export default function InvoiceRecords({ data }: Props) {
   const [selectedInvoice, setSelectedInvoice] = useState<any | null>(null);
 
   const handleDownloadPDF = (invoiceData: any) => {
-    generateInvoicePDF({
-      ...MOCK_INVOICE,
-      invoiceNumber: invoiceData?.invoiceId || MOCK_INVOICE.invoiceNumber,
-      date: invoiceData?.date || MOCK_INVOICE.date,
-    });
+    generateInvoicePDF(toVenueInvoiceRecordMock(invoiceData));
+  };
+
+  const handlePrintPDF = (invoiceData: any) => {
+    printInvoicePDF(toVenueInvoiceRecordMock(invoiceData));
   };
 
   return (
@@ -118,40 +118,13 @@ export default function InvoiceRecords({ data }: Props) {
 
       {/* Invoice View Modal */}
       {selectedInvoice && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex justify-between items-center pb-4 mb-4 border-b border-gray-100">
-              <h2 className="text-xl font-bold text-[#013220]">
-                Invoice Preview — {selectedInvoice.invoiceId}
-              </h2>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => handleDownloadPDF(selectedInvoice)}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#013220] text-white rounded-lg text-sm font-medium hover:bg-[#01422b] transition-colors cursor-pointer"
-                >
-                  <Download size={16} />
-                  Download PDF
-                </button>
-                <button
-                  onClick={() => setSelectedInvoice(null)}
-                  className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
-                  aria-label="Close"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-            </div>
-            <div className="overflow-x-auto flex justify-center bg-gray-50 p-4 rounded-xl">
-              <Invoice
-                invoice={{
-                  ...MOCK_INVOICE,
-                  invoiceNumber: selectedInvoice.invoiceId,
-                  date: selectedInvoice.date,
-                }}
-              />
-            </div>
-          </div>
-        </div>
+        <InvoicePreviewModal
+          title={`Invoice Preview — ${selectedInvoice.invoiceNumber || selectedInvoice.invoiceId}`}
+          invoice={toVenueInvoiceRecordMock(selectedInvoice)}
+          onDownload={() => handleDownloadPDF(selectedInvoice)}
+          onPrint={() => handlePrintPDF(selectedInvoice)}
+          onClose={() => setSelectedInvoice(null)}
+        />
       )}
     </>
   );
