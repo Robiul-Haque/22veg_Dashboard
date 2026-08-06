@@ -3,22 +3,22 @@ import { Building2, User, CreditCard, Users, Bell, Shield, PoundSterling, Circle
 export const settingsMenu = [
   {
     label: "Company Details",
-    path: "company-datails",
+    path: "company",
     icon: Building2,
   },
   {
     label: "Account Owner",
-    path: "account-owner",
+    path: "owner",
     icon: User,
   },
   {
     label: "Payment Details",
-    path: "payment-datails",
+    path: "payment",
     icon: CreditCard,
   },
   {
     label: "Team Members",
-    path: "team-members",
+    path: "team",
     icon: Users,
   },
   {
@@ -33,12 +33,12 @@ export const settingsMenu = [
   },
   {
     label: "Billing & Subscription",
-    path: "billing-subscriptions",
+    path: "billing",
     icon: PoundSterling,
   },
   {
     label: "Help & Support",
-    path: "help-support",
+    path: "help",
     icon: CircleHelp,
   },
 ];

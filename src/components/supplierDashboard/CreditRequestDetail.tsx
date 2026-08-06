@@ -277,7 +277,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                   transition={{ type: "spring", stiffness: 500, damping: 20 }}
                   onClick={async () => {
                     const invoice = toCreditNoteInvoiceMock(request);
-                    await generateInvoicePDF(invoice, { isSupplier: true });
+                    await generateInvoicePDF(invoice, { isSupplier: true, documentTitle: "CREDIT NOTE" });
                   }}
                   className={cn(
                     "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",

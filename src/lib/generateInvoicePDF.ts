@@ -24,6 +24,7 @@ const PAGE_HEIGHT = 842;  // A4 height in points
 
 export interface PDFOptions {
   isSupplier?: boolean;
+  documentTitle?: string;
 }
 
 // ─── Logo helpers ─────────────────────────────────────────────────────────────
@@ -137,7 +138,7 @@ const FALLBACK_ITEMS: InvoiceLineItem[] = [
 
 // ─── Supplier PDF HTML builder ─────────────────────────────────────────────
 
-function buildSupplierInvoiceHTML(invoice: InvoiceMock): string {
+function buildSupplierInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): string {
   const items =
     invoice.items && invoice.items.length > 0 ? invoice.items : FALLBACK_ITEMS;
 
@@ -165,11 +166,13 @@ function buildSupplierInvoiceHTML(invoice: InvoiceMock): string {
     )
     .join("");
 
+  const docTitle = options.documentTitle || "Supplier Invoice Record";
+
   return `<style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
   .inv-root {
-    width: ${PAGE_WIDTH}px; height: ${PAGE_HEIGHT}px;
+    width: ${PAGE_WIDTH}px; min-height: ${PAGE_HEIGHT}px;
     background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;
     padding: 36px 32px 28px 32px; color: #111827; position: relative;
   }
@@ -214,7 +217,7 @@ function buildSupplierInvoiceHTML(invoice: InvoiceMock): string {
     <div class="inv-header">
       <img src="{{LOGO}}" alt="22 Veg Logo" class="inv-logo"/>
       <div class="sup-title-box">
-        <div class="sup-tag">Supplier Invoice Record</div>
+        <div class="sup-tag">${docTitle}</div>
         <div class="inv-ref">${invoice.invoiceNumber || "123456"}</div>
       </div>
     </div>
@@ -266,7 +269,7 @@ function buildSupplierInvoiceHTML(invoice: InvoiceMock): string {
 
 function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): string {
   if (options.isSupplier) {
-    return buildSupplierInvoiceHTML(invoice);
+    return buildSupplierInvoiceHTML(invoice, options);
   }
 
   const items =
@@ -297,11 +300,13 @@ function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): strin
     )
     .join("");
 
+  const docTitle = options.documentTitle || "INVOICE";
+
   return `<style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
   .inv-root {
-    width: ${PAGE_WIDTH}px; height: ${PAGE_HEIGHT}px;
+    width: ${PAGE_WIDTH}px; min-height: ${PAGE_HEIGHT}px;
     background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;
     padding: 32px; color: #111827;
   }
@@ -348,7 +353,7 @@ function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): strin
     <div class="inv-header">
       <img src="{{LOGO}}" alt="22 Veg Logo" class="inv-logo"/>
       <div class="inv-meta">
-        <span class="inv-word">INVOICE</span>
+        <span class="inv-word">${docTitle}</span>
         <span class="inv-ref">- ${invoice.invoiceNumber || "123456"} - ${invoice.date || "20/02/2026"}</span>
       </div>
     </div>
@@ -443,7 +448,12 @@ export async function printInvoicePDF(invoice: InvoiceMock, options: PDFOptions 
 export async function generateInvoicePDF(invoice: InvoiceMock, options: PDFOptions = {}): Promise<void> {
   const logoDataUri = await getLogoDataUri();
   const html = buildInvoiceHTML(invoice, options).replace("{{LOGO}}", logoDataUri);
-  const fileName = `${options.isSupplier ? "Supplier_Invoice_" : "Invoice_"}${invoice.invoiceNumber || "123456"}.pdf`;
+  const docPrefix = options.documentTitle
+    ? options.documentTitle.replace(/\s+/g, "_")
+    : options.isSupplier
+      ? "Supplier_Invoice"
+      : "Invoice";
+  const fileName = `${docPrefix}_${invoice.invoiceNumber || "123456"}.pdf`;
 
   const overlay = createLoadingOverlay();
   document.body.appendChild(overlay);
@@ -455,12 +465,13 @@ export async function generateInvoicePDF(invoice: InvoiceMock, options: PDFOptio
   wrapper.style.left = "0";
   wrapper.style.top = "0";
   wrapper.style.width = `${PAGE_WIDTH}px`;
-  wrapper.style.height = `${PAGE_HEIGHT}px`;
+  wrapper.style.height = "auto";
+  wrapper.style.minHeight = `${PAGE_HEIGHT}px`;
   wrapper.style.backgroundColor = "#ffffff";
   wrapper.style.opacity = "1";
   wrapper.style.pointerEvents = "none";
   wrapper.style.zIndex = "1";
-  wrapper.style.overflow = "hidden";
+  wrapper.style.overflow = "visible";
   wrapper.innerHTML = html;
 
   document.body.appendChild(wrapper);
@@ -480,24 +491,25 @@ export async function generateInvoicePDF(invoice: InvoiceMock, options: PDFOptio
   await document.fonts.ready;
 
   try {
+    const contentHeight = Math.max(PAGE_HEIGHT, wrapper.offsetHeight || PAGE_HEIGHT);
     const canvas = await html2canvas(wrapper, {
       scale: 2,
       useCORS: true,
       backgroundColor: "#ffffff",
       logging: import.meta.env.DEV,
       windowWidth: PAGE_WIDTH,
-      windowHeight: PAGE_HEIGHT,
+      windowHeight: contentHeight,
     });
 
     const imgData = canvas.toDataURL("image/png");
 
     const pdf = new jsPDF({
       unit: "pt",
-      format: [PAGE_WIDTH, PAGE_HEIGHT],
+      format: [PAGE_WIDTH, contentHeight],
       orientation: "portrait",
     });
 
-    pdf.addImage(imgData, "PNG", 0, 0, PAGE_WIDTH, PAGE_HEIGHT);
+    pdf.addImage(imgData, "PNG", 0, 0, PAGE_WIDTH, contentHeight);
     pdf.save(fileName);
   } finally {
     clearTimeout(overlayTimeoutId);

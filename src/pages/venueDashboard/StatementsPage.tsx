@@ -1,9 +1,13 @@
+import { useState } from "react";
 import MonthRangeFilter from "../../components/ui/MonthRangeFilter";
 import StatsCards from "../../components/ui/StatsCards";
 import Pagination from "../../components/ui/Pagination";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import StatementRecords from "../../components/venueDashboard/Statements/StatementRecords";
 import { useStatements } from "../../hooks/useStatements";
+import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
+import { toStatementInvoiceMock } from "../../lib/orderPdf";
+import InvoicePreviewModal from "../../components/ui/InvoicePreviewModal";
 
 export default function StatementsPage() {
   const {
@@ -25,12 +29,22 @@ export default function StatementsPage() {
     totalPages,
   } = useStatements();
 
+  const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
+
   const handleView = (record: any) => {
-    console.log(record);
+    setSelectedRecord(record);
   };
 
   const handlePdf = (record: any) => {
-    console.log(record);
+    generateInvoicePDF(toStatementInvoiceMock(record), {
+      documentTitle: "MONTHLY STATEMENT",
+    });
+  };
+
+  const handlePrintPdf = (record: any) => {
+    printInvoicePDF(toStatementInvoiceMock(record), {
+      documentTitle: "MONTHLY STATEMENT",
+    });
   };
 
   return (
@@ -63,6 +77,16 @@ export default function StatementsPage() {
         loading={loading}
         className="mt-8"
       />
+
+      {selectedRecord && (
+        <InvoicePreviewModal
+          title={`Statement Preview — ${selectedRecord.supplierName} (${selectedRecord.statementMonth})`}
+          invoice={toStatementInvoiceMock(selectedRecord)}
+          onDownload={() => handlePdf(selectedRecord)}
+          onPrint={() => handlePrintPdf(selectedRecord)}
+          onClose={() => setSelectedRecord(null)}
+        />
+      )}
     </div>
   );
 }

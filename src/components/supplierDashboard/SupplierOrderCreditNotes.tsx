@@ -191,7 +191,7 @@ export const SupplierOrderCreditNotes: React.FC = () => {
       disputeStatus: "Solved",
     });
 
-    generateInvoicePDF(mock, { isSupplier: true });
+    generateInvoicePDF(mock, { isSupplier: true, documentTitle: "CREDIT NOTE" });
   };
 
   const handlePrintPDF = (cnRec: SupplierCreditNoteRecord) => {
@@ -206,7 +206,7 @@ export const SupplierOrderCreditNotes: React.FC = () => {
       disputeStatus: "Solved",
     });
 
-    printInvoicePDF(mock);
+    printInvoicePDF(mock, { isSupplier: true, documentTitle: "CREDIT NOTE" });
   };
 
   return (

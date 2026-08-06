@@ -6,6 +6,7 @@ import {
     ShoppingCart,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface Props {
     template: any;
@@ -14,6 +15,7 @@ interface Props {
 export default function FavouriteTemplateCard({
     template,
 }: Props) {
+    const navigate = useNavigate();
     const [open, setOpen] = useState(false);
     const [showAllProducts, setShowAllProducts] = useState(false);
 
@@ -24,31 +26,48 @@ export default function FavouriteTemplateCard({
         : products.slice(0, 3);
 
     return (
-        <div className="relative rounded-2xl border border-gray-200 bg-white p-6">
+        <div
+            onClick={() => navigate(`/dashboard/venue/order-templates/${template.id}`)}
+            className="relative rounded-2xl border border-gray-200 bg-white p-6 transition-all hover:shadow-md cursor-pointer"
+        >
 
             {/* Header */}
-            <div className="flex justify-between">
-                <h2 className="text-xl font-bold text-primary">
+            <div className="flex justify-between items-start">
+                <h2 className="text-xl font-bold text-[#013220]">
                     {template.name}
                 </h2>
 
                 <button
-                    onClick={() => setOpen(!open)}
-                    className="rounded-lg p-2 hover:bg-gray-100"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setOpen(!open);
+                    }}
+                    className="rounded-lg p-2 hover:bg-gray-100 cursor-pointer"
                 >
-                    <MoreVertical size={20} className="text-primary"/>
+                    <MoreVertical size={20} className="text-[#013220]"/>
                 </button>
 
                 {open && (
-                    <div className="absolute right-6 top-14 z-20 w-40 overflow-hidden rounded-xl border bg-white shadow-lg">
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute right-6 top-14 z-20 w-40 overflow-hidden rounded-xl border bg-white shadow-lg font-sans text-sm"
+                    >
                         <button
-                            className="w-full px-4 py-2 text-left hover:bg-gray-50"
+                            onClick={() => {
+                                setOpen(false);
+                                navigate(`/dashboard/venue/order-templates/edit/${template.id}`);
+                            }}
+                            className="w-full px-4 py-2 text-left hover:bg-gray-50 cursor-pointer"
                         >
                             Edit
                         </button>
 
                         <button
-                            className="w-full px-4 py-2 text-left text-red-600 hover:bg-red-50"
+                            onClick={() => {
+                                setOpen(false);
+                                navigate(`/dashboard/venue/order-templates/${template.id}`);
+                            }}
+                            className="w-full px-4 py-2 text-left text-red-600 hover:bg-red-50 cursor-pointer"
                         >
                             Delete
                         </button>
@@ -61,17 +80,17 @@ export default function FavouriteTemplateCard({
             <div className="mt-5 space-y-3 text-sm text-gray-600">
 
                 <div className="flex items-center gap-2">
-                    <Package size={16} className="text-primary" />
+                    <Package size={16} className="text-[#013220]" />
                     Products: {template.productCount ?? products.length}
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <CalendarDays size={16} className="text-primary" />
+                    <CalendarDays size={16} className="text-[#013220]" />
                     Created: {template.createdAt ?? "-"}
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <Clock3 size={16} className="text-primary" />
+                    <Clock3 size={16} className="text-[#013220]" />
                     Last Used: {template.lastUsed ?? "-"}
                 </div>
 
@@ -87,7 +106,7 @@ export default function FavouriteTemplateCard({
                         (item: string, index: number) => (
                             <p
                                 key={index}
-                                className="text-sm text-gray-700"
+                                className="text-sm text-gray-700 font-medium"
                             >
                                 {item}
                             </p>
@@ -97,10 +116,11 @@ export default function FavouriteTemplateCard({
 
                     {products.length > 3 && (
                         <button
-                            onClick={() =>
-                                setShowAllProducts(!showAllProducts)
-                            }
-                            className="text-sm font-semibold text-primary hover:font-bold"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setShowAllProducts(!showAllProducts);
+                            }}
+                            className="text-sm font-semibold text-[#013220] hover:underline cursor-pointer"
                         >
                             {showAllProducts
                                 ? "Show Less"
@@ -116,7 +136,11 @@ export default function FavouriteTemplateCard({
 
             {/* Order Button */}
             <button
-                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-medium text-white"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/dashboard/venue/compare-supplier");
+                }}
+                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#013220] font-medium text-white hover:bg-[#024a30] transition cursor-pointer"
             >
                 <ShoppingCart size={18} />
                 Order Now

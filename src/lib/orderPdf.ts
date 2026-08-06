@@ -75,3 +75,117 @@ export const toOrderInvoiceMock = (order: Order): InvoiceMock => {
     bankDetails: MOCK_INVOICE.bankDetails,
   };
 };
+
+/**
+ * Build an InvoiceMock from a Venue InvoiceRecord (Subscription or Commission invoice).
+ */
+export const toVenueInvoiceRecordMock = (record: {
+  invoiceId: string;
+  invoiceNumber: string;
+  orderNumber: string;
+  type: string;
+  date: string;
+  amount: string;
+}): InvoiceMock => {
+  const numericAmount = parseFloat(record.amount.replace(/[^0-9.]/g, "")) || 0;
+  const delivery = 0;
+  const vatRate = MOCK_INVOICE.vatRate;
+  const subtotal = Math.max(0, numericAmount / (1 + vatRate));
+
+  const items: InvoiceLineItem[] = [
+    {
+      product: `${record.type} Fee — 22 Veg Platform`,
+      category: record.type,
+      unit: "Month",
+      price: round2(subtotal),
+      qty: 1,
+      amount: round2(subtotal),
+    },
+  ];
+
+  return {
+    invoiceNumber: record.invoiceNumber || record.invoiceId,
+    orderNumber: record.orderNumber,
+    date: record.date,
+    deliveryDate: record.date,
+    status: `${record.type} Invoice`,
+    from: {
+      company: "22 Veg Platform Ltd",
+      address1: "10 Green Way, London",
+      address2: "EC1A 1BB",
+    },
+    to: {
+      name: MOCK_INVOICE.to.name || "Customer Venue",
+      address1: MOCK_INVOICE.to.address1 || "Main Venue Street",
+      address2: "",
+    },
+    items,
+    subtotal: round2(subtotal),
+    delivery,
+    discount: 0,
+    vatRate,
+    bankDetails: MOCK_INVOICE.bankDetails,
+  };
+};
+
+/**
+ * Build an InvoiceMock from a Statement/Credit Note record for Venue Dashboard.
+ */
+export const toStatementInvoiceMock = (record: {
+  id: number;
+  supplierName: string;
+  statementMonth: string;
+  totalInvoices: string;
+  monthlySpent: string;
+  creditNotes: number;
+}): InvoiceMock => {
+  const numericSpent = parseFloat(record.monthlySpent.replace(/[^0-9.]/g, "")) || 0;
+  const invNumber = `STMT-${record.statementMonth.replace(/\s+/g, "-").toUpperCase()}-${record.id}`;
+
+  const items: InvoiceLineItem[] = [
+    {
+      product: `Monthly Invoices Summary (${record.totalInvoices})`,
+      category: "Statement",
+      unit: "Month",
+      price: numericSpent,
+      qty: 1,
+      amount: numericSpent,
+    },
+  ];
+
+  if (record.creditNotes > 0) {
+    items.push({
+      product: `Credit Notes Adjustment (${record.creditNotes} credit note${record.creditNotes > 1 ? "s" : ""})`,
+      category: "Credit Note",
+      unit: "Adjustment",
+      price: 0,
+      qty: record.creditNotes,
+      amount: 0,
+    });
+  }
+
+  return {
+    invoiceNumber: invNumber,
+    orderNumber: record.statementMonth,
+    date: record.statementMonth,
+    deliveryDate: record.statementMonth,
+    status: "Monthly Statement",
+    from: {
+      company: record.supplierName || "22 Veg Supplier",
+      address1: "Supplier Address",
+      address2: "",
+    },
+    to: {
+      name: "Customer Venue",
+      address1: "Venue Street",
+      address2: "",
+    },
+    items,
+    subtotal: numericSpent,
+    delivery: 0,
+    discount: 0,
+    vatRate: 0,
+    bankDetails: "Monthly Statement — 22 Veg Platform",
+  };
+};
+

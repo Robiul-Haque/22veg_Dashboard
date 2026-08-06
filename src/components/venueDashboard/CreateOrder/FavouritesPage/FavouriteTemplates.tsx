@@ -1,5 +1,6 @@
 import { Search, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FavouriteTemplateCard from "./FavouriteTemplateCard";
 
 interface Props {
@@ -11,6 +12,7 @@ export default function FavouriteTemplates({
     templates,
     loading = false,
 }: Props) {
+    const navigate = useNavigate();
     const [search, setSearch] = useState("");
 
     const filteredTemplates = useMemo(() => {
@@ -42,7 +44,10 @@ export default function FavouriteTemplates({
                     />
                 </div>
 
-                <button className="flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-white">
+                <button
+                    onClick={() => navigate("/dashboard/venue/order-templates/create")}
+                    className="flex h-12 items-center gap-2 rounded-xl bg-[#013220] px-6 text-white hover:bg-[#024a30] transition cursor-pointer"
+                >
                     <Plus size={18} />
                     Create Template Order
                 </button>
