@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -116,7 +117,7 @@ const supplierSidebarItems: SidebarItem[] = [
   },
 ];
 
-export default function Sidebar({
+function Sidebar({
   role,
   onClose,
 }: SidebarProps) {
@@ -196,3 +197,5 @@ export default function Sidebar({
     </div>
   );
 }
+
+export default memo(Sidebar);

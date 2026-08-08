@@ -1,3 +1,4 @@
+import React, { memo } from 'react';
 import { ShoppingCart, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -16,7 +17,7 @@ interface OrderRowProps {
   onClick?: (id: string) => void;
 }
 
-export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick }) => {
+export const OrderRow: React.FC<OrderRowProps> = memo(({ order, onConfirm, onClick }) => {
   const { id, date, itemsCount, supplierName, price, status } = order;
 
   // Custom styling depending on status
@@ -123,4 +124,6 @@ export const OrderRow: React.FC<OrderRowProps> = ({ order, onConfirm, onClick })
       </div>
     </motion.div>
   );
-};
+});
+
+OrderRow.displayName = 'OrderRow';

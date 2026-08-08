@@ -1,3 +1,4 @@
+import React, { memo } from "react";
 import { motion } from "framer-motion";
 import { Bell, AlertCircle } from "lucide-react";
 import { StatCard } from "./StatCard";
@@ -39,13 +40,13 @@ const FALLBACK_STATS_EMPTY = "No statistics available at the moment.";
 
 // ─── Component ──────────────────────────────────────────────────────────────────
 
-export const DashboardHero: React.FC<DashboardHeroProps> = ({
+export const DashboardHero: React.FC<DashboardHeroProps> = memo(({
   title = "",
   subtitle = "",
   actionButton,
   stats = [],
   onNotification,
-  hasNotification = false,
+  hasNotification = true,
   error = null,
 }) => {
   // ── Guard: error state ──────────────────────────────────────────────────────
@@ -65,24 +66,25 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
   const hasNoStats = safeStats.length === 0;
 
   return (
-    <section className="rounded-3xl bg-white p-6 sm:p-6 flex flex-col gap-6 text-left">
+    <section className="rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs flex flex-col gap-6 text-left relative font-cormorant">
       {/* ── Header Row ──────────────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="text-left">
+        {/* Title & Subtitle */}
+        <div className="text-left pr-12 md:pr-0">
           {title && (
-            <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+            <h1 className="text-[28px] sm:text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
               {title}
             </h1>
           )}
           {subtitle && (
-            <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
+            <p className="text-[#64748B] text-[15px] sm:text-[16px] font-normal leading-6 font-cormorant mt-1.5">
               {subtitle}
             </p>
           )}
         </div>
 
-        {/* ── Actions ───────────────────────────────────────────────────────── */}
-        <div className="flex items-center gap-3 self-end md:self-auto">
+        {/* ── Actions ── */}
+        <div className="flex items-center gap-3 self-start md:self-auto">
           {/* Primary action button */}
           {actionButton && (
             <motion.button
@@ -90,24 +92,25 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
               whileTap={{ scale: 0.94 }}
               transition={{ type: "spring", stiffness: 600, damping: 15 }}
               onClick={actionButton.onClick}
-              className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
+              className="bg-[#013220] hover:bg-[#002214] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition cursor-pointer"
             >
               {actionButton.icon}
               <span>{actionButton.label}</span>
             </motion.button>
           )}
 
-          {/* Notification bell */}
+          {/* Notification bell (Absolute top-right on Mobile, Inline on Desktop) */}
           <motion.button
             whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.92 }}
+            whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 600, damping: 15 }}
             onClick={onNotification}
-            className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-sm cursor-pointer"
+            className="absolute top-6 right-6 md:relative md:top-auto md:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
+            aria-label="Notifications"
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-5 h-5 text-[#013220]" />
             {hasNotification && (
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white" />
+              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />
             )}
           </motion.button>
         </div>
@@ -134,6 +137,8 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
       )}
     </section>
   );
-};
+});
+
+DashboardHero.displayName = "DashboardHero";
 
 export default DashboardHero;

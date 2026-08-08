@@ -15,9 +15,9 @@ export const SettingsPage: React.FC = () => {
       />
 
       {/* Body: Settings Sidebar + content panel */}
-      <div className="flex gap-5 items-start">
-        {/* Settings sub-nav — hidden on mobile, visible lg+ */}
-        <div className="hidden lg:block shrink-0">
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
+        {/* Settings sub-nav */}
+        <div className="shrink-0">
           <SettingsSidebar />
         </div>
 

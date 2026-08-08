@@ -9,36 +9,22 @@ import MonthRangeFilter from "../../components/ui/MonthRangeFilter";
 import useInvoice from "../../hooks/useInvoice";
 
 export const InvoicesPage = () => {
-  const {
-    stats,
-
-    tabs,
-    activeTab,
-    setActiveTab,
-
-    invoices,
-
-    page,
-    setPage,
-    totalPages,
-  } = useInvoice();
-
-  // Month range state (mirrors the Statements page flow)
-  const [fromMonth, setFromMonth] = useState("May 2026");
-  const [toMonth, setToMonth] = useState("June 2026");
+  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } = useInvoice({ role: "venue" });
+  const [fromMonth, setFromMonth] = useState("20 May 26");
+  const [toMonth, setToMonth] = useState("20 June 26");
 
   const handleSearch = () => {
     setPage(1);
   };
 
   return (
-    <div className="space-y-8 font-cormorant">
+    <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       <WelcomeHeader
         userName="Sarah"
         onNotification={() => { }}
       />
 
-      {/* Month Range Filter — same section as the Statements page */}
+      {/* Date Range Filter */}
       <MonthRangeFilter
         fromMonth={fromMonth}
         toMonth={toMonth}
@@ -47,28 +33,35 @@ export const InvoicesPage = () => {
         onSearch={handleSearch}
       />
 
+      {/* 3 Stat Cards */}
       <StatsCards items={stats} />
 
-      <Tabs
-        tabs={tabs}
-        activeTab={activeTab}
-        onChange={setActiveTab}
-      />
+      {/* Category Tabs & Table Section */}
+      <section className="space-y-4">
+        <div className="flex items-center">
+          <Tabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
+        </div>
 
-      {/* Desktop */}
-      <InvoiceRecords data={invoices} />
+        {/* Invoice Records Table */}
+        <InvoiceRecords data={invoices} />
 
-      {/* Mobile */}
-      {/* <InvoiceRecordsCard data={invoices} /> */}
-
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        onChange={setPage}
-        className="mt-8"
-      />
+        {/* Pagination */}
+        {totalPages > 0 && (
+          <div className="pt-2">
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onChange={setPage}
+            />
+          </div>
+        )}
+      </section>
     </div>
   );
-}
+};
 
 export default InvoicesPage;

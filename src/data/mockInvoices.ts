@@ -3,10 +3,11 @@ export interface InvoiceRecord {
   invoiceId: string;
   invoiceNumber: string;
   orderNumber: string;
-  type: "Subscription" | "Commission";
+  type: "Subscription" | "Commission" | "Credit Account" | "Credit Notes" | string;
   date: string;
   amount: string;
 }
+
 
 const mockInvoices: InvoiceRecord[] = [
   {

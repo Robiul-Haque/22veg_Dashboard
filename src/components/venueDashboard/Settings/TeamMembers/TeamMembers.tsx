@@ -59,8 +59,6 @@ export default function TeamMembers() {
           </Button>
         </div>
 
-        <div className="my-8 h-px bg-zinc-100" />
-
         <TeamMemberRecords
           members={teamMembers}
           onPermissionChange={handlePermissionChange}

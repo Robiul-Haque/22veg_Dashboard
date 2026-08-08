@@ -1,22 +1,15 @@
 import { useState } from "react";
-import { Download, Eye } from "lucide-react";
 import { generateInvoicePDF, printInvoicePDF } from "../../../lib/generateInvoicePDF";
 import { toVenueInvoiceRecordMock } from "../../../lib/orderPdf";
 import InvoicePreviewModal from "../../ui/InvoicePreviewModal";
+import PdfActions from "../orders/PdfActions";
+import { FileText } from "lucide-react";
 
 interface Props {
   data: any[];
 }
 
 const columns = [
-  {
-    key: "invoiceNumber",
-    label: "Invoice Number",
-  },
-  {
-    key: "orderNumber",
-    label: "Order Number",
-  },
   {
     key: "invoiceId",
     label: "Invoice ID",
@@ -48,20 +41,20 @@ export default function InvoiceRecords({ data }: Props) {
 
   return (
     <>
-      <div className="overflow-x-auto rounded-2xl border border-zinc-100 bg-white lg:block">
+      <div className="overflow-x-auto rounded-3xl border border-[#F4F4F4] bg-white font-cormorant">
         <table className="min-w-full">
           <thead>
-            <tr className="bg-zinc-100">
+            <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className="px-6 py-4 text-left text-base font-semibold"
+                  className="px-6 py-4 text-left font-cormorant text-sm sm:text-base font-semibold text-[#374151]"
                 >
                   {column.label}
                 </th>
               ))}
 
-              <th className="px-6 py-4 text-center text-base font-semibold">
+              <th className="px-6 py-4 text-center font-cormorant text-sm sm:text-base font-semibold text-[#374151]">
                 Action
               </th>
             </tr>
@@ -71,44 +64,43 @@ export default function InvoiceRecords({ data }: Props) {
             {data.map((invoice) => (
               <tr
                 key={invoice.id}
-                className="border-t border-zinc-100 hover:bg-zinc-50"
+                className="border-b border-[#F0F0F0] hover:bg-[#F9FAFB]/80 transition-colors duration-150"
               >
-                <td className="px-6 py-5">{invoice.invoiceNumber}</td>
-                <td className="px-6 py-5">{invoice.orderNumber}</td>
-                <td className="px-6 py-5">{invoice.invoiceId}</td>
-                <td className="px-6 py-5">{invoice.type}</td>
-                <td className="px-6 py-5">{invoice.date}</td>
-                <td className="px-6 py-5">{invoice.amount}</td>
-                <td className="px-6 py-5">
-                  <div className="flex items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedInvoice(invoice)}
-                      title="View Invoice"
-                      aria-label="View Invoice"
-                      className="btn-table-action"
-                    >
-                      <Eye className="h-4.5 w-4.5 shrink-0" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadPDF(invoice)}
-                      title="Download PDF"
-                      aria-label="Download PDF"
-                      className="btn-table-action"
-                    >
-                      <Download className="h-4.5 w-4.5 shrink-0" />
-                    </button>
-                  </div>
+                <td className="px-6 py-4 sm:py-5 text-sm sm:text-base text-[#363B54] font-normal tabular-nums">
+                  {invoice.invoiceId}
+                </td>
+                <td className="px-6 py-4 sm:py-5 text-sm sm:text-base text-[#363B54] font-normal">
+                  {invoice.type}
+                </td>
+                <td className="px-6 py-4 sm:py-5 text-sm sm:text-base text-[#363B54] font-normal whitespace-nowrap">
+                  {invoice.date}
+                </td>
+                <td className="px-6 py-4 sm:py-5 text-sm sm:text-base text-[#363B54] font-normal tabular-nums whitespace-nowrap">
+                  {invoice.amount}
+                </td>
+                <td className="px-6 py-4 sm:py-5" onClick={(e) => e.stopPropagation()}>
+                  <PdfActions
+                    onView={() => setSelectedInvoice(invoice)}
+                    onDownload={() => handleDownloadPDF(invoice)}
+                  />
                 </td>
               </tr>
             ))}
 
             {!data.length && (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-neutral-500">
-                  No invoices found.
+                <td colSpan={5}>
+                  <div className="flex flex-col items-center justify-center py-16 text-center">
+                    <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center mb-3">
+                      <FileText className="w-6 h-6 text-[#9CA3AF]" />
+                    </div>
+                    <p className="font-cormorant text-xl font-medium text-[#374151]">
+                      No invoices found
+                    </p>
+                    <p className="font-cormorant text-base text-[#9CA3AF] mt-1">
+                      There are no invoices matching this filter.
+                    </p>
+                  </div>
                 </td>
               </tr>
             )}
