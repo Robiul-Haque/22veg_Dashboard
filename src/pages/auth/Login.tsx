@@ -35,8 +35,8 @@ export default function Login() {
       submittingText: "Logging in…",
     },
     supplier: {
-      headTitle: "Join as a Suplier | Veneta",
-      title: "Join as a Suplier",
+      headTitle: "Join as a Supplier | Veneta",
+      title: "Join as a Supplier",
       description: "Create your account to start ordering fresh produce from top suppliers across London.",
       buttonText: "Sign In",
       submittingText: "Signing in…",

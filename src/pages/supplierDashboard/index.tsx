@@ -95,10 +95,11 @@ export const SupplierDashboardPage: React.FC = () => {
         ) : (
           <>
             {/* Welcome greeting & Stats unified card container */}
-            <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 text-left">
+            <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 text-left relative">
               {/* Header Row */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="text-left">
+                {/* Title & Subtitle */}
+                <div className="text-left pr-12 md:pr-0">
                   <h1 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
                     Welcome back, Sarah!
                   </h1>
@@ -107,27 +108,28 @@ export const SupplierDashboardPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 self-end md:self-auto">
+                <div className="flex items-center gap-3 self-start md:self-auto">
                   {/* Add New Products Button */}
                   <motion.button
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.94 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
                     onClick={handleAddProduct}
-                    className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-md shadow-sm flex items-center gap-2 transition cursor-pointer"
+                    className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition cursor-pointer"
                   >
                     <Plus className="w-4.5 h-4.5" />
                     <span>Update prices</span>
                   </motion.button>
 
-                  {/* Notification Bell */}
+                  {/* Notification Bell (Absolute top-right on Mobile, Inline on Desktop) */}
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
-                    className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-sm cursor-pointer"
+                    className="absolute top-6 right-6 md:relative md:top-auto md:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-xs cursor-pointer shrink-0"
+                    aria-label="Notifications"
                   >
-                    <Bell className="w-5 h-5" />
+                    <Bell className="w-5 h-5 text-[#013220]" />
                     <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white" />
                   </motion.button>
                 </div>

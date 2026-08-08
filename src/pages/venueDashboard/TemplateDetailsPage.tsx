@@ -50,7 +50,7 @@ export const TemplateDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 font-cormorant pb-12">
+    <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-12">
       {/* Welcome Header */}
       <WelcomeHeader userName="Sarah" onNotification={() => {}} />
 

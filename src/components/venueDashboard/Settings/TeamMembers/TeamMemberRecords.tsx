@@ -10,14 +10,12 @@ interface Props {
 }
 
 const columns = [
-  "Family Member",
+  "Staff Member",
   "Role",
-  "Order",
-  "Credit",
-  "Invoices",
-  "Statements",
-  "Manage Product",
-  "Manage Team",
+  "Orders",
+  "Company Details",
+  "Documents",
+  "Favourites",
   "Action",
 ];
 

@@ -45,7 +45,7 @@ export default function InviteMemberModal({
             </h2>
 
             <p className="mt-2 text-sm text-slate-500">
-              They'll receive an email invitation to join your supplier account.
+              They'll receive an email invitation to join your venue account.
             </p>
           </div>
 
@@ -58,7 +58,7 @@ export default function InviteMemberModal({
         </div>
 
         {/* Body */}
-        <div className="space-y-6 p-6">
+        <div className="space-y-6 p-6 max-h-[70vh] overflow-y-auto">
 
           <Field
             label="Full Name"
@@ -97,6 +97,7 @@ export default function InviteMemberModal({
                 <PermissionCheckbox
                   key={permission.value}
                   label={permission.label}
+                  description={permission.description}
                   checked={formData.permissions.includes(
                     permission.value
                   )}

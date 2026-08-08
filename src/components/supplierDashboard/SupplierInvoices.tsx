@@ -12,15 +12,15 @@ import { MOCK_INVOICE } from "../../data/mockHelpSupport";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import Tabs from "../ui/Tabs";
 import { Pagination } from "../ui/Pagination";
+import MonthRangeFilter from "../ui/MonthRangeFilter";
+import StatsCards from "../ui/StatsCards";
 
 import PdfActions from "../venueDashboard/orders/PdfActions";
 import { FileText } from "lucide-react";
 
-// ─── Shared transition helper ─────────────────────────────────────────────────
+// Shared transition helper
 
-const ease = [0.25, 0.1, 0.25, 1] as const; // cubic-bezier easeOut
-
-// ─── Animation Variants ──────────────────────────────────────────────────────
+const ease = [0.25, 0.1, 0.25, 1] as const;
 
 const containerVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -29,15 +29,6 @@ const containerVariants = {
     y: 0,
     transition: { duration: 0.25, ease } as Transition,
   },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.22, delay: i * 0.06, ease } as Transition,
-  }),
 };
 
 const tableRowVariants = {
@@ -50,32 +41,7 @@ const tableRowVariants = {
   exit: { opacity: 0, y: -4, transition: { duration: 0.12 } as Transition },
 };
 
-// ─── Stat Card ───────────────────────────────────────────────────────────────
-
-interface StatCardProps {
-  title: string;
-  value: string | number;
-  index: number;
-}
-
-const StatCard: React.FC<StatCardProps> = ({ title, value, index }) => (
-  <motion.div
-    custom={index}
-    variants={cardVariants}
-    initial="hidden"
-    animate="visible"
-    className="flex-1 min-w-0 px-6 py-5 sm:py-6"
-  >
-    <p className="font-cormorant text-sm sm:text-base text-[#64748B] leading-5 truncate">
-      {title}
-    </p>
-    <h3 className="mt-1 font-cormorant text-2xl sm:text-3xl font-semibold text-[#0A0A0A] leading-tight tabular-nums">
-      {value}
-    </h3>
-  </motion.div>
-);
-
-// ─── Invoice Table Row ────────────────────────────────────────────────────────
+// Invoice Table Row
 
 interface InvoiceRowProps {
   invoice: InvoiceRecord;
@@ -85,23 +51,14 @@ interface InvoiceRowProps {
   onDownload: (inv: InvoiceRecord) => void;
 }
 
-const InvoiceRow: React.FC<InvoiceRowProps> = ({
-  invoice,
-  index,
-  isLast,
-  onView,
-  onDownload,
-}) => (
+const InvoiceRow: React.FC<InvoiceRowProps> = ({ invoice, index, isLast, onView, onDownload }) => (
   <motion.tr
     custom={index}
     variants={tableRowVariants}
     initial="hidden"
     animate="visible"
     exit="exit"
-    className={cn(
-      "group transition-colors duration-150 hover:bg-[#F9FAFB]",
-      !isLast && "border-b border-[#F0F0F0]"
-    )}
+    className={cn("group transition-colors duration-150 hover:bg-[#F9FAFB]", !isLast && "border-b border-[#F0F0F0]")}
   >
     {/* Invoice ID */}
     <td className="px-4 sm:px-6 py-4 sm:py-5">
@@ -141,7 +98,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
   </motion.tr>
 );
 
-// ─── Empty State ──────────────────────────────────────────────────────────────
+// Empty State
 
 const EmptyState: React.FC = () => (
   <motion.tr
@@ -165,12 +122,19 @@ const EmptyState: React.FC = () => (
   </motion.tr>
 );
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// Main Component
 
 export const SupplierInvoices: React.FC = () => {
-  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } =
-    useInvoice();
+  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } = useInvoice({ role: "supplier" });
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
+
+  // Month range state matching Figma ("20 May 26", "20 June 26")
+  const [fromMonth, setFromMonth] = useState("20 May 26");
+  const [toMonth, setToMonth] = useState("20 June 26");
+
+  const handleSearch = () => {
+    setPage(1);
+  };
 
   const handleDownloadPDF = (invRecord: InvoiceRecord) => {
     generateInvoicePDF({
@@ -185,7 +149,7 @@ export const SupplierInvoices: React.FC = () => {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-4 sm:space-y-5 font-cormorant text-left"
+      className="space-y-4 sm:space-y-6 font-cormorant text-left"
     >
       {/* Page Header */}
       <OrderHeader
@@ -193,19 +157,21 @@ export const SupplierInvoices: React.FC = () => {
         subtitle="Access all subscription invoices, commission charges in one place."
       />
 
-      {/* Stats Row */}
-      <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
-        <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-[#F0F0F0]">
-          {stats.map((stat, i) => (
-            <StatCard key={stat.title} title={stat.title} value={stat.value} index={i} />
-          ))}
-        </div>
-      </section>
+      {/* Date Range Filter */}
+      <MonthRangeFilter
+        fromMonth={fromMonth}
+        toMonth={toMonth}
+        onFromMonthChange={setFromMonth}
+        onToMonthChange={setToMonth}
+        onSearch={handleSearch}
+      />
+
+      {/* 3 Stat Cards */}
+      <StatsCards items={stats} />
 
       {/* Filter Tabs + Table Card */}
-      <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
-        {/* Tab Bar */}
-        <div className="px-4 sm:px-6 py-4 border-b border-[#F0F0F0]">
+      <section className="space-y-4">
+        <div className="flex items-center">
           <Tabs
             tabs={tabs}
             activeTab={activeTab}
@@ -213,51 +179,53 @@ export const SupplierInvoices: React.FC = () => {
           />
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px]">
-            {/* Table Header */}
-            <thead>
-              <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
-                {["Invoice ID", "Type", "Date", "Amount"].map((col) => (
-                  <th
-                    key={col}
-                    className="px-4 sm:px-6 py-3 sm:py-4 text-left font-cormorant text-sm sm:text-base font-semibold text-[#374151]"
-                  >
-                    {col}
+        {/* Table Container */}
+        <div className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-130">
+              {/* Table Header */}
+              <thead>
+                <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
+                  {["Invoice ID", "Type", "Date", "Amount"].map((col) => (
+                    <th
+                      key={col}
+                      className="px-4 sm:px-6 py-3 sm:py-4 text-left font-cormorant text-sm sm:text-base font-semibold text-[#374151]"
+                    >
+                      {col}
+                    </th>
+                  ))}
+                  <th className="px-4 sm:px-6 py-3 sm:py-4 text-center font-cormorant text-sm sm:text-base font-semibold text-[#374151]">
+                    Action
                   </th>
-                ))}
-                <th className="px-4 sm:px-6 py-3 sm:py-4 text-center font-cormorant text-sm sm:text-base font-semibold text-[#374151]">
-                  Action
-                </th>
-              </tr>
-            </thead>
+                </tr>
+              </thead>
 
-            {/* Table Body */}
-            <tbody>
-              <AnimatePresence mode="wait">
-                {invoices.length > 0 ? (
-                  invoices.map((invoice, idx) => (
-                    <InvoiceRow
-                      key={invoice.id}
-                      invoice={invoice}
-                      index={idx}
-                      isLast={idx === invoices.length - 1}
-                      onView={setSelectedInvoice}
-                      onDownload={handleDownloadPDF}
-                    />
-                  ))
-                ) : (
-                  <EmptyState key="empty" />
-                )}
-              </AnimatePresence>
-            </tbody>
-          </table>
+              {/* Table Body */}
+              <tbody>
+                <AnimatePresence mode="wait">
+                  {invoices.length > 0 ? (
+                    invoices.map((invoice, idx) => (
+                      <InvoiceRow
+                        key={invoice.id}
+                        invoice={invoice}
+                        index={idx}
+                        isLast={idx === invoices.length - 1}
+                        onView={setSelectedInvoice}
+                        onDownload={handleDownloadPDF}
+                      />
+                    ))
+                  ) : (
+                    <EmptyState key="empty" />
+                  )}
+                </AnimatePresence>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="px-4 sm:px-6 py-5 border-t border-[#F0F0F0]">
+        {totalPages > 0 && (
+          <div className="pt-2">
             <Pagination
               currentPage={page}
               totalPages={totalPages}
