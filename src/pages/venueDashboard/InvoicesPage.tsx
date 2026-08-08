@@ -9,18 +9,7 @@ import MonthRangeFilter from "../../components/ui/MonthRangeFilter";
 import useInvoice from "../../hooks/useInvoice";
 
 export const InvoicesPage = () => {
-  const {
-    stats,
-    tabs,
-    activeTab,
-    setActiveTab,
-    invoices,
-    page,
-    setPage,
-    totalPages,
-  } = useInvoice({ role: "venue" });
-
-  // Date range filter state matching Figma ("20 May 26", "20 June 26")
+  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } = useInvoice({ role: "venue" });
   const [fromMonth, setFromMonth] = useState("20 May 26");
   const [toMonth, setToMonth] = useState("20 June 26");
 
@@ -75,4 +64,4 @@ export const InvoicesPage = () => {
   );
 };
 
-export default InvoicesPage;
+export default InvoicesPage;

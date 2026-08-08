@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Search } from "lucide-react";
 
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
@@ -23,6 +24,7 @@ export const FavouritesPage = () => {
     productsLoading,
 
     suppliers,
+    handleRemoveSupplier,
     templates,
 
     currentOrder,
@@ -55,7 +57,10 @@ export const FavouritesPage = () => {
       <Tabs
         tabs={tabs}
         activeTab={activeTab}
-        onChange={setActiveTab}
+        onChange={(tab) => {
+          setActiveTab(tab);
+          setSearch("");
+        }}
       />
 
       <div className="min-w-0">
@@ -87,9 +92,27 @@ export const FavouritesPage = () => {
         )}
 
         {activeTab === "suppliers" && (
-          <FavouriteSuppliers
-            suppliers={suppliers}
-          />
+          <div className="space-y-4">
+            {/* Search Bar for Suppliers */}
+            <div className="relative max-w-md">
+              <Search
+                size={16}
+                strokeWidth={1.7}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+              />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search favourite suppliers by name..."
+                className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-4 font-cormorant text-base text-[#363B54] outline-none transition placeholder:text-[#9CA3AF] focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+              />
+            </div>
+
+            <FavouriteSuppliers
+              suppliers={suppliers}
+              onRemoveSupplier={handleRemoveSupplier}
+            />
+          </div>
         )}
 
         {activeTab === "templates" && (

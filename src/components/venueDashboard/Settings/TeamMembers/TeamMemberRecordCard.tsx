@@ -42,54 +42,36 @@ export default function TeamMemberRecordCard({
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.order ?? false}
+          checked={member?.permissions?.orders ?? member?.permissions?.order ?? true}
           onChange={(value) =>
-            onPermissionChange?.(member?.id, "order", value)
+            onPermissionChange?.(member?.id, "orders", value)
           }
         />
       </td>
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.credit ?? false}
+          checked={member?.permissions?.companyDetails ?? true}
           onChange={(value) =>
-            onPermissionChange?.(member?.id, "credit", value)
+            onPermissionChange?.(member?.id, "companyDetails", value)
           }
         />
       </td>
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.invoices ?? false}
+          checked={member?.permissions?.documents ?? member?.permissions?.invoices ?? true}
           onChange={(value) =>
-            onPermissionChange?.(member?.id, "invoices", value)
+            onPermissionChange?.(member?.id, "documents", value)
           }
         />
       </td>
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.statements ?? false}
+          checked={member?.permissions?.favourites ?? true}
           onChange={(value) =>
-            onPermissionChange?.(member?.id, "statements", value)
-          }
-        />
-      </td>
-
-      <td className="px-4 text-center">
-        <PermissionSwitch
-          checked={member?.permissions?.manageProduct ?? false}
-          onChange={(value) =>
-            onPermissionChange?.(member?.id, "manageProduct", value)
-          }
-        />
-      </td>
-
-      <td className="px-4 text-center">
-        <PermissionSwitch
-          checked={member?.permissions?.manageTeam ?? false}
-          onChange={(value) =>
-            onPermissionChange?.(member?.id, "manageTeam", value)
+            onPermissionChange?.(member?.id, "favourites", value)
           }
         />
       </td>

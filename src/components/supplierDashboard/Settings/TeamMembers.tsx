@@ -352,7 +352,7 @@ export const TeamMembers: React.FC = () => {
   };
 
   const handleInvite = (member: Omit<TeamMember, "id">) => {
-    setMembers((prev) => [...prev,{ ...member, id: Date.now().toString() }]);
+    setMembers((prev) => [...prev, { ...member, id: Date.now().toString() }]);
   };
 
   return (
@@ -383,7 +383,7 @@ export const TeamMembers: React.FC = () => {
           <table className="w-full min-w-225 border-collapse">
             {/* Table Head */}
             <thead>
-              <tr className="bg-[#F9FAFB] border-y border-[#F0F0F0]">
+              <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
                 <th className="px-4 py-3 text-left font-cormorant text-sm font-semibold text-[#374151] whitespace-nowrap">
                   Family Member
                 </th>
@@ -426,7 +426,7 @@ export const TeamMembers: React.FC = () => {
                             alt={member.name}
                             className="h-9 w-9 rounded-full object-cover shrink-0"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src =`https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=013220&color=fff&size=40`;
+                              (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=013220&color=fff&size=40`;
                             }}
                           />
                           <div className="min-w-0">

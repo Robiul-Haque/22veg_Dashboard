@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { mockDataProducts } from "../data/mockDataProducts";
 import { mockCurrentOrder } from "../data/mockCurrentOrder";
@@ -42,12 +43,8 @@ export const useFavourites = () => {
       try {
         setProductsLoading(true);
 
-        // ==========================================
-        // TODO: Replace with API
-        // ==========================================
-
         await new Promise((resolve) =>
-          setTimeout(resolve, 800)
+          setTimeout(resolve, 300)
         );
 
         setProducts(
@@ -61,40 +58,6 @@ export const useFavourites = () => {
         setTemplates(mockFavouriteTemplates);
 
         setCurrentOrder(mockCurrentOrder);
-
-        // ==========================================
-        // API Example
-        // ==========================================
-
-        /*
-        const [
-          favouriteProductsRes,
-          favouriteSuppliersRes,
-          favouriteTemplatesRes,
-          currentOrderRes,
-        ] = await Promise.all([
-          axios.get("/venue/favourites/products"),
-          axios.get("/venue/favourites/suppliers"),
-          axios.get("/venue/favourites/templates"),
-          axios.get("/venue/current-order"),
-        ]);
-
-        setProducts(
-          favouriteProductsRes.data.data ?? []
-        );
-
-        setSuppliers(
-          favouriteSuppliersRes.data.data ?? []
-        );
-
-        setTemplates(
-          favouriteTemplatesRes.data.data ?? []
-        );
-
-        setCurrentOrder(
-          currentOrderRes.data.data ?? []
-        );
-        */
       } catch (error) {
         console.error(error);
 
@@ -117,6 +80,19 @@ export const useFavourites = () => {
         .includes(search.toLowerCase())
     );
   }, [products, search]);
+
+  const filteredSuppliers = useMemo(() => {
+    return suppliers.filter((supplier: any) =>
+      supplier.name
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    );
+  }, [suppliers, search]);
+
+  const handleRemoveSupplier = (id: number | string) => {
+    setSuppliers((prev) => prev.filter((s) => s.id !== id));
+    toast.success("Supplier removed from favourites!");
+  };
 
   const handleIncrease = (id: string) => {
     setCurrentOrder((prev: any[]) =>
@@ -153,7 +129,10 @@ export const useFavourites = () => {
 
     productsLoading,
 
-    suppliers,
+    suppliers: filteredSuppliers,
+    allSuppliers: suppliers,
+    handleRemoveSupplier,
+
     templates,
 
     currentOrder,

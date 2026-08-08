@@ -14,7 +14,7 @@ export default function SettingsSidebar() {
   const menu = isSupplier ? supplierSettingsMenu : settingsMenu;
 
   return (
-    <aside className="w-full lg:w-[230px] h-auto lg:h-[calc(100vh-4rem)] bg-white rounded-[24px] p-5 flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto shrink-0 border border-[#F4F4F4]">
+    <aside className="w-full lg:w-[240px] h-fit bg-white rounded-[24px] p-5 flex flex-row lg:flex-col gap-3 overflow-x-auto shrink-0 border border-[#F4F4F4] shadow-xs">
       <nav className="flex flex-row lg:flex-col gap-1.5">
         {menu.map((item) => {
           const Icon = item.icon;
