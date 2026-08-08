@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Download, Eye } from "lucide-react";
 import { cn } from "../../../lib/cn";
 
@@ -5,38 +6,43 @@ interface Props {
   onView: () => void;
   onDownload: () => void;
   className?: string;
+  showText?: boolean;
 }
 
-/**
- * View PDF / Download PDF icon actions used in table Action columns.
- *
- * Hover state follows the deep green brand design language:
- * background #EDF8F2, border #A7F3D0, icon #013220, plus scale animation (1 -> 1.05).
- */
-export const pdfActionClass = cn("flex h-9 w-9 items-center justify-center rounded-lg", "border border-[#013220]/20 bg-white text-[#013220]", "transition-all duration-200 ease-out cursor-pointer", "hover:scale-108 hover:bg-[#E8F5EE] hover:border-[#013220]/40 hover:text-[#013220]", "active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#013220]/30");
+const btnSpring = { type: "spring", stiffness: 450, damping: 18 } as const;
 
-const PdfActions = ({ onView, onDownload, className }: Props) => {
+export const pdfActionClass = cn("inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border", "border-[#013220]/20 bg-white text-[#013220]", "hover:bg-[#E8F5EE] hover:border-[#013220] hover:text-[#013220] hover:shadow-xs", "transition-colors duration-200 cursor-pointer font-cormorant text-xs font-semibold select-none");
+
+const PdfActions = ({ onView, onDownload, className, showText = true }: Props) => {
   return (
-    <div className="flex items-center justify-center gap-2">
-      <button
+    <div className={cn("flex items-center justify-end sm:justify-center gap-2.5", className)}>
+      <motion.button
         type="button"
+        whileHover={{ scale: 1.08, y: -1 }}
+        whileTap={{ scale: 0.94 }}
+        transition={btnSpring}
         onClick={onView}
-        title="View"
-        aria-label="View"
-        className={cn(pdfActionClass, className)}
+        title="View Invoice"
+        aria-label="View Invoice"
+        className={pdfActionClass}
       >
-        <Eye className="h-4 w-4 shrink-0 transition-colors" />
-      </button>
+        <Eye className="h-3.5 w-3.5 shrink-0 text-[#013220] transition-colors" />
+        {showText && <span className="font-semibold text-xs text-[#013220]">View</span>}
+      </motion.button>
 
-      <button
+      <motion.button
         type="button"
+        whileHover={{ scale: 1.08, y: -1 }}
+        whileTap={{ scale: 0.94 }}
+        transition={btnSpring}
         onClick={onDownload}
         title="Download PDF"
         aria-label="Download PDF"
-        className={cn(pdfActionClass, className)}
+        className={pdfActionClass}
       >
-        <Download className="h-4 w-4 shrink-0 transition-colors" />
-      </button>
+        <Download className="h-3.5 w-3.5 shrink-0 text-[#013220] transition-colors" />
+        {showText && <span className="font-semibold text-xs text-[#013220]">PDF</span>}
+      </motion.button>
     </div>
   );
 };

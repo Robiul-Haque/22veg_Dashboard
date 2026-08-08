@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Bell } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -8,9 +8,9 @@ interface OrderHeaderProps {
   totalReviews?: number | string;
 }
 
-export const OrderHeader: React.FC<OrderHeaderProps> = ({ title = 'Orders', subtitle = 'Manage orders from your clients', totalReviews }) => {
+export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders', subtitle = 'Manage orders from your clients', totalReviews }) => {
   return (
-    <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left">
+    <section className="flex flex-row sm:flex-row sm:items-center justify-between gap-4 rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left">
       <div>
         <h1 className="font-cormorant text-[28px] sm:text-[32px] md:text-[36px] font-medium leading-tight text-[#0A0A0A]">
           {title}
@@ -21,7 +21,7 @@ export const OrderHeader: React.FC<OrderHeaderProps> = ({ title = 'Orders', subt
       </div>
 
       {/* Action Cluster (Total Reviews badge + Notification Bell) */}
-      <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
+      <div className="flex items-center gap-5 sm:gap-7 shrink-0 self-start sm:self-auto">
         {totalReviews !== undefined && (
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#013220]/5 border border-[#013220]/10 font-cormorant select-none">
             <span className="text-[#013220] font-bold text-lg sm:text-xl whitespace-nowrap">Total Reviews:</span>
@@ -45,8 +45,8 @@ export const OrderHeader: React.FC<OrderHeaderProps> = ({ title = 'Orders', subt
       </div>
     </section>
   );
-};
+});
+
+OrderHeader.displayName = 'OrderHeader';
 
 export default OrderHeader;
-
-

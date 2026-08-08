@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu } from "lucide-react";
@@ -19,6 +19,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
 }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const handleCloseMobile = useCallback(() => {
+    setIsMobileOpen(false);
+  }, []);
 
   return (
     <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-6 flex gap-6 flex-col lg:flex-row font-sans">
@@ -58,7 +62,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setIsMobileOpen(false)}
+              onClick={handleCloseMobile}
               className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden"
             />
 
@@ -76,7 +80,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             >
               <Sidebar
                 role={role}
-                onClose={() => setIsMobileOpen(false)}
+                onClose={handleCloseMobile}
               />
             </motion.div>
           </>

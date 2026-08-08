@@ -9,7 +9,7 @@ export const Overview: React.FC = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
             {/* Welcome */}
             <WelcomeHeader
                 userName="Sarah"

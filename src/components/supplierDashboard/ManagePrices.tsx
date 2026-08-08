@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bell, Download, Pencil, Plus, Search, Upload } from "lucide-react";
+import { Download, Pencil, Plus, Search, Upload } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Pagination } from "../ui/Pagination";
+import { OrderHeader } from "./OrderHeader";
 import AddProductModal from "./AddProductModal";
 import ConfirmPasswordModal from "./ConfirmPasswordModal";
 import type { Product as ImportedProduct } from "./AddProductModal";
@@ -126,249 +127,236 @@ export default function ManagePrices() {
 
   return (
     <>
-      <main className="min-h-screen w-full bg-bg-light p-4 sm:p-6">
-        <div className="mx-auto w-full space-y-6">
-          {/* ========== HEADER ========== */}
-          <section className="flex items-center justify-between rounded-3xl bg-white px-5 py-5 sm:px-7">
-            <div>
-              <h1 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
-                Price List
-              </h1>
-              <p className="mt-1 font-cormorant text-base leading-6 text-[#64748B]">
-                Manage your product catalogue and pricing
-              </p>
+      <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
+        {/* ========== HEADER ========== */}
+        <OrderHeader
+          title="Price List"
+          subtitle="Manage your product catalogue and pricing"
+        />
+
+        {/* ========== CONTENT CARD ========== */}
+        <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#F4F4F4] shadow-xs">
+          {/* ---------- Toolbar ---------- */}
+          <div className="mb-5 flex flex-col gap-3.5 xl:flex-row xl:items-center">
+            <div className="relative flex-1">
+              <Search
+                size={16}
+                strokeWidth={1.7}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+              />
+              <input
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search products..."
+                className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-4 font-cormorant text-base text-[#363B54] outline-none transition placeholder:text-[#9CA3AF] focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+              />
             </div>
-            <button
-              type="button"
-              className="flex size-9 items-center justify-center rounded-full bg-[#F4F4F4] text-[#363B54] transition hover:bg-[#EDEDED]"
-            >
-              <Bell size={16} strokeWidth={1.7} />
-            </button>
-          </section>
 
-          {/* ========== CONTENT ========== */}
-          <section className="rounded-3xl bg-white p-4 sm:p-6">
-            {/* ---------- Toolbar ---------- */}
-            <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center">
-              <div className="relative flex-1">
-                <Search
-                  size={15}
-                  strokeWidth={1.7}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#363B54]"
-                />
-                <input
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  placeholder="Search products..."
-                  className="h-9 w-full rounded-md border border-[#E8E8E8] bg-white pl-9 pr-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] focus:border-forest-green"
-                />
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Template */}
+              <button
+                type="button"
+                className="flex h-10 items-center gap-2 rounded-xl border border-forest-green/30 bg-white px-4 font-cormorant text-sm font-semibold text-forest-green transition hover:bg-[#E8F5EE] hover:border-forest-green cursor-pointer select-none"
+              >
+                <Download size={15} strokeWidth={1.7} />
+                Template
+              </button>
 
-              <div className="flex flex-wrap gap-2">
-                {/* Template */}
+              {/* Bulk Upload */}
+              <button
+                type="button"
+                className="flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-4 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
+              >
+                <Upload size={15} strokeWidth={1.7} />
+                Bulk upload
+              </button>
+
+              {/* Edit / Save / Cancel */}
+              {!isEditMode ? (
                 <button
                   type="button"
-                  className="flex h-9 items-center gap-2 rounded-md border border-forest-green bg-white px-3 font-cormorant text-sm text-forest-green transition hover:bg-[#F2F7F4]"
+                  onClick={handleEditPrice}
+                  className="flex h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 font-cormorant text-sm font-semibold text-[#363B54] transition hover:border-forest-green hover:text-forest-green cursor-pointer select-none"
                 >
-                  <Download size={14} strokeWidth={1.7} />
-                  Template
+                  <Pencil size={14} strokeWidth={1.7} />
+                  Edit Price
                 </button>
-
-                {/* Bulk Upload */}
-                <button
-                  type="button"
-                  className="flex h-9 items-center gap-2 rounded-md bg-forest-green px-3 font-cormorant text-sm text-white transition hover:opacity-90"
-                >
-                  <Upload size={14} strokeWidth={1.7} />
-                  Bulk upload
-                </button>
-
-                {/* Edit / Save / Cancel */}
-                {!isEditMode ? (
+              ) : (
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={handleEditPrice}
-                    className="flex h-9 items-center gap-2 rounded-md border border-[#E8E8E8] bg-white px-3 font-cormorant text-sm text-[#363B54] transition hover:border-forest-green"
+                    onClick={handleCancelEdit}
+                    className="flex h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 font-cormorant text-sm font-semibold text-[#64748B] transition hover:border-red-300 hover:text-red-600 cursor-pointer select-none"
                   >
-                    <Pencil size={13} strokeWidth={1.7} />
-                    Edit Price
+                    Cancel
                   </button>
-                ) : (
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCancelEdit}
-                      className="flex h-9 items-center gap-2 rounded-md border border-[#E8E8E8] bg-white px-3 font-cormorant text-sm text-[#6B7280] transition hover:border-red-300 hover:text-red-500"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSaveClick}
-                      className="h-9 rounded-md bg-forest-green px-5 font-cormorant text-sm text-white transition hover:opacity-90"
-                    >
-                      Save
-                    </button>
-                  </div>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={handleSaveClick}
+                    className="h-10 rounded-xl bg-forest-green hover:bg-forest-green-hover px-6 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
+                  >
+                    Save
+                  </button>
+                </div>
+              )}
             </div>
+          </div>
 
-            {/* ---------- Table ---------- */}
-            <div className="overflow-hidden rounded-xl border border-[#F4F4F4]">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-212.5 border-collapse">
-                  <thead>
-                    <tr className="h-9 bg-[#F4F4F4]">
-                      {TABLE_HEADINGS.map((heading) => (
-                        <th
-                          key={heading}
-                          className="px-4 text-center font-cormorant text-sm font-bold leading-5 text-[#363B54]"
+          {/* ---------- Table ---------- */}
+          <div className="overflow-hidden rounded-2xl border border-[#F4F4F4]">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[700px] border-collapse">
+                <thead>
+                  <tr className="h-11 bg-[#F9FAFB] border-b border-[#F0F0F0]">
+                    {TABLE_HEADINGS.map((heading) => (
+                      <th
+                        key={heading}
+                        className="px-4 py-3 text-center font-cormorant text-sm font-bold leading-5 text-[#363B54] tracking-wide"
+                      >
+                        {heading}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedProducts.length > 0 ? (
+                    paginatedProducts.map((product) => {
+                      const edit = editData[product.id];
+                      return (
+                        <tr
+                          key={product.id}
+                          className="h-12 border-b border-[#F0F0F0] transition-colors duration-150 hover:bg-[#F9FAFB]"
                         >
-                          {heading}
-                        </th>
-                      ))}
+                          {/* Name */}
+                          <td className="max-w-48 px-4 text-center">
+                            <span className="block truncate font-cormorant text-base font-medium text-[#363B54]">
+                              {product.name}
+                            </span>
+                          </td>
+
+                          {/* Category */}
+                          <td className="max-w-48 px-4 text-center">
+                            <span className="block truncate font-cormorant text-base font-normal text-[#64748B]">
+                              {product.category}
+                            </span>
+                          </td>
+
+                          {/* Last Updated */}
+                          <td className="whitespace-nowrap px-4 text-center font-cormorant text-base text-[#64748B]">
+                            {product.updated}
+                          </td>
+
+                          {/* Unit */}
+                          <td className="px-4 text-center">
+                            {isEditMode && edit ? (
+                              <select
+                                value={edit.unit}
+                                onChange={(e) =>
+                                  handleEditChange(product.id, "unit", e.target.value)
+                                }
+                                className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 font-cormorant text-sm text-[#363B54] outline-none focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+                              >
+                                <option value="Kg">Kg</option>
+                                <option value="Beg">Beg</option>
+                                <option value="Bag">Bag</option>
+                              </select>
+                            ) : (
+                              <span className="font-cormorant text-base font-medium text-[#363B54]">
+                                {product.unit}
+                              </span>
+                            )}
+                          </td>
+
+                          {/* Price */}
+                          <td className="px-4 text-center">
+                            {isEditMode && edit ? (
+                              <div className="inline-flex items-center gap-0.5">
+                                <span className="font-cormorant text-base font-semibold text-[#363B54]">£</span>
+                                <input
+                                  value={edit.price}
+                                  onChange={(e) =>
+                                    handleEditChange(product.id, "price", e.target.value)
+                                  }
+                                  className="w-20 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-right font-cormorant text-sm font-semibold text-[#363B54] outline-none focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+                                />
+                              </div>
+                            ) : (
+                              <span className="font-cormorant text-base font-bold text-[#013220]">
+                                {product.price}
+                              </span>
+                            )}
+                          </td>
+
+                          {/* Status */}
+                          <td className="px-4 text-center">
+                            {isEditMode && edit ? (
+                              <select
+                                value={edit.status}
+                                onChange={(e) =>
+                                  handleEditChange(product.id, "status", e.target.value)
+                                }
+                                className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 font-cormorant text-sm text-[#363B54] outline-none focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+                              >
+                                <option value="Active">Active</option>
+                                <option value="Unlisted">Unlisted</option>
+                              </select>
+                            ) : (
+                              <span
+                                className={`inline-flex min-w-[70px] items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${
+                                  product.status === "Active"
+                                    ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
+                                    : "bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]"
+                                }`}
+                              >
+                                {product.status}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="h-24 text-center font-cormorant text-base text-[#64748B]"
+                      >
+                        No products found.
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedProducts.length > 0 ? (
-                      paginatedProducts.map((product) => {
-                        const edit = editData[product.id];
-                        return (
-                          <tr
-                            key={product.id}
-                            className="h-9.5 border-t border-[#F4F4F4] transition hover:bg-[#FAFAFA]"
-                          >
-                            {/* Name */}
-                            <td className="max-w-48 px-4 text-center">
-                              <span className="block truncate font-cormorant text-base text-[#363B54]">
-                                {product.name}
-                              </span>
-                            </td>
-
-                            {/* Category */}
-                            <td className="max-w-48 px-4 text-center">
-                              <span className="block truncate font-cormorant text-base text-[#363B54]">
-                                {product.category}
-                              </span>
-                            </td>
-
-                            {/* Last Updated */}
-                            <td className="whitespace-nowrap px-4 text-center font-cormorant text-base text-[#363B54]">
-                              {product.updated}
-                            </td>
-
-                            {/* Unit */}
-                            <td className="px-4 text-center">
-                              {isEditMode && edit ? (
-                                <select
-                                  value={edit.unit}
-                                  onChange={(e) =>
-                                    handleEditChange(product.id, "unit", e.target.value)
-                                  }
-                                  className="rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 font-cormorant text-sm text-[#363B54] outline-none focus:border-forest-green"
-                                >
-                                  <option value="Kg">Kg</option>
-                                  <option value="Beg">Beg</option>
-                                  <option value="Bag">Bag</option>
-                                </select>
-                              ) : (
-                                <span className="font-cormorant text-base text-[#363B54]">
-                                  {product.unit}
-                                </span>
-                              )}
-                            </td>
-
-                            {/* Price */}
-                            <td className="px-4 text-center">
-                              {isEditMode && edit ? (
-                                <div className="inline-flex items-center gap-0.5">
-                                  <span className="font-cormorant text-base text-[#363B54]">£</span>
-                                  <input
-                                    value={edit.price}
-                                    onChange={(e) =>
-                                      handleEditChange(product.id, "price", e.target.value)
-                                    }
-                                    className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-right font-cormorant text-sm text-[#363B54] outline-none focus:border-forest-green"
-                                  />
-                                </div>
-                              ) : (
-                                <span className="font-cormorant text-base text-[#363B54]">
-                                  {product.price}
-                                </span>
-                              )}
-                            </td>
-
-                            {/* Status */}
-                            <td className="px-4 text-center">
-                              {isEditMode && edit ? (
-                                <select
-                                  value={edit.status}
-                                  onChange={(e) =>
-                                    handleEditChange(product.id, "status", e.target.value)
-                                  }
-                                  className="rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 font-cormorant text-sm outline-none focus:border-forest-green"
-                                >
-                                  <option value="Active">Active</option>
-                                  <option value="Unlisted">Unlisted</option>
-                                </select>
-                              ) : (
-                                <span
-                                  className={`inline-flex min-w-15 items-center justify-center rounded-md px-3 py-1 font-cormorant text-xs font-normal leading-4 ${product.status === "Active"
-                                    ? "bg-[#DCFCE7] text-[#15803D]"
-                                    : "bg-[#DBEAFE] text-[#2563EB]"
-                                    }`}
-                                >
-                                  {product.status}
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan={6}
-                          className="h-24 text-center font-cormorant text-base text-[#8A8D9A]"
-                        >
-                          No products found.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                  )}
+                </tbody>
+              </table>
             </div>
+          </div>
 
-            {/* ---------- Add New Product Button ---------- */}
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: "spring", stiffness: 600, damping: 15 }}
-              onClick={() => setIsAddProductModalOpen(true)}
-              className="mt-4 flex h-9 items-center gap-2 rounded-md bg-forest-green px-4 font-cormorant text-sm font-medium text-white transition hover:opacity-90"
-            >
-              <Plus size={15} strokeWidth={2} />
-              Add New Products
-            </motion.button>
+          {/* ---------- Add New Product Button ---------- */}
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 600, damping: 15 }}
+            onClick={() => setIsAddProductModalOpen(true)}
+            className="mt-5 flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-5 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
+          >
+            <Plus size={16} strokeWidth={2} />
+            Add New Products
+          </motion.button>
 
-            {/* ---------- Pagination ---------- */}
-            {totalPages > 1 && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onChange={setCurrentPage}
-                className="mt-8"
-              />
-            )}
-          </section>
-        </div>
-      </main>
+          {/* ---------- Pagination ---------- */}
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onChange={setCurrentPage}
+              className="mt-8"
+            />
+          )}
+        </section>
+      </div>
 
       {/* ========== ADD PRODUCT MODAL ========== */}
       <AddProductModal

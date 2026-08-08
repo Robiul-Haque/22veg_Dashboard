@@ -3,7 +3,7 @@ import QuickActions from "../../components/venueDashboard/CreateOrder/Overview/Q
 
 export const CreateOrderPage: React.FC = () => {
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       {/* Welcome */}
       <WelcomeHeader
         userName="Sarah"

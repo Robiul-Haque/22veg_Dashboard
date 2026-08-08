@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 import type { OrderTemplate, TemplateProductItem } from "../types/orderTemplates";
 import { initialOrderTemplates } from "../data/mockOrderTemplates";
 
@@ -15,7 +15,7 @@ const OrderTemplatesContext = createContext<OrderTemplatesContextType | undefine
 export const OrderTemplatesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [templates, setTemplates] = useState<OrderTemplate[]>(initialOrderTemplates);
 
-  const addTemplate = (name: string, items: TemplateProductItem[]): OrderTemplate => {
+  const addTemplate = useCallback((name: string, items: TemplateProductItem[]): OrderTemplate => {
     const newId = (Date.now() % 100000).toString();
     const productNames = items.map((i) => i.name);
     const newTemplate: OrderTemplate = {
@@ -29,9 +29,9 @@ export const OrderTemplatesProvider: React.FC<{ children: React.ReactNode }> = (
     };
     setTemplates((prev) => [newTemplate, ...prev]);
     return newTemplate;
-  };
+  }, []);
 
-  const updateTemplate = (id: string, name: string, items: TemplateProductItem[]) => {
+  const updateTemplate = useCallback((id: string, name: string, items: TemplateProductItem[]) => {
     const productNames = items.map((i) => i.name);
     setTemplates((prev) =>
       prev.map((tmpl) =>
@@ -46,26 +46,26 @@ export const OrderTemplatesProvider: React.FC<{ children: React.ReactNode }> = (
           : tmpl
       )
     );
-  };
+  }, []);
 
-  const deleteTemplate = (id: string) => {
+  const deleteTemplate = useCallback((id: string) => {
     setTemplates((prev) => prev.filter((tmpl) => tmpl.id !== id));
-  };
+  }, []);
 
-  const getTemplateById = (id: string) => {
+  const getTemplateById = useCallback((id: string) => {
     return templates.find((tmpl) => tmpl.id === id);
-  };
+  }, [templates]);
+
+  const value = useMemo(() => ({
+    templates,
+    addTemplate,
+    updateTemplate,
+    deleteTemplate,
+    getTemplateById,
+  }), [templates, addTemplate, updateTemplate, deleteTemplate, getTemplateById]);
 
   return (
-    <OrderTemplatesContext.Provider
-      value={{
-        templates,
-        addTemplate,
-        updateTemplate,
-        deleteTemplate,
-        getTemplateById,
-      }}
-    >
+    <OrderTemplatesContext.Provider value={value}>
       {children}
     </OrderTemplatesContext.Provider>
   );

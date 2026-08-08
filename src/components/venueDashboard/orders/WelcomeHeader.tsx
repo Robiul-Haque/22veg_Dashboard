@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Bell, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -41,7 +42,7 @@ const SETTINGS_HEADER = {
   description: "Manage your account preferences, security, and notifications.",
 };
 
-const WelcomeHeader = ({ userName = "Sarah", onNotification }: Props) => {
+const WelcomeHeader = memo(({ userName = "Sarah", onNotification }: Props) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -55,48 +56,52 @@ const WelcomeHeader = ({ userName = "Sarah", onNotification }: Props) => {
   const showCreateOrder = pathname === ORDERS_ROUTE;
 
   return (
-    <section className="rounded-3xl bg-white p-6 sm:p-6 flex flex-col gap-6 text-left">
+    <section className="rounded-3xl bg-white p-6 sm:p-6 flex flex-col gap-6 text-left relative">
       {/* ── Header Row ── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="text-left">
-          <h1 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+      <div className="flex flex-row md:flex-row md:items-center justify-between gap-4">
+        {/* Title & Description */}
+        <div className="text-left pr-12 md:pr-0">
+          <h1 className="text-[28px] sm:text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
             {title}
           </h1>
-          <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
+          <p className="text-[#64748B] text-[15px] sm:text-[16px] font-normal leading-6 font-cormorant mt-1.5">
             {description}
           </p>
         </div>
 
-        {/* ── Actions ── */}
-        <div className="flex items-center gap-3 self-end md:self-auto">
+        {/* ── Actions (Create Order CTA + Bell Icon) ── */}
+        <div className="flex items-center gap-3 self-start md:self-auto">
           {showCreateOrder && (
             <motion.button
               whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.94 }}
               transition={{ type: "spring", stiffness: 600, damping: 15 }}
               onClick={() => navigate(CREATE_ORDER_ROUTE)}
-              className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
+              className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition cursor-pointer"
             >
               <Plus className="w-4.5 h-4.5" />
               <span>Create New Order</span>
             </motion.button>
           )}
 
+          {/* Bell Icon (Absolute top-right on Mobile, Inline on Desktop) */}
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.92 }}
             transition={{ type: "spring", stiffness: 600, damping: 15 }}
             onClick={onNotification}
-            className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-sm cursor-pointer"
+            className="absolute top-6 right-6 md:relative md:top-auto md:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-xs cursor-pointer shrink-0"
             aria-label="Notifications"
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-5 h-5 text-[#013220]" />
             <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white" />
           </motion.button>
         </div>
       </div>
     </section>
   );
-};
+});
+
+WelcomeHeader.displayName = "WelcomeHeader";
 
 export default WelcomeHeader;

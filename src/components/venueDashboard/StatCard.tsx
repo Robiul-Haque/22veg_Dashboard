@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp } from 'lucide-react';
 
@@ -9,7 +10,7 @@ interface StatCardProps {
   trendText: string;
 }
 
-export const StatCard: React.FC<StatCardProps> = ({ icon, title, value, trendValue, trendText }) => {
+export const StatCard: React.FC<StatCardProps> = memo(({ icon, title, value, trendValue, trendText }) => {
   return (
     <motion.div
       whileHover={{ y: -3 }}
@@ -45,4 +46,6 @@ export const StatCard: React.FC<StatCardProps> = ({ icon, title, value, trendVal
       </div>
     </motion.div>
   );
-};
+});
+
+StatCard.displayName = "StatCard";
