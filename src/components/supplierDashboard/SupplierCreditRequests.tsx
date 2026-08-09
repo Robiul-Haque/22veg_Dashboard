@@ -15,8 +15,6 @@ import PdfActions, { pdfActionClass } from "../venueDashboard/orders/PdfActions"
 import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
 
-// ─── Animation constants ──────────────────────────────────────────────────────
-
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
 const containerVariants = {
@@ -43,26 +41,23 @@ const rowVariants = {
   exit: { opacity: 0, transition: { duration: 0.12 } as Transition },
 };
 
-// ─── Dispute Status Badge ─────────────────────────────────────────────────────
+// Dispute Status Badge
 
-const DISPUTE_BADGE: Record<
-  DisputeStatus,
-  { bg: string; text: string; border: string }
-> = {
+const DISPUTE_BADGE: Record<DisputeStatus, { bg: string; text: string; border: string }> = {
   Pending: {
     bg: "bg-white",
     text: "text-[#D97706]",
     border: "border-[#FCD34D]",
   },
   "Solved by Admin": {
-    bg: "bg-white",
-    text: "text-[#16A34A]",
-    border: "border-[#86EFAC]",
+    bg: "bg-[#E8F5EE]",
+    text: "text-[#013220]",
+    border: "border-[#013220]/20",
   },
   Solved: {
-    bg: "bg-[#F0FDF4]",
-    text: "text-[#16A34A]",
-    border: "border-[#86EFAC]",
+    bg: "bg-[#E8F5EE]",
+    text: "text-[#013220]",
+    border: "border-[#013220]/20",
   },
 };
 
@@ -70,26 +65,16 @@ const DisputeBadge: React.FC<{ status: DisputeStatus }> = ({ status }) => {
   const { bg, text, border } = DISPUTE_BADGE[status];
   return (
     <span
-      className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap",
-        "rounded-full border px-4 py-1",
-        "font-cormorant text-sm font-medium select-none",
-        bg,
-        text,
-        border,
-      )}
+      className={cn("inline-flex items-center justify-center whitespace-nowrap", "rounded-full border px-4 py-1", "font-cormorant text-sm font-medium select-none", bg, text, border)}
     >
       {status}
     </span>
   );
 };
 
-// ─── Credit Request Status Badge ──────────────────────────────────────────────
+// Credit Request Status Badge
 
-const CREDIT_REQUEST_STATUS_BADGE: Record<
-  CreditRequestStatus,
-  { label: string; bg: string; text: string; border: string }
-> = {
+const CREDIT_REQUEST_STATUS_BADGE: Record<CreditRequestStatus, { label: string; bg: string; text: string; border: string }> = {
   "Review Credit Request": {
     label: "Review",
     bg: "bg-[#FFF4E5]",
@@ -104,9 +89,9 @@ const CREDIT_REQUEST_STATUS_BADGE: Record<
   },
   "Credit Note created": {
     label: "Approved",
-    bg: "bg-[#F0FDF4]",
-    text: "text-[#16A34A]",
-    border: "border-[#86EFAC]",
+    bg: "bg-[#E8F5EE]",
+    text: "text-[#013220]",
+    border: "border-[#013220]/20",
   },
 };
 
@@ -119,48 +104,25 @@ const CreditRequestStatusBadge: React.FC<{ status: CreditRequestStatus }> = ({ s
   };
   return (
     <span
-      className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap",
-        "rounded-full border px-3 py-1",
-        "font-cormorant text-xs font-semibold select-none",
-        badge.bg,
-        badge.text,
-        badge.border,
-      )}
+      className={cn("inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3 py-1 font-cormorant text-xs font-semibold select-none", badge.bg, badge.text, badge.border)}
     >
       {badge.label}
     </span>
   );
 };
 
-// ─── Table header cell ────────────────────────────────────────────────────────
+// Table header cell
 
-const TH: React.FC<{
-  children: React.ReactNode;
-  align?: "left" | "center" | "right";
-}> = ({ children, align = "left" }) => (
+const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" | "right"; className?: string; }> = ({ children, align = "left", className }) => (
   <th
-    className={cn(
-      "px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap",
-      align === "center" && "text-center",
-      align === "right" && "text-right",
-      align === "left" && "text-left",
-    )}
-  >
+    className={cn("px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap", align === "center" && "text-center", align === "right" && "text-right", align === "left" && "text-left", className)}>
     {children}
   </th>
 );
 
-// ─── Table row ────────────────────────────────────────────────────────────────
+// Table row
 
-const TableRow: React.FC<{
-  request: CreditRequest;
-  index: number;
-  isLast: boolean;
-  showDisputeStatus: boolean;
-  onView: (r: CreditRequest) => void;
-  onDownloadPdf: (r: CreditRequest) => void;
-}> = ({ request, index, isLast, showDisputeStatus, onView, onDownloadPdf }) => {
+const TableRow: React.FC<{ request: CreditRequest; index: number; isLast: boolean; showDisputeStatus: boolean; onView: (r: CreditRequest) => void; onDownloadPdf: (r: CreditRequest) => void; }> = ({ request, index, isLast, showDisputeStatus, onView, onDownloadPdf }) => {
   const isApproved = request.status === "Credit Note created";
 
   return (
@@ -171,10 +133,7 @@ const TableRow: React.FC<{
       animate="visible"
       exit="exit"
       onClick={() => onView(request)}
-      className={cn(
-        "group cursor-pointer transition-colors duration-150 hover:bg-[#FAFAFA]",
-        !isLast && "border-b border-[#F0F0F0]",
-      )}
+      className={cn("group cursor-pointer transition-colors duration-150 hover:bg-[#FAFAFA]", !isLast && "border-b border-[#F0F0F0]")}
     >
       {/* Order ID */}
       <td className="px-5 py-4">
@@ -212,27 +171,21 @@ const TableRow: React.FC<{
       </td>
 
       {/* Status (All Credit Requests tab) or Dispute Status (Dispute tab) */}
-      <td className="px-5 py-4 text-center">
-        {showDisputeStatus ? (
-          request.disputeStatus ? (
-            <DisputeBadge status={request.disputeStatus} />
-          ) : (
-            <span className="font-cormorant text-sm text-[#9CA3AF]">—</span>
-          )
-        ) : (
-          <CreditRequestStatusBadge status={request.status} />
-        )}
+      <td className="px-5 py-4 text-center w-45">
+        <div className="flex items-center justify-center w-full min-w-40">
+          {showDisputeStatus ? (request.disputeStatus ? (<DisputeBadge status={request.disputeStatus} />) : (<span className="font-cormorant text-sm text-[#9CA3AF]">—</span>)) : (<CreditRequestStatusBadge status={request.status} />)}
+        </div>
       </td>
 
       {/* Action */}
-      <td className="px-5 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-        {isApproved ? (
-          <PdfActions
-            onView={() => onView(request)}
-            onDownload={() => onDownloadPdf(request)}
-          />
-        ) : (
-          <div className="flex items-center justify-center">
+      <td className="px-5 py-4 text-center w-35" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-center w-full min-w-30">
+          {isApproved ? (
+            <PdfActions
+              onView={() => onView(request)}
+              onDownload={() => onDownloadPdf(request)}
+            />
+          ) : (
             <button
               type="button"
               onClick={() => onView(request)}
@@ -242,14 +195,14 @@ const TableRow: React.FC<{
             >
               <Eye className="h-4 w-4 shrink-0 transition-colors" />
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </td>
     </motion.tr>
   );
 };
 
-// ─── Empty State ──────────────────────────────────────────────────────────────
+// Empty State
 
 const EmptyState: React.FC = () => (
   <motion.tr
@@ -273,16 +226,11 @@ const EmptyState: React.FC = () => (
   </motion.tr>
 );
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// Main Component
 
 export const SupplierCreditRequests: React.FC = () => {
-  const { tabs, activeTab, setActiveTab, requests, page, setPage, totalPages } =
-    useCreditRequests();
-
-  const [selectedRequest, setSelectedRequest] = useState<CreditRequest | null>(
-    null,
-  );
-
+  const { tabs, activeTab, setActiveTab, requests, page, setPage, totalPages } = useCreditRequests();
+  const [selectedRequest, setSelectedRequest] = useState<CreditRequest | null>(null);
   const isDisputeTab = activeTab === "dispute";
 
   const handleDownloadPdf = async (request: CreditRequest) => {
@@ -293,14 +241,14 @@ export const SupplierCreditRequests: React.FC = () => {
   return (
     <AnimatePresence mode="wait">
       {selectedRequest ? (
-        /* ── Detail view ─────────────────────────────────────────────── */
+        /* Detail view */
         <CreditRequestDetailView
           key="credit-detail"
           request={selectedRequest}
           onBack={() => setSelectedRequest(null)}
         />
       ) : (
-        /* ── Table list view ──────────────────────────────────────────── */
+        /* Table list view */
         <motion.div
           key="credit-list"
           variants={containerVariants}
@@ -317,14 +265,23 @@ export const SupplierCreditRequests: React.FC = () => {
 
           {/* Card: tabs + table */}
           <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
-            {/* ── Tab bar ── */}
+            {/* Tab bar */}
             <div className="px-5 sm:px-6 pt-5 pb-0">
               <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
             </div>
 
-            {/* ── Table ── */}
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse">
+            {/* Table */}
+            <div className="mt-4 overflow-x-auto min-h-105">
+              <table className="w-full min-w-187.5 table-fixed border-collapse">
+                <colgroup>
+                  <col className="w-[14%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[24%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-45" />
+                  <col className="w-35" />
+                </colgroup>
                 {/* Table head */}
                 <thead>
                   <tr className="bg-[#F9FAFB] border-y border-[#F0F0F0]">
@@ -333,10 +290,10 @@ export const SupplierCreditRequests: React.FC = () => {
                     <TH>Venue Name</TH>
                     <TH>Item</TH>
                     <TH>Amount</TH>
-                    <TH align="center">
+                    <TH align="center" className="w-45">
                       {isDisputeTab ? "Dispute Status" : "Status"}
                     </TH>
-                    <TH align="center">Action</TH>
+                    <TH align="center" className="w-35">Action</TH>
                   </tr>
                 </thead>
 
@@ -363,7 +320,7 @@ export const SupplierCreditRequests: React.FC = () => {
               </table>
             </div>
 
-            {/* ── Pagination ── */}
+            {/* Pagination */}
             {totalPages > 1 && (
               <motion.div
                 initial={{ opacity: 0 }}
@@ -386,4 +343,3 @@ export const SupplierCreditRequests: React.FC = () => {
 };
 
 export default SupplierCreditRequests;
-

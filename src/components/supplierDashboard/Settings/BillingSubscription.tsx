@@ -37,8 +37,8 @@ const StatusDot: React.FC<{ status: InvoiceStatus }> = ({ status }) => {
   const isOnAccount = status === "On Account";
   const isFailed = status === "Failed";
 
-  const dotColor = isPaid ? "bg-[#16A34A]" : isOnAccount ? "bg-[#2563EB]" : isFailed ? "bg-[#DC2626]" : "bg-[#D97706]";
-  const textColor = isPaid ? "text-[#16A34A]" : isOnAccount ? "text-[#2563EB]" : isFailed ? "text-[#DC2626]" : "text-[#D97706";
+  const dotColor = isPaid ? "bg-[#013220]" : isOnAccount ? "bg-[#2563EB]" : isFailed ? "bg-[#DC2626]" : "bg-[#D97706]";
+  const textColor = isPaid ? "text-[#013220]" : isOnAccount ? "text-[#2563EB]" : isFailed ? "text-[#DC2626]" : "text-[#D97706]";
 
   return (
     <span className={cn("inline-flex items-center gap-1.5 font-cormorant text-sm font-medium", textColor)}>
@@ -117,9 +117,9 @@ export const BillingSubscription: React.FC = () => {
                   Supplier Single User Plan
                 </h3>
                 {/* Active badge */}
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6EC] px-2.5 py-0.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                  <span className="font-cormorant text-xs font-semibold text-[#16A34A]">Active</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5EE] px-2.5 py-0.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#013220]" />
+                  <span className="font-cormorant text-xs font-semibold text-[#013220]">Active</span>
                 </span>
               </div>
             </div>

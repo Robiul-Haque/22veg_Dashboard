@@ -4,7 +4,7 @@ import Button from "../../ui/Button";
 import { SettingsSection } from "./SettingsSection";
 import { cn } from "../../../lib/cn";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// Types
 
 interface NotificationItem {
   id: string;
@@ -13,7 +13,7 @@ interface NotificationItem {
   enabled: boolean;
 }
 
-// ─── Mock data — matches screenshot exactly ───────────────────────────────────
+// Mock data — matches screenshot exactly
 
 const INITIAL: NotificationItem[] = [
   {
@@ -54,48 +54,29 @@ const INITIAL: NotificationItem[] = [
   },
 ];
 
-// ─── Toggle Switch ────────────────────────────────────────────────────────────
+// Toggle Switch
 
-const Toggle: React.FC<{
-  checked: boolean;
-  onChange: () => void;
-  ariaLabel?: string;
-}> = ({ checked, onChange, ariaLabel }) => (
+const Toggle: React.FC<{ checked: boolean; onChange: () => void; ariaLabel?: string; }> = ({ checked, onChange, ariaLabel }) => (
   <button
     type="button"
     role="switch"
     aria-checked={checked}
     aria-label={ariaLabel}
     onClick={onChange}
-    className={cn(
-      "relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#013220]",
-      checked ? "bg-[#1DB954]" : "bg-[#D1D5DB]"
-    )}
+    className={cn("relative inline-flex h-6.5 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#013220]", checked ? "bg-[#013220]" : "bg-[#D1D5DB]")}
   >
     <motion.span
       layout
       transition={{ type: "spring", stiffness: 700, damping: 30 }}
-      className={cn(
-        "inline-block h-[20px] w-[20px] rounded-full bg-white shadow-sm transition-transform duration-200",
-        checked ? "translate-x-[22px]" : "translate-x-[1px]"
-      )}
+      className={cn("inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200", checked ? "translate-x-5" : "translate-x-0.5")}
     />
   </button>
 );
 
-// ─── Notification Row ─────────────────────────────────────────────────────────
+// Notification Row
 
-const NotifRow: React.FC<{
-  item: NotificationItem;
-  isLast: boolean;
-  onToggle: (id: string) => void;
-}> = ({ item, isLast, onToggle }) => (
-  <div
-    className={cn(
-      "flex items-center justify-between gap-6 py-5",
-      !isLast && "border-b border-[#F4F4F4]"
-    )}
-  >
+const NotifRow: React.FC<{ item: NotificationItem; isLast: boolean; onToggle: (id: string) => void; }> = ({ item, isLast, onToggle }) => (
+  <div className={cn("flex items-center justify-between gap-6 py-5", !isLast && "border-b border-[#F4F4F4]")}>
     {/* Text */}
     <div className="flex-1 min-w-0">
       <p className="font-cormorant text-[16px] font-semibold text-[#111827]">
@@ -117,18 +98,14 @@ const NotifRow: React.FC<{
   </div>
 );
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// Main Component
 
 export const Notifications: React.FC = () => {
   const [items, setItems] = useState<NotificationItem[]>(INITIAL);
   const [saving, setSaving] = useState(false);
 
   const handleToggle = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, enabled: !item.enabled } : item
-      )
-    );
+    setItems((prev) =>prev.map((item) =>item.id === id ? { ...item, enabled: !item.enabled } : item));
   };
 
   const handleSave = async () => {
