@@ -13,7 +13,7 @@ import { SupplierOrderCreditNotes } from "./SupplierOrderCreditNotes";
 import { Pagination } from "../ui/Pagination";
 import { cn } from "../../lib/cn";
 
-const TABS: TabType[] = ["All Order History", "Placed in the last 24hrs", "Delivery soon", "Delivered", "Credit Requested", "Invoices", "Credit Note"];
+const TABS: TabType[] = ["All Order History", "Placed in the last 24hrs", "Out for Delivery", "Delivered", "Credit Requested", "Invoices", "Credit Note"];
 
 const PAGE_SIZE = 5;
 
@@ -35,8 +35,8 @@ export const SupplierOrders: React.FC = () => {
     // Filter by Tab
     if (activeTab === "Placed in the last 24hrs") {
       result = result.filter((o) => o.status === "Placed in the last 24hrs");
-    } else if (activeTab === "Delivery soon") {
-      result = result.filter((o) => o.status === "Delivery soon");
+    } else if (activeTab === "Out for Delivery") {
+      result = result.filter((o) => o.status === "Out for Delivery");
     } else if (activeTab === "Delivered") {
       result = result.filter((o) => o.status === "Delivered");
     } else if (activeTab === "Credit Requested") {
@@ -77,10 +77,10 @@ export const SupplierOrders: React.FC = () => {
     switch (status) {
       case "Placed in the last 24hrs":
         return "bg-[rgba(230,144,43,0.17)] text-[#D97706]";
-      case "Delivery soon":
+      case "Out for Delivery":
         return "bg-[#EAF2FD] text-[#2F78EE] hover:bg-[#EAF2FD] border border-[#ACC9F8] rounded-[6px]";
       case "Delivered":
-        return "bg-[#F0FDF4] text-[#16A34A] hover:bg-[#DCFCE7] border border-[#86EFAC]";
+        return "bg-[#E8F5EE] text-[#013220] hover:bg-[#E8F5EE] border border-[#013220]/20";
       case "Credit Requested":
         return "bg-[#FCEAEB] text-[#E03137] hover:bg-[#FCEAEB] border border-[#F3ADAF] rounded-[6px]";
       default:
@@ -92,7 +92,7 @@ export const SupplierOrders: React.FC = () => {
     switch (status) {
       case "Placed in the last 24hrs":
         return <AlertCircle className="w-5.5 h-5.5" />;
-      case "Delivery soon":
+      case "Out for Delivery":
         return <Truck className="w-5.5 h-5.5" />;
       case "Delivered":
         return <CheckCircle2 className="w-5.5 h-5.5" />;
@@ -161,25 +161,13 @@ export const SupplierOrders: React.FC = () => {
                           exit={{ opacity: 0, y: -12 }}
                           transition={{ duration: 0.2, delay: idx * 0.04 }}
                           onClick={() => setSelectedOrder(order)}
-                          className={cn(
-                            "flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-6 rounded-2xl md:rounded-3xl border transition-all duration-200 gap-4 sm:gap-6 cursor-pointer group",
-                            is24hr
-                              ? "bg-[#FFFBEB] hover:bg-[#FFFBEB] border-[#F4F4F4] shadow-2xs hover:shadow-xs"
-                              : "border-[#F4F4F4] hover:border-forest-green/40 hover:shadow-xs",
-                          )}
+                          className={cn("flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:pmd:rounded-3xl border transition-all duration-200 gap-4 sm:gap-6 cursor-pointer group", is24hr ? "bg-[#FFFBEB] hover:bg-[#FFFBEB] border-[#F4F4F4] shadow-2xs hover:shadow-xs" : "border-[#F4F4F4] hover:border-forest-green/40 hover:shadow-xs")}
                         >
                           {/* Left Side: Icon & Details */}
                           <div className="flex items-center gap-4 w-full sm:w-auto">
                             {/* Circle Icon with Deep Green Styling */}
                             <div className="shrink-0">
-                              <div
-                                className={cn(
-                                  "w-12 h-12 md:w-13 md:h-13 rounded-full flex items-center justify-center transition",
-                                  is24hr
-                                    ? "bg-[#FEF3C7] text-[#D97706]"
-                                    : "bg-[#013220] text-white group-hover:bg-[#002214]",
-                                )}
-                              >
+                              <div className={cn("w-12 h-12 md:w-13 md:h-13 rounded-full flex items-center justify-center transition", is24hr ? "bg-[#FEF3C7] text-[#D97706]" : "bg-[#013220] text-white group-hover:bg-[#002214]")}>
                                 {getStatusIcon(order.status)}
                               </div>
                             </div>
@@ -206,12 +194,7 @@ export const SupplierOrders: React.FC = () => {
                             </span>
 
                             {/* Status Badge */}
-                            <span
-                              className={cn(
-                                "px-4 py-2 rounded-md font-cormorant text-sm sm:text-base font-normal transition text-center select-none shrink-0",
-                                getBadgeStyle(order.status),
-                              )}
-                            >
+                            <span className={cn("px-4 py-2 rounded-md font-cormorant text-sm sm:text-base font-normal transiselect-none shrink-0", getBadgeStyle(order.status))}>
                               {order.status}
                             </span>
                           </div>

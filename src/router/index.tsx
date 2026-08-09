@@ -137,6 +137,7 @@ export const router = createBrowserRouter([
           { path: 'team', element: <SupplierTeamMembers /> },
           { path: 'security', element: <SupplierSecurity /> },
           { path: 'billing', element: <SupplierBillingSubscription /> },
+          { path: 'help', element: <HelpSupport /> },
         ],
       },
     ],

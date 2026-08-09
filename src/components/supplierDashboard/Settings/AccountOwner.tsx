@@ -46,7 +46,7 @@ export const AccountOwner: React.FC = () => {
       {/* Header */}
       <SettingsSection
         title="Account Owner Settings"
-        subtitle="Manage your account preferences, security, and notifications."
+        subtitle="Manage your account owner details, personal contact, and role information."
       />
 
       {/* Divider */}

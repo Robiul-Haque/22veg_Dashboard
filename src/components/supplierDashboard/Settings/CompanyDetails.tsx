@@ -53,7 +53,7 @@ export const CompanyDetails: React.FC = () => {
       {/* Header */}
       <SettingsSection
         title="Company Settings"
-        subtitle="Manage your account preferences, security, and notifications."
+        subtitle="Manage your company information, registration, and trading details."
       />
 
       {/* Divider */}

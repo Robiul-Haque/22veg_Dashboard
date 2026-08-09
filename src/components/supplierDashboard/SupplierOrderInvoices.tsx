@@ -6,24 +6,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { MOCK_ORDER_INVOICES } from "../../data/mockSupplierOrderInvoices";
-import type {
-  OrderInvoiceRecord,
-  OrderInvoiceStatus,
-} from "../../data/mockSupplierOrderInvoices";
+import type { OrderInvoiceRecord, OrderInvoiceStatus } from "../../data/mockSupplierOrderInvoices";
 import { toInvoiceMock } from "../../lib/orderInvoice";
-import {
-  generateInvoicePDF,
-  printInvoicePDF,
-} from "../../lib/generateInvoicePDF";
+import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { Pagination } from "../ui/Pagination";
 import { pdfActionClass } from "../venueDashboard/orders/PdfActions";
 
-// ─── Shared transition helper ─────────────────────────────────────────────────
-
 const ease = [0.25, 0.1, 0.25, 1] as const; // cubic-bezier easeOut
 
-// ─── Animation Variants ──────────────────────────────────────────────────────
+// Animation Variants
 
 const tableRowVariants = {
   hidden: { opacity: 0, y: 6 },
@@ -35,16 +27,13 @@ const tableRowVariants = {
   exit: { opacity: 0, y: -4, transition: { duration: 0.12 } as Transition },
 };
 
-// ─── Status badge config ─────────────────────────────────────────────────────
+// Status badge config
 
-const STATUS_BADGE: Record<
-  OrderInvoiceStatus,
-  { bg: string; text: string; border: string }
-> = {
+const STATUS_BADGE: Record<OrderInvoiceStatus, { bg: string; text: string; border: string }> = {
   Paid: {
-    bg: "bg-[#F0FDF4]",
-    text: "text-[#16A34A]",
-    border: "border-[#86EFAC]",
+    bg: "bg-[#E8F5EE]",
+    text: "text-[#013220]",
+    border: "border-[#013220]/20",
   },
   OnAccount: {
     bg: "bg-[#FFFBEB]",
@@ -71,23 +60,15 @@ const StatusBadge: React.FC<{ status: OrderInvoiceStatus }> = ({ status }) => {
   );
 };
 
-// ─── Table header cell ────────────────────────────────────────────────────────
+// Table header cell
 
-const TH: React.FC<{
-  children: React.ReactNode;
-  align?: "left" | "center";
-}> = ({ children, align = "left" }) => (
-  <th
-    className={cn(
-      "px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap",
-      align === "center" ? "text-center" : "text-left",
-    )}
-  >
+const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center"; }> = ({ children, align = "left" }) => (
+  <th className={cn("px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap", align === "center" ? "text-center" : "text-left")}>
     {children}
   </th>
 );
 
-// ─── Invoice Table Row ────────────────────────────────────────────────────────
+// Invoice Table Row
 
 interface InvoiceRowProps {
   invoice: OrderInvoiceRecord;
@@ -98,14 +79,7 @@ interface InvoiceRowProps {
   onPrint: (inv: OrderInvoiceRecord) => void;
 }
 
-const InvoiceRow: React.FC<InvoiceRowProps> = ({
-  invoice,
-  index,
-  isLast,
-  onView,
-  onDownload,
-  onPrint,
-}) => (
+const InvoiceRow: React.FC<InvoiceRowProps> = ({ invoice, index, isLast, onView, onDownload, onPrint }) => (
   <motion.tr
     custom={index}
     variants={tableRowVariants}
@@ -122,10 +96,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
     role="button"
     tabIndex={0}
     aria-label={`Open invoice ${invoice.invoiceNumber}`}
-    className={cn(
-      "group transition-colors duration-150 hover:bg-[#F9FAFB] cursor-pointer outline-none focus-visible:bg-[#F9FAFB]",
-      !isLast && "border-b border-[#F0F0F0]",
-    )}
+    className={cn("group transition-colors duration-150 hover:bg-[#F9FAFB] cursor-pointer outline-none focus-visible:bg-[#F9FAFB]", !isLast && "border-b border-[#F0F0F0]")}
   >
     {/* Invoice Number */}
     <td className="px-5 py-4">
@@ -216,7 +187,7 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({
   </motion.tr>
 );
 
-// ─── Empty State ──────────────────────────────────────────────────────────────
+// Empty State
 
 const EmptyState: React.FC = () => (
   <motion.tr
@@ -240,8 +211,7 @@ const EmptyState: React.FC = () => (
   </motion.tr>
 );
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
+// Main Component
 export const SupplierOrderInvoices: React.FC = () => {
   const [page, setPage] = useState(1);
   const [selectedInvoice, setSelectedInvoice] =
@@ -272,10 +242,10 @@ export const SupplierOrderInvoices: React.FC = () => {
       transition={{ duration: 0.2 }}
       className="font-cormorant text-left"
     >
-      {/* ── Invoice table ── */}
+      {/* Invoice table */}
       <div className="overflow-hidden rounded-3xl border border-[#F4F4F4] bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse">
+          <table className="w-full min-w-245 border-collapse">
             {/* Table head */}
             <thead>
               <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">

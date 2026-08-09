@@ -162,6 +162,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
 
 export const SupplierReviews: React.FC = () => {
   const totalReviews = MOCK_SUPPLIER_REVIEWS.length;
+  const overallRating = 9.5;
 
   return (
     <motion.div
@@ -173,11 +174,69 @@ export const SupplierReviews: React.FC = () => {
       <OrderHeader
         title="Reviews"
         subtitle="View customer feedback and ratings for your business"
+        rating={overallRating}
         totalReviews={totalReviews}
       />
 
+      {/* Overall Rating Banner Card */}
+      <motion.div
+        variants={cardVariants}
+        initial="hidden"
+        animate="visible"
+        custom={0}
+        className="bg-white rounded-3xl p-6 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left flex flex-col sm:flex-row items-center justify-between gap-6"
+      >
+        <div className="flex items-center gap-5">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#FFFBEB] border border-[#FCD34D] flex flex-col items-center justify-center shrink-0">
+            <div className="flex items-center gap-1">
+              <Star className="w-5 h-5 sm:w-6 sm:h-6 fill-[#E6A817] text-[#E6A817]" />
+              <span className="font-cormorant font-bold text-3xl sm:text-4xl text-[#D97706] tabular-nums">
+                {overallRating}
+              </span>
+            </div>
+            <span className="font-cormorant text-[11px] font-semibold text-[#B45309] uppercase tracking-wider mt-0.5">
+              out of 10
+            </span>
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="font-cormorant text-2xl sm:text-3xl font-bold text-[#111827]">
+                Overall Supplier Rating
+              </h3>
+            </div>
+            <p className="font-cormorant text-base text-[#64748B] mt-1">
+              Based on recent customer feedback, quality scores, and delivery accuracy.
+            </p>
+          </div>
+        </div>
+
+        {/* 10 Star Visual Row */}
+        <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto bg-[#FAFAFA] px-4 py-3 rounded-2xl border border-[#F0F0F0]">
+          {Array.from({ length: MAX_STARS }, (_, i) => {
+            const isFull = i < Math.floor(overallRating);
+            const isHalf = i === Math.floor(overallRating) && overallRating % 1 !== 0;
+            return (
+              <Star
+                key={i}
+                className={cn(
+                  "w-4 h-4 sm:w-5 sm:h-5 shrink-0",
+                  isFull
+                    ? "fill-[#E6A817] text-[#E6A817]"
+                    : isHalf
+                    ? "fill-[#E6A817]/60 text-[#E6A817]"
+                    : "fill-none text-[#E8D4A8]"
+                )}
+                strokeWidth={1.5}
+              />
+            );
+          })}
+        </div>
+      </motion.div>
+
       <div className="flex flex-col gap-4 sm:gap-5">
-        {MOCK_SUPPLIER_REVIEWS.map((review, index) => (<ReviewCard key={review.id} review={review} index={index} />))}
+        {MOCK_SUPPLIER_REVIEWS.map((review, index) => (
+          <ReviewCard key={review.id} review={review} index={index + 1} />
+        ))}
       </div>
     </motion.div>
   );

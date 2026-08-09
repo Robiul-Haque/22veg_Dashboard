@@ -1,6 +1,7 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, AlertCircle, Bell } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Bell, FileText } from 'lucide-react';
 import type { SupplierOrder, TabType } from '../../types/supplierOrder';
 import { cn } from '../../lib/cn';
 
@@ -11,14 +12,16 @@ interface SupplierOrderDetailProps {
 }
 
 export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order, currentTab = 'Placed in the last 24hrs', onBack }) => {
+  const navigate = useNavigate();
+
   const getBadgeStyle = (status: string) => {
     switch (status) {
       case 'Placed in the last 24hrs':
         return 'bg-[rgba(217,119,6,0.17)] text-[#D97706]';
-      case 'Delivery soon':
+      case 'Out for Delivery':
         return 'bg-[#E0F2F1] text-[#004D40] border border-[#B2DFDB]';
       case 'Delivered':
-        return 'bg-[#F0FDF4] text-[#16A34A] border border-[#86EFAC]';
+        return 'bg-[#E8F5EE] text-[#013220] border border-[#013220]/20';
       case 'Credit Requested':
         return 'bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]';
       default:
@@ -27,6 +30,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
   };
 
   const formattedTabName = currentTab === 'All Order History' ? 'All Orders' : currentTab;
+  const isCreditRequested = order.status === 'Credit Requested' || currentTab === 'Credit Requested';
 
   return (
     <motion.div
@@ -36,7 +40,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
       transition={{ duration: 0.25, ease: "easeOut" }}
       className="space-y-6 font-cormorant text-left"
     >
-      {/* ========== SECTION 1: HEADER CARD ========== */}
+      {/* SECTION 1: HEADER CARD */}
       <section className="flex items-center justify-between rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs">
         <div>
           <h1 className="font-cormorant text-[28px] sm:text-[32px] md:text-[36px] font-medium leading-tight text-[#0A0A0A]">
@@ -84,7 +88,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
         </div>
       </section>
 
-      {/* ========== SECTION 2: CONTENT CARD ========== */}
+      {/* SECTION 2: CONTENT CARD */}
       <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         {/* Order Main Title & Status Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
@@ -97,7 +101,20 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
             </p>
           </div>
 
-          <div className="self-start sm:self-auto">
+          <div className="flex items-center gap-3 self-start sm:self-auto flex-wrap">
+            {isCreditRequested && (
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={() => navigate("/dashboard/supplier/credit-requests")}
+                className="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold transition-all shadow-xs cursor-pointer"
+              >
+                <FileText className="w-4 h-4" />
+                Review Credit Request
+              </motion.button>
+            )}
+
             <span className={cn("inline-flex h-10 items-center justify-start gap-2 overflow-hidden rounded-xl px-7.25 py-1", "font-cormorant text-base font-semibold leading-4 select-none", getBadgeStyle(order.status))}>
               {order.status}
             </span>
@@ -230,18 +247,45 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
           </span>
         </div>
 
-        {/* Bottom Alert Banner */}
-        <div className="mt-2 flex h-14.5 w-full flex-col items-center justify-center gap-4 rounded-lg bg-[#FEFCE8] p-6 outline-1 -outline-offset-1 outline-[#FEF08A]">
-          <div className="flex w-full items-start justify-start gap-3">
-            <div className="flex h-5.5 w-5 shrink-0 flex-col items-start justify-start">
-              <AlertCircle className="h-5 w-5 text-[#CA8A04]" />
+        {/* Credit Requested Banner */}
+        {isCreditRequested ? (
+          <div className="mt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl bg-[#FCEAEB] p-5 border border-[#F3ADAF]">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="h-5 w-5 text-[#E03137] shrink-0 mt-0.5" />
+              <div>
+                <p className="font-cormorant text-lg font-semibold text-[#991B1B]">
+                  Credit Requested by Client
+                </p>
+                <p className="font-cormorant text-sm text-[#7F1D1D] mt-0.5">
+                  {order.statusNote || "Client venue has requested a credit adjustment for this order. Click to review and approve or reject the request."}
+                </p>
+              </div>
             </div>
-
-            <p className="flex flex-col justify-center font-['Segoe_UI'] text-sm font-normal leading-5 text-[#854D0E]">
-              {order.statusNote || `Order placed at ${order.placedTime || ""} on ${order.placedDate || ""}, please review the details and get ready for delivery.`}
-            </p>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              type="button"
+              onClick={() => navigate("/dashboard/supplier/credit-requests")}
+              className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E03137] hover:bg-[#C5282E] text-white font-cormorant text-sm font-semibold transition shadow-xs cursor-pointer"
+            >
+              <FileText className="w-4 h-4" />
+              Review Credit Request
+            </motion.button>
           </div>
-        </div>
+        ) : (
+          /* Bottom Alert Banner */
+          <div className="mt-2 flex h-14.5 w-full flex-col items-center justify-center gap-4 rounded-lg bg-[#FEFCE8] p-6 outline-1 -outline-offset-1 outline-[#FEF08A]">
+            <div className="flex w-full items-start justify-start gap-3">
+              <div className="flex h-5.5 w-5 shrink-0 flex-col items-start justify-start">
+                <AlertCircle className="h-5 w-5 text-[#CA8A04]" />
+              </div>
+
+              <p className="flex flex-col justify-center font-['Segoe_UI'] text-sm font-normal leading-5 text-[#854D0E]">
+                {order.statusNote || `Order placed at ${order.placedTime || ""} on ${order.placedDate || ""}, please review the details and get ready for delivery.`}
+              </p>
+            </div>
+          </div>
+        )}
       </section>
     </motion.div>
   );

@@ -16,7 +16,7 @@ const columns = [
   "Company Details",
   "Documents",
   "Favourites",
-  "Action",
+  "Team Members",
 ];
 
 export default function TeamMemberRecords({

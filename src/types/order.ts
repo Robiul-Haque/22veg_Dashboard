@@ -1,4 +1,4 @@
-export type OrderStatus = "Delivered" | "Pending" | "Confirmation_Needed";
+export type OrderStatus = | "Delivered" | "Pending" | "Confirmation_Needed" | "Paid" | "On Account";
 
 export interface Order {
   id: string;
