@@ -1,16 +1,5 @@
 import { useState } from "react";
-import {
-  CalendarDays,
-  Clock3,
-  MapPin,
-  Edit2,
-  Plus,
-  X,
-  Building2,
-  Phone,
-  User,
-  Check,
-} from "lucide-react";
+import {CalendarDays,Clock3,MapPin,Edit2,Plus,X,Building2,Phone,User,Check} from "lucide-react";
 
 import Card from "../../ui/Card";
 import Button from "../../ui/Button";
@@ -280,7 +269,7 @@ const DeliveryDetails = () => {
 
       {/* Edit / Add Address Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl animate-in fade-in zoom-in duration-150">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-[#F1F5F9]">

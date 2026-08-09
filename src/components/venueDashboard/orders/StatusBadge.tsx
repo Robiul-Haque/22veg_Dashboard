@@ -7,10 +7,7 @@ interface Props {
   onConfirm?: () => void;
 }
 
-const StatusBadge = ({
-  status,
-  onConfirm,
-}: Props) => {
+const StatusBadge = ({ status, onConfirm }: Props) => {
   switch (status) {
     case "Delivered":
       return (
@@ -44,7 +41,7 @@ const StatusBadge = ({
       return (
         <Button
           onClick={onConfirm}
-          className="h-8 min-w-[110px] px-3 text-xs bg-[#D97706] hover:bg-[#B45309] border-none text-white"
+          className="h-8 min-w-27.5 px-3 text-xs bg-[#D97706] hover:bg-[#B45309] border-none text-white"
         >
           Confirm
         </Button>
