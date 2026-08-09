@@ -1,14 +1,15 @@
 import React, { memo } from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface OrderHeaderProps {
   title?: string;
   subtitle?: string;
   totalReviews?: number | string;
+  rating?: number | string;
 }
 
-export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders', subtitle = 'Manage orders from your clients', totalReviews }) => {
+export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders', subtitle = 'Manage orders from your clients', totalReviews, rating }) => {
   return (
     <section className="flex flex-row sm:flex-row sm:items-center justify-between gap-4 rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left">
       <div>
@@ -20,11 +21,19 @@ export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders',
         </p>
       </div>
 
-      {/* Action Cluster (Total Reviews badge + Notification Bell) */}
-      <div className="flex items-center gap-5 sm:gap-7 shrink-0 self-start sm:self-auto">
+      {/* Action Cluster (Rating badge + Total Reviews badge + Notification Bell) */}
+      <div className="flex items-center gap-3 sm:gap-5 shrink-0 self-start sm:self-auto flex-wrap">
+        {rating !== undefined && (
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFBEB] border border-[#FCD34D] text-[#D97706] font-cormorant select-none">
+            <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-[#E6A817] text-[#E6A817] shrink-0" />
+            <span className="font-bold text-lg sm:text-xl tabular-nums text-[#D97706]">{rating}</span>
+            <span className="text-xs text-[#B45309] font-semibold font-sans">/ 10</span>
+          </div>
+        )}
+
         {totalReviews !== undefined && (
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#013220]/5 border border-[#013220]/10 font-cormorant select-none">
-            <span className="text-[#013220] font-bold text-lg sm:text-xl whitespace-nowrap">Total Reviews:</span>
+            <span className="text-[#013220] font-bold text-sm sm:text-base whitespace-nowrap">Total Reviews:</span>
             <span className="font-bold text-[#013220] text-xl sm:text-2xl tabular-nums">
               {totalReviews}
             </span>

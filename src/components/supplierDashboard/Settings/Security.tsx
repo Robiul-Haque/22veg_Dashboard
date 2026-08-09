@@ -55,7 +55,7 @@ export const Security: React.FC = () => {
       {/* Header */}
       <SettingsSection
         title="Change Password"
-        subtitle="Stay informed about your orders, deliveries, payments, and account activity by customizing your update preferences."
+        subtitle="Manage your security preferences and update your account password."
       />
 
       {/* Divider */}

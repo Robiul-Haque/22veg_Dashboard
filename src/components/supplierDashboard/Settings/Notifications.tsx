@@ -69,7 +69,7 @@ const Toggle: React.FC<{
     onClick={onChange}
     className={cn(
       "relative inline-flex h-[26px] w-[48px] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#013220]",
-      checked ? "bg-[#1DB954]" : "bg-[#D1D5DB]"
+      checked ? "bg-[#013220]" : "bg-[#D1D5DB]"
     )}
   >
     <motion.span

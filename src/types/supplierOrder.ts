@@ -1,17 +1,6 @@
-export type SupplierOrderStatus =
-  | "Placed in the last 24hrs"
-  | "Delivery soon"
-  | "Delivered"
-  | "Credit Requested";
+export type SupplierOrderStatus = | "Placed in the last 24hrs" | "Out for Delivery" | "Delivered" | "Credit Requested";
 
-export type TabType =
-  | "All Order History"
-  | "Placed in the last 24hrs"
-  | "Delivery soon"
-  | "Delivered"
-  | "Credit Requested"
-  | "Invoices"
-  | "Credit Note";
+export type TabType = | "All Order History" | "Placed in the last 24hrs" | "Out for Delivery" | "Delivered" | "Credit Requested" | "Invoices" | "Credit Note";
 
 export interface OrderItem {
   id: string;

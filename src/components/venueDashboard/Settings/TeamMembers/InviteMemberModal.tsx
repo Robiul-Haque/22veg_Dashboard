@@ -5,10 +5,7 @@ import Loading from "../../../ui/Loading";
 import SelectField from "../../../ui/SelectField";
 
 import useInviteMember from "../../../../hooks/useInviteMember";
-import {
-  permissionOptions,
-  roleOptions,
-} from "../../../../data/mockInviteMember";
+import { permissionOptions, roleOptions } from "../../../../data/mockInviteMember";
 import PermissionCheckbox from "./PermissionCheckbox";
 
 interface InviteMemberModalProps {
@@ -16,35 +13,25 @@ interface InviteMemberModalProps {
   onClose: () => void;
 }
 
-export default function InviteMemberModal({
-  open,
-  onClose,
-}: InviteMemberModalProps) {
-  const {
-    loading,
-    saving,
-    formData,
-    handleChange,
-    handlePermissionChange,
-    handleSubmit,
-  } = useInviteMember();
+export default function InviteMemberModal({ open, onClose }: InviteMemberModalProps) {
+  const { loading, saving, formData, handleChange, handlePermissionChange, handleSubmit } = useInviteMember();
 
   if (!open) return null;
 
   if (loading) return <Loading />;
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 p-4">
+    <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-xl rounded-3xl bg-white">
 
         {/* Header */}
         <div className="flex items-start justify-between p-6">
           <div>
-            <h2 className="text-2xl font-semibold">
-              Invite Staff Member
+            <h2 className="text-xl sm:text-2xl font-semibold text-[#111827]">
+              Invite staff member
             </h2>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#9CA3AF]">
               They'll receive an email invitation to join your venue account.
             </p>
           </div>

@@ -6,12 +6,9 @@ import ChatMessage from "./ChatMessage";
 import ReplyBox from "./ReplyBox";
 import type { SupportConversation as ConversationType, TicketStatus } from "../../../../data/mockHelpSupport";
 
-// ─── Status config ────────────────────────────────────────────────────────────
+// Status config
 
-const STATUS_CONFIG: Record<
-  TicketStatus,
-  { dot: string; bg: string; text: string; border: string }
-> = {
+const STATUS_CONFIG: Record<TicketStatus, { dot: string; bg: string; text: string; border: string }> = {
   "Waiting for Your Reply": {
     dot: "bg-[#0EA5E9]",
     bg: "bg-[#F0F9FF]",
@@ -25,10 +22,10 @@ const STATUS_CONFIG: Record<
     border: "border-[#FDE68A]",
   },
   Resolved: {
-    dot: "bg-[#16A34A]",
-    bg: "bg-[#F0FDF4]",
-    text: "text-[#15803D]",
-    border: "border-[#BBF7D0]",
+    dot: "bg-[#013220]",
+    bg: "bg-[#E8F5EE]",
+    text: "text-[#013220]",
+    border: "border-[#013220]/20",
   },
   Closed: {
     dot: "bg-[#9CA3AF]",
@@ -38,7 +35,7 @@ const STATUS_CONFIG: Record<
   },
 };
 
-// ─── Waiting info box (matches screenshot) ────────────────────────────────────
+// Waiting info box (matches screenshot)
 
 function WaitingInfoBox({ status }: { status: TicketStatus }) {
   if (status !== "Waiting for Your Reply") return null;
@@ -64,14 +61,14 @@ function WaitingInfoBox({ status }: { status: TicketStatus }) {
   );
 }
 
-// ─── Empty state ──────────────────────────────────────────────────────────────
+// Empty state
 
 function EmptyState() {
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex h-full min-h-[480px] flex-col items-center justify-center gap-3 rounded-2xl border border-[#F0F0F0] bg-white text-center"
+      className="flex h-full min-h-120 flex-col items-center justify-center gap-3 rounded-2xl border border-[#F0F0F0] bg-white text-center"
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F4F6]">
         <MessageSquare className="h-5 w-5 text-[#9CA3AF]" />
@@ -86,7 +83,7 @@ function EmptyState() {
   );
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
+// Main
 
 interface Props {
   conversation: ConversationType | null;
@@ -96,20 +93,12 @@ interface Props {
   handleSendReply: () => void;
 }
 
-export default function SupportConversation({
-  conversation,
-  reply,
-  saving,
-  handleReplyChange,
-  handleSendReply,
-}: Props) {
+export default function SupportConversation({ conversation, reply, saving, handleReplyChange, handleSendReply }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [conversation?.messages]);
 
   if (!conversation) return <EmptyState />;
@@ -124,9 +113,9 @@ export default function SupportConversation({
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -8 }}
         transition={{ duration: 0.2 }}
-        className="flex h-full min-h-[560px] flex-col overflow-hidden rounded-2xl border border-[#F0F0F0] bg-white"
+        className="flex h-full min-h-140 flex-col overflow-hidden rounded-2xl border border-[#F0F0F0] bg-white"
       >
-        {/* ── Conversation header ── */}
+        {/* Conversation header */}
         <div className="border-b border-[#F4F4F4] px-5 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -156,7 +145,7 @@ export default function SupportConversation({
           </div>
         </div>
 
-        {/* ── Messages area ── */}
+        {/* Messages area */}
         <div
           ref={scrollRef}
           className="flex-1 overflow-y-auto bg-[#FAFAFA] px-5 py-5"
@@ -168,10 +157,10 @@ export default function SupportConversation({
           </div>
         </div>
 
-        {/* ── Waiting for your reply info box ── */}
+        {/* Waiting for your reply info box */}
         <WaitingInfoBox status={conversation.status} />
 
-        {/* ── Reply box ── */}
+        {/* Reply box */}
         <div className="border-t border-[#F4F4F4] px-4 py-3.5">
           <ReplyBox
             reply={reply}

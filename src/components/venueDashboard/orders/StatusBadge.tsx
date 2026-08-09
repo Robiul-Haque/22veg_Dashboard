@@ -19,6 +19,20 @@ const StatusBadge = ({
         </Badge>
       );
 
+    case "Paid":
+      return (
+        <Badge variant="success">
+          Paid
+        </Badge>
+      );
+
+    case "On Account":
+      return (
+        <Badge variant="warning">
+          On Account
+        </Badge>
+      );
+
     case "Pending":
       return (
         <Badge variant="warning">

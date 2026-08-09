@@ -13,11 +13,7 @@ import { MOCK_CREDIT_REQUEST_DETAILS } from "../../data/mockCreditRequests";
 import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
 
-// ─── Easing ───────────────────────────────────────────────────────────────────
-
 const ease = [0.25, 0.1, 0.25, 1] as const;
-
-// ─── Animation variants ───────────────────────────────────────────────────────
 
 const pageVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -39,7 +35,7 @@ const rowVariants = {
   }),
 };
 
-// ─── Status badge ─────────────────────────────────────────────────────────────
+// Status badge
 
 function getStatusBadgeClasses(status: CreditRequestStatus): string {
   switch (status) {
@@ -52,21 +48,15 @@ function getStatusBadgeClasses(status: CreditRequestStatus): string {
   }
 }
 
-// ─── Props ────────────────────────────────────────────────────────────────────
-
 interface CreditRequestDetailProps {
   request: CreditRequest;
   onBack: () => void;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ request, onBack }) => {
-  // Modal state
   const [reviewOpen, setReviewOpen] = useState(false);
   const [confirmedOpen, setConfirmedOpen] = useState(false);
 
-  // Resolve detail data
   const detail: CreditRequestDetail | undefined = MOCK_CREDIT_REQUEST_DETAILS[request.id];
 
   const creditNoteRef = detail?.creditNoteRef ?? "—";
@@ -76,7 +66,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
   const venueName = detail?.venueName ?? request.clientName;
   const clientEmail = detail?.clientEmail ?? "";
 
-  // ── Handlers ────────────────────────────────────────────────────────────
+  // Handlers
   const handleRaiseCreditReport = () => setReviewOpen(true);
   const handleDispute = () => { setReviewOpen(false); };
   const handleApprove = () => { setReviewOpen(false); setConfirmedOpen(true); };
@@ -91,13 +81,13 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
         exit="exit"
         className="space-y-4 sm:space-y-5 font-cormorant text-left"
       >
-        {/* ── Header card ─────────────────────────────────────────────────── */}
+        {/* Header card */}
         <OrderHeader
           title="Credit Requests"
           subtitle="Manage orders from your clients"
         />
 
-        {/* ── Breadcrumb card ──────────────────────────────────────────────── */}
+        {/* Breadcrumb card */}
         <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs px-5 sm:px-6 py-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             {/* Left: back arrow + breadcrumb */}
@@ -127,20 +117,40 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
               </div>
             </div>
 
-            {/* Right: status badge */}
-            <span
-              className={cn(
-                "shrink-0 inline-flex items-center whitespace-nowrap rounded-md border px-3 py-1",
-                "font-cormorant text-sm font-medium leading-5 select-none",
-                getStatusBadgeClasses(request.status)
+            {/* Right: status badge + download PDF button if approved */}
+            <div className="flex items-center gap-3">
+              {request.status === "Credit Note created" && (
+                <motion.button
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={async () => {
+                    const invoice = toCreditNoteInvoiceMock(request);
+                    await generateInvoicePDF(invoice, {
+                      isSupplier: true,
+                      documentTitle: "CREDIT NOTE",
+                    });
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#013220] bg-[#E8F5EE] text-[#013220] hover:bg-[#013220] hover:text-white transition font-cormorant text-xs font-semibold"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download PDF
+                </motion.button>
               )}
-            >
-              {request.status}
-            </span>
+
+              <span
+                className={cn(
+                  "shrink-0 inline-flex items-center whitespace-nowrap rounded-md border px-3 py-1",
+                  "font-cormorant text-sm font-medium leading-5 select-none",
+                  getStatusBadgeClasses(request.status)
+                )}
+              >
+                {request.status === "Credit Note created" ? "Approved" : request.status}
+              </span>
+            </div>
           </div>
         </section>
 
-        {/* ── Content card ─────────────────────────────────────────────────── */}
+        {/* Content card */}
         <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
           {/* Credit note heading */}
           <div className="px-5 sm:px-8 pt-7 pb-5 border-b border-[#F0F0F0]">
@@ -154,7 +164,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
 
           {/* Line items table */}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px]">
+            <table className="w-full min-w-120">
               <thead>
                 <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
                   {["Qty", "Description", "Unit Price", "Net Amount", "Total"].map(
@@ -254,17 +264,17 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
             </div>
           </motion.div>
 
-          {/* ── Confirmation banner ──────────────────────────────────────────── */}
+          {/* Confirmation banner */}
           {request.status !== "Credit Note created" && (
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, delay: 0.25, ease } as Transition}
-              className="mx-4 sm:mx-6 mb-5 sm:mb-6 mt-1 rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-4 sm:p-5"
+              className="mx-4 sm:mx-6 mb-5 sm:mb-6 mt-1 rounded-2xl bg-[#E8F5EE] border border-[#013220]/20 p-4 sm:p-5"
             >
               <div className="flex items-start gap-3 mb-4">
-                <CheckCircle2 className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />
-                <p className="font-cormorant text-sm sm:text-base text-[#166534] leading-relaxed">
+                <CheckCircle2 className="w-5 h-5 text-[#013220] shrink-0 mt-0.5" />
+                <p className="font-cormorant text-sm sm:text-base text-[#013220] leading-relaxed">
                   Order confirmed by client and Credit Request raised. Please review the request.
                 </p>
               </div>
@@ -281,9 +291,9 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                   }}
                   className={cn(
                     "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",
-                    "border border-[#16A34A] bg-white text-[#16A34A]",
+                    "border border-[#013220] bg-white text-[#013220]",
                     "font-cormorant text-sm sm:text-base font-medium",
-                    "hover:bg-[#F0FDF4] transition-colors cursor-pointer whitespace-nowrap"
+                    "hover:bg-[#E8F5EE] transition-colors cursor-pointer whitespace-nowrap"
                   )}
                 >
                   <Download className="w-4 h-4 shrink-0" />
@@ -312,7 +322,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
         </section>
       </motion.div>
 
-      {/* ── Modal 1: Review credit note items ─────────────────────────────── */}
+      {/* Modal 1: Review credit note items */}
       {detail && (
         <CreditNoteReviewModal
           isOpen={reviewOpen}
@@ -323,7 +333,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
         />
       )}
 
-      {/* ── Modal 2: Confirmation / back to dashboard ─────────────────────── */}
+      {/* Modal 2: Confirmation / back to dashboard */}
       <CreditNoteConfirmedModal
         isOpen={confirmedOpen}
         venueName={venueName}

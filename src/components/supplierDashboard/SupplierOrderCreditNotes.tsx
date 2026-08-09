@@ -27,9 +27,9 @@ const tableRowVariants = {
 
 const STATUS_BADGE: Record<SupplierCreditNoteStatus, { bg: string; text: string; border: string }> = {
   Approved: {
-    bg: "bg-[#F0FDF4]",
-    text: "text-[#16A34A]",
-    border: "border-[#86EFAC]",
+    bg: "bg-[#E8F5EE]",
+    text: "text-[#013220]",
+    border: "border-[#013220]/20",
   },
   Applied: {
     bg: "bg-[#EAF2FD]",

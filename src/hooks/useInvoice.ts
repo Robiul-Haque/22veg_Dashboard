@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import mockInvoices, { type InvoiceRecord } from "../data/mockInvoices";
+import mockInvoices from "../data/mockInvoices";
 
 export interface InvoiceStat {
   title: string;

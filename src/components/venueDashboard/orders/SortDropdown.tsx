@@ -15,10 +15,10 @@ const SortDropdown = ({ value, onChange, className }: Props) => {
         onChange={(e) => onChange(e.target.value)}
         className={cn(ui.input, "appearance-none cursor-pointer pr-10 pl-3 [-moz-appearance:none] [-webkit-appearance:none]")}
       >
-        <option value="" disabled>Sort by Supplier</option>
+        <option value="" disabled>Sort by Venue</option>
         <option value="date-newest">Newest</option>
         <option value="date-oldest">Oldest</option>
-        <option value="supplier">Supplier</option>
+        <option value="supplier">Venue</option>
         <option value="price">Total Price</option>
       </select>
     </div>

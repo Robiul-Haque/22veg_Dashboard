@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { cn } from "../../../../lib/cn";
 import type { SupportTicket, TicketStatus } from "../../../../data/mockHelpSupport";
 
-// ─── Status config ────────────────────────────────────────────────────────────
+// Status config
 
 const STATUS_CONFIG: Record<
   TicketStatus,
@@ -24,10 +24,10 @@ const STATUS_CONFIG: Record<
   },
   Resolved: {
     label: "Resolved",
-    dot: "bg-[#16A34A]",
-    bg: "bg-[#F0FDF4]",
-    text: "text-[#15803D]",
-    border: "border-[#BBF7D0]",
+    dot: "bg-[#013220]",
+    bg: "bg-[#E8F5EE]",
+    text: "text-[#013220]",
+    border: "border-[#013220]/20",
   },
   Closed: {
     label: "Closed",
