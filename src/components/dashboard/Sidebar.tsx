@@ -1,17 +1,5 @@
 import { memo } from "react";
-import {
-  LayoutDashboard,
-  ShoppingBag,
-  Plus,
-  FileText,
-  Receipt,
-  Heart,
-  Settings,
-  Tag,
-  Star,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Plus, FileText, Receipt, Heart, Settings, Tag, Star, ShieldCheck, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { NavLink } from "react-router-dom";
 
@@ -92,6 +80,12 @@ const supplierSidebarItems: SidebarItem[] = [
     path: "/dashboard/supplier/orders",
   },
   {
+    id: "statements",
+    label: "Statements",
+    icon: FileText,
+    path: "/dashboard/supplier/statements",
+  },
+  {
     id: "reviews",
     label: "Reviews",
     icon: Star,
@@ -117,27 +111,19 @@ const supplierSidebarItems: SidebarItem[] = [
   },
 ];
 
-function Sidebar({
-  role,
-  onClose,
-}: SidebarProps) {
-  const sidebarItems =
-    role === "venue"
-      ? venueSidebarItems
-      : supplierSidebarItems;
+function Sidebar({ role, onClose }: SidebarProps) {
+  const sidebarItems = role === "venue" ? venueSidebarItems : supplierSidebarItems;
 
   return (
-    <div className="w-[280px] h-auto lg:h-[calc(100vh-4rem)] bg-white rounded-[24px] p-6 flex flex-col gap-6 overflow-y-auto shrink-0">
+    <div className="w-70 h-auto lg:h-[calc(100vh-4rem)] bg-white rounded-3xl p-6 flex flex-col gap-6 overflow-y-auto shrink-0">
       {/* Logo */}
       <div
-        className={`flex items-center px-2 py-1 ${
-          onClose ? "justify-between" : "justify-center"
-        }`}
+        className={`flex items-center px-2 py-1 ${onClose ? "justify-between" : "justify-center"}`}
       >
         <img
           src="/Icon/Logo.png"
           alt="Logo"
-          className="w-[140px] h-auto object-contain"
+          className="w-35 h-auto object-contain"
         />
 
         {onClose && (
@@ -169,21 +155,19 @@ function Sidebar({
               end={item.id === "dashboard"}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3.5 rounded-[12px] border px-4 py-3 text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? "bg-forest-green text-white border-forest-green shadow-sm shadow-forest-green/20"
-                    : "border-[#F4F4F4] bg-white text-[#4B5563] hover:border-gray-200 hover:bg-gray-50/50"
+                `flex items-center gap-3.5 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 ${isActive
+                  ? "bg-forest-green text-white border-forest-green shadow-sm shadow-forest-green/20"
+                  : "border-[#F4F4F4] bg-white text-[#4B5563] hover:border-gray-200 hover:bg-gray-50/50"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   <Icon
-                    className={`h-5 w-5 shrink-0 ${
-                      isActive
-                        ? "text-white"
-                        : "text-[#6B7280]"
-                    }`}
+                    className={`h-5 w-5 shrink-0 ${isActive
+                      ? "text-white"
+                      : "text-[#6B7280]"
+                      }`}
                   />
                   <span className="truncate">
                     {item.label}
