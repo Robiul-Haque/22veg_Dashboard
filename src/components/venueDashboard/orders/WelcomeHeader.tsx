@@ -25,6 +25,10 @@ const ROUTE_HEADERS: Record<string, { title: string; description: string }> = {
     title: "Statements",
     description: "View monthly account summaries, invoices, credit notes, and transaction history.",
   },
+  "/dashboard/supplier/statements": {
+    title: "Statements",
+    description: "View monthly account summaries, invoices, credit notes, and transaction history.",
+  },
   "/dashboard/venue/invoices": {
     title: "22 Veg Invoices",
     description: "Access all subscription invoices and commission charges in one place.",

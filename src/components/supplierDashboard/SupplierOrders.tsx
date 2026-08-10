@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, AlertCircle, Package, Truck, CheckCircle2, FileText } from "lucide-react";
@@ -12,8 +10,12 @@ import { SupplierOrderInvoices } from "./SupplierOrderInvoices";
 import { SupplierOrderCreditNotes } from "./SupplierOrderCreditNotes";
 import { Pagination } from "../ui/Pagination";
 import { cn } from "../../lib/cn";
+import PdfActions from "../venueDashboard/orders/PdfActions";
+import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
+import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
+import { toSupplierOrderInvoiceMock } from "../../lib/orderPdf";
 
-const TABS: TabType[] = ["All Order History", "Placed in the last 24hrs", "Out for Delivery", "Delivered", "Credit Requested", "Invoices", "Credit Note"];
+const TABS: TabType[] = ["All Order History", "Placed in the last 24hrs", "Out for Delivery", "Delivered", "Credit Requested", "Invoices", "Credit Notes"];
 
 const PAGE_SIZE = 5;
 
@@ -24,13 +26,26 @@ export const SupplierOrders: React.FC = () => {
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "price_high" | "price_low">("newest");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState<SupplierOrder | null>(null);
+  const [selectedPdfOrder, setSelectedPdfOrder] = useState<SupplierOrder | null>(null);
+
+  const handleViewPdf = (order: SupplierOrder) => {
+    setSelectedPdfOrder(order);
+  };
+
+  const handleDownloadPdf = (order: SupplierOrder) => {
+    generateInvoicePDF(toSupplierOrderInvoiceMock(order), { isSupplier: true });
+  };
+
+  const handlePrintPdf = (order: SupplierOrder) => {
+    printInvoicePDF(toSupplierOrderInvoiceMock(order), { isSupplier: true });
+  };
 
   // Filter orders based on active tab and search query
   const filteredOrders = useMemo(() => {
     let result = [...orders];
 
-    // Order Invoices and Credit Note tabs are rendered separately
-    if (activeTab === "Invoices" || activeTab === "Credit Note") return [];
+    // Order Invoices and Credit Notes tabs are rendered separately
+    if (activeTab === "Invoices" || activeTab === "Credit Notes") return [];
 
     // Filter by Tab
     if (activeTab === "Placed in the last 24hrs") {
@@ -104,6 +119,7 @@ export const SupplierOrders: React.FC = () => {
   };
 
   return (
+    <>
     <AnimatePresence mode="wait">
       {selectedOrder ? (
         <SupplierOrderDetail
@@ -141,11 +157,11 @@ export const SupplierOrders: React.FC = () => {
                 setSortBy(s);
                 setCurrentPage(1);
               }}
-              showControls={activeTab !== "Invoices" && activeTab !== "Credit Note"}
+              showControls={activeTab !== "Invoices" && activeTab !== "Credit Notes"}
             />
 
-            {/* Orders List (hidden on Invoices and Credit Note tabs) */}
-            {activeTab !== "Invoices" && activeTab !== "Credit Note" && (
+            {/* Orders List (hidden on Invoices and Credit Notes tabs) */}
+            {activeTab !== "Invoices" && activeTab !== "Credit Notes" && (
               <div className="flex flex-col gap-4 min-h-90 mt-2">
                 <AnimatePresence mode="wait">
                   {displayedOrders.length > 0 ? (
@@ -187,16 +203,24 @@ export const SupplierOrders: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Right Side: Price & Status Badge */}
-                          <div className="flex items-center justify-between sm:justify-end gap-5 w-full sm:w-auto shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-100">
+                          {/* Right Side: Price, Status Badge & View/PDF Actions */}
+                          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 w-full sm:w-auto shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-100">
                             <span className="font-cormorant text-base sm:text-lg font-normal text-[#374151]">
                               £{order.totalPrice.toFixed(2)}
                             </span>
 
                             {/* Status Badge */}
-                            <span className={cn("px-4 py-2 rounded-md font-cormorant text-sm sm:text-base font-normal transiselect-none shrink-0", getBadgeStyle(order.status))}>
+                            <span className={cn("px-4 py-2 rounded-md font-cormorant text-sm sm:text-base font-normal select-none shrink-0", getBadgeStyle(order.status))}>
                               {order.status}
                             </span>
+
+                            {/* View & PDF Actions */}
+                            <div onClick={(e) => e.stopPropagation()}>
+                              <PdfActions
+                                onView={() => handleViewPdf(order)}
+                                onDownload={() => handleDownloadPdf(order)}
+                              />
+                            </div>
                           </div>
                         </motion.div>
                       );
@@ -224,11 +248,11 @@ export const SupplierOrders: React.FC = () => {
             {/* Order Invoices tab */}
             {activeTab === "Invoices" && <SupplierOrderInvoices />}
 
-            {/* Credit Note tab */}
-            {activeTab === "Credit Note" && <SupplierOrderCreditNotes />}
+            {/* Credit Notes tab */}
+            {activeTab === "Credit Notes" && <SupplierOrderCreditNotes />}
 
             {/* Pagination Controls */}
-            {activeTab !== "Invoices" && activeTab !== "Credit Note" && totalPages > 1 && (
+            {activeTab !== "Invoices" && activeTab !== "Credit Notes" && totalPages > 1 && (
               <div className="pt-4">
                 <Pagination
                   currentPage={currentPage}
@@ -241,6 +265,19 @@ export const SupplierOrders: React.FC = () => {
         </motion.div>
       )}
     </AnimatePresence>
+
+    {/* PDF Preview Modal */}
+    {selectedPdfOrder && (
+      <InvoicePreviewModal
+        title={`Order PDF Preview — ${selectedPdfOrder.orderNumber}`}
+        invoice={toSupplierOrderInvoiceMock(selectedPdfOrder)}
+        isSupplier={true}
+        onDownload={() => handleDownloadPdf(selectedPdfOrder)}
+        onPrint={() => handlePrintPdf(selectedPdfOrder)}
+        onClose={() => setSelectedPdfOrder(null)}
+      />
+    )}
+    </>
   );
 };
 
