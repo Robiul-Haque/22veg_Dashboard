@@ -13,9 +13,10 @@
  */
 
 import type { Order } from "../types/order";
+import type { SupplierOrder } from "../types/supplierOrder";
 import type { InvoiceMock, InvoiceLineItem } from "../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../data/mockHelpSupport";
-import { round2 } from "./orderInvoice";
+import { round2, extractUnit } from "./orderInvoice";
 import { formatDate, getStatusLabel } from "../utils/orderHelpers";
 
 /**
@@ -79,14 +80,7 @@ export const toOrderInvoiceMock = (order: Order): InvoiceMock => {
 /**
  * Build an InvoiceMock from a Venue InvoiceRecord (Subscription or Commission invoice).
  */
-export const toVenueInvoiceRecordMock = (record: {
-  invoiceId: string;
-  invoiceNumber: string;
-  orderNumber: string;
-  type: string;
-  date: string;
-  amount: string;
-}): InvoiceMock => {
+export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNumber: string; orderNumber: string; type: string; date: string; amount: string; }): InvoiceMock => {
   const numericAmount = parseFloat(record.amount.replace(/[^0-9.]/g, "")) || 0;
   const delivery = 0;
   const vatRate = MOCK_INVOICE.vatRate;
@@ -131,14 +125,7 @@ export const toVenueInvoiceRecordMock = (record: {
 /**
  * Build an InvoiceMock from a Statement/Credit Note record for Venue Dashboard.
  */
-export const toStatementInvoiceMock = (record: {
-  id: number;
-  supplierName: string;
-  statementMonth: string;
-  totalInvoices: string;
-  monthlySpent: string;
-  creditNotes: number;
-}): InvoiceMock => {
+export const toStatementInvoiceMock = (record: {id: number;supplierName: string;statementMonth: string;totalInvoices: string;monthlySpent: string;creditNotes: number;}): InvoiceMock => {
   const numericSpent = parseFloat(record.monthlySpent.replace(/[^0-9.]/g, "")) || 0;
   const invNumber = `STMT-${record.statementMonth.replace(/\s+/g, "-").toUpperCase()}-${record.id}`;
 
@@ -189,3 +176,57 @@ export const toStatementInvoiceMock = (record: {
   };
 };
 
+/**
+ * Build an InvoiceMock from a SupplierOrder record for Supplier Dashboard PDF view/download.
+ */
+export const toSupplierOrderInvoiceMock = (order: SupplierOrder): InvoiceMock => {
+  const invoiceNumber = `INV-${order.orderNumber.replace(/^#/, "")}`;
+  const delivery = Math.min(6, Math.max(0, order.totalPrice));
+  const vatRate = 0.2;
+  const subtotal = Math.max(0, (order.totalPrice - delivery) / (1 + vatRate));
+
+  const items: InvoiceLineItem[] =
+    order.items && order.items.length > 0
+      ? order.items.map((item) => ({
+        product: item.name,
+        category: item.category ?? "General",
+        unit: extractUnit(item.quantityDescription || ""),
+        price: item.unitPrice,
+        qty: item.quantity,
+        amount: item.totalPrice,
+      }))
+      : [
+        {
+          product: "Order items",
+          category: "—",
+          unit: "—",
+          price: round2(subtotal),
+          qty: 1,
+          amount: round2(subtotal),
+        },
+      ];
+
+  return {
+    invoiceNumber,
+    orderNumber: order.orderNumber,
+    date: order.placedDate,
+    deliveryDate: order.placedDate,
+    status: order.status,
+    from: {
+      company: "Veneta Wholesale Supplier",
+      address1: "12 Industrial Estate, London",
+      address2: "E1 6LY",
+    },
+    to: {
+      name: order.client.name,
+      address1: order.client.address,
+      address2: "",
+    },
+    items,
+    subtotal: round2(subtotal),
+    delivery,
+    discount: 0,
+    vatRate,
+    bankDetails: MOCK_INVOICE.bankDetails,
+  };
+};

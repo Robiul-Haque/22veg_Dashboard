@@ -5,6 +5,7 @@ import { SettingsSection } from "./SettingsSection";
 import { cn } from "../../../lib/cn";
 import { generateInvoicePDF } from "../../../lib/generateInvoicePDF";
 import { InvoicePreviewModal } from "../../ui/InvoicePreviewModal";
+import { UpgradePlanModal } from "../../ui/UpgradePlanModal";
 import type { InvoiceMock } from "../../../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../../../data/mockHelpSupport";
 
@@ -52,11 +53,25 @@ const StatusDot: React.FC<{ status: InvoiceStatus }> = ({ status }) => {
 export const BillingSubscription: React.FC = () => {
   const [cancelling, setCancelling] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceMock | null>(null);
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
+  const [currentPlan, setCurrentPlan] = useState({
+    name: "Supplier Single User Plan",
+    price: 30,
+    status: "Active",
+  });
 
   const handleCancel = async () => {
     setCancelling(true);
     await new Promise((r) => setTimeout(r, 800));
     setCancelling(false);
+  };
+
+  const handleConfirmUpgrade = (newName: string, newPrice: number) => {
+    setCurrentPlan({
+      name: newName,
+      price: newPrice,
+      status: "Active",
+    });
   };
 
   const toBillingInvoiceMock = (inv: BillingInvoice): InvoiceMock => ({
@@ -66,7 +81,7 @@ export const BillingSubscription: React.FC = () => {
     subtotal: parseFloat(inv.amount.replace(/[^0-9.]/g, "")) || 30,
     items: [
       {
-        product: "Supplier Single User Plan",
+        product: currentPlan.name,
         category: "Subscription",
         unit: "Month",
         price: parseFloat(inv.amount.replace(/[^0-9.]/g, "")) || 30,
@@ -114,18 +129,18 @@ export const BillingSubscription: React.FC = () => {
               </p>
               <div className="flex items-center gap-2.5">
                 <h3 className="font-cormorant text-[20px] font-semibold text-[#111827]">
-                  Supplier Single User Plan
+                  {currentPlan.name}
                 </h3>
                 {/* Active badge */}
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5EE] px-2.5 py-0.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#013220]" />
-                  <span className="font-cormorant text-xs font-semibold text-[#013220]">Active</span>
+                  <span className="font-cormorant text-xs font-semibold text-[#013220]">{currentPlan.status}</span>
                 </span>
               </div>
             </div>
             {/* Price */}
             <div className="text-right shrink-0">
-              <p className="font-cormorant text-2xl font-bold text-[#013220]">£30</p>
+              <p className="font-cormorant text-2xl font-bold text-[#013220]">£{currentPlan.price}</p>
               <p className="font-cormorant text-xs text-[#9CA3AF]">per month</p>
             </div>
           </div>
@@ -167,7 +182,10 @@ export const BillingSubscription: React.FC = () => {
             >
               {cancelling ? "Cancelling..." : "Cancel Subscription"}
             </button>
-            <button className="inline-flex items-center gap-2 bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer shadow-xs">
+            <button
+              onClick={() => setIsUpgradeModalOpen(true)}
+              className="inline-flex items-center gap-2 bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer shadow-xs"
+            >
               <Plus className="h-4 w-4" />
               Upgrade Plan
             </button>
@@ -272,6 +290,15 @@ export const BillingSubscription: React.FC = () => {
           onDownload={() => generateInvoicePDF(selectedInvoice, { isSupplier: true })}
         />
       )}
+
+      {/* Upgrade Plan Modal */}
+      <UpgradePlanModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+        currentPlanName={currentPlan.name}
+        onConfirmUpgrade={handleConfirmUpgrade}
+        isSupplier={true}
+      />
     </motion.div>
   );
 };

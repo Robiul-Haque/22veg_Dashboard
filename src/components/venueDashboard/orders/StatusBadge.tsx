@@ -1,13 +1,12 @@
 import type { OrderStatus } from "../../../types/order";
 import Badge from "../../ui/Badge";
-import Button from "../../ui/Button";
 
 interface Props {
   status: OrderStatus;
   onConfirm?: () => void;
 }
 
-const StatusBadge = ({ status, onConfirm }: Props) => {
+const StatusBadge = ({ status }: Props) => {
   switch (status) {
     case "Delivered":
       return (
@@ -39,12 +38,9 @@ const StatusBadge = ({ status, onConfirm }: Props) => {
 
     case "Confirmation_Needed":
       return (
-        <Button
-          onClick={onConfirm}
-          className="h-8 min-w-27.5 px-3 text-xs bg-[#D97706] hover:bg-[#B45309] border-none text-white"
-        >
-          Confirm
-        </Button>
+        <span className="inline-flex h-8 min-w-27.5 items-center justify-center rounded-md px-3 text-xs font-medium bg-[#D97706] text-white select-none">
+          Confirmation Needed
+        </span>
       );
 
     default:

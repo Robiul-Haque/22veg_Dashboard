@@ -1,30 +1,29 @@
+import { useState } from "react";
 import useBillingSubscription from "../../../../hooks/useBillingSubscription";
 import Loading from "../../../ui/Loading";
 import CurrentPlanCard from "./CurrentPlanCard";
 import InvoiceTable from "./InvoiceTable";
+import { UpgradePlanModal } from "../../../ui/UpgradePlanModal";
 
 export default function BillingSubscription() {
-  const {
-    loading,
-    saving,
-    plan,
-    infoCards,
-    invoices,
-    handleUpgrade,
-    handleCancel,
-  } = useBillingSubscription();
+  const {loading,saving,plan,infoCards,invoices,handleCancel} = useBillingSubscription();
 
-  if (loading) {
-    return <Loading />;
-  }
+  const [currentPlan, setCurrentPlan] = useState<{ name: string; price: number } | null>(null);
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
-  if (!plan) {
-    return (
-      <div className="rounded-2xl bg-white p-6 text-center text-gray-500">
-        Billing information not found.
-      </div>
-    );
-  }
+  if (loading) return <Loading />;
+
+  if (!plan) return (<div className="rounded-2xl bg-white p-6 text-center text-gray-500">Billing information not found.</div>);
+
+  const activePlan = {
+    ...plan,
+    name: currentPlan?.name || plan.name,
+    price: currentPlan?.price ?? plan.price,
+  };
+
+  const handleConfirmUpgrade = (newName: string, newPrice: number) => {
+    setCurrentPlan({ name: newName, price: newPrice });
+  };
 
   return (
     <div className="space-y-8 ">
@@ -44,10 +43,10 @@ export default function BillingSubscription() {
 
       {/* Current Plan */}
       <CurrentPlanCard
-        plan={plan}
+        plan={activePlan}
         saving={saving}
         infoCards={infoCards}
-        onUpgrade={handleUpgrade}
+        onUpgrade={() => setIsUpgradeModalOpen(true)}
         onCancel={handleCancel}
       />
 
@@ -67,6 +66,15 @@ export default function BillingSubscription() {
 
         <InvoiceTable invoices={invoices} />
       </div>
+
+      {/* Upgrade Plan Modal */}
+      <UpgradePlanModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+        currentPlanName={activePlan.name}
+        onConfirmUpgrade={handleConfirmUpgrade}
+        isSupplier={false}
+      />
     </div>
   );
 }

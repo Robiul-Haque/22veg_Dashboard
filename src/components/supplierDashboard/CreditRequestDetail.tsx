@@ -130,10 +130,10 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                       documentTitle: "CREDIT NOTE",
                     });
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#013220] bg-[#E8F5EE] text-[#013220] hover:bg-[#013220] hover:text-white transition font-cormorant text-xs font-semibold"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#013220] bg-[#E8F5EE] text-[#013220] hover:bg-[#013220] hover:text-white transition font-cormorant text-xs font-semibold whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Download PDF
+                  <span className="whitespace-nowrap">Download PDF</span>
                 </motion.button>
               )}
 

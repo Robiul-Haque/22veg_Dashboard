@@ -7,9 +7,10 @@ interface RecentOrdersProps {
   orders: Order[];
   onConfirmOrder: (id: string) => void;
   onOrderClick?: (id: string) => void;
+  sortSupplierLabel?: string;
 }
 
-export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrder, onOrderClick }) => {
+export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrder, onOrderClick, sortSupplierLabel = "Sort By: Supplier" }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<'date' | 'price' | 'supplier'>('date');
   // Filter and sort orders
@@ -80,7 +81,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
             >
               <option value="date">Sort By: Date</option>
               <option value="price">Sort By: Price</option>
-              <option value="supplier">Sort By: Supplier</option>
+              <option value="supplier">{sortSupplierLabel}</option>
             </select>
             <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] pointer-events-none" />
           </div>

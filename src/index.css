@@ -110,3 +110,40 @@ body,
 .btn-table-action:active {
   transform: scale(0.95);
 }
+
+/* ── Global Custom Scrollbar Styling (Matches Website Brand Theme) ── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4F5F6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-green, #013220);
+  border-radius: 9999px;
+  transition: background-color 0.2s ease-in-out;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-green-hover, #002214);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-green, #013220) #F4F5F6;
+}
+
+/* Utility to hide scrollbar where needed */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

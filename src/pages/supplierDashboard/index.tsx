@@ -171,6 +171,7 @@ export const SupplierDashboardPage: React.FC = () => {
                 orders={displayOrders}
                 onConfirmOrder={handleConfirmOrder}
                 onOrderClick={setSelectedOrderId}
+                sortSupplierLabel="Sort By: Venue"
               />
             </section>
 
