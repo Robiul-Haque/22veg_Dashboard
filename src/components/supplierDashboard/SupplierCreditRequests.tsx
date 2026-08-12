@@ -265,9 +265,9 @@ export const SupplierCreditRequests: React.FC = () => {
 
           {/* Card: tabs + table */}
           <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
-            {/* Tab bar */}
-            <div className="px-5 sm:px-6 pt-5 pb-0">
-              <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+            {/* Tab bar (Horizontally Scrollable on Mobile) */}
+            <div className="px-5 sm:px-6 pt-5 pb-0 overflow-x-auto scrollbar-none">
+              <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} className="w-full sm:w-auto" />
             </div>
 
             {/* Table */}

@@ -64,7 +64,7 @@ export default function Tabs({
       aria-label={ariaLabel}
       className={cn(
         "inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#F6F7F4]",
-        "p-1 sm:p-1.5 border border-gray-100 max-w-full",
+        "p-1 sm:p-1.5 border border-gray-100 max-w-full flex-nowrap shrink-0",
         "overflow-x-auto scrollbar-none scroll-smooth snap-x snap-mandatory",
         className
       )}
@@ -88,7 +88,7 @@ export default function Tabs({
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
               "px-4 py-2 rounded-full font-cormorant text-xs sm:text-sm font-medium",
-              "whitespace-nowrap select-none cursor-pointer transition-all duration-200 snap-start",
+              "whitespace-nowrap shrink-0 select-none cursor-pointer transition-all duration-200 snap-start",
               active
                 ? "bg-forest-green text-white shadow-xs font-semibold"
                 : "text-[#64748B] hover:text-forest-green hover:bg-white/60",
