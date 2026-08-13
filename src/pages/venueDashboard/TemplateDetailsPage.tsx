@@ -1,14 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  CalendarDays,
-  Clock3,
-  ShoppingCart,
-  Edit2,
-  Trash2,
-  AlertTriangle,
-} from "lucide-react";
+import { CalendarDays, Clock3, ShoppingCart, Edit2, Trash2, AlertTriangle } from "lucide-react";
 
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
@@ -22,7 +15,6 @@ export const TemplateDetailsPage: React.FC = () => {
 
   const template = id ? getTemplateById(id) : undefined;
 
-  // Fallback default data if template ID not found directly in state
   const displayTemplate = template || {
     id: id || "1",
     name: "Monday Vegetables",
@@ -43,16 +35,14 @@ export const TemplateDetailsPage: React.FC = () => {
   };
 
   const handleDelete = () => {
-    if (id) {
-      deleteTemplate(id);
-    }
+    if (id) deleteTemplate(id);
     navigate("/dashboard/venue/order-templates");
   };
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-12">
       {/* Welcome Header */}
-      <WelcomeHeader userName="Sarah" onNotification={() => {}} />
+      <WelcomeHeader userName="Sarah" onNotification={() => { }} />
 
       {/* Breadcrumb Header */}
       <PageSectionHeader
@@ -146,10 +136,11 @@ export const TemplateDetailsPage: React.FC = () => {
         <div className="pt-6 border-t border-gray-100 flex flex-wrap items-center justify-end gap-3 font-sans">
           <motion.button
             type="button"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={() => navigate("/dashboard/venue/compare-supplier")}
-            className="flex h-11 items-center gap-2 rounded-xl bg-[#013220] px-6 text-sm font-medium text-white shadow-xs hover:bg-[#024a30] transition cursor-pointer"
+            className="flex h-11 items-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-sm font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
           >
             <ShoppingCart size={16} />
             Compare Prices

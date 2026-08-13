@@ -18,7 +18,6 @@ import StatsCards from "../ui/StatsCards";
 import PdfActions from "../venueDashboard/orders/PdfActions";
 import { FileText } from "lucide-react";
 
-// Shared transition helper
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
@@ -136,13 +135,7 @@ export const SupplierInvoices: React.FC = () => {
     setPage(1);
   };
 
-  const handleDownloadPDF = (invRecord: InvoiceRecord) => {
-    generateInvoicePDF({
-      ...MOCK_INVOICE,
-      invoiceNumber: invRecord.invoiceId,
-      date: invRecord.date,
-    }, { isSupplier: true });
-  };
+  const handleDownloadPDF = (invRecord: InvoiceRecord) => generateInvoicePDF({ ...MOCK_INVOICE, invoiceNumber: invRecord.invoiceId, date: invRecord.date }, { isSupplier: true });
 
   return (
     <motion.div
@@ -181,21 +174,21 @@ export const SupplierInvoices: React.FC = () => {
         </div>
 
         {/* Table Container */}
-        <div className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-130">
+        <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
+          <div className="overflow-x-auto scrollbar-none">
+            <table className="w-full min-w-175 border-separate border-spacing-0 font-cormorant">
               {/* Table Header */}
               <thead>
-                <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
+                <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
                   {["Invoice ID", "Type", "Date", "Amount"].map((col) => (
                     <th
                       key={col}
-                      className="px-4 sm:px-6 py-3 sm:py-4 text-left font-cormorant text-sm sm:text-base font-semibold text-[#374151]"
+                      className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54]"
                     >
                       {col}
                     </th>
                   ))}
-                  <th className="px-4 sm:px-6 py-3 sm:py-4 text-center font-cormorant text-sm sm:text-base font-semibold text-[#374151]">
+                  <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54]">
                     Action
                   </th>
                 </tr>

@@ -95,11 +95,11 @@ export const SupplierDashboardPage: React.FC = () => {
         ) : (
           <>
             {/* Welcome greeting & Stats unified card container */}
-            <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 text-left relative">
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#F4F4F4] shadow-xs flex flex-col gap-6 text-left relative font-cormorant">
               {/* Header Row */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full">
                 {/* Title & Subtitle */}
-                <div className="text-left pr-12 md:pr-0">
+                <div className="text-left pr-10 sm:pr-0 min-w-0">
                   <h1 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
                     Welcome back, Sarah!
                   </h1>
@@ -108,25 +108,25 @@ export const SupplierDashboardPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 self-start md:self-auto">
+                <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
                   {/* Add New Products Button */}
                   <motion.button
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.94 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
                     onClick={handleAddProduct}
-                    className="bg-forest-green hover:bg-forest-green-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition cursor-pointer"
+                    className="bg-[#013220] hover:bg-[#002214] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition-colors duration-200 cursor-pointer"
                   >
                     <Plus className="w-4.5 h-4.5" />
                     <span>Update prices</span>
                   </motion.button>
 
-                  {/* Notification Bell (Absolute top-right on Mobile, Inline on Desktop) */}
+                  {/* Notification Bell (Absolute top-right on Mobile, Inline on Tablet & Desktop) */}
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
-                    className="absolute top-6 right-6 md:relative md:top-auto md:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-neutral-dark hover:border-gray-300 transition shadow-xs cursor-pointer shrink-0"
+                    className="absolute top-6 right-6 sm:relative sm:top-auto sm:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
                     aria-label="Notifications"
                   >
                     <Bell className="w-5 h-5 text-[#013220]" />
@@ -136,7 +136,7 @@ export const SupplierDashboardPage: React.FC = () => {
               </div>
 
               {/* Stats Section */}
-              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <StatCard
                   icon={<Clock className="w-6 h-6" />}
                   title="Pending Orders"

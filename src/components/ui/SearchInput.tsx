@@ -1,6 +1,5 @@
 import { Search, X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { ui } from "../../constants/ui";
 
 interface Props {
   value: string;
@@ -16,11 +15,10 @@ const SearchInput = ({
   className,
 }: Props) => {
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative flex-1 min-w-0", className)}>
       <Search
-        size={18}
-        strokeWidth={2}
-        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"
+        size={16}
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
       />
 
       <input
@@ -30,21 +28,18 @@ const SearchInput = ({
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
-        aria-label="Search orders"
-        className={cn(
-          ui.input,
-          "w-full pl-10 pr-10"
-        )}
+        aria-label={placeholder}
+        className="w-full h-10.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] focus:bg-white pl-9 pr-8 font-cormorant text-sm font-medium text-[#111827] placeholder:text-gray-400 outline-none transition focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 [&::-webkit-search-cancel-button]:appearance-none"
       />
 
       {value && (
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#94A3B8] transition-colors hover:bg-gray-100 hover:text-[#363B54]"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:text-gray-600 transition-colors"
           aria-label="Clear search"
         >
-          <X size={16} />
+          <X size={14} />
         </button>
       )}
     </div>

@@ -52,11 +52,8 @@ const StatusBadge: React.FC<{ status: SupplierCreditNoteStatus }> = ({ status })
   );
 };
 
-const TH: React.FC<{
-  children: React.ReactNode;
-  align?: "left" | "center";
-}> = ({ children, align = "left" }) => (
-  <th className={cn("px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap", align === "center" ? "text-center" : "text-left")}>
+const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" }> = ({ children, align = "left" }) => (
+  <th className={cn("px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap", align === "center" ? "text-center" : "text-left")}>
     {children}
   </th>
 );
@@ -212,56 +209,70 @@ export const SupplierOrderCreditNotes: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Table Container */}
-      <div className="overflow-x-auto rounded-2xl border border-[#ECECEC] bg-white shadow-xs">
-        <table className="min-w-full border-separate border-spacing-0">
-          <thead>
-            <tr className="bg-[#F8F9FA] border-b border-[#ECECEC]">
-              <TH>Credit Note</TH>
-              <TH>Order Number</TH>
-              <TH>Venue / Client</TH>
-              <TH>Issue Date</TH>
-              <TH>Reason</TH>
-              <TH>Amount</TH>
-              <TH align="center">Status</TH>
-              <TH align="center">Action</TH>
-            </tr>
-          </thead>
+      <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left">
+        <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
+          <div className="overflow-x-auto scrollbar-none">
+            <table className="table-fixed w-full min-w-240 border-separate border-spacing-0 font-cormorant text-left">
+              <colgroup>
+                <col className="w-[13%]" />
+                <col className="w-[13%]" />
+                <col className="w-[15%]" />
+                <col className="w-[11%]" />
+                <col className="w-[13%]" />
+                <col className="w-[9%]" />
+                <col className="w-[14%]" />
+                <col className="w-[12%]" />
+              </colgroup>
+              <thead>
+                <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+                  <TH>Credit Note</TH>
+                  <TH>Order Number</TH>
+                  <TH>Venue / Client</TH>
+                  <TH>Issue Date</TH>
+                  <TH>Reason</TH>
+                  <TH>Amount</TH>
+                  <TH align="center">Status</TH>
+                  <TH align="center">Action</TH>
+                </tr>
+              </thead>
 
-          <tbody>
-            <AnimatePresence mode="wait">
-              {displayedNotes.length > 0 ? (
-                displayedNotes.map((cnRec, idx) => (
-                  <CreditNoteRow
-                    key={cnRec.id}
-                    creditNote={cnRec}
-                    index={idx}
-                    isLast={idx === displayedNotes.length - 1}
-                    onView={setSelectedCreditNote}
-                    onDownload={handleDownloadPDF}
-                    onPrint={handlePrintPDF}
-                  />
-                ))
-              ) : (
-                <motion.tr
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <td colSpan={8}>
-                    <div className="flex flex-col items-center justify-center py-16 text-center">
-                      <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center mb-3">
-                        <FileText className="w-6 h-6 text-[#9CA3AF]" />
-                      </div>
-                      <p className="font-cormorant text-xl font-medium text-[#374151]">
-                        No credit notes found
-                      </p>
-                    </div>
-                  </td>
-                </motion.tr>
-              )}
-            </AnimatePresence>
-          </tbody>
-        </table>
+              <tbody>
+                <AnimatePresence mode="wait">
+                  {displayedNotes.length > 0 ? (
+                    displayedNotes.map((cnRec, idx) => (
+                      <CreditNoteRow
+                        key={cnRec.id}
+                        creditNote={cnRec}
+                        index={idx}
+                        isLast={idx === displayedNotes.length - 1}
+                        onView={setSelectedCreditNote}
+                        onDownload={handleDownloadPDF}
+                        onPrint={handlePrintPDF}
+                      />
+                    ))
+                  ) : (
+                    <motion.tr
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <td colSpan={8}>
+                        <div className="flex flex-col items-center justify-center py-16 text-center">
+                          <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center mb-3">
+                            <FileText className="w-6 h-6 text-[#9CA3AF]" />
+                          </div>
+                          <p className="font-cormorant text-xl font-medium text-[#374151]">
+                            No credit notes found
+                          </p>
+                        </div>
+                      </td>
+                    </motion.tr>
+                  )}
+                </AnimatePresence>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       {/* Pagination */}

@@ -6,42 +6,30 @@ import TeamMemberRecords from "./TeamMemberRecords";
 import InviteMemberModal from "./InviteMemberModal";
 
 export default function TeamMembers() {
-  const {
-    loading,
-    saving,
-    teamMembers,
-    handlePermissionChange,
-    handleSubmit,
-  } = useTeamMembers();
+  const { loading, saving, teamMembers, handlePermissionChange, handleSubmit } = useTeamMembers();
+  const [openInviteModal, setOpenInviteModal] = useState(false);
 
-  const [openInviteModal, setOpenInviteModal] =
-    useState(false);
-
-  if (loading) {
-    return <Loading />;
-  }
+  if (loading) return <Loading />;
 
   return (
     <>
-      <div className="space-y-8 font-cormorant">
+      <div className="space-y-6 sm:space-y-8 font-cormorant">
         {/* Header */}
-        <div className="flex items-start justify-between">
-          <div className="flex flex-col gap-3">
-            <div>
-              <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
-                Team Members
-              </h2>
-            </div>
-
-            <p className="text-[#64748B] text-[16px] font-normal leading-6 font-cormorant mt-1.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full">
+          <div className="flex flex-col gap-1 min-w-0">
+            <h2 className="text-2xl sm:text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+              Team Members
+            </h2>
+            <p className="text-[#64748B] text-sm sm:text-[16px] font-normal leading-6 font-cormorant">
               Manage staff access and permissions.
             </p>
           </div>
 
           <Button
             onClick={() => setOpenInviteModal(true)}
+            className="w-full sm:w-auto shrink-0"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
               <svg
                 width="18"
                 height="18"
@@ -53,8 +41,7 @@ export default function TeamMembers() {
                 <path d="M12 5V19" />
                 <path d="M5 12H19" />
               </svg>
-
-              Invite Staff Member
+              <span>Invite Staff Member</span>
             </div>
           </Button>
         </div>
@@ -64,10 +51,11 @@ export default function TeamMembers() {
           onPermissionChange={handlePermissionChange}
         />
 
-        <div className="mt-8 flex justify-end">
+        <div className="mt-6 sm:mt-8 flex justify-end">
           <Button
             onClick={handleSubmit}
             disabled={saving}
+            className="w-full sm:w-auto"
           >
             <span className="text-sm font-bold text-white">
               {saving ? "Saving..." : "Save Changes"}

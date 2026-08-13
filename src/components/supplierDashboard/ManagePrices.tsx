@@ -87,11 +87,7 @@ export default function ManagePrices() {
           price: `£${updated.price}`,
           unit: updated.unit,
           status: updated.status,
-          updated: new Date().toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          }),
+          updated: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
         };
       })
     );
@@ -206,15 +202,23 @@ export default function ManagePrices() {
           </div>
 
           {/* ---------- Table ---------- */}
-          <div className="overflow-hidden rounded-2xl border border-[#F4F4F4]">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] border-collapse">
+          <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
+            <div className="overflow-x-auto scrollbar-none">
+              <table className="table-fixed w-full min-w-175 border-separate border-spacing-0 font-cormorant text-left">
+                <colgroup>
+                  <col className="w-[18%]" />
+                  <col className="w-[18%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[16%]" />
+                </colgroup>
                 <thead>
-                  <tr className="h-11 bg-[#F9FAFB] border-b border-[#F0F0F0]">
+                  <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
                     {TABLE_HEADINGS.map((heading) => (
                       <th
                         key={heading}
-                        className="px-4 py-3 text-center font-cormorant text-sm font-bold leading-5 text-[#363B54] tracking-wide"
+                        className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54]"
                       >
                         {heading}
                       </th>
@@ -257,7 +261,7 @@ export default function ManagePrices() {
                                 onChange={(e) =>
                                   handleEditChange(product.id, "unit", e.target.value)
                                 }
-                                className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 font-cormorant text-sm text-[#363B54] outline-none focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+                                className="appearance-none rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 px-3 py-1.5 font-cormorant text-sm text-[#374151] outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 transition cursor-pointer select-none"
                               >
                                 <option value="Kg">Kg</option>
                                 <option value="Beg">Beg</option>
@@ -298,18 +302,17 @@ export default function ManagePrices() {
                                 onChange={(e) =>
                                   handleEditChange(product.id, "status", e.target.value)
                                 }
-                                className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 font-cormorant text-sm text-[#363B54] outline-none focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+                                className="appearance-none rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 px-3 py-1.5 font-cormorant text-sm text-[#374151] outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 transition cursor-pointer select-none"
                               >
                                 <option value="Active">Active</option>
                                 <option value="Unlisted">Unlisted</option>
                               </select>
                             ) : (
                               <span
-                                className={`inline-flex min-w-[70px] items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${
-                                  product.status === "Active"
-                                    ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
-                                    : "bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]"
-                                }`}
+                                className={`inline-flex min-w-17.5 items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${product.status === "Active"
+                                  ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
+                                  : "bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]"
+                                  }`}
                               >
                                 {product.status}
                               </span>

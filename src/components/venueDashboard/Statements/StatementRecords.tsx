@@ -7,67 +7,67 @@ interface Props {
 }
 
 const columns = [
-  "Suppliers Name",
-  "Statement Date/Month",
-  "Total Invoices (For The Month)",
-  "Monthly Total Spent",
-  "Credit Notes",
-  "Action",
+  { label: "Suppliers Name", width: "w-48", align: "text-left" },
+  { label: "Statement Date/Month", width: "w-40", align: "text-center" },
+  { label: "Total Invoices (For The Month)", width: "w-48", align: "text-center" },
+  { label: "Monthly Total Spent", width: "w-40", align: "text-center" },
+  { label: "Credit Notes", width: "w-32", align: "text-center" },
+  { label: "Action", width: "w-36", align: "text-center" },
 ];
 
-export default function StatementRecords({
-  records,
-  onView,
-  onPdf,
-}: Props) {
-  if (!records) {
-    return (
-      <div className="rounded-3xl bg-white p-10 text-center text-neutral-500">
-        No records found.
-      </div>
-    );
-  }
-
-  if (!Array.isArray(records) || records.length === 0) {
-    return (
-      <div className="rounded-3xl bg-white p-10 text-center text-neutral-500">
-        No statement records available.
-      </div>
-    );
-  }
+export default function StatementRecords({ records, onView, onPdf }: Props) {
+  const hasRecords = Array.isArray(records) && records.length > 0;
 
   return (
-    <div className="rounded-3xl bg-white ">
-      <div className="p-6">
-        <h2 className="text-2xl font-medium">Statement Records</h2>
-      </div>
+    <div className="rounded-3xl border border-[#F4F4F4] bg-white p-5 sm:p-6 shadow-xs font-cormorant text-left space-y-4">
+      <h2 className="font-cormorant text-xl sm:text-2xl font-bold text-[#0A0A0A] tracking-tight">
+        Statement Records
+      </h2>
 
-      <div className="px-6 pb-6 overflow-x-auto">
-        <table className="w-full border border-zinc-100 rounded-xl overflow-hidden border-separate border-spacing-0">
-          <thead>
-            <tr>
-              {columns.map((column, index) => (
-                <th
-                  key={index}
-                  className="bg-zinc-100 h-14 px-4 text-center text-base font-medium border-b border-zinc-100"
-                >
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
+      <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs min-h-75">
+        <div className="overflow-x-auto scrollbar-none">
+          <table className="table-fixed w-full min-w-195 border-separate border-spacing-0 font-cormorant text-left">
+            <colgroup>
+              <col className="w-[22%]" />
+              <col className="w-[14%]" />
+              <col className="w-[18%]" />
+              <col className="w-[16%]" />
+              <col className="w-[12%]" />
+              <col className="w-[18%]" />
+            </colgroup>
+            <thead>
+              <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+                {columns.map((col, index) => (
+                  <th
+                    key={index}
+                    className={`px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] ${col.align}`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
 
-          <tbody>
-            {records.map((record: any, index: number) => (
-              <StatementRecordsCard
-                key={record?.id ?? index}
-                record={record}
-                onView={onView}
-                onPdf={onPdf}
-              />
-            ))}
-          </tbody>
-        </table>
+            <tbody>
+              {hasRecords ? (
+                records.map((record: any, index: number) => (
+                  <StatementRecordsCard
+                    key={record?.id ?? index}
+                    record={record}
+                    onView={onView}
+                    onPdf={onPdf}
+                  />
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="px-6 py-20 text-center text-sm font-cormorant text-[#94A3B8]">
+                    No statement records available for this filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
