@@ -171,11 +171,12 @@ export const SupplierInvoices: React.FC = () => {
 
       {/* Filter Tabs + Table Card */}
       <section className="space-y-4">
-        <div className="flex items-center">
+        <div className="w-full overflow-x-auto scrollbar-none py-0.5">
           <Tabs
             tabs={tabs}
             activeTab={activeTab}
             onChange={setActiveTab}
+            className="w-full sm:w-auto"
           />
         </div>
 

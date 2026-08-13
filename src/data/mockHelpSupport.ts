@@ -56,6 +56,23 @@ export interface InvoiceLineItem {
   price: number;
   qty: number;
   amount: number;
+  isCredit?: boolean;
+  date?: string;
+}
+
+export interface StatementLineRow {
+  date: string;
+  invoiceNo: string;
+  purchaseOrder: string;
+  total: number;
+  isCredit?: boolean;
+}
+
+export interface StatementData {
+  dateRange: string;
+  rows: StatementLineRow[];
+  contactEmail?: string;
+  contactPhone?: string;
 }
 
 export interface InvoiceMock {
@@ -64,6 +81,8 @@ export interface InvoiceMock {
   orderNumber?: string;   // linked order, when available (e.g. order invoices)
   deliveryDate?: string;  // scheduled delivery date, when available
   status?: string;        // invoice status, when available
+  isStatement?: boolean;
+  statementData?: StatementData;
   from: {
     company: string;
     address1: string;
@@ -96,13 +115,14 @@ export const MOCK_INVOICE: InvoiceMock = {
     address2: "London N1 4EN",
   },
   items: [
-    { product: "Carrots", category: "Dirty", unit: "kg", price: 3000, qty: 1, amount: 3000 },
-    { product: "Onions",  category: "Red",   unit: "kg", price: 3000, qty: 1, amount: 3000 },
+    { product: "Carrots", category: "Dirty", unit: "kg", price: 30.00, qty: 1, amount: 30.00 },
+    { product: "Onions",  category: "Red",   unit: "kg", price: 30.00, qty: 1, amount: 30.00 },
+    { product: "Damaged Goods Return CR", category: "Credit", unit: "kg", price: -5.00, qty: 1, amount: -5.00, isCredit: true },
   ],
-  subtotal: 6000,
-  delivery: 600,
+  subtotal: 55.00,
+  delivery: 6.00,
   vatRate: 0.1,
-  bankDetails: "TU Wholesale Ltd  Bank Account 1234 5678  Sort Code 20 20 20",
+  bankDetails: "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20",
 };
 
 // ─── Main mock ────────────────────────────────────────────────────────────────

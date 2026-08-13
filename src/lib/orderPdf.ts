@@ -14,7 +14,7 @@
 
 import type { Order } from "../types/order";
 import type { SupplierOrder } from "../types/supplierOrder";
-import type { InvoiceMock, InvoiceLineItem } from "../data/mockHelpSupport";
+import type { InvoiceMock, InvoiceLineItem, StatementLineRow } from "../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../data/mockHelpSupport";
 import { round2, extractUnit } from "./orderInvoice";
 import { formatDate, getStatusLabel } from "../utils/orderHelpers";
@@ -45,16 +45,20 @@ export const toOrderInvoiceMock = (order: Order): InvoiceMock => {
   // keep price × qty reconciled with the subtotal (same fallback style as
   // orderInvoice.ts when no linked order exists).
   let items: InvoiceLineItem[];
-  if (order.items > 0 && subtotal > 0) {
+  if (order.status === "Confirmation_Needed" || order.status === "Pending") {
+    items = [
+      { product: "Organic Produce Selection", category: "Vegetables", unit: "kg", price: round2(subtotal + 25), qty: 1, amount: round2(subtotal + 25), date: orderDate },
+      { product: "No12349 CR — Damaged Item Return", category: "PO - 56324", unit: "unit", price: -25.00, qty: 1, amount: -25.00, isCredit: true, date: orderDate },
+    ];
+  } else if (order.items > 0 && subtotal > 0) {
     const qty = order.items;
     const price = round2(subtotal / qty);
     let amount = round2(price * qty);
-    // Reconcile rounding drift so the line amount equals the displayed subtotal
     const drift = round2(subtotal - amount);
     if (drift !== 0) amount = round2(amount + drift);
-    items = [{ product: "Order items", category: "—", unit: "—", price, qty, amount }];
+    items = [{ product: "Organic Produce Selection", category: "Vegetables", unit: "kg", price, qty, amount, date: orderDate }];
   } else {
-    items = [{ product: "Order items", category: "—", unit: "—", price: subtotal, qty: 1, amount: subtotal }];
+    items = [{ product: "Order items", category: "General", unit: "unit", price: subtotal, qty: 1, amount: subtotal, date: orderDate }];
   }
 
   return {
@@ -82,18 +86,21 @@ export const toOrderInvoiceMock = (order: Order): InvoiceMock => {
  */
 export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNumber: string; orderNumber: string; type: string; date: string; amount: string; }): InvoiceMock => {
   const numericAmount = parseFloat(record.amount.replace(/[^0-9.]/g, "")) || 0;
+  const isCredit = record.type === "Credit Notes" || record.type === "Credit Account" || record.amount.includes("-");
   const delivery = 0;
   const vatRate = MOCK_INVOICE.vatRate;
   const subtotal = Math.max(0, numericAmount / (1 + vatRate));
 
   const items: InvoiceLineItem[] = [
     {
-      product: `${record.type} Fee — 22 Veg Platform`,
+      product: isCredit ? `No12349 CR — Credit Return Adjustment (${record.orderNumber})` : `${record.type} Fee — 22 Veg Platform`,
       category: record.type,
-      unit: "Month",
-      price: round2(subtotal),
+      unit: isCredit ? "Unit" : "Month",
+      price: isCredit ? -round2(subtotal) : round2(subtotal),
       qty: 1,
-      amount: round2(subtotal),
+      amount: isCredit ? -round2(subtotal) : round2(subtotal),
+      isCredit,
+      date: record.date,
     },
   ];
 
@@ -114,7 +121,7 @@ export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNum
       address2: "",
     },
     items,
-    subtotal: round2(subtotal),
+    subtotal: isCredit ? -round2(subtotal) : round2(subtotal),
     delivery,
     discount: 0,
     vatRate,
@@ -125,54 +132,70 @@ export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNum
 /**
  * Build an InvoiceMock from a Statement/Credit Note record for Venue Dashboard.
  */
-export const toStatementInvoiceMock = (record: {id: number;supplierName: string;statementMonth: string;totalInvoices: string;monthlySpent: string;creditNotes: number;}): InvoiceMock => {
-  const numericSpent = parseFloat(record.monthlySpent.replace(/[^0-9.]/g, "")) || 0;
-  const invNumber = `STMT-${record.statementMonth.replace(/\s+/g, "-").toUpperCase()}-${record.id}`;
+export const toStatementInvoiceMock = (record: {id: number;supplierName?: string;statementMonth?: string;totalInvoices?: string;monthlySpent?: string;creditNotes?: number;}): InvoiceMock => {
+  const numericSpent = parseFloat((record.monthlySpent || "0").replace(/[^0-9.]/g, "")) || 0;
+  const invNumber = `STMT-${(record.statementMonth || "JANUARY-2026").replace(/\s+/g, "-").toUpperCase()}-${record.id || 1}`;
 
-  const items: InvoiceLineItem[] = [
-    {
-      product: `Monthly Invoices Summary (${record.totalInvoices})`,
-      category: "Statement",
-      unit: "Month",
-      price: numericSpent,
-      qty: 1,
-      amount: numericSpent,
-    },
+  // Helper to format month date range dynamically e.g. "January 2026" -> "01/01/2026 - 31/01/2026"
+  const getMonthDateRange = (monthStr?: string) => {
+    if (!monthStr) return "01/01/2026 - 31/01/2026";
+    const parts = monthStr.split(" ");
+    if (parts.length === 2) {
+      const month = parts[0];
+      const year = parts[1];
+      const monthMap: Record<string, string> = {
+        January: "01", February: "02", March: "03", April: "04",
+        May: "05", June: "06", July: "07", August: "08",
+        September: "09", October: "10", November: "11", December: "12"
+      };
+      const mm = monthMap[month] || "01";
+      const daysInMonth = new Date(parseInt(year, 10), parseInt(mm, 10), 0).getDate();
+      return `01/${mm}/${year} - ${daysInMonth}/${mm}/${year}`;
+    }
+    return "01/01/2026 - 31/01/2026";
+  };
+
+  const dateRange = getMonthDateRange(record.statementMonth);
+  const mm = dateRange.split("/")[1] || "01";
+  const yy = dateRange.split("/")[2]?.slice(0, 4) || "2026";
+
+  const rows: StatementLineRow[] = [
+    { date: `02/${mm}/${yy}`, invoiceNo: "No12345", purchaseOrder: "PO - 56321", total: 125.00 },
+    { date: `03/${mm}/${yy}`, invoiceNo: "No12346", purchaseOrder: "PO - 56322", total: 150.00 },
+    { date: `04/${mm}/${yy}`, invoiceNo: "No12347", purchaseOrder: "PO - 56323", total: 175.00 },
+    { date: `05/${mm}/${yy}`, invoiceNo: "No12348", purchaseOrder: "PO - 56324", total: 125.00 },
+    { date: `05/${mm}/${yy}`, invoiceNo: "No12349 CR", purchaseOrder: "PO - 56324", total: -25.00, isCredit: true },
   ];
-
-  if (record.creditNotes > 0) {
-    items.push({
-      product: `Credit Notes Adjustment (${record.creditNotes} credit note${record.creditNotes > 1 ? "s" : ""})`,
-      category: "Credit Note",
-      unit: "Adjustment",
-      price: 0,
-      qty: record.creditNotes,
-      amount: 0,
-    });
-  }
 
   return {
     invoiceNumber: invNumber,
-    orderNumber: record.statementMonth,
-    date: record.statementMonth,
-    deliveryDate: record.statementMonth,
+    orderNumber: record.statementMonth || "January 2026",
+    date: dateRange,
+    deliveryDate: record.statementMonth || "January 2026",
     status: "Monthly Statement",
+    isStatement: true,
+    statementData: {
+      dateRange,
+      rows,
+      contactEmail: "accounts@t&j.co.uk",
+      contactPhone: "020 7123 4567",
+    },
     from: {
-      company: record.supplierName || "22 Veg Supplier",
-      address1: "Supplier Address",
-      address2: "",
+      company: record.supplierName || "T&J Wholesale",
+      address1: "Unit 8",
+      address2: "New Covent Garden",
     },
     to: {
-      name: "Customer Venue",
-      address1: "Venue Street",
-      address2: "",
+      name: "Alice Chef",
+      address1: "92-96 De Beauvoire Road",
+      address2: "London N1 4EN",
     },
-    items,
+    items: [],
     subtotal: numericSpent,
     delivery: 0,
     discount: 0,
     vatRate: 0,
-    bankDetails: "Monthly Statement — 22 Veg Platform",
+    bankDetails: `${record.supplierName || "T&J Wholesale"} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
   };
 };
 

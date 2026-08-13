@@ -110,12 +110,13 @@ export const toCreditNoteInvoiceMock = (request: {
 
   const items: InvoiceLineItem[] = [
     {
-      product: `Credit Note Adjustment (${request.orderNumber})`,
+      product: `No12349 CR — Credit Adjustment (${request.orderNumber})`,
       category: "Credit Note",
       unit: "Unit",
-      price: amountNumber,
+      price: -amountNumber,
       qty: 1,
-      amount: amountNumber,
+      amount: -amountNumber,
+      isCredit: true,
     },
   ];
 

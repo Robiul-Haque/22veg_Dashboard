@@ -18,8 +18,6 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
     switch (status) {
       case 'Placed in the last 24hrs':
         return 'bg-[rgba(217,119,6,0.17)] text-[#D97706]';
-      case 'Out for Delivery':
-        return 'bg-[#E0F2F1] text-[#004D40] border border-[#B2DFDB]';
       case 'Delivered':
         return 'bg-[#E8F5EE] text-[#013220] border border-[#013220]/20';
       case 'Credit Requested':
