@@ -13,9 +13,7 @@ import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { Pagination } from "../ui/Pagination";
 import { pdfActionClass } from "../venueDashboard/orders/PdfActions";
 
-const ease = [0.25, 0.1, 0.25, 1] as const; // cubic-bezier easeOut
-
-// Animation Variants
+const ease = [0.25, 0.1, 0.25, 1] as const;
 
 const tableRowVariants = {
   hidden: { opacity: 0, y: 6 },
@@ -26,8 +24,6 @@ const tableRowVariants = {
   }),
   exit: { opacity: 0, y: -4, transition: { duration: 0.12 } as Transition },
 };
-
-// Status badge config
 
 const STATUS_BADGE: Record<OrderInvoiceStatus, { bg: string; text: string; border: string }> = {
   Paid: {
@@ -45,25 +41,14 @@ const STATUS_BADGE: Record<OrderInvoiceStatus, { bg: string; text: string; borde
 const StatusBadge: React.FC<{ status: OrderInvoiceStatus }> = ({ status }) => {
   const { bg, text, border } = STATUS_BADGE[status];
   return (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap",
-        "rounded-full border px-3.5 py-1",
-        "font-cormorant text-sm font-medium select-none",
-        bg,
-        text,
-        border,
-      )}
-    >
+    <span className={cn("inline-flex items-center justify-center whitespace-nowrap", "rounded-full border px-3.5 py-1", "font-cormorant text-sm font-medium select-none", bg, text, border,)}>
       {status == "OnAccount" ? "On Account" : "Paid"}
     </span>
   );
 };
 
-// Table header cell
-
 const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center"; }> = ({ children, align = "left" }) => (
-  <th className={cn("px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap", align === "center" ? "text-center" : "text-left")}>
+  <th className={cn("px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54]", align === "center" ? "text-center" : "text-left")}>
     {children}
   </th>
 );
@@ -242,45 +227,56 @@ export const SupplierOrderInvoices: React.FC = () => {
       transition={{ duration: 0.2 }}
       className="font-cormorant text-left"
     >
-      {/* Invoice table */}
-      <div className="overflow-hidden rounded-3xl border border-[#F4F4F4] bg-white shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-245 border-collapse">
-            {/* Table head */}
-            <thead>
-              <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
-                <TH>Invoice Number</TH>
-                <TH>Order Number</TH>
-                <TH>Venue</TH>
-                <TH>Delivery Date</TH>
-                <TH>Invoice Date</TH>
-                <TH>Amount</TH>
-                <TH align="center">Status</TH>
-                <TH align="center">Action</TH>
-              </tr>
-            </thead>
+      <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left">
+        <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
+          <div className="overflow-x-auto scrollbar-none">
+            <table className="table-fixed w-full min-w-240 border-separate border-spacing-0 font-cormorant text-left">
+              <colgroup>
+                <col className="w-[13%]" />
+                <col className="w-[13%]" />
+                <col className="w-[16%]" />
+                <col className="w-[11%]" />
+                <col className="w-[11%]" />
+                <col className="w-[10%]" />
+                <col className="w-[14%]" />
+                <col className="w-[12%]" />
+              </colgroup>
+              {/* Table head */}
+              <thead>
+                <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+                  <TH>Invoice Number</TH>
+                  <TH>Order Number</TH>
+                  <TH>Venue</TH>
+                  <TH>Delivery Date</TH>
+                  <TH>Invoice Date</TH>
+                  <TH>Amount</TH>
+                  <TH align="center">Status</TH>
+                  <TH align="center">Action</TH>
+                </tr>
+              </thead>
 
-            {/* Table body */}
-            <tbody>
-              <AnimatePresence mode="wait">
-                {invoices.length > 0 ? (
-                  invoices.map((invoice, idx) => (
-                    <InvoiceRow
-                      key={invoice.id}
-                      invoice={invoice}
-                      index={idx}
-                      isLast={idx === invoices.length - 1}
-                      onView={setSelectedInvoice}
-                      onDownload={handleDownloadPDF}
-                      onPrint={handlePrint}
-                    />
-                  ))
-                ) : (
-                  <EmptyState key="empty" />
-                )}
-              </AnimatePresence>
-            </tbody>
-          </table>
+              {/* Table body */}
+              <tbody>
+                <AnimatePresence mode="wait">
+                  {invoices.length > 0 ? (
+                    invoices.map((invoice, idx) => (
+                      <InvoiceRow
+                        key={invoice.id}
+                        invoice={invoice}
+                        index={idx}
+                        isLast={idx === invoices.length - 1}
+                        onView={setSelectedInvoice}
+                        onDownload={handleDownloadPDF}
+                        onPrint={handlePrint}
+                      />
+                    ))
+                  ) : (
+                    <EmptyState key="empty" />
+                  )}
+                </AnimatePresence>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* Pagination */}

@@ -1,29 +1,20 @@
-import {
-    CalendarDays,
-    Clock3,
-    MoreVertical,
-    Package,
-    ShoppingCart,
-} from "lucide-react";
+import { CalendarDays, Clock3, MoreVertical, Package, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 interface Props {
     template: any;
 }
 
-export default function FavouriteTemplateCard({
-    template,
-}: Props) {
+export default function FavouriteTemplateCard({ template }: Props) {
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
     const [showAllProducts, setShowAllProducts] = useState(false);
 
     const products = template.products ?? [];
 
-    const visibleProducts = showAllProducts
-        ? products
-        : products.slice(0, 3);
+    const visibleProducts = showAllProducts ? products : products.slice(0, 3);
 
     return (
         <div
@@ -44,7 +35,7 @@ export default function FavouriteTemplateCard({
                     }}
                     className="rounded-lg p-2 hover:bg-gray-100 cursor-pointer"
                 >
-                    <MoreVertical size={20} className="text-[#013220]"/>
+                    <MoreVertical size={20} className="text-[#013220]" />
                 </button>
 
                 {open && (
@@ -135,16 +126,19 @@ export default function FavouriteTemplateCard({
 
 
             {/* Order Button */}
-            <button
+            <motion.button
+                whileHover={{ scale: 1.02, y: -1 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: "spring", stiffness: 450, damping: 18 }}
                 onClick={(e) => {
                     e.stopPropagation();
                     navigate("/dashboard/venue/compare-supplier");
                 }}
-                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#013220] font-medium text-white hover:bg-[#024a30] transition cursor-pointer"
+                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#013220] font-cormorant text-sm font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
             >
                 <ShoppingCart size={18} />
                 Order Now
-            </button>
+            </motion.button>
 
         </div>
     );

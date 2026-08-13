@@ -1,18 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Search,
-  Plus,
-  MoreVertical,
-  ShoppingCart,
-  CalendarDays,
-  Clock3,
-  Package,
-  Trash2,
-  Edit2,
-  AlertTriangle,
-} from "lucide-react";
+import { Search, Plus, MoreVertical, ShoppingCart, CalendarDays, Clock3, Package, Trash2, Edit2, AlertTriangle } from "lucide-react";
 
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
@@ -29,9 +18,7 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
   const filteredTemplates = useMemo(() => {
     return templates.filter((item) => {
       const matchName = item.name.toLowerCase().includes(search.toLowerCase());
-      const matchProduct = item.products?.some((p) =>
-        p.toLowerCase().includes(search.toLowerCase())
-      );
+      const matchProduct = item.products?.some((p) => p.toLowerCase().includes(search.toLowerCase()));
       return matchName || matchProduct;
     });
   }, [templates, search]);
@@ -46,7 +33,7 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       {/* Welcome */}
-      <WelcomeHeader userName="Sarah" onNotification={() => {}} />
+      <WelcomeHeader userName="Sarah" onNotification={() => { }} />
 
       {/* Breadcrumb Header */}
       <PageSectionHeader
@@ -74,10 +61,11 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
           </div>
 
           <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={() => navigate("/dashboard/venue/order-templates/create")}
-            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#013220] px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-[#024a30] cursor-pointer shrink-0"
+            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#002214] cursor-pointer shrink-0"
           >
             <Plus size={18} />
             Create Template Order
@@ -299,13 +287,14 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       {/* Order Now Button */}
       <motion.button
         type="button"
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
+        whileHover={{ scale: 1.02, y: -1 }}
+        whileTap={{ scale: 0.94 }}
+        transition={{ type: "spring", stiffness: 450, damping: 18 }}
         onClick={(e) => {
           e.stopPropagation();
           onOrderNow();
         }}
-        className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#013220] font-sans text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#024a30] cursor-pointer"
+        className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#013220] font-cormorant text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#002214] cursor-pointer"
       >
         <ShoppingCart size={16} />
         Order Now

@@ -3,33 +3,26 @@ import TeamMemberActions from "./TeamMemberActions";
 
 interface Props {
   member: any;
-  onPermissionChange?: (
-    memberId: string,
-    permission: string,
-    value: boolean
-  ) => void;
+  onPermissionChange?: (memberId: string, permission: string, value: boolean) => void;
 }
 
-export default function TeamMemberRecordCard({
-  member,
-  onPermissionChange,
-}: Props) {
+export default function TeamMemberRecordCard({ member, onPermissionChange }: Props) {
   return (
-    <tr className="border-b border-zinc-100">
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-3">
+    <tr className="group border-b border-[#F0F0F0] hover:bg-[#FAFAFA] transition-colors duration-150 last:border-b-0">
+      <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-left">
+        <div className="flex items-center gap-3 min-w-0">
           <img
             src={member?.avatar}
             alt={member?.fullName ?? "Avatar"}
-            className="h-10 w-10 rounded-full object-cover"
+            className="h-10 w-10 shrink-0 rounded-full object-cover"
           />
 
-          <div>
-            <h4 className="text-sm font-medium text-neutral-900">
+          <div className="min-w-0 flex-1 truncate">
+            <h4 className="text-sm font-medium text-neutral-900 truncate">
               {member?.fullName ?? "-"}
             </h4>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 truncate">
               {member?.email ?? "-"}
             </p>
           </div>
@@ -76,7 +69,7 @@ export default function TeamMemberRecordCard({
         />
       </td>
 
-      <td className="px-4">
+      <td className="px-3 sm:px-4 text-center">
         <TeamMemberActions member={member} />
       </td>
     </tr>

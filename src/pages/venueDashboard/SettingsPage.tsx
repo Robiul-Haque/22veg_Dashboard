@@ -8,15 +8,15 @@ export const SettingsPage = () => {
       {/* Header */}
       <WelcomeHeader
         userName="Sarah"
-        onNotification={() => {}}
+        onNotification={() => { }}
       />
 
       {/* Body */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start">
-        <div className="shrink-0">
+      <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 items-start w-full min-w-0 max-w-full">
+        <div className="w-full lg:w-60 lg:shrink-0 min-w-0 max-w-full">
           <SettingsSidebar />
         </div>
-        <div className="flex-1 min-w-0 rounded-[24px] bg-white border border-[#F4F4F4] p-6 sm:p-7 shadow-xs">
+        <div className="flex-1 w-full min-w-0 rounded-3xl bg-white border border-[#F4F4F4] p-4 sm:p-7 shadow-xs">
           <Outlet />
         </div>
       </div>

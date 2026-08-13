@@ -16,30 +16,7 @@ import Tabs from "../../components/ui/Tabs";
 export const FavouritesPage = () => {
   const navigate = useNavigate();
 
-  const {
-    tabs,
-    activeTab,
-    setActiveTab,
-
-    productsLoading,
-
-    suppliers,
-    handleRemoveSupplier,
-    templates,
-
-    currentOrder,
-
-    search,
-    setSearch,
-
-    filteredProducts,
-
-    handleIncrease,
-    handleDecrease,
-
-  } = useFavourites();
-
-
+  const { tabs, activeTab, setActiveTab, productsLoading, suppliers, handleRemoveSupplier, templates, currentOrder, search, setSearch, filteredProducts, handleIncrease, handleDecrease } = useFavourites();
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">

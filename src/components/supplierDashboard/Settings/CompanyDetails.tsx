@@ -51,9 +51,7 @@ export const CompanyDetails: React.FC = () => {
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [addressForm, setAddressForm] = useState({ title: "", address: "" });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const handleChange = ( e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
@@ -116,7 +114,7 @@ export const CompanyDetails: React.FC = () => {
 
       {/* Main Form */}
       <div className="flex flex-col gap-6">
-        <div className="flex w-full flex-col gap-5 lg:flex-row lg:gap-6">
+        <div className="flex w-full flex-col gap-5 md:flex-row md:gap-6">
           {/* Left column */}
           <div className="flex flex-1 flex-col gap-4">
             <Field
@@ -325,12 +323,12 @@ export const CompanyDetails: React.FC = () => {
         </div>
 
         {/* Quick Link Card for Delivery Schedule & Area */}
-        <div className="rounded-2xl border border-[#E8F5EE] bg-[#F6FBF8] p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
+        <div className="rounded-2xl border border-[#E8F5EE] bg-[#F6FBF8] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="p-2.5 rounded-xl bg-[#013220] text-white shrink-0">
               <Truck className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h4 className="font-cormorant text-base font-bold text-[#0A0A0A]">
                 Delivery Area, Time Windows & Days Open
               </h4>
@@ -341,7 +339,7 @@ export const CompanyDetails: React.FC = () => {
           </div>
           <Link
             to="/dashboard/supplier/settings/delivery"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#013220] hover:bg-[#013220]/90 text-white font-cormorant text-sm font-semibold transition shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold transition shrink-0 shadow-xs w-full sm:w-auto justify-center"
           >
             Go to Delivery Details
             <ArrowRight className="w-4 h-4" />

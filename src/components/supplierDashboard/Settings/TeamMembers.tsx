@@ -25,8 +25,6 @@ interface InvitePermissions {
   priceLists: boolean;
 }
 
-// Permission Columns Config
-
 const PERMISSION_COLUMNS: { key: PermissionKey; label: string; description: string; }[] = [
   {
     key: "orders",
@@ -57,8 +55,6 @@ const PERMISSION_COLUMNS: { key: PermissionKey; label: string; description: stri
     description: "Upload, edit and manage price lists.",
   },
 ];
-
-// Mock Data
 
 const MOCK_MEMBERS: TeamMember[] = [
   {
@@ -413,13 +409,16 @@ export const TeamMembers: React.FC = () => {
             title="Team Members"
             subtitle="Manage staff access and permissions."
           />
-          <button
+          <motion.button
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={() => setShowInvite(true)}
-            className="shrink-0 inline-flex items-center gap-2 bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-2 bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
           >
             <Plus className="h-4 w-4" />
             Invite staff member
-          </button>
+          </motion.button>
         </div>
 
         {/* Table */}

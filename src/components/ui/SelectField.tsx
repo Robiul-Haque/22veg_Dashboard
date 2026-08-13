@@ -13,27 +13,14 @@ interface SelectFieldProps {
     value?: string;
     placeholder?: string;
     options: Option[];
-    onChange?: (
-        e: React.ChangeEvent<HTMLSelectElement>
-    ) => void;
+    onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;
     disabled?: boolean;
     className?: string;
     maxVisibleItems?: number;
 }
 
-export default function SelectField({
-    label,
-    name,
-    value,
-    placeholder = "Select",
-    options,
-    onChange,
-    disabled = false,
-    className = "",
-    maxVisibleItems = 3,
-}: SelectFieldProps) {
-    const selected =
-        options.find((item) => item.value === value) || null;
+export default function SelectField({ label, name, value, placeholder = "Select", options, onChange, disabled = false, className = "", maxVisibleItems = 3 }: SelectFieldProps) {
+    const selected = options.find((item) => item.value === value) || null;
 
     return (
         <div className={`flex w-full flex-col gap-2 ${className}`}>
@@ -63,22 +50,22 @@ export default function SelectField({
                     <Listbox.Button
                         className="
               relative flex w-full items-center justify-between
-              rounded-lg border border-zinc-100
-              bg-neutral-50
-              px-3 py-3
-              text-left text-xs text-neutral-700
+              rounded-xl border border-[#E5E7EB]
+              bg-[#FAFAFA] hover:bg-gray-100
+              pl-3.5 pr-9 py-2.5
+              text-left font-cormorant text-sm text-[#374151]
               transition-all
-              focus:outline-none focus:ring-2 focus:ring-neutral-300
-              disabled:cursor-not-allowed disabled:opacity-60
+              focus:outline-none focus:ring-1 focus:ring-forest-green/20 focus:border-forest-green
+              disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer select-none
             "
                     >
-                        <span className={selected ? "" : "text-neutral-400"}>
+                        <span className={selected ? "" : "text-gray-400"}>
                             {selected?.label ?? placeholder}
                         </span>
 
                         <ChevronDown
-                            size={18}
-                            className="text-zinc-700"
+                            size={16}
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
                         />
                     </Listbox.Button>
 
@@ -91,50 +78,42 @@ export default function SelectField({
                         <Listbox.Options
                             className="
                 absolute z-50 mt-2 w-full
-                overflow-hidden rounded-xl
-                border border-neutral-200
+                overflow-hidden rounded-2xl
+                border border-[#E5E7EB]
                 bg-white
-                p-2
-                shadow-[0_10px_30px_rgba(0,0,0,0.12)]
+                py-1.5
+                shadow-lg
                 focus:outline-none
                 overflow-y-auto
+                font-cormorant text-sm
               "
                             style={{
-                                maxHeight: `${maxVisibleItems * 56}px`,
+                                maxHeight: `${maxVisibleItems * 50}px`,
                             }}
                         >
                             {options.map((option) => (
                                 <Listbox.Option
                                     key={option.value}
                                     value={option.value}
-                                    className={({ active }: any) =>
+                                    className={({ active, selected }: any) =>
                                         `
                     flex cursor-pointer items-center justify-between
-                    rounded-lg px-4 py-4 text-sm
+                    px-4 py-2 font-cormorant text-sm
                     transition-colors
-                    ${active
-                                            ? "bg-neutral-100"
-                                            : "bg-white"
-                                        }
+                    ${selected ? "font-semibold text-forest-green bg-green-50/50" : active ? "bg-gray-50 text-[#374151]" : "text-[#374151]"}
                   `
                                     }
                                 >
                                     {({ selected }: any) => (
                                         <>
-                                            <span
-                                                className={
-                                                    selected
-                                                        ? "font-medium text-neutral-900"
-                                                        : "text-neutral-700"
-                                                }
-                                            >
+                                            <span>
                                                 {option.label}
                                             </span>
 
                                             {selected && (
                                                 <Check
                                                     size={16}
-                                                    className="text-neutral-900"
+                                                    className="text-forest-green"
                                                 />
                                             )}
                                         </>

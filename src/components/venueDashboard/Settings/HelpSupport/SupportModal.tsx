@@ -8,8 +8,7 @@ interface Props {
   onSubmit: (title: string, description: string) => void;
 }
 
-const inputCls =
-  "w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none transition-colors focus:border-[#013220]/50 focus:shadow-[0_0_0_3px_rgba(1,50,32,0.06)]";
+const inputCls = "w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none transition-colors focus:border-[#013220]/50 focus:shadow-[0_0_0_3px_rgba(1,50,32,0.06)]";
 
 export default function SupportModal({ open, onClose, onSubmit }: Props) {
   const [title, setTitle] = useState("");
@@ -21,7 +20,6 @@ export default function SupportModal({ open, onClose, onSubmit }: Props) {
     if (!title.trim()) return;
 
     setSubmitting(true);
-    // TODO: Replace with real API call
     await new Promise((r) => setTimeout(r, 600));
     onSubmit(title.trim(), description.trim());
     setSubmitting(false);
@@ -62,7 +60,7 @@ export default function SupportModal({ open, onClose, onSubmit }: Props) {
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div
-              className="w-full max-w-[440px] overflow-hidden rounded-2xl bg-white shadow-2xl border border-[#E5E7EB]"
+              className="w-full max-w-110 overflow-hidden rounded-2xl bg-white shadow-2xl border border-[#E5E7EB]"
               role="dialog"
               aria-modal="true"
               aria-labelledby="modal-title"
@@ -145,13 +143,13 @@ export default function SupportModal({ open, onClose, onSubmit }: Props) {
                   <motion.button
                     type="submit"
                     disabled={submitting || !title.trim()}
-                    whileHover={{ scale: submitting ? 1 : 1.02 }}
-                    whileTap={{ scale: submitting ? 1 : 0.97 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#013220] px-5 py-2.5 font-cormorant text-sm font-semibold text-white transition-colors hover:bg-[#002214] disabled:cursor-not-allowed disabled:opacity-50"
+                    whileHover={{ scale: submitting || !title.trim() ? 1 : 1.02, y: submitting || !title.trim() ? 0 : -1 }}
+                    whileTap={{ scale: submitting || !title.trim() ? 1 : 0.96 }}
+                    transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#013220] px-5 py-2.5 font-cormorant text-sm font-semibold text-white transition-colors hover:bg-[#002214] disabled:cursor-not-allowed disabled:opacity-50 shadow-xs text-center w-full sm:w-auto"
                   >
                     <Plus className="h-4 w-4" />
-                    {submitting ? "Submitting..." : "New Support Request"}
+                    <span>{submitting ? "Submitting..." : "New Support Request"}</span>
                   </motion.button>
                 </div>
               </form>

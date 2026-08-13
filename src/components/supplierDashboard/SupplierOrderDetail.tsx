@@ -39,32 +39,32 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
       className="space-y-6 font-cormorant text-left"
     >
       {/* SECTION 1: HEADER CARD */}
-      <section className="flex items-center justify-between rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs">
-        <div>
-          <h1 className="font-cormorant text-[28px] sm:text-[32px] md:text-[36px] font-medium leading-tight text-[#0A0A0A]">
+      <section className="relative flex flex-row items-center justify-between rounded-3xl bg-white p-5 sm:p-7 border border-[#F4F4F4] shadow-xs text-left font-cormorant">
+        <div className="pr-12 sm:pr-0">
+          <h1 className="font-cormorant text-[24px] sm:text-[32px] md:text-[36px] font-medium leading-tight text-[#0A0A0A]">
             Orders
           </h1>
-          <p className="mt-1 font-cormorant text-base text-[#64748B]">
+          <p className="mt-1 font-cormorant text-sm sm:text-base text-[#64748B]">
             Manage orders from your clients
           </p>
         </div>
 
-        {/* Notification Bell Button */}
+        {/* Notification Bell Button (Absolute top-right on Mobile, Inline on Desktop) */}
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.94 }}
           transition={{ type: "spring", stiffness: 600, damping: 15 }}
-          className="relative w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-forest-green hover:border-forest-green/30 transition shadow-xs cursor-pointer shrink-0"
+          className="absolute top-5 right-5 sm:relative sm:top-auto sm:right-auto w-9 h-9 sm:w-10.5 sm:h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-forest-green hover:border-forest-green/30 transition shadow-xs cursor-pointer shrink-0"
           aria-label="Notifications"
         >
-          <Bell className="w-5 h-5 text-[#013220]" />
-          <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />
+          <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#013220]" />
+          <span className="absolute top-2 sm:top-2.5 right-2 sm:right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />
         </motion.button>
       </section>
 
-      <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
+      <section className="bg-white rounded-3xl p-4 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         {/* Breadcrumb Navigation Bar */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 border-b border-gray-100 pb-3">
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.94 }}
@@ -74,7 +74,7 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
           >
             <ArrowLeft className="w-4 h-4" />
           </motion.button>
-          <div className="font-cormorant text-sm sm:text-base text-[#64748B] flex items-center gap-1.5 flex-wrap my-6">
+          <div className="font-cormorant text-sm sm:text-base text-[#64748B] flex items-center gap-1.5 flex-wrap">
             <button onClick={onBack} className="hover:text-[#013220] transition cursor-pointer">
               Orders
             </button>
@@ -84,10 +84,6 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
             </span>
           </div>
         </div>
-      </section>
-
-      {/* SECTION 2: CONTENT CARD */}
-      <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         {/* Order Main Title & Status Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
           <div>
@@ -102,8 +98,9 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
           <div className="flex items-center gap-3 self-start sm:self-auto flex-wrap">
             {isCreditRequested && (
               <motion.button
-                whileHover={{ scale: 1.02 }}
+                whileHover={{ scale: 1.02, y: -1 }}
                 whileTap={{ scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 450, damping: 18 }}
                 type="button"
                 onClick={() => navigate("/dashboard/supplier/credit-requests")}
                 className="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold transition-all shadow-xs cursor-pointer"

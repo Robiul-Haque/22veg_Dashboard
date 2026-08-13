@@ -9,7 +9,6 @@ import { UpgradePlanModal } from "../../ui/UpgradePlanModal";
 import type { InvoiceMock } from "../../../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../../../data/mockHelpSupport";
 
-// Types
 type InvoiceStatus = "Paid" | "Failed" | "Pending" | "On Account";
 
 interface BillingInvoice {
@@ -19,7 +18,6 @@ interface BillingInvoice {
   status: InvoiceStatus;
 }
 
-// Mock data
 const MOCK_INVOICES: BillingInvoice[] = [
   { id: "#74648252", date: "05 Feb, 2025", amount: "£22.00", status: "Paid" },
   { id: "#C3B9D8F4", date: "06 Feb, 2025", amount: "£19.99", status: "On Account" },
@@ -32,7 +30,6 @@ const MOCK_INVOICES: BillingInvoice[] = [
   { id: "#A3C8C9D4", date: "13 Mar, 2025", amount: "£29.99", status: "Failed" },
 ];
 
-// Status Dot
 const StatusDot: React.FC<{ status: InvoiceStatus }> = ({ status }) => {
   const isPaid = status === "Paid";
   const isOnAccount = status === "On Account";
@@ -54,11 +51,7 @@ export const BillingSubscription: React.FC = () => {
   const [cancelling, setCancelling] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceMock | null>(null);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
-  const [currentPlan, setCurrentPlan] = useState({
-    name: "Supplier Single User Plan",
-    price: 30,
-    status: "Active",
-  });
+  const [currentPlan, setCurrentPlan] = useState({ name: "Supplier Single User Plan", price: 30, status: "Active" });
 
   const handleCancel = async () => {
     setCancelling(true);
@@ -132,9 +125,12 @@ export const BillingSubscription: React.FC = () => {
                   {currentPlan.name}
                 </h3>
                 {/* Active badge */}
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5EE] px-2.5 py-0.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#013220]" />
-                  <span className="font-cormorant text-xs font-semibold text-[#013220]">{currentPlan.status}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5EE] border border-[#013220]/20 px-3 py-1 text-xs font-bold text-[#013220] shadow-2xs">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#013220] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#013220]"></span>
+                  </span>
+                  <span className="capitalize">{currentPlan.status}</span>
                 </span>
               </div>
             </div>
@@ -174,109 +170,114 @@ export const BillingSubscription: React.FC = () => {
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-4 pt-1">
+          <div className="flex flex-wrap items-center justify-end gap-3 sm:gap-4 pt-1 w-full">
             <button
               onClick={handleCancel}
               disabled={cancelling}
-              className="font-cormorant text-sm font-semibold text-red-500 hover:text-red-600 transition-colors disabled:opacity-50 cursor-pointer"
+              className="font-cormorant text-sm font-semibold text-red-500 hover:text-red-600 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
             >
               {cancelling ? "Cancelling..." : "Cancel Subscription"}
             </button>
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 450, damping: 18 }}
               onClick={() => setIsUpgradeModalOpen(true)}
-              className="inline-flex items-center gap-2 bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-2 bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer shadow-xs shrink-0"
             >
               <Plus className="h-4 w-4" />
               Upgrade Plan
-            </button>
+            </motion.button>
           </div>
         </div>
 
         {/* ── Invoice Table ── */}
-        <div className="overflow-x-auto rounded-2xl border border-[#E5E7EB] bg-white shadow-xs">
-          <table className="w-full min-w-140 border-collapse">
-            {/* Table head */}
-            <thead>
-              <tr className="bg-white border-b border-[#E5E7EB]">
-                <th className="px-5 py-4 text-left font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap">ID</th>
-                <th className="px-5 py-4 text-center font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap">Date</th>
-                <th className="px-5 py-4 text-center font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap">Amount</th>
-                <th className="px-5 py-4 text-center font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap">Status</th>
-                <th className="px-5 py-4 text-right font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap">Action</th>
-              </tr>
-            </thead>
+        <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs font-cormorant">
+          <div className="overflow-x-auto scrollbar-none">
+            <table className="w-full min-w-150 border-separate border-spacing-0 text-left">
+              {/* Table head */}
+              <thead>
+                <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+                  <th className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Id</th>
+                  <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Date</th>
+                  <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Amount</th>
+                  <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Status</th>
+                  <th className="px-4 sm:px-6 py-3.5 text-right font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Action</th>
+                </tr>
+              </thead>
 
-            {/* Table body */}
-            <tbody>
-              {MOCK_INVOICES.map((inv, i) => (
-                <motion.tr
-                  key={inv.id}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                  className={cn(
-                    "hover:bg-[#FAFAFA] transition-colors",
-                    i < MOCK_INVOICES.length - 1 && "border-b border-[#F4F4F4]"
-                  )}
-                >
-                  {/* ID */}
-                  <td className="px-5 py-4 text-left">
-                    <span className="font-cormorant text-sm text-[#374151] tabular-nums">
-                      {inv.id}
-                    </span>
-                  </td>
+              {/* Table body */}
+              <tbody>
+                {MOCK_INVOICES.map((inv, i) => (
+                  <motion.tr
+                    key={inv.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                    className={cn(
+                      "hover:bg-[#FAFAFA] transition-colors",
+                      i < MOCK_INVOICES.length - 1 && "border-b border-[#F4F4F4]"
+                    )}
+                  >
+                    {/* ID */}
+                    <td className="px-5 py-4 text-left">
+                      <span className="font-cormorant text-sm text-[#374151] tabular-nums">
+                        {inv.id}
+                      </span>
+                    </td>
 
-                  {/* Date */}
-                  <td className="px-5 py-4 text-center">
-                    <span className="font-cormorant text-sm text-[#6B7280] whitespace-nowrap">
-                      {inv.date}
-                    </span>
-                  </td>
+                    {/* Date */}
+                    <td className="px-5 py-4 text-center">
+                      <span className="font-cormorant text-sm text-[#6B7280] whitespace-nowrap">
+                        {inv.date}
+                      </span>
+                    </td>
 
-                  {/* Amount */}
-                  <td className="px-5 py-4 text-center">
-                    <span className="font-cormorant text-sm font-medium text-[#111827] tabular-nums">
-                      {inv.amount}
-                    </span>
-                  </td>
+                    {/* Amount */}
+                    <td className="px-5 py-4 text-center">
+                      <span className="font-cormorant text-sm font-medium text-[#111827] tabular-nums">
+                        {inv.amount}
+                      </span>
+                    </td>
 
-                  {/* Status */}
-                  <td className="px-5 py-4 text-center">
-                    <StatusDot status={inv.status} />
-                  </td>
+                    {/* Status */}
+                    <td className="px-5 py-4 text-center">
+                      <StatusDot status={inv.status} />
+                    </td>
 
-                  {/* Actions */}
-                  <td className="px-5 py-4 text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.92 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                        onClick={() => handleView(inv)}
-                        title="View Invoice"
-                        aria-label={`View invoice ${inv.id}`}
-                        className="p-2 rounded-lg text-[#6B7280] hover:text-[#013220] hover:bg-[#E8F5EE] transition-colors cursor-pointer"
-                      >
-                        <Eye className="h-4.5 w-4.5 shrink-0" />
-                      </motion.button>
+                    {/* Actions */}
+                    <td className="px-5 py-4 text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                          onClick={() => handleView(inv)}
+                          title="View Invoice"
+                          aria-label={`View invoice ${inv.id}`}
+                          className="p-2 rounded-lg text-[#6B7280] hover:text-[#013220] hover:bg-[#E8F5EE] transition-colors cursor-pointer"
+                        >
+                          <Eye className="h-4.5 w-4.5 shrink-0" />
+                        </motion.button>
 
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.92 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                        onClick={() => handleDownloadPdf(inv)}
-                        title="Download PDF"
-                        aria-label={`Download PDF for ${inv.id}`}
-                        className="p-2 rounded-lg text-[#6B7280] hover:text-[#013220] hover:bg-[#E8F5EE] transition-colors cursor-pointer"
-                      >
-                        <Download className="h-4.5 w-4.5 shrink-0" />
-                      </motion.button>
-                    </div>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                          onClick={() => handleDownloadPdf(inv)}
+                          title="Download PDF"
+                          aria-label={`Download PDF for ${inv.id}`}
+                          className="p-2 rounded-lg text-[#6B7280] hover:text-[#013220] hover:bg-[#E8F5EE] transition-colors cursor-pointer"
+                        >
+                          <Download className="h-4.5 w-4.5 shrink-0" />
+                        </motion.button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 

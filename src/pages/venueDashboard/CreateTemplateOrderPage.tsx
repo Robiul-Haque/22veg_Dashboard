@@ -8,7 +8,6 @@ import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import { useOrderTemplates } from "../../context/OrderTemplatesContext";
 import type { TemplateProductItem } from "../../types/orderTemplates";
 
-// Sample products catalog to add to templates
 const catalogProducts: { id: string; name: string; category: string; pack: string; unit: string; isFavorite: boolean; }[] = [
   { id: "cp1", name: "Cherry Tomatoes", category: "Vegetables", pack: "12xBox", unit: "Kg", isFavorite: true },
   { id: "cp2", name: "Blueberries", category: "Fruits", pack: "12xBox", unit: "Kg", isFavorite: true },
@@ -36,7 +35,6 @@ export const CreateTemplateOrderPage: React.FC = () => {
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    // Initialize favorites from catalog
     const initialFavs: Record<string, boolean> = {};
     catalogProducts.forEach((p) => {
       initialFavs[p.id] = p.isFavorite;
@@ -354,10 +352,11 @@ export const CreateTemplateOrderPage: React.FC = () => {
           </button>
           <motion.button
             type="button"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={handleSave}
-            className="h-11 rounded-xl bg-[#013220] px-6 text-sm font-medium text-white shadow-xs hover:bg-[#024a30] transition cursor-pointer"
+            className="h-11 rounded-xl bg-[#013220] px-6 font-cormorant text-sm font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
           >
             Save Template
           </motion.button>

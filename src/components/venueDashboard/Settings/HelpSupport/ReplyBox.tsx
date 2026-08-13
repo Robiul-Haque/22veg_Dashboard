@@ -8,12 +8,7 @@ interface Props {
   handleSendReply: () => void;
 }
 
-export default function ReplyBox({
-  reply,
-  saving,
-  handleReplyChange,
-  handleSendReply,
-}: Props) {
+export default function ReplyBox({reply,saving,handleReplyChange,handleSendReply}: Props) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
@@ -65,10 +60,10 @@ export default function ReplyBox({
           type="button"
           onClick={handleSendReply}
           disabled={saving || !reply.trim()}
-          whileHover={{ scale: saving || !reply.trim() ? 1 : 1.02 }}
-          whileTap={{ scale: saving || !reply.trim() ? 1 : 0.97 }}
-          transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#013220] px-4 py-2 font-cormorant text-sm font-semibold text-white transition-colors hover:bg-[#002214] disabled:cursor-not-allowed disabled:opacity-50"
+          whileHover={{ scale: saving || !reply.trim() ? 1 : 1.02, y: saving || !reply.trim() ? 0 : -1 }}
+          whileTap={{ scale: saving || !reply.trim() ? 1 : 0.96 }}
+          transition={{ type: "spring", stiffness: 450, damping: 18 }}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#013220] px-4 py-2 font-cormorant text-sm font-semibold text-white transition-colors hover:bg-[#002214] disabled:cursor-not-allowed disabled:opacity-50 shadow-xs"
         >
           <SendHorizonal className="h-3.5 w-3.5" />
           {saving ? "Sending..." : "Send reply"}

@@ -74,7 +74,7 @@ interface RatingRowProps {
 
 const RatingRow: React.FC<RatingRowProps> = ({ label, score }) => {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2.5 sm:py-3">
+    <div className="flex flex-row items-center justify-between gap-3 py-2.5 sm:py-3">
       <span className="font-cormorant text-base sm:text-lg md:text-xl font-normal text-[#374151]">
         {label}
       </span>
@@ -95,7 +95,7 @@ const ScoreBar: React.FC<ScoreBarProps> = ({ score, label, delay = 0 }) => {
   const pct = `${(score / MAX_STARS) * 100}%`;
   return (
     <div className="flex items-center gap-3">
-      <span className="font-cormorant text-sm text-[#9CA3AF] w-24 shrink-0">{label}</span>
+      <span className="font-cormorant text-sm text-[#9CA3AF] w-20 sm:w-24 shrink-0">{label}</span>
       <div className="flex-1 h-1.5 rounded-full bg-[#F0F0F0] overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
@@ -127,7 +127,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
       variants={cardVariants}
       initial="hidden"
       animate="visible"
-      className="bg-white rounded-3xl p-5 sm:p-6 md:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left"
+      className="bg-white rounded-3xl p-4 sm:p-6 md:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left"
     >
       {/* Rating Rows */}
       <div className="flex flex-col divide-y divide-[#F0F0F0]">
@@ -150,7 +150,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
         transition={{ duration: 0.3, delay: index * 0.06 + 0.15 }}
         className="mt-4 sm:mt-5 rounded-2xl bg-[#F0F0F0] px-4 sm:px-5 py-3.5 sm:py-4"
       >
-        <p className="font-cormorant text-lg sm:text-xl text-[#374151] leading-relaxed font-medium">
+        <p className="font-cormorant text-base sm:text-xl text-[#374151] leading-relaxed font-medium">
           &ldquo;{review.comment}&rdquo;
         </p>
       </motion.div>
@@ -184,34 +184,34 @@ export const SupplierReviews: React.FC = () => {
         initial="hidden"
         animate="visible"
         custom={0}
-        className="bg-white rounded-3xl p-6 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left flex flex-col sm:flex-row items-center justify-between gap-6"
+        className="bg-white rounded-3xl p-5 sm:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6"
       >
-        <div className="flex items-center gap-5">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#FFFBEB] border border-[#FCD34D] flex flex-col items-center justify-center shrink-0">
+        <div className="flex items-start sm:items-center gap-3.5 sm:gap-5 w-full">
+          <div className="w-18 h-18 sm:w-24 sm:h-24 rounded-2xl bg-[#FFFBEB] border border-[#FCD34D] flex flex-col items-center justify-center shrink-0">
             <div className="flex items-center gap-1">
-              <Star className="w-5 h-5 sm:w-6 sm:h-6 fill-[#E6A817] text-[#E6A817]" />
-              <span className="font-cormorant font-bold text-3xl sm:text-4xl text-[#D97706] tabular-nums">
+              <Star className="w-4 h-4 sm:w-6 sm:h-6 fill-[#E6A817] text-[#E6A817]" />
+              <span className="font-cormorant font-bold text-2xl sm:text-4xl text-[#D97706] tabular-nums">
                 {overallRating}
               </span>
             </div>
-            <span className="font-cormorant text-[11px] font-semibold text-[#B45309] uppercase tracking-wider mt-0.5">
+            <span className="font-cormorant text-[10px] sm:text-[11px] font-semibold text-[#B45309] uppercase tracking-wider mt-0.5">
               out of 10
             </span>
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="font-cormorant text-2xl sm:text-3xl font-bold text-[#111827]">
+              <h3 className="font-cormorant text-xl sm:text-3xl font-bold text-[#111827] leading-tight">
                 Overall Supplier Rating
               </h3>
             </div>
-            <p className="font-cormorant text-base text-[#64748B] mt-1">
+            <p className="font-cormorant text-xs sm:text-base text-[#64748B] mt-1 leading-snug">
               Based on recent customer feedback, quality scores, and delivery accuracy.
             </p>
           </div>
         </div>
 
         {/* 10 Star Visual Row */}
-        <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto bg-[#FAFAFA] px-4 py-3 rounded-2xl border border-[#F0F0F0]">
+        <div className="flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 w-full md:w-auto bg-[#FAFAFA] px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl border border-[#F0F0F0] overflow-x-auto">
           {Array.from({ length: MAX_STARS }, (_, i) => {
             const isFull = i < Math.floor(overallRating);
             const isHalf = i === Math.floor(overallRating) && overallRating % 1 !== 0;
@@ -219,7 +219,7 @@ export const SupplierReviews: React.FC = () => {
               <Star
                 key={i}
                 className={cn(
-                  "w-4 h-4 sm:w-5 sm:h-5 shrink-0",
+                  "w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0",
                   isFull
                     ? "fill-[#E6A817] text-[#E6A817]"
                     : isHalf

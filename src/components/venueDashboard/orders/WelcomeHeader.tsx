@@ -8,11 +8,6 @@ interface Props {
   onNotification?: () => void;
 }
 
-// ─── Route config ─────────────────────────────────────────────────────────────
-// The shared header renders route-aware copy so the title & description switch
-// immediately when the route changes. Unlisted routes fall back to the default
-// welcome copy below.
-
 const ORDERS_ROUTE = "/dashboard/venue/orders";
 const CREATE_ORDER_ROUTE = "/dashboard/venue/create-order";
 
@@ -60,31 +55,31 @@ const WelcomeHeader = memo(({ userName = "Sarah", onNotification }: Props) => {
   const showCreateOrder = pathname === ORDERS_ROUTE;
 
   return (
-    <section className="rounded-3xl bg-white p-6 sm:p-7 border border-[#F4F4F4] shadow-xs flex flex-col gap-6 text-left relative font-cormorant">
+    <section className="relative rounded-3xl bg-white p-5 sm:p-7 border border-[#F4F4F4] shadow-xs flex flex-col gap-6 text-left font-cormorant">
       {/* ── Header Row ── */}
-      <div className="flex flex-row md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Title & Description */}
-        <div className="text-left pr-12 md:pr-0">
-          <h1 className="text-[28px] sm:text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+        <div className="text-left pr-12 sm:pr-0">
+          <h1 className="text-[24px] sm:text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
             {title}
           </h1>
-          <p className="text-[#64748B] text-[15px] sm:text-[16px] font-normal leading-6 font-cormorant mt-1.5">
+          <p className="text-[#64748B] text-[14px] sm:text-[16px] font-normal leading-6 font-cormorant mt-1">
             {description}
           </p>
         </div>
 
         {/* ── Actions (Create Order CTA + Bell Icon) ── */}
-        <div className="flex items-center gap-3 self-start md:self-auto">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
           {showCreateOrder && (
             <motion.button
               whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: "spring", stiffness: 600, damping: 15 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 450, damping: 18 }}
               onClick={() => navigate(CREATE_ORDER_ROUTE)}
-              className="bg-[#013220] hover:bg-[#002214] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition cursor-pointer"
+              className="bg-[#013220] hover:bg-[#002214] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer w-full sm:w-auto"
             >
               <Plus className="w-4.5 h-4.5" />
-              <span>Create New Order</span>
+              <span className="text-white font-semibold">Create New Order</span>
             </motion.button>
           )}
 
@@ -94,11 +89,11 @@ const WelcomeHeader = memo(({ userName = "Sarah", onNotification }: Props) => {
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 600, damping: 15 }}
             onClick={onNotification}
-            className="absolute top-6 right-6 md:relative md:top-auto md:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
+            className="absolute top-5 right-5 sm:relative sm:top-auto sm:right-auto w-9 h-9 sm:w-10.5 sm:h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
             aria-label="Notifications"
           >
-            <Bell className="w-5 h-5 text-[#013220]" />
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />
+            <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#013220]" />
+            <span className="absolute top-2 sm:top-2.5 right-2 sm:right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />
           </motion.button>
         </div>
       </div>

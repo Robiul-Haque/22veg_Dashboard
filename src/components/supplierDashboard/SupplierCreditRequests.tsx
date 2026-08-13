@@ -41,8 +41,6 @@ const rowVariants = {
   exit: { opacity: 0, transition: { duration: 0.12 } as Transition },
 };
 
-// Dispute Status Badge
-
 const DISPUTE_BADGE: Record<DisputeStatus, { bg: string; text: string; border: string }> = {
   Pending: {
     bg: "bg-white",
@@ -63,13 +61,7 @@ const DISPUTE_BADGE: Record<DisputeStatus, { bg: string; text: string; border: s
 
 const DisputeBadge: React.FC<{ status: DisputeStatus }> = ({ status }) => {
   const { bg, text, border } = DISPUTE_BADGE[status];
-  return (
-    <span
-      className={cn("inline-flex items-center justify-center whitespace-nowrap", "rounded-full border px-4 py-1", "font-cormorant text-sm font-medium select-none", bg, text, border)}
-    >
-      {status}
-    </span>
-  );
+  return (<span className={cn("inline-flex items-center justify-center whitespace-nowrap", "rounded-full border px-4 py-1", "font-cormorant text-sm font-medium select-none", bg, text, border)}>{status}</span>);
 };
 
 // Credit Request Status Badge
@@ -103,9 +95,7 @@ const CreditRequestStatusBadge: React.FC<{ status: CreditRequestStatus }> = ({ s
     border: "border-[#E5E7EB]",
   };
   return (
-    <span
-      className={cn("inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3 py-1 font-cormorant text-xs font-semibold select-none", badge.bg, badge.text, badge.border)}
-    >
+    <span className={cn("inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3 py-1 font-cormorant text-xs font-semibold select-none", badge.bg, badge.text, badge.border)}>
       {badge.label}
     </span>
   );
@@ -113,9 +103,8 @@ const CreditRequestStatusBadge: React.FC<{ status: CreditRequestStatus }> = ({ s
 
 // Table header cell
 
-const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" | "right"; className?: string; }> = ({ children, align = "left", className }) => (
-  <th
-    className={cn("px-5 py-4 font-cormorant text-sm font-semibold text-[#6B7280] whitespace-nowrap", align === "center" && "text-center", align === "right" && "text-right", align === "left" && "text-left", className)}>
+const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center"; className?: string }> = ({ children, align = "left", className }) => (
+  <th className={cn("px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap", align === "center" ? "text-center" : "text-left", className)}>
     {children}
   </th>
 );
@@ -171,15 +160,15 @@ const TableRow: React.FC<{ request: CreditRequest; index: number; isLast: boolea
       </td>
 
       {/* Status (All Credit Requests tab) or Dispute Status (Dispute tab) */}
-      <td className="px-5 py-4 text-center w-45">
-        <div className="flex items-center justify-center w-full min-w-40">
+      <td className="px-3.5 sm:px-5 py-4 text-center">
+        <div className="flex items-center justify-center">
           {showDisputeStatus ? (request.disputeStatus ? (<DisputeBadge status={request.disputeStatus} />) : (<span className="font-cormorant text-sm text-[#9CA3AF]">—</span>)) : (<CreditRequestStatusBadge status={request.status} />)}
         </div>
       </td>
 
       {/* Action */}
-      <td className="px-5 py-4 text-center w-35" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-center w-full min-w-30">
+      <td className="px-3.5 sm:px-5 py-4 text-center" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-center">
           {isApproved ? (
             <PdfActions
               onView={() => onView(request)}
@@ -271,53 +260,54 @@ export const SupplierCreditRequests: React.FC = () => {
             </div>
 
             {/* Table */}
-            <div className="mt-4 overflow-x-auto min-h-105">
-              <table className="w-full min-w-187.5 table-fixed border-collapse">
-                <colgroup>
-                  <col className="w-[14%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[24%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-45" />
-                  <col className="w-35" />
-                </colgroup>
-                {/* Table head */}
-                <thead>
-                  <tr className="bg-[#F9FAFB] border-y border-[#F0F0F0]">
-                    <TH>Order ID</TH>
-                    <TH>Date</TH>
-                    <TH>Venue Name</TH>
-                    <TH>Item</TH>
-                    <TH>Amount</TH>
-                    <TH align="center" className="w-45">
-                      {isDisputeTab ? "Dispute Status" : "Status"}
-                    </TH>
-                    <TH align="center" className="w-35">Action</TH>
-                  </tr>
-                </thead>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs min-h-75">
+              <div className="overflow-x-auto scrollbar-none">
+                <table className="table-fixed w-full min-w-240 border-separate border-spacing-0 font-cormorant text-left">
+                  <colgroup>
+                    <col className="w-[14%]" />
+                    <col className="w-[12%]" />
+                    <col className="w-[18%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[18%]" />
+                    <col className="w-[14%]" />
+                  </colgroup>
+                  <thead>
+                    <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+                      <TH>Order ID</TH>
+                      <TH>Date</TH>
+                      <TH>Venue Name</TH>
+                      <TH>Item</TH>
+                      <TH>Amount</TH>
+                      <TH align="center">
+                        {isDisputeTab ? "Dispute Status" : "Status"}
+                      </TH>
+                      <TH align="center">Action</TH>
+                    </tr>
+                  </thead>
 
-                {/* Table body */}
-                <tbody>
-                  <AnimatePresence mode="wait">
-                    {requests.length > 0 ? (
-                      requests.map((request, idx) => (
-                        <TableRow
-                          key={request.id}
-                          request={request}
-                          index={idx}
-                          isLast={idx === requests.length - 1}
-                          showDisputeStatus={isDisputeTab}
-                          onView={setSelectedRequest}
-                          onDownloadPdf={handleDownloadPdf}
-                        />
-                      ))
-                    ) : (
-                      <EmptyState key="empty" />
-                    )}
-                  </AnimatePresence>
-                </tbody>
-              </table>
+                  {/* Table body */}
+                  <tbody>
+                    <AnimatePresence mode="wait">
+                      {requests.length > 0 ? (
+                        requests.map((request, idx) => (
+                          <TableRow
+                            key={request.id}
+                            request={request}
+                            index={idx}
+                            isLast={idx === requests.length - 1}
+                            showDisputeStatus={isDisputeTab}
+                            onView={setSelectedRequest}
+                            onDownloadPdf={handleDownloadPdf}
+                          />
+                        ))
+                      ) : (
+                        <EmptyState key="empty" />
+                      )}
+                    </AnimatePresence>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             {/* Pagination */}

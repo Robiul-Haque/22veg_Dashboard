@@ -21,31 +21,31 @@ export default function InviteMemberModal({ open, onClose }: InviteMemberModalPr
   if (loading) return <Loading />;
 
   return (
-    <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-xl rounded-3xl bg-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-xl">
 
         {/* Header */}
-        <div className="flex items-start justify-between p-6">
+        <div className="flex items-start justify-between p-4 sm:p-6 border-b border-[#F4F4F4] shrink-0">
           <div>
             <h2 className="text-xl sm:text-2xl font-semibold text-[#111827]">
               Invite staff member
             </h2>
 
-            <p className="mt-1 text-sm text-[#9CA3AF]">
+            <p className="mt-1 text-xs sm:text-sm text-[#9CA3AF]">
               They'll receive an email invitation to join your venue account.
             </p>
           </div>
 
           <button
             onClick={onClose}
-            className="rounded-lg p-2 hover:bg-gray-100"
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors cursor-pointer"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="space-y-6 p-6 max-h-[70vh] overflow-y-auto">
+        <div className="space-y-5 p-4 sm:p-6 overflow-y-auto flex-1 font-cormorant">
 
           <Field
             label="Full Name"
@@ -73,12 +73,12 @@ export default function InviteMemberModal({ open, onClose }: InviteMemberModalPr
             onChange={handleChange}
           />
 
-          <div className="space-y-4">
-            <h3 className="text-base font-semibold">
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-[#111827]">
               Permissions
             </h3>
 
-            <div className="space-y-3 rounded-2xl border p-4">
+            <div className="space-y-3 rounded-2xl border border-[#F4F4F4] p-3 sm:p-4">
 
               {permissionOptions.map((permission) => (
                 <PermissionCheckbox
@@ -102,11 +102,12 @@ export default function InviteMemberModal({ open, onClose }: InviteMemberModalPr
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3  p-6">
+        <div className="flex flex-col-reverse sm:flex-row items-center sm:justify-end gap-3 p-4 sm:p-6 border-t border-[#F4F4F4] shrink-0">
 
           <Button
             variant="secondary"
             onClick={onClose}
+            className="w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -114,6 +115,7 @@ export default function InviteMemberModal({ open, onClose }: InviteMemberModalPr
           <Button
             loading={saving}
             onClick={handleSubmit}
+            className="w-full sm:w-auto"
           >
             Send Invitation
           </Button>

@@ -35,8 +35,6 @@ const emptyProduct: NewProduct = {
   availabilityStatus: "Active",
 };
 
-// --------------- Validation Helpers ---------------
-
 const VALID_UNIQUE_ID_PATTERN = /^[A-Za-z0-9-_]{3,30}$/;
 
 function validateName(value: string): string | null {
@@ -100,49 +98,17 @@ interface AddProductModalProps {
   onAddProducts: (products: Product[]) => void;
 }
 
-export default function AddProductModal({
-  isOpen,
-  onClose,
-  onAddProducts,
-}: AddProductModalProps) {
-  const [newProducts, setNewProducts] = useState<NewProduct[]>([
-    { ...emptyProduct },
-  ]);
+export default function AddProductModal({ isOpen, onClose, onAddProducts }: AddProductModalProps) {
+  const [newProducts, setNewProducts] = useState<NewProduct[]>([{ ...emptyProduct },]);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [touched, setTouched] = useState<Record<number, Record<string, boolean>>>(
-    {}
-  );
+  const [touched, setTouched] = useState<Record<number, Record<string, boolean>>>({});
 
-  // --------------- Field Helpers ---------------
+  const getFieldError = useCallback((index: number, field: string): string | undefined => { return errors[index]?.[field]; }, [errors]);
+  const isFieldTouched = useCallback((index: number, field: string): boolean => { return touched[index]?.[field] ?? false; }, [touched]);
 
-  const getFieldError = useCallback(
-    (index: number, field: string): string | undefined => {
-      return errors[index]?.[field];
-    },
-    [errors]
-  );
+  const handleNewProductChange = (index: number, field: keyof NewProduct, value: string) => {
+    setNewProducts((prev) => prev.map((product, productIndex) => productIndex === index ? { ...product, [field]: value } : product));
 
-  const isFieldTouched = useCallback(
-    (index: number, field: string): boolean => {
-      return touched[index]?.[field] ?? false;
-    },
-    [touched]
-  );
-
-  // --------------- Change Handler ---------------
-
-  const handleNewProductChange = (
-    index: number,
-    field: keyof NewProduct,
-    value: string
-  ) => {
-    setNewProducts((prev) =>
-      prev.map((product, productIndex) =>
-        productIndex === index ? { ...product, [field]: value } : product
-      )
-    );
-
-    // Clear error for this field when user starts typing
     setErrors((prev) => {
       if (!prev[index]?.[field]) return prev;
       return {
@@ -152,12 +118,7 @@ export default function AddProductModal({
     });
   };
 
-  // --------------- Blur Handler (validate on blur) ---------------
-
-  const handleFieldBlur = (
-    index: number,
-    field: keyof NewProduct
-  ) => {
+  const handleFieldBlur = (index: number, field: keyof NewProduct) => {
     setTouched((prev) => ({
       ...prev,
       [index]: { ...prev[index], [field]: true },
@@ -191,18 +152,12 @@ export default function AddProductModal({
     }));
   };
 
-  // --------------- Add Another Product ---------------
-
   const handleAddAnotherProduct = () => {
     setNewProducts((prev) => [...prev, { ...emptyProduct }]);
   };
 
-  // --------------- Remove Product ---------------
-
   const handleRemoveProduct = (index: number) => {
     setNewProducts((prev) => prev.filter((_, i) => i !== index));
-
-    // Re-index errors & touched to stay aligned with the new products array
     setErrors((prev) => {
       const next: FormErrors = {};
       for (const [key, val] of Object.entries(prev)) {
@@ -224,10 +179,7 @@ export default function AddProductModal({
     });
   };
 
-  // --------------- Submit ---------------
-
   const handleAddProducts = () => {
-    // Validate all products, mark all as touched
     const newErrors: FormErrors = {};
     const newTouched: Record<number, Record<string, boolean>> = {};
 
@@ -246,7 +198,6 @@ export default function AddProductModal({
     setErrors(newErrors);
     setTouched(newTouched);
 
-    // Check if any errors exist
     const hasErrors = Object.values(newErrors).some((fieldErrors) =>
       Object.values(fieldErrors).some((msg) => msg.length > 0)
     );
@@ -273,7 +224,6 @@ export default function AddProductModal({
     onClose();
   };
 
-  // --------------- Close ---------------
 
   const handleClose = () => {
     setNewProducts([{ ...emptyProduct }]);
@@ -291,9 +241,7 @@ export default function AddProductModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              handleClose();
-            }
+            if (e.target === e.currentTarget) handleClose();
           }}
         >
           <motion.div
@@ -388,12 +336,11 @@ export default function AddProductModal({
                           handleNewProductChange(index, "name", e.target.value)
                         }
                         placeholder="Cherry Tomatoes"
-                        className={`h-10 w-full rounded-md border bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${
-                          isFieldTouched(index, "name") &&
+                        className={`h-10 w-full rounded-md border bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${isFieldTouched(index, "name") &&
                           getFieldError(index, "name")
-                            ? "border-red-400 focus:border-red-500"
-                            : "border-[#E5E7EB] focus:border-forest-green"
-                        }`}
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-[#E5E7EB] focus:border-forest-green"
+                          }`}
                       />
 
                       {isFieldTouched(index, "name") &&
@@ -423,12 +370,11 @@ export default function AddProductModal({
                           )
                         }
                         placeholder="44770"
-                        className={`h-10 w-full rounded-md border bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${
-                          isFieldTouched(index, "uniqueId") &&
+                        className={`h-10 w-full rounded-md border bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${isFieldTouched(index, "uniqueId") &&
                           getFieldError(index, "uniqueId")
-                            ? "border-red-400 focus:border-red-500"
-                            : "border-[#E5E7EB] focus:border-forest-green"
-                        }`}
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-[#E5E7EB] focus:border-forest-green"
+                          }`}
                       />
 
                       {isFieldTouched(index, "uniqueId") &&
@@ -458,12 +404,11 @@ export default function AddProductModal({
                           )
                         }
                         placeholder="Vegetables"
-                        className={`h-10 w-full rounded-md border bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${
-                          isFieldTouched(index, "category") &&
+                        className={`h-10 w-full rounded-md border bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${isFieldTouched(index, "category") &&
                           getFieldError(index, "category")
-                            ? "border-red-400 focus:border-red-500"
-                            : "border-[#E5E7EB] focus:border-forest-green"
-                        }`}
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-[#E5E7EB] focus:border-forest-green"
+                          }`}
                       />
 
                       {isFieldTouched(index, "category") &&
@@ -483,12 +428,11 @@ export default function AddProductModal({
 
                       <div className="relative">
                         <span
-                          className={`absolute left-3 top-1/2 -translate-y-1/2 font-cormorant text-sm ${
-                            isFieldTouched(index, "unitPrice") &&
+                          className={`absolute left-3 top-1/2 -translate-y-1/2 font-cormorant text-sm ${isFieldTouched(index, "unitPrice") &&
                             getFieldError(index, "unitPrice")
-                              ? "text-red-400"
-                              : "text-[#64748B]"
-                          }`}
+                            ? "text-red-400"
+                            : "text-[#64748B]"
+                            }`}
                         >
                           £
                         </span>
@@ -505,12 +449,11 @@ export default function AddProductModal({
                             )
                           }
                           placeholder="3.99"
-                          className={`h-10 w-full rounded-md border bg-white pl-7 pr-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${
-                            isFieldTouched(index, "unitPrice") &&
+                          className={`h-10 w-full rounded-md border bg-white pl-7 pr-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${isFieldTouched(index, "unitPrice") &&
                             getFieldError(index, "unitPrice")
-                              ? "border-red-400 focus:border-red-500"
-                              : "border-[#E5E7EB] focus:border-forest-green"
-                          }`}
+                            ? "border-red-400 focus:border-red-500"
+                            : "border-[#E5E7EB] focus:border-forest-green"
+                            }`}
                         />
                       </div>
 
@@ -534,7 +477,7 @@ export default function AddProductModal({
                         onChange={(e) =>
                           handleNewProductChange(index, "unit", e.target.value)
                         }
-                        className="h-10 w-full rounded-md border border-[#E5E7EB] bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition focus:border-forest-green"
+                        className="h-10.5 w-full appearance-none rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 pl-3.5 pr-9 font-cormorant text-sm text-[#374151] outline-none transition focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 cursor-pointer select-none"
                       >
                         <option value="Kg">Kg</option>
                         <option value="Beg">Beg</option>
@@ -558,7 +501,7 @@ export default function AddProductModal({
                             e.target.value
                           )
                         }
-                        className="h-10 w-full rounded-md border border-[#E5E7EB] bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition focus:border-forest-green"
+                        className="h-10.5 w-full appearance-none rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 pl-3.5 pr-9 font-cormorant text-sm text-[#374151] outline-none transition focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 cursor-pointer select-none"
                       >
                         <option value="Active">In Stock</option>
                         <option value="Unlisted">Out of Stock</option>

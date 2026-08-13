@@ -2,69 +2,52 @@ import TeamMemberRecordCard from "./TeamMemberRecordCard";
 
 interface Props {
   members: any;
-  onPermissionChange?: (
-    memberId: string,
-    permission: string,
-    value: boolean
-  ) => void;
+  onPermissionChange?: (memberId: string, permission: string, value: boolean) => void;
 }
 
-const columns = [
-  "Staff Member",
-  "Role",
-  "Orders",
-  "Company Details",
-  "Documents",
-  "Favourites",
-  "Team Members",
-];
+const columns = ["Staff Member", "Role", "Orders", "Company Details", "Documents", "Favourites", "Team Members"];
 
-export default function TeamMemberRecords({
-  members,
-  onPermissionChange,
-}: Props) {
-  if (!members) {
-    return (
-      <div className="rounded-3xl bg-white p-10 text-center text-neutral-500">
-        No records found.
-      </div>
-    );
-  }
-
-  if (!Array.isArray(members) || members.length === 0) {
-    return (
-      <div className="rounded-3xl bg-white p-10 text-center text-neutral-500">
-        No team members available.
-      </div>
-    );
-  }
+export default function TeamMemberRecords({ members, onPermissionChange }: Props) {
+  if (!members) return (<div className="rounded-3xl bg-white p-10 text-center text-neutral-500">No records found.</div>);
+  if (!Array.isArray(members) || members.length === 0) return (<div className="rounded-3xl bg-white p-10 text-center text-neutral-500">No team members available.</div>);
 
   return (
-    <div className=" overflow-x-auto">
-      <table className="w-full border border-zinc-100 rounded-xl overflow-hidden border-separate border-spacing-0">
-        <thead>
-          <tr>
-            {columns.map((column, index) => (
-              <th
-                key={index}
-                className="bg-zinc-100 h-14 px-4 text-center text-base font-medium border-b border-zinc-100 whitespace-nowrap"
-              >
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
+    <div className="overflow-hidden rounded-3xl border border-[#F4F4F4] bg-white shadow-xs font-cormorant text-left">
+      <div className="overflow-x-auto scrollbar-none">
+        <table className="table-fixed w-full min-w-212.5 border-separate border-spacing-0 font-cormorant text-left">
+            <colgroup>
+              <col className="w-[24%]" />
+              <col className="w-[12%]" />
+              <col className="w-[10%]" />
+              <col className="w-[14%]" />
+              <col className="w-[11%]" />
+              <col className="w-[11%]" />
+              <col className="w-[18%]" />
+            </colgroup>
+            <thead>
+              <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+                {columns.map((column, index) => (
+                  <th
+                    key={index}
+                    className="px-3 sm:px-4 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap"
+                  >
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
 
-        <tbody>
-          {members.map((member: any, index: number) => (
-            <TeamMemberRecordCard
-              key={member?.id ?? index}
-              member={member}
-              onPermissionChange={onPermissionChange}
-            />
-          ))}
-        </tbody>
-      </table>
+            <tbody>
+              {members.map((member: any, index: number) => (
+                <TeamMemberRecordCard
+                  key={member?.id ?? index}
+                  member={member}
+                  onPermissionChange={onPermissionChange}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
     </div>
   );
 }

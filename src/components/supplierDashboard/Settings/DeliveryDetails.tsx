@@ -5,36 +5,11 @@ import Button from "../../ui/Button";
 import { SettingsSection } from "./SettingsSection";
 import { cn } from "../../../lib/cn";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+type DeliveryDay = | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" | "Bank Holidays";
 
-type DeliveryDay =
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Sunday"
-  | "Bank Holidays";
+type DeliveryArea = | "London – All" | "Zone 1 & 2" | "Zone 3 & 4" | "Zone 5 & 6" | "Zone 7 & 8" | "Outside London";
 
-type DeliveryArea =
-  | "London – All"
-  | "Zone 1 & 2"
-  | "Zone 3 & 4"
-  | "Zone 5 & 6"
-  | "Zone 7 & 8"
-  | "Outside London";
-
-type DeliveryWindow =
-  | "ASAP (May incur additional fee)"
-  | "00:00–05:00"
-  | "05:00–07:00"
-  | "07:00–10:00"
-  | "10:00–13:00"
-  | "13:00–15:00"
-  | "15:00–18:00"
-  | "18:00–20:00"
-  | "20:00–24:00";
+type DeliveryWindow = | "ASAP (May incur additional fee)" | "00:00–05:00" | "05:00–07:00" | "07:00–10:00" | "10:00–13:00" | "13:00–15:00" | "15:00–18:00" | "18:00–20:00" | "20:00–24:00";
 
 interface DeliveryFormData {
   minOrderForFreeDelivery: number;
@@ -45,39 +20,11 @@ interface DeliveryFormData {
   deliveryWindow: DeliveryWindow;
 }
 
-// ─── Static options ───────────────────────────────────────────────────────────
+const DELIVERY_DAYS: DeliveryDay[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Bank Holidays"];
 
-const DELIVERY_DAYS: DeliveryDay[] = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-  "Bank Holidays",
-];
+const DELIVERY_AREAS: DeliveryArea[] = ["London – All", "Zone 1 & 2", "Zone 3 & 4", "Zone 5 & 6", "Zone 7 & 8", "Outside London"];
 
-const DELIVERY_AREAS: DeliveryArea[] = [
-  "London – All",
-  "Zone 1 & 2",
-  "Zone 3 & 4",
-  "Zone 5 & 6",
-  "Zone 7 & 8",
-  "Outside London",
-];
-
-const DELIVERY_WINDOWS: DeliveryWindow[] = [
-  "ASAP (May incur additional fee)",
-  "00:00–05:00",
-  "05:00–07:00",
-  "07:00–10:00",
-  "10:00–13:00",
-  "13:00–15:00",
-  "15:00–18:00",
-  "18:00–20:00",
-  "20:00–24:00",
-];
+const DELIVERY_WINDOWS: DeliveryWindow[] = ["ASAP (May incur additional fee)", "00:00–05:00", "05:00–07:00", "07:00–10:00", "10:00–13:00", "13:00–15:00", "15:00–18:00", "18:00–20:00", "20:00–24:00"];
 
 const INITIAL: DeliveryFormData = {
   minOrderForFreeDelivery: 50,
@@ -88,15 +35,8 @@ const INITIAL: DeliveryFormData = {
   deliveryWindow: "ASAP (May incur additional fee)",
 };
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
-/** Styled currency input (£ prefix) */
-const CurrencyInput: React.FC<{
-  value: number;
-  onChange: (v: number) => void;
-  id?: string;
-}> = ({ value, onChange, id }) => (
-  <div className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2.5 outline outline-1 outline-offset-[-1px] outline-zinc-100 focus-within:outline-[#013220] transition-all">
+const CurrencyInput: React.FC<{ value: number; onChange: (v: number) => void; id?: string }> = ({ value, onChange, id }) => (
+  <div className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2.5 outline-1 outline-offset-1 outline-zinc-100 focus-within:outline-[#013220] transition-all">
     <span className="font-cormorant text-sm text-[#9CA3AF] select-none">£</span>
     <input
       id={id}
@@ -119,7 +59,7 @@ const RadioCircle: React.FC<{
 }> = ({ checked, onChange, label, id }) => (
   <label
     htmlFor={id}
-    className="flex cursor-pointer items-center gap-2 select-none"
+    className="flex cursor-pointer items-center gap-2 select-none whitespace-nowrap"
   >
     <button
       type="button"
@@ -144,16 +84,10 @@ const RadioCircle: React.FC<{
   </label>
 );
 
-/** Checkbox-style circle (for multi-select delivery days) */
-const CheckCircle: React.FC<{
-  checked: boolean;
-  onChange: () => void;
-  label: string;
-  id: string;
-}> = ({ checked, onChange, label, id }) => (
+const CheckCircle: React.FC<{ checked: boolean; onChange: () => void; label: string; id: string; }> = ({ checked, onChange, label, id }) => (
   <label
     htmlFor={id}
-    className="flex cursor-pointer items-center gap-2 select-none"
+    className="flex cursor-pointer items-center gap-2 select-none whitespace-nowrap"
   >
     <button
       type="button"
@@ -163,14 +97,10 @@ const CheckCircle: React.FC<{
       onClick={onChange}
       className={cn(
         "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-150",
-        checked
-          ? "border-[#013220] bg-[#013220]"
-          : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
+        checked ? "border-[#013220] bg-[#013220]" : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
       )}
     >
-      {checked && (
-        <span className="block h-1.5 w-1.5 rounded-full bg-white" />
-      )}
+      {checked && <span className="block h-1.5 w-1.5 rounded-full bg-white" />}
     </button>
     <span className="font-cormorant text-sm text-[#374151] leading-tight">
       {label}
@@ -185,13 +115,12 @@ const RowLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </p>
 );
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// Main Component
 
 export const DeliveryDetails: React.FC = () => {
   const [form, setForm] = useState<DeliveryFormData>(INITIAL);
   const [saving, setSaving] = useState(false);
 
-  // Derived: example calculation
   const exampleCustomerOrder = Math.max(0, form.minOrderForFreeDelivery - 10);
   const exampleTotal = exampleCustomerOrder + form.deliveryFee;
 
@@ -229,7 +158,7 @@ export const DeliveryDetails: React.FC = () => {
 
       <div className="flex flex-col gap-5">
         {/* ── Row 1: Free Delivery + Orders Below Minimum ── */}
-        <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
+        <div className="flex flex-col gap-4 md:flex-row md:gap-5">
           {/* Free Delivery card */}
           <div className="flex-1 rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
             <div>
@@ -271,19 +200,13 @@ export const DeliveryDetails: React.FC = () => {
             >
               <motion.div
                 animate={{
-                  backgroundColor: form.dontAcceptBelowMinimum
-                    ? "#013220"
-                    : "transparent",
-                  borderColor: form.dontAcceptBelowMinimum
-                    ? "#013220"
-                    : "#D1D5DB",
+                  backgroundColor: form.dontAcceptBelowMinimum ? "#013220" : "transparent",
+                  borderColor: form.dontAcceptBelowMinimum ? "#013220" : "#D1D5DB",
                 }}
                 transition={{ duration: 0.15 }}
-                className="h-[18px] w-[18px] shrink-0 rounded-full border-2 flex items-center justify-center"
+                className="h-4.5 w-4.5 shrink-0 rounded-full border-2 flex items-center justify-center"
               >
-                {form.dontAcceptBelowMinimum && (
-                  <CheckCircle2 className="h-3 w-3 text-white" />
-                )}
+                {form.dontAcceptBelowMinimum && <CheckCircle2 className="h-2.5 w-2.5 text-white" />}
               </motion.div>
               <span className="font-cormorant text-sm text-[#374151]">
                 Don't Accept Orders Below Minimum.
@@ -369,7 +292,7 @@ export const DeliveryDetails: React.FC = () => {
           <h3 className="font-cormorant text-sm font-semibold text-[#0A0A0A] uppercase tracking-wide">
             Delivery Days
           </h3>
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-6 sm:gap-x-8 md:gap-x-10 gap-y-3.5">
             {DELIVERY_DAYS.map((day) => (
               <CheckCircle
                 key={day}
@@ -385,7 +308,7 @@ export const DeliveryDetails: React.FC = () => {
         {/* ── Row 3: Delivery Area ── */}
         <div className="rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
           <RowLabel>Delivery Area</RowLabel>
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-6 sm:gap-x-8 md:gap-x-10 gap-y-3.5">
             {DELIVERY_AREAS.map((area) => (
               <RadioCircle
                 key={area}
@@ -403,7 +326,7 @@ export const DeliveryDetails: React.FC = () => {
         {/* ── Row 4: Delivery Time Windows ── */}
         <div className="rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
           <RowLabel>Delivery Time Windows</RowLabel>
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-6 sm:gap-x-8 md:gap-x-10 gap-y-3.5">
             {DELIVERY_WINDOWS.map((window) => (
               <RadioCircle
                 key={window}
