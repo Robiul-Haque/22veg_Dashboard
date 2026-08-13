@@ -1,7 +1,6 @@
 import React from "react";
 import type { SupplierOrder } from "../../types/supplierOrder";
 import { cn } from "../../lib/cn";
-import { ui } from "../../constants/ui";
 import StatusBadge from "../venueDashboard/orders/StatusBadge";
 import PdfActions from "../venueDashboard/orders/PdfActions";
 
@@ -14,30 +13,39 @@ interface SupplierOrdersTableProps {
 
 export const SupplierOrdersTable: React.FC<SupplierOrdersTableProps> = ({ orders, onSelectOrder, onViewPdf, onDownloadPdf }) => {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#ECECEC] bg-white shadow-xs">
-      <div className="overflow-x-auto">
-        <table className="min-w-full border-separate border-spacing-0">
+    <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs font-cormorant text-left">
+      <div className="overflow-x-auto scrollbar-none">
+        <table className="table-fixed w-full min-w-230 border-separate border-spacing-0 font-cormorant text-left">
+          <colgroup>
+            <col className="w-[15%]" />
+            <col className="w-[12%]" />
+            <col className="w-[18%]" />
+            <col className="w-[8%]" />
+            <col className="w-[10%]" />
+            <col className="w-[20%]" />
+            <col className="w-[17%]" />
+          </colgroup>
           <thead>
-            <tr className="bg-[#F8F9FA]">
-              <th className={cn(ui.tableHeader, "w-45 px-6 py-4 text-left")}>
+            <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-left">
                 Order Number
               </th>
-              <th className={cn(ui.tableHeader, "w-35 px-6 py-4 text-left")}>
+              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-left">
                 Date
               </th>
-              <th className={cn(ui.tableHeader, "w-55 px-6 py-4 text-left")}>
+              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-left">
                 Venue
               </th>
-              <th className={cn(ui.tableHeader, "w-22.5 px-6 py-4 text-center")}>
+              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-center">
                 Items
               </th>
-              <th className={cn(ui.tableHeader, "w-35 px-6 py-4 text-left")}>
+              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-left">
                 Total
               </th>
-              <th className={cn(ui.tableHeader, "w-45 px-6 py-4 text-center")}>
+              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-center">
                 Status
               </th>
-              <th className={cn(ui.tableHeader, "w-45 px-6 py-4 text-center")}>
+              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-center">
                 Action
               </th>
             </tr>
@@ -53,29 +61,29 @@ export const SupplierOrdersTable: React.FC<SupplierOrdersTableProps> = ({ orders
                     key={`${order.id}-${idx}`}
                     onClick={() => onSelectOrder(order)}
                     className={cn(
-                      "group border-b border-[#ECECEC] transition-colors duration-200 cursor-pointer last:border-b-0",
+                      "group border-b border-[#F0F0F0] transition-colors duration-150 cursor-pointer last:border-b-0",
                       is24hr ? "bg-[#FFFBEB]/40 hover:bg-[#FFFBEB]" : "hover:bg-[#FAFAFA]"
                     )}
                   >
-                    <td className={cn(ui.tableCell, "px-6 py-5 font-semibold whitespace-nowrap text-neutral-dark")}>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 font-semibold whitespace-nowrap text-neutral-dark font-cormorant text-sm sm:text-base">
                       {order.orderNumber}
                     </td>
-                    <td className={cn(ui.tableCell, "px-6 py-5 whitespace-nowrap text-[#64748B]")}>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 whitespace-nowrap text-[#64748B] font-cormorant text-sm sm:text-base">
                       {order.placedDate}
                     </td>
-                    <td className={cn(ui.tableCell, "px-6 py-5 text-neutral-dark font-medium")}>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-neutral-dark font-medium font-cormorant text-sm sm:text-base truncate">
                       {order.client.name}
                     </td>
-                    <td className={cn(ui.tableCell, "px-6 py-5 text-center text-[#64748B]")}>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-center text-[#64748B] font-cormorant text-sm sm:text-base">
                       {order.itemsCount}
                     </td>
-                    <td className={cn(ui.tableCell, "px-6 py-5 whitespace-nowrap font-semibold text-neutral-dark")}>
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 whitespace-nowrap font-semibold text-neutral-dark font-cormorant text-sm sm:text-base">
                       £{order.totalPrice.toFixed(2)}
                     </td>
-                    <td className="px-6 py-5 text-center align-middle">
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-center align-middle">
                       <StatusBadge status={order.status} />
                     </td>
-                    <td className="px-6 py-5 text-center align-middle">
+                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-center align-middle">
                       <div
                         className="flex items-center justify-center gap-2"
                         onClick={(e) => e.stopPropagation()}
@@ -91,7 +99,7 @@ export const SupplierOrdersTable: React.FC<SupplierOrdersTableProps> = ({ orders
               })
             ) : (
               <tr>
-                <td colSpan={7} className="px-6 py-20 text-center text-sm text-[#94A3B8]">
+                <td colSpan={7} className="px-6 py-16 text-center text-sm font-cormorant text-[#94A3B8]">
                   No orders found.
                 </td>
               </tr>

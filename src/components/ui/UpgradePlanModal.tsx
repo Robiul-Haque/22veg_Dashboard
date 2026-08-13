@@ -21,13 +21,7 @@ interface PlanOption {
   popular?: boolean;
 }
 
-export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
-  isOpen,
-  onClose,
-  currentPlanName = "Single User Plan",
-  onConfirmUpgrade,
-  isSupplier = false,
-}) => {
+export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({isOpen,onClose,currentPlanName = "Single User Plan",onConfirmUpgrade,isSupplier = false}) => {
   const plans: PlanOption[] = isSupplier
     ? [
         {
@@ -222,17 +216,20 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
                   </div>
 
                   <div className="pt-2">
-                    <button
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.02, y: -1 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={{ type: "spring", stiffness: 450, damping: 18 }}
                       onClick={() => setSelectedPlanId(plan.id)}
-                      className={`w-full py-2 px-3 rounded-xl font-bold text-xs transition cursor-pointer ${
+                      className={`w-full py-2 px-3 rounded-xl font-bold text-xs transition cursor-pointer shadow-xs ${
                         isSelected
-                          ? "bg-[#013220] text-white"
+                          ? "bg-[#013220] hover:bg-[#002214] text-white"
                           : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                       }`}
                     >
                       {isSelected ? "Selected" : "Select Plan"}
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
               );

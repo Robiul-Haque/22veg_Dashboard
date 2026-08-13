@@ -1,5 +1,6 @@
 import React from "react";
 import { Download, Printer, X } from "lucide-react";
+import { motion } from "framer-motion";
 import Invoice from "./Invoice";
 import type { InvoiceMock } from "../../data/mockHelpSupport";
 
@@ -30,13 +31,16 @@ export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({ title,
                 Print
               </button>
             )}
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 450, damping: 18 }}
               onClick={onDownload}
-              className="flex items-center gap-2 px-4 py-2 bg-[#013220] text-white rounded-lg text-sm font-medium hover:bg-[#01422b] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 px-4 py-2 bg-[#013220] text-white rounded-lg text-sm font-semibold hover:bg-[#002214] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs font-cormorant"
             >
               <Download size={16} />
               <span className="whitespace-nowrap">Download PDF</span>
-            </button>
+            </motion.button>
             <button
               onClick={onClose}
               className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
@@ -55,4 +59,3 @@ export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({ title,
 };
 
 export default InvoicePreviewModal;
-

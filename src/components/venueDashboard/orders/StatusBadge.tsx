@@ -7,7 +7,7 @@ interface Props {
   onConfirm?: () => void;
 }
 
-const badgeBaseClass = "inline-flex h-8 w-38 items-center justify-center rounded-md px-2 text-xs font-medium select-none whitespace-nowrap text-center transition-colors shrink-0";
+const badgeBaseClass = "inline-flex h-8 max-w-full items-center justify-center rounded-md px-3 text-xs font-medium select-none whitespace-nowrap text-center transition-colors shrink-0";
 
 const StatusBadge = ({ status }: Props) => {
   switch (status) {

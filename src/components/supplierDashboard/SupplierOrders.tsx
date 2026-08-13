@@ -21,31 +21,28 @@ export const SupplierOrders: React.FC = () => {
   const [orders] = useState<SupplierOrder[]>(MOCK_SUPPLIER_ORDERS);
   const [activeTab, setActiveTab] = useState<TabType>("All Order History");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedVenue, setSelectedVenue] = useState<string>("");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "price_high" | "price_low">("newest");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState<SupplierOrder | null>(null);
   const [selectedPdfOrder, setSelectedPdfOrder] = useState<SupplierOrder | null>(null);
 
-  // Extract unique venue names from order list
-  const venueNames = useMemo(() => {
-    const names = orders.map((o) => o.client.name);
-    return Array.from(new Set(names));
-  }, [orders]);
+  const handleViewPdf = (order: SupplierOrder) => setSelectedPdfOrder(order);
+  const handleDownloadPdf = (order: SupplierOrder) => generateInvoicePDF(toSupplierOrderInvoiceMock(order), { isSupplier: true });
+  const handlePrintPdf = (order: SupplierOrder) => printInvoicePDF(toSupplierOrderInvoiceMock(order), { isSupplier: true });
 
-  const handleViewPdf = (order: SupplierOrder) => {
-    setSelectedPdfOrder(order);
+  const parseOrderDate = (order: SupplierOrder) => {
+    if (order.placedTime) {
+      const parts = order.placedTime.split(' on ');
+      if (parts.length === 2) {
+        const [day, month, year] = parts[1].split('/');
+        if (day && month && year) return new Date(`${year}-${month}-${day}`).getTime();
+      }
+    }
+    const time = new Date(order.placedDate).getTime();
+    return isNaN(time) ? Number(order.id) || 0 : time;
   };
 
-  const handleDownloadPdf = (order: SupplierOrder) => {
-    generateInvoicePDF(toSupplierOrderInvoiceMock(order), { isSupplier: true });
-  };
-
-  const handlePrintPdf = (order: SupplierOrder) => {
-    printInvoicePDF(toSupplierOrderInvoiceMock(order), { isSupplier: true });
-  };
-
-  // Filter orders based on active tab, venue selection, and search query
+  // Filter orders based on active tab and search query
   const filteredOrders = useMemo(() => {
     let result = [...orders];
 
@@ -61,30 +58,21 @@ export const SupplierOrders: React.FC = () => {
       result = result.filter((o) => o.status === "Credit Requested");
     }
 
-    // Filter by Venue Dropdown Selection
-    if (selectedVenue) {
-      result = result.filter((o) => o.client.name === selectedVenue);
-    }
-
-    // Filter by Search Query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       result = result.filter((o) => o.orderNumber.toLowerCase().includes(q) || o.client.name.toLowerCase().includes(q) || o.placedDate.toLowerCase().includes(q));
     }
 
-    // Sort orders
     result.sort((a, b) => {
       if (sortBy === "price_high") return b.totalPrice - a.totalPrice;
       if (sortBy === "price_low") return a.totalPrice - b.totalPrice;
-      if (sortBy === "oldest") return a.id.localeCompare(b.id);
-      // Default: newest
-      return b.id.localeCompare(a.id);
+      if (sortBy === "oldest") return parseOrderDate(a) - parseOrderDate(b);
+      return parseOrderDate(b) - parseOrderDate(a);
     });
 
     return result;
-  }, [orders, activeTab, selectedVenue, searchQuery, sortBy]);
+  }, [orders, activeTab, searchQuery, sortBy]);
 
-  // Calculate pagination
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
   const displayedOrders = useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;
@@ -119,7 +107,7 @@ export const SupplierOrders: React.FC = () => {
             <OrderHeader />
 
             {/* Main Content Section Card */}
-            <section className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
+            <section className="bg-white rounded-3xl p-4 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
               {/* Filter Tabs Bar + Controls */}
               <OrderTabsBar
                 tabs={TABS}
@@ -135,12 +123,6 @@ export const SupplierOrders: React.FC = () => {
                   setSortBy(s);
                   setCurrentPage(1);
                 }}
-                selectedVenue={selectedVenue}
-                onVenueChange={(v) => {
-                  setSelectedVenue(v);
-                  setCurrentPage(1);
-                }}
-                venues={venueNames}
                 showControls={activeTab !== "Invoices" && activeTab !== "Credit Notes"}
               />
 

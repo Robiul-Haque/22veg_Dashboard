@@ -6,37 +6,28 @@ interface InvoiceTableProps {
   invoices: InvoiceRecord[];
 }
 
-export default function InvoiceTable({
-  invoices,
-}: InvoiceTableProps) {
-  if (!invoices.length) {
-    return (
-      <div className="rounded-xl border border-gray-100 bg-white p-6 text-center text-gray-500">
-        No invoices found.
-      </div>
-    );
-  }
+export default function InvoiceTable({invoices}: InvoiceTableProps) {
+  if (!invoices.length) return (<div className="rounded-xl border border-gray-100 bg-white p-6 text-center text-gray-500">No invoices found.</div>);
 
   return (
-    <>
-      {/* Desktop */}
-      <div className="hidden overflow-hidden rounded-xl border border-gray-100 lg:block">
-        <table className="min-w-full">
-          <thead className="bg-zinc-100">
-            <tr>
-              <th className="px-6 py-4 text-left text-base font-medium">
-                ID
+    <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs font-cormorant">
+      <div className="overflow-x-auto scrollbar-none">
+        <table className="w-full min-w-125 border-separate border-spacing-0 text-left">
+          <thead>
+            <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
+              <th className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54]">
+                Id
               </th>
 
-              <th className="px-6 py-4 text-left text-base font-medium">
+              <th className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54]">
                 Date
               </th>
 
-              <th className="px-6 py-4 text-left text-base font-medium">
+              <th className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54]">
                 Amount
               </th>
 
-              <th className="px-6 py-4 text-left text-base font-medium">
+              <th className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54]">
                 Status
               </th>
             </tr>
@@ -70,46 +61,6 @@ export default function InvoiceTable({
           </tbody>
         </table>
       </div>
-
-      {/* Mobile */}
-      <div className="space-y-4 lg:hidden">
-        {invoices.map((invoice) => (
-          <div
-            key={invoice.id}
-            className="rounded-xl border border-gray-100 bg-white p-5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-semibold">
-                {invoice.id}
-              </span>
-
-              <InvoiceStatusBadge
-                status={invoice.status}
-              />
-            </div>
-
-            <div className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-500">
-                  Date
-                </span>
-
-                <span>{invoice.date}</span>
-              </div>
-
-              <div className="flex justify-between">
-                <span className="text-gray-500">
-                  Amount
-                </span>
-
-                <span className="font-medium">
-                  {invoice.amount}
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </>
+    </div>
   );
 }

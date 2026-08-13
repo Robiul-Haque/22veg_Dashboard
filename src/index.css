@@ -111,6 +111,26 @@ body,
   transform: scale(0.95);
 }
 
+/* Global Primary Deep Green Button (#013220) */
+.btn-primary-green {
+  background-color: #013220;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  transition: background-color 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 1px 2px 0 rgba(1, 50, 32, 0.12);
+  cursor: pointer;
+}
+
+.btn-primary-green:hover {
+  background-color: #002214;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.btn-primary-green:active {
+  transform: scale(0.97);
+}
+
 /* ── Global Custom Scrollbar Styling (Matches Website Brand Theme) ── */
 
 ::-webkit-scrollbar {

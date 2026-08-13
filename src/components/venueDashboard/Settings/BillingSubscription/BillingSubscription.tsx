@@ -54,16 +54,6 @@ export default function BillingSubscription() {
 
       {/* Invoice History */}
       <div className="space-y-6">
-        <div>
-          <h3 className="text-xl font-semibold text-neutral-900">
-            Invoice History
-          </h3>
-
-          <p className="mt-1 text-sm text-slate-500">
-            View all your previous invoices and payment history.
-          </p>
-        </div>
-
         <InvoiceTable invoices={invoices} />
       </div>
 

@@ -13,9 +13,6 @@ interface OrderTabsBarProps {
   onSearchChange: (query: string) => void;
   sortBy: 'newest' | 'oldest' | 'price_high' | 'price_low';
   onSortChange: (sort: 'newest' | 'oldest' | 'price_high' | 'price_low') => void;
-  selectedVenue?: string;
-  onVenueChange?: (venue: string) => void;
-  venues?: string[];
   showControls?: boolean;
 }
 
@@ -27,70 +24,53 @@ export const OrderTabsBar: React.FC<OrderTabsBarProps> = ({
   onSearchChange,
   sortBy,
   onSortChange,
-  selectedVenue = '',
-  onVenueChange,
-  venues = [],
   showControls = true,
 }) => {
   const [isSortOpen, setIsSortOpen] = useState(false);
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2 font-cormorant text-left">
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 font-cormorant text-left">
       {/* Left Side: Filter Tabs Pills Container (Horizontally Scrollable on Mobile) */}
-      <div className="w-full lg:w-auto overflow-x-auto scrollbar-none py-0.5 shrink-0">
+      <div className="w-full md:w-auto flex-1 min-w-0 overflow-x-auto scrollbar-none py-0.5 shrink-0">
         <Tabs
           tabs={tabs}
           activeTab={activeTab}
           onChange={(id) => onTabChange(id as TabType)}
-          className="w-full lg:w-auto"
+          className="w-full md:w-auto"
         />
       </div>
 
-      {/* Right Side: Search, Venue Filter, and Sort Controls */}
+      {/* Right Side: Search and Sort Controls */}
       {showControls && (
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+        <div className="flex flex-row items-center gap-2 sm:gap-3 w-full md:w-auto shrink-0">
           {/* Search Box */}
-          <div className="relative flex-1 min-w-[180px] sm:min-w-[200px] lg:w-64">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <div className="relative flex-1 min-w-0 md:w-52 lg:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             <input
-              type="text"
+              type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search orders..."
-              className="w-full bg-[#FAFAFA] border border-[#E5E7EB] rounded-xl pl-9 pr-4 py-2 font-cormorant text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-forest-green focus:bg-white transition-all"
+              className="w-full h-10.5 bg-[#FAFAFA] focus:bg-white border border-[#E5E7EB] rounded-xl pl-9 pr-8 font-cormorant text-sm font-medium text-[#111827] placeholder:text-gray-400 outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 transition-all [&::-webkit-search-cancel-button]:appearance-none"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => onSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1"
+                aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* Sort by Venue Dropdown */}
-          <div className="relative flex-1 sm:flex-initial min-w-[130px]">
-            <select
-              value={selectedVenue}
-              onChange={(e) => onVenueChange?.(e.target.value)}
-              className="w-full appearance-none bg-[#FAFAFA] hover:bg-gray-100 border border-[#E5E7EB] rounded-xl pl-3.5 pr-9 py-2 font-cormorant text-sm text-[#374151] outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 transition cursor-pointer select-none"
-            >
-              <option value="">Sort by Venue</option>
-              {venues.map((venue) => (
-                <option key={venue} value={venue}>
-                  {venue}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-          </div>
-
           {/* Sort Dropdown */}
-          <div className="relative shrink-0">
+          <div className="relative shrink-0 min-w-32 sm:min-w-36">
             <button
+              type="button"
               onClick={() => setIsSortOpen(!isSortOpen)}
-              className="flex items-center gap-2 bg-[#FAFAFA] hover:bg-gray-100 border border-[#E5E7EB] rounded-xl px-3.5 py-2 font-cormorant text-sm text-[#374151] transition cursor-pointer"
+              className="flex items-center justify-between gap-2 w-full h-10.5 bg-[#FAFAFA] hover:bg-gray-100 border border-[#E5E7EB] rounded-xl px-3.5 font-cormorant text-sm text-[#374151] transition cursor-pointer select-none"
             >
               <span>Sort By</span>
               <ChevronDown className={cn("w-4 h-4 text-gray-500 transition-transform duration-200", isSortOpen && "rotate-180")} />
