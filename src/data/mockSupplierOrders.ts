@@ -63,7 +63,7 @@ export const MOCK_SUPPLIER_ORDERS: SupplierOrder[] = [
     placedDate: '07 Feb, 2025',
     placedTime: '02:15pm on 07/02/2025',
     itemsCount: 20,
-    status: 'Out for Delivery',
+    status: 'Delivered',
     totalPrice: 45.00,
     client: {
       name: 'Michael Smith',

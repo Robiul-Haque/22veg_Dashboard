@@ -136,272 +136,227 @@ const FALLBACK_ITEMS: InvoiceLineItem[] = [
   { product: "Onions",  category: "Red",   unit: "kg", price: 3000, qty: 1, amount: 3000 },
 ];
 
-// ─── Supplier PDF HTML builder ─────────────────────────────────────────────
+// ─── Statement PDF HTML builder ─────────────────────────────────────────────
 
-function buildSupplierInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): string {
-  const items =
-    invoice.items && invoice.items.length > 0 ? invoice.items : FALLBACK_ITEMS;
+function buildStatementHTML(invoice: InvoiceMock, _options: PDFOptions = {}): string {
+  const rows = invoice.statementData?.rows || [
+    { date: "02/01/2026", invoiceNo: "No12345", purchaseOrder: "PO - 56321", total: 125.00 },
+    { date: "03/01/2026", invoiceNo: "No12346", purchaseOrder: "PO - 56322", total: 150.00 },
+    { date: "04/01/2026", invoiceNo: "No12347", purchaseOrder: "PO - 56323", total: 175.00 },
+    { date: "05/01/2026", invoiceNo: "No12348", purchaseOrder: "PO - 56324", total: 125.00 },
+    { date: "05/01/2026", invoiceNo: "No12349 CR", purchaseOrder: "PO - 56324", total: -25.00, isCredit: true },
+  ];
 
-  const subtotal  = invoice.subtotal > 0 ? invoice.subtotal : items.reduce((s, i) => s + i.amount, 0);
-  const delivery  = invoice.delivery >= 0 ? invoice.delivery : 600;
-  const discount  = invoice.discount ?? 0;
-  const netSubtotal = Math.max(0, subtotal - discount);
-  const vatRate   = invoice.vatRate >= 0 ? invoice.vatRate : 0.1;
-  const vatAmount = Math.round(netSubtotal * vatRate * 100) / 100;
-  const total     = netSubtotal + delivery + vatAmount;
+  const tableRowsHtml = rows.map((row) => {
+    const isCR = row.isCredit || row.total < 0 || row.invoiceNo.includes("CR");
+    const formattedTotal = (row.total < 0 ? `-£${Math.abs(row.total).toFixed(2)}` : `£${row.total.toFixed(2)}`);
+    const colorStyle = isCR ? "color: #FF3B30;" : "color: #111827;";
 
-  const fmt = (n: number) =>
-    `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-  const itemRows = items
-    .map(
-      (item, idx) =>
-        `<tr${idx === items.length - 1 ? ' class="inv-last-item"' : ""}>
-          <td class="inv-td inv-col-p">${item.product}</td>
-          <td class="inv-td inv-col-u">${item.unit}</td>
-          <td class="inv-td inv-col-pr">${fmt(item.price)}</td>
-          <td class="inv-td inv-col-q">${item.qty}</td>
-          <td class="inv-td inv-col-a">${fmt(item.amount)}</td>
-        </tr>`
-    )
-    .join("");
-
-  const docTitle = options.documentTitle || "Supplier Invoice Record";
+    return `<tr style="${colorStyle}">
+      <td style="padding: 6px 0; font-weight: 700; text-align: left;">${row.date}</td>
+      <td style="padding: 6px 0; font-weight: 400; text-align: left;">${row.invoiceNo}</td>
+      <td style="padding: 6px 0; font-weight: 400; text-align: left;">${row.purchaseOrder}</td>
+      <td style="padding: 6px 0; font-weight: 400; text-align: right;">${formattedTotal}</td>
+    </tr>`;
+  }).join("");
 
   return `<style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-  .inv-root {
+  body { background: #ffffff; font-family: 'Georgia', serif; }
+  .stmt-root {
     width: ${PAGE_WIDTH}px; min-height: ${PAGE_HEIGHT}px;
     background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 36px 32px 28px 32px; color: #111827; position: relative;
+    padding: 44px 40px 32px 40px; color: #111827; position: relative;
   }
-  .sup-bar { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #013220; }
-  .inv-content { display: flex; flex-direction: column; gap: 20px; }
-  .inv-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; border-bottom: 2px solid #F3F4F6; }
-  .inv-logo { width: 150px; height: 50px; object-fit: contain; }
-  .sup-title-box { text-align: right; }
-  .sup-tag { display: inline-block; background: #013220; color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; margin-bottom: 4px; }
-  .inv-ref { font-size: 14px; font-weight: 700; color: #111827; }
-  .inv-refs { display: flex; gap: 16px; font-size: 12px; font-weight: 600; color: #4B5563; background: #F9FAFB; padding: 10px 14px; border-radius: 8px; border: 1px solid #F3F4F6; }
-  .inv-refs b { color: #111827; font-weight: 700; }
-  .inv-addrs { display: flex; justify-content: space-between; gap: 20px; }
-  .inv-addr { display: flex; flex-direction: column; gap: 3px; line-height: 1.4; width: 48%; background: #FAFAFA; padding: 12px; border-radius: 8px; border: 1px solid #F0F0F0; }
-  .inv-al { font-size: 11px; font-weight: 700; color: #013220; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
-  .inv-ab { font-size: 13px; font-weight: 700; color: #111827; }
-  .inv-an { font-size: 12px; font-weight: 400; color: #6B7280; }
-  .inv-tw { width: 100%; }
-  .inv-tab { width: 100%; border-collapse: collapse; }
-  .inv-tab thead th { font-size: 11px; font-weight: 700; color: #374151; text-transform: uppercase; padding: 10px 8px; background: #F3F4F6; border-bottom: 1px solid #E5E7EB; text-align: left; }
-  .inv-tab thead th.c { text-align: center; }
-  .inv-tab thead th.r { text-align: right; }
-  .inv-td { padding: 10px 8px; font-size: 12px; border-bottom: 1px solid #F3F4F6; vertical-align: top; }
-  .inv-last-item .inv-td { border-bottom: none; }
-  .inv-col-p { font-weight: 600; text-align: left; color: #111827; }
-  .inv-col-u { font-weight: 400; text-align: left; color: #4B5563; }
-  .inv-col-pr { font-weight: 600; text-align: right; color: #111827; }
-  .inv-col-q { font-weight: 500; text-align: center; color: #111827; }
-  .inv-col-a { font-weight: 700; text-align: right; color: #013220; }
-  .inv-tsec { display: flex; flex-direction: column; gap: 6px; font-size: 12px; width: 240px; margin-left: auto; background: #FAFAFA; padding: 12px; border-radius: 8px; border: 1px solid #F0F0F0; }
-  .inv-trow { display: flex; justify-content: space-between; align-items: center; }
-  .inv-tl { font-size: 12px; font-weight: 600; color: #6B7280; }
-  .inv-tv { font-size: 12px; font-weight: 600; color: #111827; }
-  .inv-tbox { display: flex; justify-content: space-between; align-items: center; background: #013220; color: #ffffff; padding: 8px 10px; border-radius: 6px; margin-top: 4px; }
-  .inv-tlb { font-size: 13px; font-weight: 700; color: #ffffff; }
-  .inv-tfi { font-size: 15px; font-weight: 700; color: #ffffff; }
-  .sup-foot { width: 100%; text-align: center; font-size: 11px; font-weight: 500; color: #9CA3AF; border-top: 1px solid #F3F4F6; padding-top: 12px; }
+  .stmt-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  .stmt-logo { width: 140px; height: 48px; object-fit: contain; }
+  .stmt-from { text-align: right; font-size: 13px; font-weight: 700; color: #111827; line-height: 1.35; }
+  .stmt-title-box { text-align: center; margin: 16px 0 24px 0; }
+  .stmt-title { font-size: 20px; font-weight: 700; color: #111827; letter-spacing: 0.08em; text-transform: uppercase; }
+  .stmt-subtitle { font-size: 15px; font-weight: 400; color: #111827; margin-top: 6px; }
+  .stmt-to { font-size: 13px; font-weight: 700; color: #111827; line-height: 1.4; margin-bottom: 24px; text-align: left; }
+  .stmt-tab { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .stmt-tab th { font-size: 13px; font-weight: 700; color: #111827; padding: 8px 0; text-align: left; }
+  .stmt-tab th.r { text-align: right; }
+  .stmt-footer { width: 100%; text-align: center; font-size: 11px; font-weight: 400; color: #374151; line-height: 1.6; margin-top: auto; padding-top: 36px; }
+  .stmt-footer a { color: #2563EB; text-decoration: underline; font-weight: 400; }
+  .stmt-subfoot { font-size: 11px; font-weight: 400; color: #6B7280; margin-top: 12px; }
 </style>
-<div class="inv-root">
-  <div class="sup-bar"></div>
-  <div class="inv-content">
-    <div class="inv-header">
-      <img src="{{LOGO}}" alt="22 Veg Logo" class="inv-logo"/>
-      <div class="sup-title-box">
-        <div class="sup-tag">${docTitle}</div>
-        <div class="inv-ref">${invoice.invoiceNumber || "123456"}</div>
+<div class="stmt-root">
+  <div>
+    <div class="stmt-header">
+      <img src="{{LOGO}}" alt="22 Veg Logo" class="stmt-logo"/>
+      <div class="stmt-from">
+        <div>${invoice.from?.company || "T&J Wholesale"}</div>
+        <div>${invoice.from?.address1 || "Unit 8"}</div>
+        <div>${invoice.from?.address2 || "New Covent Garden"}</div>
+        <div>London SW2...</div>
       </div>
     </div>
-    ${
-      invoice.orderNumber || invoice.date || invoice.deliveryDate || invoice.status
-        ? `<div class="inv-refs">
-            ${invoice.orderNumber ? `<span><b>Order:</b> ${invoice.orderNumber}</span>` : ""}
-            ${invoice.date ? `<span><b>Date:</b> ${invoice.date}</span>` : ""}
-            ${invoice.deliveryDate ? `<span><b>Delivery:</b> ${invoice.deliveryDate}</span>` : ""}
-            ${invoice.status ? `<span><b>Status:</b> ${invoice.status}</span>` : ""}
-          </div>`
-        : ""
-    }
-    <div class="inv-addrs">
-      <div class="inv-addr">
-        <div class="inv-al">Supplier (From)</div>
-        <div class="inv-ab">${invoice.from?.company || "T&J Wholesale"}</div>
-        <div class="inv-an">${invoice.from?.address1 || "Unit 8"} ${invoice.from?.address2 || ""}</div>
-      </div>
-      <div class="inv-addr">
-        <div class="inv-al">Venue (Deliver To)</div>
-        <div class="inv-ab">${invoice.to?.name || "Customer Venue"}</div>
-        <div class="inv-an">${invoice.to?.address1 || ""} ${invoice.to?.address2 || ""}</div>
-      </div>
+    <div class="stmt-title-box">
+      <div class="stmt-title">STATEMENT</div>
+      <div class="stmt-subtitle">${invoice.statementData?.dateRange || "01/01/2026 - 31/01/2026"}</div>
     </div>
-    <div class="inv-tw">
-      <table class="inv-tab">
-        <thead><tr>
-          <th>Product</th><th>Unit</th><th class="r">Price</th><th class="c">Qty</th><th class="r">Amount</th>
-        </tr></thead>
-        <tbody>${itemRows}</tbody>
-      </table>
+    <div class="stmt-to">
+      <div><b>TO:</b></div>
+      <div>${invoice.to?.name || "Alice Chef"}</div>
+      <div>${invoice.to?.address1 || "92-96 De Beauvoire Road"}</div>
+      <div>${invoice.to?.address2 || "London N1 4EN"}</div>
     </div>
-    <div class="inv-tsec">
-      <div class="inv-trow"><span class="inv-tl">Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
-      <div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>
-      <div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>
-      <div class="inv-tbox">
-        <span class="inv-tlb">Total Amount</span>
-        <span class="inv-tfi">${fmt(total)}</span>
-      </div>
-    </div>
+    <table class="stmt-tab">
+      <thead>
+        <tr>
+          <th style="width:25%">Date</th>
+          <th style="width:25%">Invoice No</th>
+          <th style="width:30%">Purchase Order</th>
+          <th class="r" style="width:20%">Invoice/Credit Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${tableRowsHtml}
+      </tbody>
+    </table>
   </div>
-  <div class="sup-foot">22 Veg — Official Supplier Dispatch Record</div>
+  <div class="stmt-footer">
+    <div>${invoice.bankDetails || "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}</div>
+    <div>Payment terms 30 days or on 15th of each month</div>
+    <div style="margin-top: 12px;">Thank you for your business. For invoice queries please contact: <a href="mailto:${invoice.statementData?.contactEmail || "accounts@t&j.co.uk"}">${invoice.statementData?.contactEmail || "accounts@t&j.co.uk"}</a> ${invoice.statementData?.contactPhone || "020 7123 4567"}</div>
+    <div class="stmt-subfoot">Generated through the 22Veg platform on behalf of ${invoice.from?.company || "T&J Wholesale Ltd."}</div>
+  </div>
 </div>`;
 }
 
-// ─── Standard Venue Invoice HTML builder ──────────────────────────────────────
+// ─── Standard Invoice HTML builder (Unified Template Design) ──────────────────────────────────────
 
 function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): string {
-  if (options.isSupplier) {
-    return buildSupplierInvoiceHTML(invoice, options);
+  if (invoice.isStatement) {
+    return buildStatementHTML(invoice, options);
   }
 
   const items =
     invoice.items && invoice.items.length > 0 ? invoice.items : FALLBACK_ITEMS;
 
-  const subtotal  = invoice.subtotal > 0 ? invoice.subtotal : items.reduce((s, i) => s + i.amount, 0);
-  const delivery  = invoice.delivery >= 0 ? invoice.delivery : 600;
+  const rawSubtotal = invoice.subtotal > 0 ? invoice.subtotal : items.reduce((s, i) => s + i.amount, 0);
+  const subtotal = rawSubtotal > 1000 ? rawSubtotal / 100 : rawSubtotal;
+  const delivery = (invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6);
   const discount  = invoice.discount ?? 0;
   const netSubtotal = Math.max(0, subtotal - discount);
   const vatRate   = invoice.vatRate >= 0 ? invoice.vatRate : 0.1;
   const vatAmount = Math.round(netSubtotal * vatRate * 100) / 100;
   const total     = netSubtotal + delivery + vatAmount;
 
-  const fmt = (n: number) =>
-    `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => {
+    if (n < 0) return `-\u00a3${Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
 
   const itemRows = items
     .map(
-      (item, idx) =>
-        `<tr${idx === items.length - 1 ? ' class="inv-last-item"' : ""}>
-          <td class="inv-td inv-col-p">${item.product}</td>
-          <td class="inv-td inv-col-c">${item.category}</td>
-          <td class="inv-td inv-col-u">${item.unit}</td>
-          <td class="inv-td inv-col-pr">${fmt(item.price)}</td>
-          <td class="inv-td inv-col-q">${item.qty}</td>
-          <td class="inv-td inv-col-a">${fmt(item.amount)}</td>
-        </tr>`
+      (item) => {
+        const isCR = item.isCredit || item.amount < 0 || item.price < 0 || (item.product && (item.product.includes("CR") || item.product.includes("Credit")));
+        const textColor = isCR ? "color: #FF3B30;" : "color: #111827;";
+
+        return `<tr style="${textColor}">
+          <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.product}</td>
+          <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.category || "General"}</td>
+          <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.unit || "unit"}</td>
+          <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(item.price)}</td>
+          <td style="padding: 6px 0; font-weight: 700; text-align: center;">${item.qty}</td>
+          <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(item.amount)}</td>
+        </tr>`;
+      }
     )
     .join("");
 
   const docTitle = options.documentTitle || "INVOICE";
+  const metaStr = [
+    invoice.invoiceNumber ? `No: ${invoice.invoiceNumber}` : "",
+    invoice.date ? `Date: ${invoice.date}` : "",
+    invoice.orderNumber ? `Order: ${invoice.orderNumber}` : "",
+  ].filter(Boolean).join(" \u2022 ");
 
   return `<style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #ffffff; font-family: 'Georgia', serif; }
   .inv-root {
     width: ${PAGE_WIDTH}px; min-height: ${PAGE_HEIGHT}px;
     background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 32px; color: #111827;
+    padding: 44px 40px 32px 40px; color: #111827; position: relative;
   }
-  .inv-content { display: flex; flex-direction: column; gap: 24px; }
-  .inv-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; }
-  .inv-logo { width: 171px; height: 58px; object-fit: contain; }
-  .inv-meta { display: flex; align-items: center; gap: 6px; font-size: 15px; }
-  .inv-word { font-size: 15px; font-weight: 700; color: #013220; letter-spacing: 0.03em; text-transform: uppercase; }
-  .inv-ref { font-size: 15px; font-weight: 600; color: #4B5563; }
-  .inv-refs { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12px; font-weight: 600; color: #4B5563; }
-  .inv-refs b { color: #111827; font-weight: 700; }
-  .inv-addrs { display: flex; justify-content: space-between; padding-top: 8px; }
-  .inv-addr { display: flex; flex-direction: column; gap: 3px; line-height: 1.5; width: 48%; }
-  .inv-al { font-size: 12px; font-weight: 700; color: #111827; margin-bottom: 2px; }
-  .inv-ab { font-size: 12px; font-weight: 600; color: #4B5563; }
-  .inv-an { font-size: 12px; font-weight: 400; color: #6B7280; }
-  .inv-tw { width: 100%; padding-top: 8px; }
-  .inv-tab { width: 100%; border-collapse: collapse; }
-  .inv-tab thead th { font-size: 10px; font-weight: 600; color: #6B7280; text-transform: capitalize; padding: 8px 0; border-bottom: 1px solid #E5E7EB; text-align: left; }
-  .inv-tab thead th.c { text-align: center; }
-  .inv-tab thead th.r { text-align: right; }
-  .inv-td { padding: 10px 0; font-size: 12px; border-bottom: 1px solid #F3F4F6; vertical-align: top; }
-  .inv-last-item .inv-td { border-bottom: none; }
-  .inv-col-p { font-weight: 600; text-align: left; }
-  .inv-col-c { font-weight: 400; text-align: left; color: #374151; }
-  .inv-col-u { font-weight: 400; text-align: left; color: #374151; }
-  .inv-col-pr { font-weight: 600; text-align: right; }
-  .inv-col-q { font-weight: 400; text-align: center; }
-  .inv-col-a { font-weight: 600; text-align: right; }
-  .inv-div { width: 100%; border-top: 1px solid #E5E7EB; margin-top: 4px; }
-  .inv-tsec { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
-  .inv-trow { display: flex; justify-content: space-between; align-items: center; }
-  .inv-tl { font-size: 12px; font-weight: 600; color: #6B7280; }
-  .inv-tv { font-size: 12px; font-weight: 600; color: #111827; }
-  .inv-db { width: 100%; border-top: 1px solid #E5E7EB; margin: 4px 0; }
-  .inv-tg { display: flex; align-items: center; gap: 4px; }
-  .inv-tlb { font-size: 14px; font-weight: 700; color: #111827; }
-  .inv-tcu { font-size: 14px; font-weight: 700; color: #6B7280; }
-  .inv-tfi { font-size: 16px; font-weight: 700; color: #013220; }
-  .inv-foot { width: 100%; text-align: center; font-size: 11px; font-weight: 600; color: #6B7280; padding-top: 24px; padding-bottom: 4px; }
+  .inv-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .inv-logo { width: 140px; height: 48px; object-fit: contain; }
+  .inv-from { text-align: right; font-size: 13px; font-weight: 700; color: #111827; line-height: 1.35; }
+  .inv-title-box { text-align: center; margin: 12px 0 20px 0; }
+  .inv-title { font-size: 20px; font-weight: 700; color: #111827; letter-spacing: 0.08em; text-transform: uppercase; }
+  .inv-subtitle { font-size: 14px; font-weight: 700; font-style: italic; color: #111827; margin-top: 4px; }
+  .inv-to { font-size: 13px; font-weight: 700; color: #111827; line-height: 1.4; margin-bottom: 20px; text-align: left; }
+  .inv-tab { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; font-weight: 700; }
+  .inv-tab th { font-size: 13px; font-weight: 700; color: #111827; padding: 8px 0; text-align: left; }
+  .inv-tab th.r { text-align: right; }
+  .inv-tab th.c { text-align: center; }
+  .inv-tab td { font-size: 13px; font-weight: 700; color: #111827; padding: 6px 0; }
+  .inv-tsec { width: 240px; margin-left: auto; margin-top: 16px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; gap: 6px; }
+  .inv-trow { display: flex; justify-content: space-between; }
+  .inv-tl { color: #6B7280; font-weight: 700; }
+  .inv-tv { color: #111827; font-weight: 700; }
+  .inv-tbox { display: flex; justify-content: space-between; border-top: 1px solid #111827; padding-top: 6px; font-size: 14px; font-weight: 700; }
+  .inv-footer { width: 100%; text-align: center; font-size: 11px; font-weight: 700; color: #374151; line-height: 1.6; margin-top: auto; padding-top: 36px; }
+  .inv-footer a { color: #2563EB; text-decoration: underline; font-weight: 400; }
+  .inv-subfoot { font-size: 11px; font-weight: 700; color: #6B7280; margin-top: 10px; }
 </style>
 <div class="inv-root">
-  <div class="inv-content">
+  <div>
     <div class="inv-header">
       <img src="{{LOGO}}" alt="22 Veg Logo" class="inv-logo"/>
-      <div class="inv-meta">
-        <span class="inv-word">${docTitle}</span>
-        <span class="inv-ref">- ${invoice.invoiceNumber || "123456"} - ${invoice.date || "20/02/2026"}</span>
+      <div class="inv-from">
+        <div>${invoice.from?.company || "T&J Wholesale"}</div>
+        <div>${invoice.from?.address1 || "Unit 8"}</div>
+        <div>${invoice.from?.address2 || "New Covent Garden"}</div>
+        <div>London SW2...</div>
       </div>
     </div>
-    ${
-      invoice.orderNumber || invoice.deliveryDate || invoice.status
-        ? `<div class="inv-refs">
-            ${invoice.orderNumber ? `<span><b>Order:</b> ${invoice.orderNumber}</span>` : ""}
-            ${invoice.deliveryDate ? `<span><b>Delivery:</b> ${invoice.deliveryDate}</span>` : ""}
-            ${invoice.status ? `<span><b>Status:</b> ${invoice.status}</span>` : ""}
-          </div>`
-        : ""
-    }
-    <div class="inv-addrs">
-      <div class="inv-addr">
-        <div class="inv-al">From:</div>
-        <div class="inv-ab">${invoice.from?.company || "T&J Wholesale"}</div>
-        <div class="inv-an">${invoice.from?.address1 || "Unit 8"}</div>
-        <div class="inv-an">${invoice.from?.address2 || "New Covent Garden London SW2"}</div>
-      </div>
-      <div class="inv-addr">
-        <div class="inv-al">To:</div>
-        <div class="inv-ab">${invoice.to?.name || ""}</div>
-        <div class="inv-an">${invoice.to?.address1 || ""}</div>
-        <div class="inv-an">${invoice.to?.address2 || ""}</div>
-      </div>
+    <div class="inv-title-box">
+      <div class="inv-title">${docTitle}</div>
+      <div class="inv-subtitle">${metaStr}</div>
     </div>
-    <div class="inv-tw">
-      <table class="inv-tab">
-        <thead><tr>
-          <th>Product</th><th>Category</th><th>Unit</th><th class="r">Price</th><th class="c">Qty</th><th class="r">Amount</th>
-        </tr></thead>
-        <tbody>${itemRows}</tbody>
-      </table>
-      <div class="inv-div"></div>
+    <div class="inv-to">
+      <div><b>TO:</b></div>
+      <div>${invoice.to?.name || "Customer Venue"}</div>
+      <div>${invoice.to?.address1 || "92-96 De Beauvoire Road"}</div>
+      ${invoice.to?.address2 ? `<div>${invoice.to.address2}</div>` : ""}
     </div>
+    <table class="inv-tab">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Unit</th>
+          <th class="r">Price</th>
+          <th class="c">Qty</th>
+          <th class="r">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${itemRows}
+      </tbody>
+    </table>
     <div class="inv-tsec">
       <div class="inv-trow"><span class="inv-tl">Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
-      ${invoice.discount !== undefined ? `<div class="inv-trow"><span class="inv-tl">Discount</span><span class="inv-tv">${fmt(discount)}</span></div>` : ""}
+      ${discount > 0 ? `<div class="inv-trow"><span class="inv-tl">Discount</span><span class="inv-tv">${fmt(discount)}</span></div>` : ""}
       <div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>
       <div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>
-      <div class="inv-db"></div>
-      <div class="inv-trow">
-        <div class="inv-tg"><span class="inv-tlb">Total</span><span class="inv-tcu">(GBP)</span></div>
-        <span class="inv-tfi">${fmt(total)}</span>
+      <div class="inv-tbox">
+        <span>Total Amount</span>
+        <span style="color: #013220;">${fmt(total)}</span>
       </div>
     </div>
   </div>
-  <div class="inv-foot">${invoice.bankDetails || "TU Wholesale Ltd  Bank Account 1234 5678  Sort Code 20 20 20"}</div>
+  <div class="inv-footer">
+    <div>${invoice.bankDetails || "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}</div>
+    <div>Payment terms 30 days or on 15th of each month</div>
+    <div style="margin-top: 10px;">Thank you for your business. For invoice queries please contact: <a href="mailto:accounts@t&j.co.uk">accounts@t&j.co.uk</a> 020 7123 4567</div>
+    <div class="inv-subfoot">Generated through the 22Veg platform on behalf of ${invoice.from?.company || "T&J Wholesale Ltd."}</div>
+  </div>
 </div>`;
 }
 
@@ -503,13 +458,28 @@ export async function generateInvoicePDF(invoice: InvoiceMock, options: PDFOptio
 
     const imgData = canvas.toDataURL("image/png");
 
+    const imgWidth = PAGE_WIDTH;
+    const imgHeight = (canvas.height * PAGE_WIDTH) / canvas.width;
+
     const pdf = new jsPDF({
       unit: "pt",
-      format: [PAGE_WIDTH, contentHeight],
+      format: "a4",
       orientation: "portrait",
     });
 
-    pdf.addImage(imgData, "PNG", 0, 0, PAGE_WIDTH, contentHeight);
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+    heightLeft -= PAGE_HEIGHT;
+
+    while (heightLeft > 0) {
+      position -= PAGE_HEIGHT;
+      pdf.addPage();
+      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+      heightLeft -= PAGE_HEIGHT;
+    }
+
     pdf.save(fileName);
   } finally {
     clearTimeout(overlayTimeoutId);

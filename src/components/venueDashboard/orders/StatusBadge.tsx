@@ -1,50 +1,71 @@
 import type { OrderStatus } from "../../../types/order";
-import Badge from "../../ui/Badge";
+import type { SupplierOrderStatus } from "../../../types/supplierOrder";
+import { cn } from "../../../lib/cn";
 
 interface Props {
-  status: OrderStatus;
+  status: OrderStatus | SupplierOrderStatus | string;
   onConfirm?: () => void;
 }
+
+const badgeBaseClass = "inline-flex h-8 w-38 items-center justify-center rounded-md px-2 text-xs font-medium select-none whitespace-nowrap text-center transition-colors shrink-0";
 
 const StatusBadge = ({ status }: Props) => {
   switch (status) {
     case "Delivered":
       return (
-        <Badge variant="success">
+        <span className={cn(badgeBaseClass, "border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]")}>
           Delivered
-        </Badge>
+        </span>
       );
 
     case "Paid":
       return (
-        <Badge variant="success">
+        <span className={cn(badgeBaseClass, "border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]")}>
           Paid
-        </Badge>
+        </span>
       );
 
     case "On Account":
       return (
-        <Badge variant="warning">
+        <span className={cn(badgeBaseClass, "border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]")}>
           On Account
-        </Badge>
+        </span>
       );
 
     case "Pending":
       return (
-        <Badge variant="warning">
+        <span className={cn(badgeBaseClass, "border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]")}>
           Pending
-        </Badge>
+        </span>
+      );
+
+    case "Placed in the last 24hrs":
+      return (
+        <span className={cn(badgeBaseClass, "border border-[#FCD34D] bg-[rgba(230,144,43,0.17)] text-[#D97706]")}>
+          Placed in last 24hrs
+        </span>
+      );
+
+    case "Credit Requested":
+      return (
+        <span className={cn(badgeBaseClass, "border border-[#F3ADAF] bg-[#FCEAEB] text-[#E03137]")}>
+          Credit Requested
+        </span>
       );
 
     case "Confirmation_Needed":
       return (
-        <span className="inline-flex h-8 min-w-27.5 items-center justify-center rounded-md px-3 text-xs font-medium bg-[#D97706] text-white select-none">
+        <span className={cn(badgeBaseClass, "bg-[#D97706] text-white")}>
           Confirmation Needed
         </span>
       );
 
     default:
-      return null;
+      return (
+        <span className={cn(badgeBaseClass, "border border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]")}>
+          {status}
+        </span>
+      );
   }
 };
 
