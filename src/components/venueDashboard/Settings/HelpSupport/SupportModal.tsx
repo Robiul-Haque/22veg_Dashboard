@@ -75,7 +75,7 @@ export default function SupportModal({ open, onClose, onSubmit }: Props) {
                     Create new support request
                   </h2>
                   <p className="mt-1 font-cormorant text-sm text-[#6B7280]">
-                    Manage your subscription, invoices, payment methods, and billing preferences.
+                    Contact us for assistance.
                   </p>
                 </div>
 
