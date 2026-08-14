@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
@@ -7,8 +5,8 @@ import { cn } from "../../lib/cn";
 import { OrderHeader } from "./OrderHeader";
 import useInvoice from "../../hooks/useInvoice";
 import type { InvoiceRecord } from "../../data/mockInvoices";
-import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
-import { MOCK_INVOICE } from "../../data/mockHelpSupport";
+import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
+import { toSupplier22VegInvoiceMock } from "../../lib/orderPdf";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import Tabs from "../ui/Tabs";
 import { Pagination } from "../ui/Pagination";
@@ -39,8 +37,6 @@ const tableRowVariants = {
   }),
   exit: { opacity: 0, y: -4, transition: { duration: 0.12 } as Transition },
 };
-
-// Invoice Table Row
 
 interface InvoiceRowProps {
   invoice: InvoiceRecord;
@@ -126,8 +122,6 @@ const EmptyState: React.FC = () => (
 export const SupplierInvoices: React.FC = () => {
   const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } = useInvoice({ role: "supplier" });
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
-
-  // Month range state matching Figma ("20 May 26", "20 June 26")
   const [fromMonth, setFromMonth] = useState("20 May 26");
   const [toMonth, setToMonth] = useState("20 June 26");
 
@@ -135,7 +129,19 @@ export const SupplierInvoices: React.FC = () => {
     setPage(1);
   };
 
-  const handleDownloadPDF = (invRecord: InvoiceRecord) => generateInvoicePDF({ ...MOCK_INVOICE, invoiceNumber: invRecord.invoiceId, date: invRecord.date }, { isSupplier: true });
+  const handleDownloadPDF = (invRecord: InvoiceRecord) => {
+    generateInvoicePDF(toSupplier22VegInvoiceMock(invRecord), {
+      isSupplier: true,
+      documentTitle: `${invRecord.type}_Invoice`,
+    });
+  };
+
+  const handlePrintPDF = (invRecord: InvoiceRecord) => {
+    printInvoicePDF(toSupplier22VegInvoiceMock(invRecord), {
+      isSupplier: true,
+      documentTitle: `${invRecord.type}_Invoice`,
+    });
+  };
 
   return (
     <motion.div
@@ -232,14 +238,11 @@ export const SupplierInvoices: React.FC = () => {
       {/* Invoice View Modal */}
       {selectedInvoice && (
         <InvoicePreviewModal
-          title={`Invoice Preview — ${selectedInvoice.invoiceId}`}
-          invoice={{
-            ...MOCK_INVOICE,
-            invoiceNumber: selectedInvoice.invoiceId,
-            date: selectedInvoice.date,
-          }}
+          title={`${selectedInvoice.type} Invoice Preview — ${selectedInvoice.invoiceId}`}
+          invoice={toSupplier22VegInvoiceMock(selectedInvoice)}
           isSupplier={true}
           onDownload={() => handleDownloadPDF(selectedInvoice)}
+          onPrint={() => handlePrintPDF(selectedInvoice)}
           onClose={() => setSelectedInvoice(null)}
         />
       )}
