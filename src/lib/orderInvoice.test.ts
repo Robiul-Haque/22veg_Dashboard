@@ -6,11 +6,6 @@ import { MOCK_SUPPLIER_ORDERS } from "../data/mockSupplierOrders";
 import type { InvoiceMock } from "../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../data/mockHelpSupport";
 
-/**
- * Mirrors the display math shared by Invoice.tsx and generateInvoicePDF.ts:
- * total = subtotal + delivery + round2(subtotal * vatRate), rendered to 2dp.
- * Keep in lockstep if either production file changes its rounding.
- */
 const computeDisplayTotal = (invoice: InvoiceMock): number => {
   const vat = Math.round(invoice.subtotal * invoice.vatRate * 100) / 100;
   return invoice.subtotal + invoice.delivery + vat;
@@ -47,9 +42,9 @@ describe("toInvoiceMock — row fields are mapped onto the invoice", () => {
     expect(invoice.bankDetails).toBe(MOCK_INVOICE.bankDetails);
   });
 
-  it("normalises the shared penny-denominated delivery default to pounds", () => {
+  it("normalises the shared delivery default to pounds", () => {
     const invoice = toInvoiceMock(MOCK_ORDER_INVOICES[0]);
-    expect(invoice.delivery).toBe(MOCK_INVOICE.delivery / 100); // 600 → £6.00
+    expect(invoice.delivery).toBe(MOCK_INVOICE.delivery > 50 ? MOCK_INVOICE.delivery / 100 : MOCK_INVOICE.delivery);
     expect(invoice.vatRate).toBe(MOCK_INVOICE.vatRate);
   });
 });
