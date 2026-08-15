@@ -62,12 +62,12 @@ function validateCategory(value: string): string | null {
 
 function validateUnitPrice(value: string): string | null {
   const trimmed = value.trim();
-  if (!trimmed) return "Unit price is required";
+  if (!trimmed) return "Unit price is required (use 0.00 for unpriced catalogue items)";
 
   const priceNum = parseFloat(trimmed);
 
   if (Number.isNaN(priceNum)) return "Price must be a valid number";
-  if (priceNum <= 0) return "Price must be greater than 0";
+  if (priceNum < 0) return "Price cannot be negative";
   if (priceNum > 999999.99) return "Price seems too high";
 
   // Allow at most 2 decimal places
@@ -458,10 +458,14 @@ export default function AddProductModal({ isOpen, onClose, onAddProducts }: AddP
                       </div>
 
                       {isFieldTouched(index, "unitPrice") &&
-                        getFieldError(index, "unitPrice") && (
+                        getFieldError(index, "unitPrice") ? (
                           <p className="mt-1 flex items-center gap-1 font-cormorant text-xs leading-4 text-red-500">
                             <AlertCircle size={12} strokeWidth={1.8} />
                             {getFieldError(index, "unitPrice")}
+                          </p>
+                        ) : (
+                          <p className="mt-1 font-cormorant text-xs text-[#94A3B8]">
+                            Items with £0.00 or no price are saved in catalogue but excluded from Compare Prices.
                           </p>
                         )}
                     </div>
