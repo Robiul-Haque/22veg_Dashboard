@@ -60,10 +60,10 @@ const WelcomeHeader = memo(({ userName = "Sarah", onNotification }: Props) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Title & Description */}
         <div className="text-left pr-12 sm:pr-0">
-          <h1 className="text-[24px] sm:text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
+          <h1 className="font-cormorant text-[24px] sm:text-[32px] md:text-[36px] font-semibold leading-tight text-[#0A0A0A] tracking-tight">
             {title}
           </h1>
-          <p className="text-[#64748B] text-[14px] sm:text-[16px] font-normal leading-6 font-cormorant mt-1">
+          <p className="mt-1 font-cormorant text-sm sm:text-base text-[#64748B] leading-snug">
             {description}
           </p>
         </div>
