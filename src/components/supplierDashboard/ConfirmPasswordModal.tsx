@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
@@ -63,12 +61,6 @@ export default function ConfirmPasswordModal({ isOpen, onClose, onConfirm }: Con
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
           >
-            {/* Lock Icon */}
-            {/* <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-[#F6F7F4]">
-              <Lock className="size-5 text-forest-green" strokeWidth={1.7} />
-            </div> */}
-
-            {/* Title */}
             <h2
               id="confirm-password-title"
               className="text-center font-cormorant text-lg font-semibold text-[#0A0A0A]"
@@ -76,12 +68,10 @@ export default function ConfirmPasswordModal({ isOpen, onClose, onConfirm }: Con
               Confirm changes
             </h2>
 
-            {/* Description */}
             <p className="mt-1 text-center font-cormorant text-sm leading-5 text-[#64748B]">
               Please enter your password to save the updated prices.
             </p>
-
-            {/* Password Input */}
+            
             <div className="mt-5">
               <label
                 htmlFor="confirm-password"
@@ -130,7 +120,6 @@ export default function ConfirmPasswordModal({ isOpen, onClose, onConfirm }: Con
               )}
             </div>
 
-            {/* Actions */}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"

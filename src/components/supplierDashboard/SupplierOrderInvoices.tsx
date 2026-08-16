@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { Eye, Download, Printer, FileText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
