@@ -15,10 +15,10 @@ interface InvoicePreviewModalProps {
 
 export const InvoicePreviewModal: React.FC<InvoicePreviewModalProps> = ({ title, invoice, isSupplier = false, onDownload, onPrint, onClose }) => {
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 font-sans">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto font-cormorant">
+      <div className="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 font-cormorant">
         <div className="flex justify-between items-center gap-4 pb-4 mb-4 border-b border-gray-100">
-          <h2 className="text-xl font-bold text-[#013220] truncate">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#013220] truncate font-cormorant">
             {title}
           </h2>
           <div className="flex items-center gap-3 shrink-0">

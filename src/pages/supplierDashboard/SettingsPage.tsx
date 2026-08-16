@@ -17,7 +17,7 @@ export const SettingsPage: React.FC = () => {
       {/* Body: Settings Sidebar + content panel */}
       <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 items-start w-full min-w-0 max-w-full">
         {/* Settings sub-nav */}
-        <div className="w-full lg:w-60 lg:shrink-0 min-w-0 max-w-full">
+        <div className="w-full lg:w-64 lg:shrink-0 min-w-0 max-w-full">
           <SettingsSidebar />
         </div>
 

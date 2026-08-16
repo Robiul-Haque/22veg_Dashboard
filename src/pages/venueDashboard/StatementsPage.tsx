@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import MonthRangeFilter from "../../components/ui/MonthRangeFilter";
 import StatsCards from "../../components/ui/StatsCards";
 import Pagination from "../../components/ui/Pagination";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
+import { OrderHeader } from "../../components/supplierDashboard/OrderHeader";
 import StatementRecords from "../../components/venueDashboard/Statements/StatementRecords";
 import { useStatements } from "../../hooks/useStatements";
 import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
@@ -10,6 +12,9 @@ import { toStatementInvoiceMock } from "../../lib/orderPdf";
 import InvoicePreviewModal from "../../components/ui/InvoicePreviewModal";
 
 export default function StatementsPage() {
+  const location = useLocation();
+  const isSupplier = location.pathname.includes("/supplier");
+
   const {
     loading,
 
@@ -49,10 +54,17 @@ export default function StatementsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
-      <WelcomeHeader
-        userName="Sarah"
-        onNotification={() => { }}
-      />
+      {isSupplier ? (
+        <OrderHeader
+          title="Statements"
+          subtitle="View monthly account summaries, invoices, credit notes, and transaction history."
+        />
+      ) : (
+        <WelcomeHeader
+          userName="Sarah"
+          onNotification={() => { }}
+        />
+      )}
 
       <MonthRangeFilter
         fromMonth={fromMonth}

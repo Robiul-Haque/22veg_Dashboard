@@ -119,8 +119,8 @@ export const CreateTemplateOrderPage: React.FC = () => {
         </h2>
 
         {/* Form Input: Template Name */}
-        <div className="space-y-2 max-w-2xl font-sans">
-          <label className="text-xs font-medium text-neutral-600">
+        <div className="space-y-2 max-w-2xl font-cormorant">
+          <label className="text-sm font-semibold text-neutral-600">
             Template Name
           </label>
           <input
@@ -128,13 +128,13 @@ export const CreateTemplateOrderPage: React.FC = () => {
             value={templateName}
             onChange={(e) => setTemplateName(e.target.value)}
             placeholder="e.g. Monday Vegetables"
-            className="h-12 w-full rounded-2xl border border-gray-200 px-4 text-sm outline-none transition focus:border-[#013220] focus:ring-1 focus:ring-[#013220]"
+            className="h-12 w-full rounded-2xl border border-gray-200 px-4 text-base outline-none transition focus:border-[#013220] focus:ring-1 focus:ring-[#013220] font-cormorant text-[#1E293B] placeholder:text-[#94A3B8]"
           />
         </div>
 
         {/* Section: Add Products + Sidebar layout */}
-        <div className="space-y-6">
-          <h3 className="font-cormorant text-lg font-bold text-neutral-900">
+        <div className="space-y-6 font-cormorant">
+          <h3 className="font-cormorant text-xl font-bold text-neutral-900">
             Add Products
           </h3>
 
@@ -144,7 +144,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
             {/* Left: Product Search & Grid */}
             <div className="space-y-6">
               {/* Product Search */}
-              <div className="relative font-sans">
+              <div className="relative font-cormorant">
                 <Search
                   size={18}
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400"
@@ -154,7 +154,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                   placeholder='Search products... e.g. "Tomato"'
-                  className="h-12 w-full rounded-2xl border border-gray-200 pl-11 pr-4 text-sm outline-none transition focus:border-[#013220] focus:ring-1 focus:ring-[#013220]"
+                  className="h-12 w-full rounded-2xl border border-gray-200 pl-11 pr-4 text-base outline-none transition focus:border-[#013220] focus:ring-1 focus:ring-[#013220] font-cormorant text-[#1E293B] placeholder:text-[#94A3B8]"
                 />
               </div>
 
@@ -168,7 +168,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
                     <motion.div
                       key={product.id}
                       whileHover={{ y: -2 }}
-                      className="relative rounded-2xl border border-gray-200 bg-white p-4 font-sans shadow-2xs hover:shadow-xs transition"
+                      className="relative rounded-2xl border border-gray-200 bg-white p-4 font-cormorant shadow-2xs hover:shadow-xs transition"
                     >
                       {/* Favorite Heart Button */}
                       <button
@@ -183,16 +183,16 @@ export const CreateTemplateOrderPage: React.FC = () => {
                       </button>
 
                       <div className="pr-6 space-y-1">
-                        <h4 className="font-semibold text-neutral-900 text-sm">
+                        <h4 className="font-bold text-neutral-900 text-base">
                           {product.name}
                         </h4>
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-sm text-neutral-500 font-medium">
                           {product.category}
                         </p>
                       </div>
 
                       {/* Specs */}
-                      <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-neutral-600">
+                      <div className="mt-4 grid grid-cols-2 gap-2 text-sm text-neutral-600">
                         <div>
                           <span className="font-semibold">Pack:</span> {product.pack}
                         </div>
@@ -210,7 +210,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
                         >
                           <Minus size={15} />
                         </button>
-                        <div className="flex h-9 flex-1 items-center justify-center rounded-xl border border-gray-200 text-sm font-semibold text-neutral-800">
+                        <div className="flex h-9 flex-1 items-center justify-center rounded-xl border border-gray-200 text-base font-semibold text-neutral-800">
                           {qty}
                         </div>
                         <button
@@ -228,7 +228,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
             </div>
 
             {/* Right: Shopping List Sidebar (2.png) */}
-            <div className="rounded-2xl border border-gray-200 bg-[#FBFBFB] p-6 space-y-6 xl:sticky xl:top-6 font-sans">
+            <div className="rounded-2xl border border-gray-200 bg-[#FBFBFB] p-6 space-y-6 xl:sticky xl:top-6 font-cormorant">
               <div className="flex items-center gap-2 text-[#013220]">
                 <ShoppingBag size={20} />
                 <h3 className="font-cormorant text-xl font-bold text-neutral-900">
@@ -238,12 +238,12 @@ export const CreateTemplateOrderPage: React.FC = () => {
 
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200 text-neutral-400 font-medium">
-                      <th className="pb-3 font-medium">Product</th>
-                      <th className="pb-3 font-medium">Unit</th>
-                      <th className="pb-3 text-center font-medium">Quantity</th>
+                    <tr className="border-b border-gray-200 text-neutral-500 font-semibold">
+                      <th className="pb-3 font-semibold">Product</th>
+                      <th className="pb-3 font-semibold">Unit</th>
+                      <th className="pb-3 text-center font-semibold">Quantity</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 text-neutral-700">
@@ -261,7 +261,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
                         { id: "9", name: "Parsnips", unit: "1 Kg", qty: 4 },
                       ].map((item, idx) => (
                         <tr key={idx} className="hover:bg-gray-50/50">
-                          <td className="py-2.5 font-medium text-neutral-800">{item.name}</td>
+                          <td className="py-2.5 font-semibold text-neutral-800">{item.name}</td>
                           <td className="py-2.5 text-neutral-500">{item.unit}</td>
                           <td className="py-2.5">
                             <div className="flex items-center justify-center gap-1">
@@ -279,7 +279,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
                     ) : (
                       selectedItemList.map((item) => (
                         <tr key={item.id} className="hover:bg-gray-50/50">
-                          <td className="py-2.5 font-medium text-neutral-800">{item.name}</td>
+                          <td className="py-2.5 font-semibold text-neutral-800">{item.name}</td>
                           <td className="py-2.5 text-neutral-500">{item.unit}</td>
                           <td className="py-2.5">
                             <div className="flex items-center justify-center gap-1">
@@ -332,7 +332,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
               </div>
 
               {/* Total Footer */}
-              <div className="pt-4 border-t border-gray-200 flex items-center justify-between font-bold text-neutral-900 text-sm">
+              <div className="pt-4 border-t border-gray-200 flex items-center justify-between font-bold text-neutral-900 text-base">
                 <span>Total Items</span>
                 <span>{selectedItemList.length === 0 ? "11x" : `${totalItemsCount}x`}</span>
               </div>
@@ -342,11 +342,11 @@ export const CreateTemplateOrderPage: React.FC = () => {
         </div>
 
         {/* Bottom Actions Bar */}
-        <div className="pt-6 border-t border-gray-100 flex items-center justify-end gap-4 font-sans">
+        <div className="pt-6 border-t border-gray-100 flex items-center justify-end gap-4 font-cormorant">
           <button
             type="button"
             onClick={() => navigate("/dashboard/venue/order-templates")}
-            className="h-11 rounded-xl border border-gray-300 bg-white px-6 text-sm font-medium text-neutral-700 hover:bg-gray-50 transition cursor-pointer"
+            className="h-11 rounded-xl border border-gray-300 bg-white px-6 text-base font-medium text-neutral-700 hover:bg-gray-50 transition cursor-pointer"
           >
             Cancel
           </button>
@@ -356,7 +356,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={handleSave}
-            className="h-11 rounded-xl bg-[#013220] px-6 font-cormorant text-sm font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
+            className="h-11 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
           >
             Save Template
           </motion.button>

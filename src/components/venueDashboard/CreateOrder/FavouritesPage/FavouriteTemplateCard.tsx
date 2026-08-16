@@ -41,7 +41,7 @@ export default function FavouriteTemplateCard({ template }: Props) {
                 {open && (
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute right-6 top-14 z-20 w-40 overflow-hidden rounded-xl border bg-white shadow-lg font-sans text-sm"
+                        className="absolute right-6 top-14 z-20 w-40 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg font-cormorant text-base"
                     >
                         <button
                             onClick={() => {
