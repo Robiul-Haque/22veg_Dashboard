@@ -56,7 +56,7 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder='Search products... e.g. "Tomato"'
-              className="h-12 w-full rounded-2xl border border-gray-200 pl-11 pr-4 font-sans text-sm outline-none transition focus:border-[#013220] focus:ring-1 focus:ring-[#013220]"
+              className="h-12 w-full rounded-2xl border border-gray-200 pl-11 pr-4 font-cormorant text-base text-[#1E293B] outline-none transition focus:border-[#013220] focus:ring-1 focus:ring-[#013220] placeholder:text-[#94A3B8]"
             />
           </div>
 
@@ -65,7 +65,7 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={() => navigate("/dashboard/venue/order-templates/create")}
-            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#002214] cursor-pointer shrink-0"
+            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs transition-colors hover:bg-[#002214] cursor-pointer shrink-0"
           >
             <Plus size={18} />
             Create Template Order
@@ -74,12 +74,12 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
 
         {/* Templates Grid */}
         {filteredTemplates.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 p-8 text-center">
+          <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 p-8 text-center font-cormorant">
             <Package size={40} className="mb-3 text-neutral-300" />
             <h3 className="font-cormorant text-xl font-semibold text-neutral-800">
               {search ? "No matching templates found" : "No order templates yet"}
             </h3>
-            <p className="mt-1 font-sans text-sm text-neutral-500">
+            <p className="mt-1 font-cormorant text-base text-neutral-500">
               {search
                 ? "Try searching with a different product or template name."
                 : "Create custom template for your recurring orders."}
@@ -119,7 +119,7 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
         {deleteModalId && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs font-cormorant">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -134,21 +134,21 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
                   Delete Template
                 </h3>
               </div>
-              <p className="mt-3 font-sans text-sm text-neutral-600">
+              <p className="mt-3 font-cormorant text-base text-neutral-600">
                 Are you sure you want to delete this template? This action cannot be undone.
               </p>
-              <div className="mt-6 flex items-center justify-end gap-3 font-sans">
+              <div className="mt-6 flex items-center justify-end gap-3 font-cormorant">
                 <button
                   type="button"
                   onClick={() => setDeleteModalId(null)}
-                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-gray-50 transition cursor-pointer"
+                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-base font-medium text-neutral-700 hover:bg-gray-50 transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleDeleteConfirm}
-                  className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 transition cursor-pointer"
+                  className="rounded-xl bg-red-600 px-4 py-2.5 text-base font-medium text-white hover:bg-red-700 transition cursor-pointer"
                 >
                   Delete Template
                 </button>
@@ -190,12 +190,12 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       whileHover={{ y: -2 }}
       transition={{ duration: 0.2 }}
       onClick={onViewDetails}
-      className="relative flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-shadow hover:shadow-md cursor-pointer"
+      className="relative flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-6 shadow-xs transition-shadow hover:shadow-md cursor-pointer font-cormorant"
     >
       <div>
         {/* Card Header: Title + 3 dots */}
         <div className="flex items-start justify-between">
-          <h3 className="font-sans text-lg font-bold text-neutral-900 hover:text-[#013220] transition-colors">
+          <h3 className="font-cormorant text-xl font-bold text-neutral-900 hover:text-[#013220] transition-colors">
             {template.name}
           </h3>
 
@@ -216,7 +216,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -5 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-8 z-30 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-xl font-sans text-sm"
+                  className="absolute right-0 top-8 z-30 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-xl font-cormorant text-base"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
@@ -242,7 +242,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
 
         {/* Info Rows */}
-        <div className="mt-4 space-y-2.5 font-sans text-xs text-neutral-600">
+        <div className="mt-4 space-y-2.5 font-cormorant text-sm text-neutral-600">
           <div className="flex items-center gap-2">
             <ShoppingCart size={15} className="text-[#013220] shrink-0" />
             <span>Products: {template.productCount ?? products.length}</span>
@@ -260,7 +260,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
 
         {/* Product Items Box */}
-        <div className="mt-5 rounded-xl bg-[#F8F9FA] p-4 font-sans text-xs text-neutral-700">
+        <div className="mt-5 rounded-xl bg-[#F8F9FA] p-4 font-cormorant text-sm text-neutral-700">
           <div className="space-y-1.5">
             {visibleProducts.map((pName, idx) => (
               <p key={idx} className="line-clamp-1 font-medium text-neutral-700">

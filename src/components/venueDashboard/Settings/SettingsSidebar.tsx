@@ -22,8 +22,8 @@ export default function SettingsSidebar() {
               to={`${basePath}/${item.path}`}
               className={({ isActive }) =>
                 [
-                  "flex items-center gap-2.5 sm:gap-3 rounded-xl px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition-all duration-200 whitespace-nowrap shrink-0",
-                  isActive ? "bg-[#E8F5EE] text-[#013220] border border-[#013220]/20 font-semibold" : "text-[#4B5563] hover:bg-[#F3F4F6] border border-transparent font-medium",
+                  "flex items-center gap-3 sm:gap-3.5 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-[15px] sm:text-[16px] transition-all duration-200 whitespace-nowrap shrink-0",
+                  isActive ? "bg-[#E8F5EE] text-[#013220] border border-[#013220]/20 font-bold shadow-2xs" : "text-[#334155] hover:text-[#0A0A0A] hover:bg-[#F3F4F6] border border-transparent font-semibold",
                 ].join(" ")
               }
             >
@@ -31,12 +31,12 @@ export default function SettingsSidebar() {
                 <>
                   <motion.span
                     initial={false}
-                    animate={{ scale: isActive ? 1.05 : 1 }}
+                    animate={{ scale: isActive ? 1.06 : 1 }}
                     transition={{ type: "spring", stiffness: 500, damping: 25 }}
                   >
-                    <Icon className={`h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0 transition-colors ${isActive ? "text-[#013220]" : "text-[#6B7280]"}`} />
+                    <Icon className={`h-5 w-5 shrink-0 transition-colors ${isActive ? "text-[#013220]" : "text-[#64748B]"}`} />
                   </motion.span>
-                  <span className="font-cormorant text-[13px] sm:text-[14px] leading-5">
+                  <span className="font-cormorant text-[15px] sm:text-[16.5px] leading-5 tracking-wide">
                     {item.label}
                   </span>
                 </>

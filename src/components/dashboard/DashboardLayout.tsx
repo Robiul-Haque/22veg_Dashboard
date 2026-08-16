@@ -25,13 +25,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-6 flex gap-6 flex-col lg:flex-row font-sans">
+    <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-6 flex gap-6 flex-col lg:flex-row font-cormorant">
       <Helmet>
         <title>{title}</title>
       </Helmet>
 
       {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between bg-white px-5 py-4 rounded-[16px] border border-[#F4F4F4] w-full z-30 shrink-0">
+      <div className="lg:hidden flex items-center justify-between bg-white px-5 py-4 rounded-2xl border border-[#F4F4F4] w-full z-30 shrink-0">
         <img
           src="/Icon/Logo.png"
           alt="Logo"
