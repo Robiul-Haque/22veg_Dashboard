@@ -63,9 +63,9 @@ export default function Tabs({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#F6F7F4]",
-        "p-1 sm:p-1.5 border border-gray-100 max-w-full flex-nowrap shrink-0",
-        "overflow-x-auto scrollbar-none scroll-smooth snap-x snap-mandatory",
+        "inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#E4E7EC]",
+        "p-1.5 border border-[#D0D5DD] max-w-full flex-nowrap shrink-0",
+        "overflow-x-auto scrollbar-none scroll-smooth snap-x snap-mandatory shadow-inner/10",
         className
       )}
     >
@@ -87,11 +87,11 @@ export default function Tabs({
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
-              "px-4 py-2 rounded-full font-cormorant text-xs sm:text-sm font-medium",
-              "whitespace-nowrap shrink-0 select-none cursor-pointer transition-all duration-200 snap-start",
+              "px-4.5 py-2 sm:px-5 sm:py-2.5 rounded-full font-cormorant text-sm sm:text-base font-semibold",
+              "whitespace-nowrap shrink-0 select-none cursor-pointer transition-all duration-200 snap-start tracking-wide",
               active
-                ? "bg-forest-green text-white shadow-xs font-semibold"
-                : "text-[#64748B] hover:text-forest-green hover:bg-white/60",
+                ? "bg-forest-green text-white shadow-sm font-bold"
+                : "text-[#1E293B] hover:text-forest-green hover:bg-white/80",
               pillClassName
             )}
           >
