@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { Eye, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";

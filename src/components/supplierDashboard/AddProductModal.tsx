@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Plus, X } from "lucide-react";

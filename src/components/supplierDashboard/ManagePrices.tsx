@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, HelpCircle, Pencil, Plus, Search, Upload, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -9,22 +7,10 @@ import { OrderHeader } from "./OrderHeader";
 import AddProductModal from "./AddProductModal";
 import ConfirmPasswordModal from "./ConfirmPasswordModal";
 import type { Product as ImportedProduct } from "./AddProductModal";
-import {
-  batchUpsertPriceList,
-  formatPriceDisplay,
-  getPriceEligibilityStatus,
-  isPriceEligible,
-  parsePriceValue,
-} from "../../utils/priceHelpers";
+import {batchUpsertPriceList,formatPriceDisplay,getPriceEligibilityStatus,isPriceEligible,parsePriceValue} from "../../utils/priceHelpers";
 
 export type StatusDisplayMode = "eligibility" | "availability" | "hidden";
 
-/**
- * Configure Status column display mode:
- * - "eligibility": Derives participation in Compare Prices ("Eligible" vs "Not Eligible") based on price > 0.00
- * - "availability": Displays catalogue stock/listing status ("Active" vs "Unlisted")
- * - "hidden": Cleanly removes the column from headings and table cells
- */
 export const STATUS_COLUMN_MODE: StatusDisplayMode = "eligibility";
 
 export type PriceListProduct = {
@@ -48,19 +34,44 @@ type EditData = Record<
 >;
 
 const initialProducts: PriceListProduct[] = [
+  // --- Page 1 (10 items, 2 Not Eligible) ---
   { id: 1, sku: "VEG-44771", name: "Potatoes (Mars Piper)", category: "Onions & Potatoes", updated: "09 Feb, 2025", unit: "Kg", price: "£22.00", status: "Active" },
   { id: 2, sku: "VEG-44772", name: "Carrots (Washed)", category: "Onions & Potatoes", updated: "12 Feb, 2025", unit: "Beg", price: "£29.99", status: "Active" },
   { id: 3, sku: "VEG-44773", name: "Potatoes (Peeled)", category: "Carrots & Parsnips", updated: "13 Feb, 2025", unit: "Kg", price: "£34.99", status: "Active" },
-  { id: 4, sku: "VEG-44774", name: "Broccoli (Fresh)", category: "Tomatoes & Eggplants", updated: "14 Feb, 2025", unit: "Kg", price: "£39.99", status: "Active" },
-  { id: 5, sku: "VEG-44775", name: "Spinach (Organic)", category: "Bell Peppers & Zucchini", updated: "15 Feb, 2025", unit: "Beg", price: "£49.99", status: "Active" },
-  { id: 6, sku: "VEG-44776", name: "Tomatoes (Ripe)", category: "Spinach & Kale", updated: "16 Feb, 2025", unit: "Beg", price: "£39.99", status: "Active" },
-  { id: 7, sku: "VEG-44777", name: "Cucumbers (Sliced)", category: "Garlic & Shallots", updated: "17 Feb, 2025", unit: "Kg", price: "£24.99", status: "Active" },
-  { id: 8, sku: "VEG-44778", name: "Seasonal Squash (Unpriced)", category: "Mushrooms & Broccoli", updated: "18 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
-  { id: 9, sku: "VEG-44779", name: "Zucchini (Grated)", category: "Cucumbers & Radishes", updated: "19 Feb, 2025", unit: "Beg", price: "£54.99", status: "Active" },
-  { id: 10, sku: "VEG-44780", name: "Onions (Diced)", category: "Lettuce & Arugula", updated: "20 Feb, 2025", unit: "Kg", price: "£39.99", status: "Active" },
+  { id: 4, sku: "VEG-44774", name: "Seasonal Squash (Unpriced)", category: "Mushrooms & Broccoli", updated: "14 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
+  { id: 5, sku: "VEG-44775", name: "Broccoli (Fresh)", category: "Tomatoes & Eggplants", updated: "15 Feb, 2025", unit: "Kg", price: "£39.99", status: "Active" },
+  { id: 6, sku: "VEG-44776", name: "Spinach (Organic)", category: "Bell Peppers & Zucchini", updated: "16 Feb, 2025", unit: "Beg", price: "£49.99", status: "Active" },
+  { id: 7, sku: "VEG-44777", name: "Heirloom Pumpkin (Unpriced)", category: "Carrots & Parsnips", updated: "17 Feb, 2025", unit: "Unit", price: "£0.00", status: "Active" },
+  { id: 8, sku: "VEG-44778", name: "Tomatoes (Ripe)", category: "Spinach & Kale", updated: "18 Feb, 2025", unit: "Beg", price: "£39.99", status: "Active" },
+  { id: 9, sku: "VEG-44779", name: "Cucumbers (Sliced)", category: "Garlic & Shallots", updated: "19 Feb, 2025", unit: "Kg", price: "£24.99", status: "Active" },
+  { id: 10, sku: "VEG-44780", name: "Zucchini (Grated)", category: "Cucumbers & Radishes", updated: "19 Feb, 2025", unit: "Beg", price: "£54.99", status: "Active" },
+
+  // --- Page 2 (10 items, 2 Not Eligible) ---
+  { id: 11, sku: "VEG-44781", name: "Wild Forest Mushrooms", category: "Mushrooms & Broccoli", updated: "20 Feb, 2025", unit: "Kg", price: "£0.00", status: "Active" },
+  { id: 12, sku: "VEG-44782", name: "Onions (Diced)", category: "Lettuce & Arugula", updated: "20 Feb, 2025", unit: "Kg", price: "£39.99", status: "Active" },
+  { id: 13, sku: "VEG-44783", name: "Red Cabbage (Fresh)", category: "Salad & Greens", updated: "21 Feb, 2025", unit: "Unit", price: "£18.50", status: "Active" },
+  { id: 14, sku: "VEG-44784", name: "Baby Leeks (Unpriced)", category: "Onions & Potatoes", updated: "21 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
+  { id: 15, sku: "VEG-44785", name: "Cherry Tomatoes (Plum)", category: "Tomatoes & Eggplants", updated: "22 Feb, 2025", unit: "Kg", price: "£42.00", status: "Active" },
+  { id: 16, sku: "VEG-44786", name: "Sweet Corn (Husks)", category: "Carrots & Parsnips", updated: "22 Feb, 2025", unit: "Unit", price: "£16.99", status: "Active" },
+  { id: 17, sku: "VEG-44787", name: "Cauliflower (White)", category: "Mushrooms & Broccoli", updated: "23 Feb, 2025", unit: "Unit", price: "£28.50", status: "Active" },
+  { id: 18, sku: "VEG-44788", name: "Fresh Rosemary Bundles", category: "Herbs & Seasonings", updated: "23 Feb, 2025", unit: "Beg", price: "£14.50", status: "Active" },
+  { id: 19, sku: "VEG-44789", name: "Parsnips (Unpriced)", category: "Carrots & Parsnips", updated: "24 Feb, 2025", unit: "Kg", price: "£0.00", status: "Active" },
+  { id: 20, sku: "VEG-44790", name: "Button Mushrooms", category: "Mushrooms & Broccoli", updated: "24 Feb, 2025", unit: "Beg", price: "£31.20", status: "Active" },
+
+  // --- Page 3 (10 items, 2 Not Eligible) ---
+  { id: 21, sku: "VEG-44791", name: "Green Asparagus", category: "Salad & Greens", updated: "25 Feb, 2025", unit: "Beg", price: "£48.00", status: "Active" },
+  { id: 22, sku: "VEG-44792", name: "Fresh Mint Leaves (Unpriced)", category: "Herbs & Seasonings", updated: "25 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
+  { id: 23, sku: "VEG-44793", name: "Red Bell Peppers", category: "Bell Peppers & Zucchini", updated: "26 Feb, 2025", unit: "Kg", price: "£36.75", status: "Active" },
+  { id: 24, sku: "VEG-44794", name: "Butterhead Lettuce", category: "Salad & Greens", updated: "26 Feb, 2025", unit: "Unit", price: "£15.20", status: "Active" },
+  { id: 25, sku: "VEG-44795", name: "King Oyster Mushrooms", category: "Mushrooms & Broccoli", updated: "27 Feb, 2025", unit: "Kg", price: "£44.50", status: "Active" },
+  { id: 26, sku: "VEG-44796", name: "Yellow Courgettes (Unpriced)", category: "Bell Peppers & Zucchini", updated: "27 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
+  { id: 27, sku: "VEG-44797", name: "Savoy Cabbage", category: "Salad & Greens", updated: "28 Feb, 2025", unit: "Unit", price: "£19.80", status: "Active" },
+  { id: 28, sku: "VEG-44798", name: "Spring Onions (Bunch)", category: "Onions & Potatoes", updated: "28 Feb, 2025", unit: "Beg", price: "£12.40", status: "Active" },
+  { id: 29, sku: "VEG-44799", name: "Purple Beetroot (Raw)", category: "Carrots & Parsnips", updated: "01 Mar, 2025", unit: "Kg", price: "£21.00", status: "Active" },
+  { id: 30, sku: "VEG-44800", name: "Fresh Coriander Bunches", category: "Herbs & Seasonings", updated: "01 Mar, 2025", unit: "Beg", price: "£13.50", status: "Active" },
 ];
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 export default function ManagePrices() {
   const [products, setProducts] = useState<PriceListProduct[]>(initialProducts);

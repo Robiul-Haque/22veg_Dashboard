@@ -1,5 +1,3 @@
-"use client";
-
 import React from 'react';
 import { Star } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -9,11 +7,8 @@ import { MOCK_SUPPLIER_REVIEWS } from '../../data/mockSupplierReviews';
 import type { SupplierReview } from '../../types/supplierReview';
 import { cn } from '../../lib/cn';
 
-// Shared ease
-
 const easeOut = [0.25, 0.1, 0.25, 1] as const;
 
-// Animation Variants
 
 const containerVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -33,11 +28,7 @@ const cardVariants = {
   }),
 };
 
-//  Constants
-
 const MAX_STARS = 10;
-
-// Star Rating
 
 interface StarRatingProps {
   score: number;
@@ -65,8 +56,6 @@ const StarRating: React.FC<StarRatingProps> = ({ score }) => {
   );
 };
 
-// Rating Row
-
 interface RatingRowProps {
   label: string;
   score: number;
@@ -82,8 +71,6 @@ const RatingRow: React.FC<RatingRowProps> = ({ label, score }) => {
     </div>
   );
 };
-
-// Score Bar
 
 interface ScoreBarProps {
   score: number;
@@ -110,8 +97,6 @@ const ScoreBar: React.FC<ScoreBarProps> = ({ score, label, delay = 0 }) => {
     </div>
   );
 };
-
-// Review Card
 
 interface ReviewCardProps {
   review: SupplierReview;
