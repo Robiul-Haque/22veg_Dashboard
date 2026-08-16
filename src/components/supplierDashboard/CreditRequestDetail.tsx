@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import { ArrowLeft, CheckCircle2, Download, FileText } from "lucide-react";
 import { motion } from "framer-motion";

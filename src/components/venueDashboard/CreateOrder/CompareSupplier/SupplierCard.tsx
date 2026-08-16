@@ -4,14 +4,16 @@ import { getBadgeIcon } from "../../../ui/getBadgeIcon";
 import { ChevronDown, Star } from "lucide-react";
 import Button from "../../../ui/Button";
 import { useNavigate } from "react-router-dom";
+import { isPriceEligible } from "../../../../utils/priceHelpers";
 
 export default function SupplierCard({ supplier }: any) {
   const [showBreakdown, setShowBreakdown] = useState(false);
-  const navigate =useNavigate()
+  const navigate = useNavigate();
 
-  const visibleProducts = showBreakdown
-    ? supplier.products
-    : supplier.products.slice(0, 5);
+  // Exclude £0.00 / unpriced products from Compare Prices
+  const eligibleProducts = (supplier.products || []).filter((item: any) => isPriceEligible(item.price));
+
+  const visibleProducts = showBreakdown ? eligibleProducts : eligibleProducts.slice(0, 5);
 
   const getBadgeStyle = (color: string) => {
     switch (color) {
@@ -159,7 +161,7 @@ export default function SupplierCard({ supplier }: any) {
 
         {/* View Full Breakdown */}
 
-        {supplier.products.length > 5 && (
+        {eligibleProducts.length > 5 && (
           <div className="flex justify-center pt-3">
             <button
               type="button"
@@ -175,7 +177,7 @@ export default function SupplierCard({ supplier }: any) {
 
               <span className="font-cormorant text-sm font-medium">
                 View Full Breakdown (
-                {supplier.products.length} items)
+                {eligibleProducts.length} items)
               </span>
             </button>
           </div>
@@ -232,10 +234,10 @@ export default function SupplierCard({ supplier }: any) {
 
       {/* Button */}
 
-      
+
       <Button
         className="w-full"
-        onClick={()=>{navigate("/dashboard/venue/overview")}}
+        onClick={() => { navigate("/dashboard/venue/overview") }}
       >
         Select Supplier
       </Button>

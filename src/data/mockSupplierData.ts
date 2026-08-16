@@ -87,6 +87,13 @@ const mockSupplierData = [
         qty: 2,
         price: "£1.80",
       },
+      {
+        id: 11,
+        name: "Seasonal Squash (Unpriced)",
+        unit: "1 Beg",
+        qty: 1,
+        price: "£0.00",
+      },
     ],
     summary: {
       productTotal: "£54.85",

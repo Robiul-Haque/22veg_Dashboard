@@ -1,13 +1,9 @@
-"use client";
-
 import React from "react";
 import { X, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
 import type { CreditRequestDetail } from "../../types/creditRequest";
-
-// ─── Animation constants ──────────────────────────────────────────────────────
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -37,8 +33,6 @@ const rowVariants = {
   }),
 };
 
-// ─── Props ────────────────────────────────────────────────────────────────────
-
 interface CreditNoteReviewModalProps {
   isOpen: boolean;
   detail: CreditRequestDetail;
@@ -46,8 +40,6 @@ interface CreditNoteReviewModalProps {
   onDispute: () => void;
   onApprove: () => void;
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export const CreditNoteReviewModal: React.FC<CreditNoteReviewModalProps> = ({ isOpen, detail, onClose, onDispute, onApprove }) => {
   return (
@@ -74,7 +66,6 @@ export const CreditNoteReviewModal: React.FC<CreditNoteReviewModalProps> = ({ is
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden font-cormorant"
           >
-            {/* ── Header ──────────────────────────────────────────────────── */}
             <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-4 border-b border-[#F0F0F0]">
               <h2 className="font-cormorant text-lg sm:text-xl font-semibold text-[#0A0A0A]">
                 Credit Note
@@ -90,11 +81,7 @@ export const CreditNoteReviewModal: React.FC<CreditNoteReviewModalProps> = ({ is
                 <X className="w-3.5 h-3.5" />
               </motion.button>
             </div>
-
-            {/* ── Body ────────────────────────────────────────────────────── */}
             <div className="px-5 sm:px-6 py-5 flex flex-col gap-5 max-h-[70vh] overflow-y-auto">
-
-              {/* Info banner */}
               <motion.div
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
