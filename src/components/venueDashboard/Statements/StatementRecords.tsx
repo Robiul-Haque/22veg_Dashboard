@@ -1,9 +1,11 @@
+import React from "react";
 import StatementRecordsCard from "./StatementRecordsCard";
 
 interface Props {
   records: any;
   onView?: (record: any) => void;
   onPdf?: (record: any) => void;
+  pagination?: React.ReactNode;
 }
 
 const columns = [
@@ -15,7 +17,7 @@ const columns = [
   { label: "Action", width: "w-36", align: "text-center" },
 ];
 
-export default function StatementRecords({ records, onView, onPdf }: Props) {
+export default function StatementRecords({ records, onView, onPdf, pagination }: Props) {
   const hasRecords = Array.isArray(records) && records.length > 0;
 
   return (
@@ -69,6 +71,8 @@ export default function StatementRecords({ records, onView, onPdf }: Props) {
           </table>
         </div>
       </div>
+
+      {pagination}
     </div>
   );
 }

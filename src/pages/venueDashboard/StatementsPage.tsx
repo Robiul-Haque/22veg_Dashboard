@@ -80,14 +80,18 @@ export default function StatementsPage() {
         records={records}
         onView={handleView}
         onPdf={handlePdf}
-      />
-
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        onChange={setPage}
-        loading={loading}
-        className="mt-8"
+        pagination={
+          totalPages > 1 && (
+            <div className="pt-4">
+              <Pagination
+                currentPage={page}
+                totalPages={totalPages}
+                onChange={setPage}
+                loading={loading}
+              />
+            </div>
+          )
+        }
       />
 
       {selectedRecord && (

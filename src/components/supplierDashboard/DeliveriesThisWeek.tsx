@@ -46,7 +46,7 @@ export const DeliveriesThisWeek: React.FC = () => {
             </span>
 
             {/* Delivery Items Container (gray background) */}
-            <div className="bg-[#FAFAFA] p-6 rounded-2xl border border-[#F4F4F4] flex flex-col gap-3">
+            <div className="bg-[#FAFAFA] p-2 md:p-3 lg:p-6 rounded-2xl border border-[#F4F4F4] flex flex-col gap-3">
               {group.deliveries.map((delivery, idx) => (
                 <motion.div
                   key={delivery.id}

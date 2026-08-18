@@ -8,18 +8,18 @@ export const ui = {
   title: "font-cormorant text-[32px] font-semibold leading-10 text-[#0A0A0A]",
   heading: "font-cormorant text-2xl font-semibold leading-8 text-[#0A0A0A]",
   headingSm: "font-cormorant text-xl font-semibold leading-7 text-[#0A0A0A]",
-  body: "font-cormorant text-base leading-6 text-[#363B54]",
-  bodySmall: "font-cormorant text-sm leading-5 text-[#64748B]",
+  body: "font-cormorant text-base leading-6 text-[#0F172A] font-medium",
+  bodySmall: "font-cormorant text-sm leading-5 text-[#334155] font-medium",
   label: "font-cormorant text-sm font-semibold leading-5 text-[#0A0A0A]",
-  muted: "font-cormorant text-sm leading-5 text-[#64748B]",
+  muted: "font-cormorant text-sm leading-5 text-[#475569] font-medium",
 
   // Table
-  tableHeader: "font-cormorant text-sm font-bold text-[#363B54]",
-  tableCell: "font-cormorant text-base text-[#363B54]",
+  tableHeader: "font-cormorant text-sm font-bold text-[#0F172A]",
+  tableCell: "font-cormorant text-base text-[#0F172A] font-medium",
 
   // Forms
-  input: "h-10.5 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-4 font-cormorant text-base text-[#363B54] placeholder:text-[#9CA3AF] outline-none transition focus:border-forest-green focus:ring-2 focus:ring-forest-green/20",
-  select: "appearance-none h-10.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 pl-3.5 pr-9 font-cormorant text-sm text-[#374151] outline-none transition focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 cursor-pointer select-none",
+  input: "h-10.5 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-4 font-cormorant text-base text-[#0F172A] font-medium placeholder:text-[#64748B] outline-none transition focus:border-forest-green focus:ring-2 focus:ring-forest-green/20",
+  select: "appearance-none h-10.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 pl-3.5 pr-9 font-cormorant text-sm text-[#0F172A] font-medium outline-none transition focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 cursor-pointer select-none",
 
   // Buttons
   primaryButton: "inline-flex h-10.5 items-center justify-center gap-2 rounded-xl bg-[#013220] hover:bg-[#002214] px-5 font-cormorant text-base font-semibold text-white transition-colors duration-200 shadow-xs cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed",
