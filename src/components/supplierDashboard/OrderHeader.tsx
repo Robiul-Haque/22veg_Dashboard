@@ -16,7 +16,7 @@ export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders',
         <h1 className="font-cormorant text-[24px] sm:text-[32px] md:text-[36px] font-medium leading-tight text-[#0A0A0A]">
           {title}
         </h1>
-        <p className="mt-1 font-cormorant text-sm sm:text-base text-[#64748B] leading-snug">
+        <p className="mt-1 font-cormorant text-sm sm:text-base text-[#334155] font-medium leading-snug">
           {subtitle}
         </p>
       </div>

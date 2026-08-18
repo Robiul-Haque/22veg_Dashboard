@@ -71,7 +71,12 @@ const Pagination = ({ currentPage, totalPages, onChange, loading = false, error 
         whileTap={safePage > 1 && !loading && !error ? { scale: 0.92 } : undefined}
         transition={btnSpring}
         onClick={() => goTo(safePage - 1)}
-        className={cn("flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-colors duration-200", safePage === 1 || loading || error ? "cursor-not-allowed border-[#E5E7EB] bg-white text-[#9CA3AF] opacity-50" : "cursor-pointer border-gray-200 bg-white text-[#363B54] hover:border-[#013220] hover:bg-[#E8F5EE] hover[#013220]")}
+        className={cn(
+          "flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-colors duration-200",
+          safePage === 1 || loading || error
+            ? "cursor-not-allowed border-[#E5E7EB] bg-white text-[#9CA3AF] opacity-50"
+            : "cursor-pointer border-gray-200 bg-white text-[#363B54] hover:border-[#013220] hover:bg-[#E8F5EE] hover:text-[#013220]"
+        )}
       >
         <ChevronLeft className="h-4 w-4" />
       </motion.button>

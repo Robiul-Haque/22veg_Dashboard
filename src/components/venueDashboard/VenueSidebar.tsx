@@ -1,13 +1,5 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  ShoppingBag, 
-  Plus, 
-  FileText, 
-  Receipt, 
-  Heart, 
-  Settings 
-} from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Plus, FileText, PoundSterling, Heart, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface SidebarItem {
@@ -26,23 +18,23 @@ const sidebarItems: SidebarItem[] = [
   { id: 'orders', label: 'Orders', icon: ShoppingBag },
   { id: 'create-order', label: 'Create New Order', icon: Plus },
   { id: 'statements', label: 'Statements', icon: FileText },
-  { id: 'invoices', label: '22 veg invoices', icon: Receipt },
+  { id: 'invoices', label: '22 veg invoices', icon: PoundSterling },
   { id: 'favourites', label: 'Favourites', icon: Heart },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export const VenueSidebar: React.FC<VenueSidebarProps> = ({ activeTab, setActiveTab }) => {
   return (
-    <div className="w-[280px] min-h-[calc(100vh-2rem)] bg-white rounded-[32px] p-6 border border-border-light flex flex-col gap-6 shadow-sm">
+    <div className="w-70 min-h-[calc(100vh-2rem)] bg-white rounded-4xl p-6 border border-border-light flex flex-col gap-6 shadow-sm">
       {/* Brand Logo */}
       <div className="flex items-center gap-3 px-2 py-1">
-        <svg 
-          className="w-9 h-9 text-primary-green shrink-0" 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          stroke="currentColor" 
-          strokeWidth="1.5" 
-          strokeLinecap="round" 
+        <svg
+          className="w-9 h-9 text-primary-green shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
           strokeLinejoin="round"
         >
           <path d="M2 22C2 22 8 20 12 16C16 12 22 4 22 4C22 4 14 4 10 8C6 12 2 22 2 22Z" fill="currentColor" fillOpacity="0.1" />
@@ -51,7 +43,7 @@ export const VenueSidebar: React.FC<VenueSidebarProps> = ({ activeTab, setActive
           <path d="M5 19C6.5 18 8 17 9 16" />
           <path d="M11 13C13 12 14.5 11 16 9" />
         </svg>
-        <span 
+        <span
           className="text-2xl font-semibold text-neutral-dark tracking-tight font-cormorant"
         >
           22 Veg
@@ -71,11 +63,10 @@ export const VenueSidebar: React.FC<VenueSidebarProps> = ({ activeTab, setActive
               whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.985 }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              className={`w-full flex items-center gap-3.5 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 cursor-pointer ${
-                isActive
-                  ? 'bg-primary-green text-white shadow-sm shadow-primary-green/20'
-                  : 'bg-white text-[#4B5563] border border-gray-100 hover:border-gray-300 hover:bg-gray-50/50'
-              }`}
+              className={`w-full flex items-center gap-3.5 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 cursor-pointer ${isActive
+                ? 'bg-primary-green text-white shadow-sm shadow-primary-green/20'
+                : 'bg-white text-[#4B5563] border border-gray-100 hover:border-gray-300 hover:bg-gray-50/50'
+                }`}
             >
               <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-[#6B7280]'}`} />
               <span className="truncate">{item.label}</span>

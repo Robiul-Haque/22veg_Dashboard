@@ -36,8 +36,8 @@ export const InvoicesPage = () => {
       {/* 3 Stat Cards */}
       <StatsCards items={stats} />
 
-      {/* Category Tabs & Table Section */}
-      <section className="space-y-4">
+      {/* Category Tabs & Table Section Card */}
+      <section className="bg-white rounded-3xl p-4 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         <div className="flex items-center">
           <Tabs
             tabs={tabs}
@@ -50,8 +50,8 @@ export const InvoicesPage = () => {
         <InvoiceRecords data={invoices} />
 
         {/* Pagination */}
-        {totalPages > 0 && (
-          <div className="pt-2">
+        {totalPages > 1 && (
+          <div className="pt-4">
             <Pagination
               currentPage={page}
               totalPages={totalPages}

@@ -29,7 +29,7 @@ const Header = ({ search, onSearch, sortBy, onSort, tab, onTab }: Props) => {
           Orders
         </h2>
 
-        <p className="max-w-2xl text-[#64748B] text-sm sm:text-base font-normal leading-6 font-cormorant">
+        <p className="max-w-2xl text-[#334155] text-sm sm:text-base font-medium leading-6 font-cormorant">
           Track deliveries, invoices, credit notes and claim requests.
         </p>
       </div>

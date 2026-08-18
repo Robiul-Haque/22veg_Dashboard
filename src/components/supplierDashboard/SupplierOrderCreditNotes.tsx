@@ -205,10 +205,9 @@ export const SupplierOrderCreditNotes: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 font-cormorant text-left">
       {/* Table Container */}
-      <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left">
-        <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
           <div className="overflow-x-auto scrollbar-none">
             <table className="table-fixed w-full min-w-240 border-separate border-spacing-0 font-cormorant text-left">
               <colgroup>
@@ -271,18 +270,17 @@ export const SupplierOrderCreditNotes: React.FC = () => {
             </table>
           </div>
         </div>
-      </div>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="pt-2">
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            onChange={setPage}
-          />
-        </div>
-      )}
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="pt-4">
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              onChange={setPage}
+            />
+          </div>
+        )}
 
       {/* Credit Note Preview Modal */}
       {selectedCreditNote && (

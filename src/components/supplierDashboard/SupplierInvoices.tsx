@@ -168,8 +168,8 @@ export const SupplierInvoices: React.FC = () => {
       {/* 3 Stat Cards */}
       <StatsCards items={stats} />
 
-      {/* Filter Tabs + Table Card */}
-      <section className="space-y-4">
+      {/* Filter Tabs + Table Card Container */}
+      <section className="bg-white rounded-3xl p-4 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         <div className="w-full overflow-x-auto scrollbar-none py-0.5">
           <Tabs
             tabs={tabs}
@@ -224,8 +224,8 @@ export const SupplierInvoices: React.FC = () => {
         </div>
 
         {/* Pagination */}
-        {totalPages > 0 && (
-          <div className="pt-2">
+        {totalPages > 1 && (
+          <div className="pt-4">
             <Pagination
               currentPage={page}
               totalPages={totalPages}

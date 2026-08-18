@@ -25,8 +25,8 @@ const ROUTE_HEADERS: Record<string, { title: string; description: string }> = {
     description: "View monthly account summaries, invoices, credit notes, and transaction history.",
   },
   "/dashboard/venue/invoices": {
-    title: "22 Veg Invoices",
-    description: "Access all subscription invoices and commission charges in one place.",
+    title: "22 veg invoices",
+    description: "Access all subscription invoices, commission charges in one place.",
   },
   "/dashboard/venue/favourites": {
     title: "Favourites",
@@ -60,10 +60,10 @@ const WelcomeHeader = memo(({ userName = "Sarah", onNotification }: Props) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Title & Description */}
         <div className="text-left pr-12 sm:pr-0">
-          <h1 className="font-cormorant text-[24px] sm:text-[32px] md:text-[36px] font-semibold leading-tight text-[#0A0A0A] tracking-tight">
+          <h1 className="font-cormorant text-[24px] sm:text-[32px] md:text-[36px] font-medium leading-tight text-[#0A0A0A]">
             {title}
           </h1>
-          <p className="mt-1 font-cormorant text-sm sm:text-base text-[#64748B] leading-snug">
+          <p className="mt-1 font-cormorant text-sm sm:text-base text-[#334155] font-medium leading-snug">
             {description}
           </p>
         </div>

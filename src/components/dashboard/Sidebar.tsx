@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { LayoutDashboard, ShoppingBag, Plus, FileText, Receipt, Heart, Settings, Tag, Star, ShieldCheck, X } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Plus, FileText, Heart, Settings, Tag, Star, ShieldCheck, PoundSterling, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { NavLink } from "react-router-dom";
 
@@ -43,7 +43,7 @@ const venueSidebarItems: SidebarItem[] = [
   {
     id: "invoices",
     label: "22 veg invoices",
-    icon: Receipt,
+    icon: PoundSterling,
     path: "/dashboard/venue/invoices",
   },
   {
@@ -94,7 +94,7 @@ const supplierSidebarItems: SidebarItem[] = [
   {
     id: "invoices",
     label: "22 veg invoices",
-    icon: Receipt,
+    icon: PoundSterling,
     path: "/dashboard/supplier/invoices",
   },
   {
