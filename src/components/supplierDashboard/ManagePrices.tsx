@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, HelpCircle, Pencil, Plus, Search, Upload, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, HelpCircle, Pencil, Search, Upload, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { Pagination } from "../ui/Pagination";
@@ -7,7 +7,7 @@ import { OrderHeader } from "./OrderHeader";
 import AddProductModal from "./AddProductModal";
 import ConfirmPasswordModal from "./ConfirmPasswordModal";
 import type { Product as ImportedProduct } from "./AddProductModal";
-import {batchUpsertPriceList,formatPriceDisplay,getPriceEligibilityStatus,isPriceEligible,parsePriceValue} from "../../utils/priceHelpers";
+import { batchUpsertPriceList, formatPriceDisplay, getPriceEligibilityStatus, isPriceEligible, parsePriceValue } from "../../utils/priceHelpers";
 
 export type StatusDisplayMode = "eligibility" | "availability" | "hidden";
 
@@ -437,11 +437,10 @@ export default function ManagePrices() {
                             ) : (
                               <div className="inline-flex flex-col items-center">
                                 <span
-                                  className={`font-cormorant text-base font-bold ${
-                                    isPriceEligible(product.price)
+                                  className={`font-cormorant text-base font-bold ${isPriceEligible(product.price)
                                       ? "text-[#013220]"
                                       : "text-[#94A3B8]"
-                                  }`}
+                                    }`}
                                 >
                                   {product.price}
                                 </span>
@@ -460,11 +459,10 @@ export default function ManagePrices() {
                               {STATUS_COLUMN_MODE === "eligibility" ? (
                                 <span
                                   title={eligibility.reason}
-                                  className={`inline-flex min-w-22 items-center justify-center gap-1 rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${
-                                    eligibility.isEligible
+                                  className={`inline-flex min-w-22 items-center justify-center gap-1 rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${eligibility.isEligible
                                       ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
                                       : "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]"
-                                  }`}
+                                    }`}
                                 >
                                   {eligibility.isEligible ? (
                                     <CheckCircle2 size={12} strokeWidth={2} />
@@ -486,11 +484,10 @@ export default function ManagePrices() {
                                 </select>
                               ) : (
                                 <span
-                                  className={`inline-flex min-w-17.5 items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${
-                                    product.status === "Active"
+                                  className={`inline-flex min-w-17.5 items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${product.status === "Active"
                                       ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
                                       : "bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]"
-                                  }`}
+                                    }`}
                                 >
                                   {product.status}
                                 </span>
@@ -516,7 +513,7 @@ export default function ManagePrices() {
           </div>
 
           {/* ---------- Add New Product Button ---------- */}
-          <motion.button
+          {/* <motion.button
             type="button"
             whileHover={{ scale: 1.02, y: -1 }}
             whileTap={{ scale: 0.94 }}
@@ -526,16 +523,17 @@ export default function ManagePrices() {
           >
             <Plus size={16} strokeWidth={2} />
             Add New Products
-          </motion.button>
+          </motion.button> */}
 
           {/* ---------- Pagination ---------- */}
           {totalPages > 1 && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onChange={setCurrentPage}
-              className="mt-8"
-            />
+            <div className="pt-4">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onChange={setCurrentPage}
+              />
+            </div>
           )}
         </section>
       </div>

@@ -223,10 +223,9 @@ export const SupplierOrderInvoices: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.2 }}
-      className="font-cormorant text-left"
+      className="space-y-4 font-cormorant text-left"
     >
-      <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left">
-        <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
           <div className="overflow-x-auto scrollbar-none">
             <table className="table-fixed w-full min-w-240 border-separate border-spacing-0 font-cormorant text-left">
               <colgroup>
@@ -279,7 +278,7 @@ export const SupplierOrderInvoices: React.FC = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-5 py-5 border-t border-[#F0F0F0]">
+          <div className="pt-4">
             <Pagination
               currentPage={page}
               totalPages={totalPages}
@@ -287,7 +286,6 @@ export const SupplierOrderInvoices: React.FC = () => {
             />
           </div>
         )}
-      </div>
 
       {/* ── Invoice Preview Modal ── */}
       {selectedInvoice && (

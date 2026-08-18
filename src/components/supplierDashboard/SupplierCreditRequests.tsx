@@ -251,14 +251,14 @@ export const SupplierCreditRequests: React.FC = () => {
           />
 
           {/* Card: tabs + table */}
-          <section className="bg-white rounded-3xl border border-[#F4F4F4] shadow-xs overflow-hidden">
+          <section className="bg-white rounded-3xl p-4 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
             {/* Tab bar (Horizontally Scrollable on Mobile) */}
-            <div className="px-5 sm:px-6 pt-5 pb-0 overflow-x-auto scrollbar-none">
+            <div className="overflow-x-auto scrollbar-none py-0.5">
               <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} className="w-full sm:w-auto" />
             </div>
 
             {/* Table */}
-            <div className="mt-4 overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs min-h-75">
+            <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs min-h-75">
               <div className="overflow-x-auto scrollbar-none">
                 <table className="table-fixed w-full min-w-240 border-separate border-spacing-0 font-cormorant text-left">
                   <colgroup>
@@ -310,18 +310,13 @@ export const SupplierCreditRequests: React.FC = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.2 }}
-                className="px-5 sm:px-6 py-5 border-t border-[#F0F0F0]"
-              >
+              <div className="pt-4">
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
                   onChange={setPage}
                 />
-              </motion.div>
+              </div>
             )}
           </section>
         </motion.div>

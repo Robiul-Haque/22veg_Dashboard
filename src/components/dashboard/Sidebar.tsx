@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { LayoutDashboard, ShoppingBag, Plus, FileText, Receipt, Heart, Settings, Tag, Star, ShieldCheck, X } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Plus, FileText, Heart, Settings, Tag, Star, ShieldCheck, PoundSterling, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { NavLink } from "react-router-dom";
 
@@ -43,7 +43,7 @@ const venueSidebarItems: SidebarItem[] = [
   {
     id: "invoices",
     label: "22 veg invoices",
-    icon: Receipt,
+    icon: PoundSterling,
     path: "/dashboard/venue/invoices",
   },
   {
@@ -94,7 +94,7 @@ const supplierSidebarItems: SidebarItem[] = [
   {
     id: "invoices",
     label: "22 veg invoices",
-    icon: Receipt,
+    icon: PoundSterling,
     path: "/dashboard/supplier/invoices",
   },
   {
@@ -115,7 +115,7 @@ function Sidebar({ role, onClose }: SidebarProps) {
   const sidebarItems = role === "venue" ? venueSidebarItems : supplierSidebarItems;
 
   return (
-    <div className="w-70 h-auto lg:h-[calc(100vh-4rem)] bg-white rounded-3xl p-6 flex flex-col gap-6 overflow-y-auto shrink-0">
+    <div className="w-70 h-full max-h-full lg:h-[calc(100vh-4rem)] bg-white rounded-3xl p-6 flex flex-col gap-6 overflow-y-auto shrink-0 overscroll-contain">
       {/* Logo */}
       <div
         className={`flex items-center px-2 py-1 ${onClose ? "justify-between" : "justify-center"}`}

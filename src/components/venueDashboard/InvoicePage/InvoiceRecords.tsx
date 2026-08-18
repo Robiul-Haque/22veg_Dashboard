@@ -41,9 +41,8 @@ export default function InvoiceRecords({ data }: Props) {
 
   return (
     <>
-      <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left">
-        <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
-          <div className="overflow-x-auto scrollbar-none">
+      <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
+        <div className="overflow-x-auto scrollbar-none">
             <table className="table-fixed w-full min-w-175 border-separate border-spacing-0 text-left">
               <colgroup>
                 <col className="w-[25%]" />
@@ -117,7 +116,6 @@ export default function InvoiceRecords({ data }: Props) {
             </table>
           </div>
         </div>
-      </div>
 
       {/* Invoice View Modal */}
       {selectedInvoice && (

@@ -56,13 +56,17 @@ export const OrdersPage = () => {
                 onViewPdf={handleViewPdf}
                 onDownloadPdf={handleDownloadPdf}
                 showPdfActions={showPdfActions}
-            />
-
-            <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                onChange={setPage}
-                className="mt-8"
+                pagination={
+                  totalPages > 1 && (
+                    <div className="pt-4">
+                      <Pagination
+                        currentPage={page}
+                        totalPages={totalPages}
+                        onChange={setPage}
+                      />
+                    </div>
+                  )
+                }
             />
 
             {selectedOrder && (
