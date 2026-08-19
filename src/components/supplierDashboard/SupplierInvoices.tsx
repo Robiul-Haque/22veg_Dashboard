@@ -152,7 +152,7 @@ export const SupplierInvoices: React.FC = () => {
     >
       {/* Page Header */}
       <OrderHeader
-        title="22 veg invoices"
+        title="22 Veg Invoices"
         subtitle="Access all subscription invoices, commission charges in one place."
       />
 
