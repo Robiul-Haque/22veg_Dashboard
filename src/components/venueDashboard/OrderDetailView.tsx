@@ -1,6 +1,9 @@
-import { ArrowLeft, AlertCircle } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Order } from './OrderRow';
+import { RateOrderModal } from './orders/RateOrderModal';
+import { ReportIssueModal } from './orders/ReportIssueModal';
 
 interface OrderDetailViewProps {
   order: Order;
@@ -10,6 +13,8 @@ interface OrderDetailViewProps {
 
 export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack, onConfirm }) => {
   const { id, date, supplierName, price, status } = order;
+  const [isRateModalOpen, setIsRateModalOpen] = useState(false);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   const isConfirm = status === 'confirm';
   const isPending = status === 'pending';
@@ -104,8 +109,8 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               </h2>
               {/* Badge */}
               {isConfirm ? (
-                <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-xs font-semibold px-3 py-1 rounded-full select-none">
-                  Delivered
+                <span className="bg-[#FEF3C7] text-[#D97706] border border-[#FDE047] text-xs font-semibold px-3 py-1 rounded-full select-none">
+                  Confirmation Needed
                 </span>
               ) : isPending ? (
                 <span className="bg-[#FEF9C3] text-[#854D0E] border border-[#FEF08A] text-xs font-semibold px-3 py-1 rounded-full select-none capitalize">
@@ -219,18 +224,6 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
           </span>
         </div>
 
-        {/* Action Alert Banner */}
-        {(isConfirm || isAwaiting) && (
-          <div className="bg-[#FFFDF5] border border-[#FDE047] rounded-[12px] p-4 flex items-center gap-3 mt-4">
-            <AlertCircle className="w-5 h-5 text-[#B45309] shrink-0" />
-            <p className="text-sm font-medium text-[#B45309]">
-              {isConfirm 
-                ? "This order has been marked as delivered. Please confirm and rate."
-                : "This order is awaiting your confirmation. Please review and confirm."}
-            </p>
-          </div>
-        )}
-
         {/* Action Buttons */}
         {(isConfirm || isAwaiting) && (
           <div className="flex items-center justify-end gap-3.5 mt-5">
@@ -240,7 +233,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
                 whileTap={{ scale: 0.94 }}
                 transition={{ type: "spring", stiffness: 600, damping: 15 }}
                 className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-6 py-2.5 rounded-[12px] text-sm font-semibold transition cursor-pointer bg-white"
-                onClick={() => alert("Issue reported successfully.")}
+                onClick={() => setIsReportModalOpen(true)}
               >
                 Report issue with order
               </motion.button>
@@ -250,14 +243,41 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               whileTap={{ scale: 0.94 }}
               transition={{ type: "spring", stiffness: 600, damping: 15 }}
               className="bg-forest-green hover:bg-forest-green-hover text-white px-6 py-2.5 rounded-[12px] text-sm font-semibold shadow-sm transition cursor-pointer"
-              onClick={() => onConfirm(id)}
+              onClick={() => {
+                if (isConfirm) {
+                  setIsRateModalOpen(true);
+                } else {
+                  onConfirm(id);
+                }
+              }}
             >
               {isConfirm ? "Confirm & Rate" : "Confirm Order"}
             </motion.button>
           </div>
         )}
 
+        <RateOrderModal
+          isOpen={isRateModalOpen}
+          orderId={id}
+          supplierName={supplierName}
+          onClose={() => setIsRateModalOpen(false)}
+          onSubmit={() => {
+            setIsRateModalOpen(false);
+            onConfirm(id);
+          }}
+        />
 
+        <ReportIssueModal
+          isOpen={isReportModalOpen}
+          orderId={id}
+          supplierName={supplierName}
+          items={items}
+          onClose={() => setIsReportModalOpen(false)}
+          onSubmit={(issueType) => {
+            setIsReportModalOpen(false);
+            alert(`Issue Reported: "${issueType}". Credit request has been submitted to ${supplierName}.`);
+          }}
+        />
       </div>
     </div>
   );

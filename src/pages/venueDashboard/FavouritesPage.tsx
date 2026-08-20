@@ -60,7 +60,7 @@ export const FavouritesPage = () => {
                 onDecrease={handleDecrease}
                 onCompare={() =>
                   navigate(
-                    "/dashboard/venue/compare-suppliers"
+                    "/dashboard/venue/compare-supplier"
                   )
                 }
               />

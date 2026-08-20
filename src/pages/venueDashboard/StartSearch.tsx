@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// import axios from "axios";
 
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
@@ -15,11 +14,7 @@ import { mockCurrentOrder } from "../../data/mockCurrentOrder";
 export const StartSearch: React.FC = () => {
     const navigate = useNavigate();
 
-    // ---------------- Products ----------------
-
     const [products, setProducts] = useState<any[]>([]);
-    // const [productsError, setProductsError] = useState("");
-
     const [search, setSearch] = useState("");
 
     useEffect(() => {
@@ -121,7 +116,7 @@ export const StartSearch: React.FC = () => {
     };
 
     const handleCompare = () => {
-        navigate("/dashboard/venue/compare-suppliers");
+        navigate("/dashboard/venue/compare-supplier");
     };
 
     return (

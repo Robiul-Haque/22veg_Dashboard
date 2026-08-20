@@ -18,7 +18,7 @@ const sidebarItems: SidebarItem[] = [
   { id: 'orders', label: 'Orders', icon: ShoppingBag },
   { id: 'create-order', label: 'Create New Order', icon: Plus },
   { id: 'statements', label: 'Statements', icon: FileText },
-  { id: 'invoices', label: '22 veg invoices', icon: PoundSterling },
+  { id: 'invoices', label: '22 Veg Invoices', icon: PoundSterling },
   { id: 'favourites', label: 'Favourites', icon: Heart },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];

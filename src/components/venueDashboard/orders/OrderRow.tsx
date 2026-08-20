@@ -8,14 +8,26 @@ import { ui } from "../../../constants/ui";
 interface Props {
   order: Order;
   onConfirm: (id: string) => void;
+  onClick?: (order: Order) => void;
   onViewPdf?: (order: Order) => void;
   onDownloadPdf?: (order: Order) => void;
   showPdfActions?: boolean;
 }
 
-const OrderRow = ({ order, onConfirm, onViewPdf, onDownloadPdf, showPdfActions = true }: Props) => {
+const OrderRow = ({ order, onConfirm, onClick, onViewPdf, onDownloadPdf, showPdfActions = true }: Props) => {
+  const handleRowClick = () => {
+    if (onClick) {
+      onClick(order);
+    } else {
+      onConfirm(order.id);
+    }
+  };
+
   return (
-    <tr className="group border-b border-[#ECECEC] transition-colors duration-200 hover:bg-[#FAFAFA] last:border-b-0">
+    <tr
+      onClick={handleRowClick}
+      className="group border-b border-[#ECECEC] transition-colors duration-200 hover:bg-[#FAFAFA] last:border-b-0 cursor-pointer"
+    >
       <td className={cn(ui.tableCell, "px-4 sm:px-6 py-3.5 sm:py-4 font-semibold whitespace-nowrap text-neutral-dark")}>
         {order.orderNumber}
       </td>
@@ -32,10 +44,22 @@ const OrderRow = ({ order, onConfirm, onViewPdf, onDownloadPdf, showPdfActions =
         {formatCurrency(order.total, order.currency)}
       </td>
       <td className="px-2 sm:px-4 py-3.5 sm:py-4 text-center align-middle">
-        <StatusBadge status={order.status} onConfirm={() => onConfirm(order.id)}/>
+        <StatusBadge status={order.status} onConfirm={handleRowClick}/>
       </td>
-      <td className="px-2 sm:px-4 py-3.5 sm:py-4 text-center align-middle">
+      <td
+        className="px-2 sm:px-4 py-3.5 sm:py-4 text-center align-middle"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-center gap-2 w-full">
+          {order.status === "Confirmation_Needed" && (
+            <button
+              type="button"
+              onClick={handleRowClick}
+              className="bg-[#013220] hover:bg-[#002214] text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Confirm & Rate
+            </button>
+          )}
           {showPdfActions && onViewPdf && onDownloadPdf && (
             <PdfActions
               onView={() => onViewPdf(order)}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { DashboardHero } from '../../components/venueDashboard/DashboardHero';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
@@ -20,6 +20,7 @@ import { OrderTemplatesProvider } from '../../context/OrderTemplatesContext';
 
 export const VenueDashboardPage: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
@@ -50,23 +51,7 @@ export const VenueDashboardPage: React.FC = () => {
   };
 
   const handleCreateOrder = () => {
-    // Add a new random order for interactivity
-    const newId = `#72648${Math.floor(100 + Math.random() * 900)}`;
-    const newOrder: Order = {
-      id: newId,
-      date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      itemsCount: Math.floor(5 + Math.random() * 45),
-      supplierName: ['David Johnson', 'Michael Smith', 'Sarah Brown', 'Emma Watson'][Math.floor(Math.random() * 4)],
-      price: Math.floor(15 + Math.random() * 120),
-      status: 'confirm',
-    };
-
-    setOrders(prev => [newOrder, ...prev]);
-    setStats(prev => ({
-      ...prev,
-      activeOrders: prev.activeOrders + 1,
-      totalOrders: prev.totalOrders + 1,
-    }));
+    navigate('/dashboard/venue/create-order');
   };
 
   // Helper to strip the "-2" suffix from duplicate ID strings for display

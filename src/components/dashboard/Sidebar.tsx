@@ -42,7 +42,7 @@ const venueSidebarItems: SidebarItem[] = [
   },
   {
     id: "invoices",
-    label: "22 veg invoices",
+    label: "22 Veg Invoices",
     icon: PoundSterling,
     path: "/dashboard/venue/invoices",
   },
@@ -93,7 +93,7 @@ const supplierSidebarItems: SidebarItem[] = [
   },
   {
     id: "invoices",
-    label: "22 veg invoices",
+    label: "22 Veg Invoices",
     icon: PoundSterling,
     path: "/dashboard/supplier/invoices",
   },

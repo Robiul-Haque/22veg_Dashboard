@@ -8,13 +8,14 @@ import OrderRow from "./OrderRow";
 interface Props {
   orders: Order[];
   onConfirm: (id: string) => void;
+  onClick?: (order: Order) => void;
   onViewPdf?: (order: Order) => void;
   onDownloadPdf?: (order: Order) => void;
   showPdfActions?: boolean;
   pagination?: React.ReactNode;
 }
 
-const OrdersTable = ({ orders, onConfirm, onViewPdf, onDownloadPdf, showPdfActions = true, pagination }: Props) => {
+const OrdersTable = ({ orders, onConfirm, onClick, onViewPdf, onDownloadPdf, showPdfActions = true, pagination }: Props) => {
   return (
     <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left flex flex-col gap-6">
       <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
@@ -62,6 +63,7 @@ const OrdersTable = ({ orders, onConfirm, onViewPdf, onDownloadPdf, showPdfActio
                     key={`${order.id}-${idx}`}
                     order={order}
                     onConfirm={onConfirm}
+                    onClick={onClick}
                     onViewPdf={onViewPdf}
                     onDownloadPdf={onDownloadPdf}
                     showPdfActions={showPdfActions}
