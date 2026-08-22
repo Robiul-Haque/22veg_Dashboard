@@ -7,7 +7,6 @@ export const CreateOrderPage: React.FC = () => {
       {/* Welcome */}
       <WelcomeHeader
         userName="Sarah"
-        onNotification={() => { }}
       />
 
       {/* QuickActions */}

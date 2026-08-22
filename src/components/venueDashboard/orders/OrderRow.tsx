@@ -43,19 +43,19 @@ const OrderRow = ({ order, onConfirm, onClick, onViewPdf, onDownloadPdf, showPdf
       <td className={cn(ui.tableCell, "px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap font-semibold text-neutral-dark")}>
         {formatCurrency(order.total, order.currency)}
       </td>
-      <td className="px-2 sm:px-4 py-3.5 sm:py-4 text-center align-middle">
+      <td className="px-3 sm:px-4 py-3.5 sm:py-4 text-center align-middle">
         <StatusBadge status={order.status} onConfirm={handleRowClick}/>
       </td>
       <td
-        className="px-2 sm:px-4 py-3.5 sm:py-4 text-center align-middle"
+        className="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-center gap-2 w-full">
+        <div className="flex items-center justify-center gap-2 w-full flex-nowrap">
           {order.status === "Confirmation_Needed" && (
             <button
               type="button"
               onClick={handleRowClick}
-              className="bg-[#013220] hover:bg-[#002214] text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+              className="bg-[#013220] hover:bg-[#002214] text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 font-cormorant"
             >
               Confirm & Rate
             </button>

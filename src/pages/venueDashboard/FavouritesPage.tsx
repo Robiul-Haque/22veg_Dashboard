@@ -16,13 +16,30 @@ import Tabs from "../../components/ui/Tabs";
 export const FavouritesPage = () => {
   const navigate = useNavigate();
 
-  const { tabs, activeTab, setActiveTab, productsLoading, suppliers, handleRemoveSupplier, templates, currentOrder, search, setSearch, filteredProducts, handleIncrease, handleDecrease } = useFavourites();
+  const {
+    tabs,
+    activeTab,
+    setActiveTab,
+    productsLoading,
+    suppliers,
+    handleRemoveSupplier,
+    templates,
+    currentOrder,
+    orderQuantities,
+    search,
+    setSearch,
+    filteredProducts,
+    handleIncrease,
+    handleDecrease,
+    handleProductIncrease,
+    handleProductDecrease,
+    handleFavourite,
+  } = useFavourites();
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       <WelcomeHeader
         userName="Sarah"
-        onNotification={() => { }}
       />
 
       <PageSectionHeader
@@ -49,6 +66,10 @@ export const FavouritesPage = () => {
                 products={filteredProducts}
                 search={search}
                 onSearchChange={setSearch}
+                orderQuantities={orderQuantities}
+                onIncrease={handleProductIncrease}
+                onDecrease={handleProductDecrease}
+                onFavourite={handleFavourite}
                 showCategories={false}
               />
             </div>

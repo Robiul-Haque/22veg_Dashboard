@@ -99,7 +99,6 @@ export const Confirm: React.FC = () => {
 
             <WelcomeHeader
                 userName="Sarah"
-                onNotification={() => { }}
             />
 
             <PageSectionHeader

@@ -17,7 +17,9 @@ export const OrderTemplatesProvider: React.FC<{ children: React.ReactNode }> = (
 
   const addTemplate = useCallback((name: string, items: TemplateProductItem[]): OrderTemplate => {
     const newId = (Date.now() % 100000).toString();
-    const productNames = items.map((i) => i.name);
+    const productNames = items.map(
+      (i) => `${i.name} - ${i.pack || i.unit || "Unit"} - ${i.quantity}`
+    );
     const newTemplate: OrderTemplate = {
       id: newId,
       name: name || "Untitled Template",
@@ -32,7 +34,9 @@ export const OrderTemplatesProvider: React.FC<{ children: React.ReactNode }> = (
   }, []);
 
   const updateTemplate = useCallback((id: string, name: string, items: TemplateProductItem[]) => {
-    const productNames = items.map((i) => i.name);
+    const productNames = items.map(
+      (i) => `${i.name} - ${i.pack || i.unit || "Unit"} - ${i.quantity}`
+    );
     setTemplates((prev) =>
       prev.map((tmpl) =>
         tmpl.id === id

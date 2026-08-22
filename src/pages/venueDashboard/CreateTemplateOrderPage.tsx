@@ -9,16 +9,16 @@ import { useOrderTemplates } from "../../context/OrderTemplatesContext";
 import type { TemplateProductItem } from "../../types/orderTemplates";
 
 const catalogProducts: { id: string; name: string; category: string; pack: string; unit: string; isFavorite: boolean; }[] = [
-  { id: "cp1", name: "Cherry Tomatoes", category: "Vegetables", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp2", name: "Blueberries", category: "Fruits", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp3", name: "Blueberries", category: "Fruits", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp4", name: "Almonds", category: "Nuts", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp5", name: "Cherry Tomatoes", category: "Vegetables", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp6", name: "Blueberries", category: "Fruits", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp7", name: "Blueberries", category: "Fruits", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp8", name: "Almonds", category: "Nuts", pack: "12xBox", unit: "Kg", isFavorite: true },
-  { id: "cp9", name: "Beetroot (Cooked)", category: "Vegetables", pack: "10xBox", unit: "Kg", isFavorite: false },
-  { id: "cp10", name: "Parsnips", category: "Vegetables", pack: "5xBag", unit: "Kg", isFavorite: false },
+  { id: "cp1", name: "Tomatoes", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: true },
+  { id: "cp2", name: "Blueberries", category: "Fruits", pack: "250g", unit: "Box", isFavorite: true },
+  { id: "cp3", name: "Strawberries", category: "Fruits", pack: "500g", unit: "Box", isFavorite: true },
+  { id: "cp4", name: "Almonds", category: "Nuts", pack: "1kg", unit: "Bag", isFavorite: true },
+  { id: "cp5", name: "Cherry Tomatoes", category: "Vegetables", pack: "500g", unit: "Box", isFavorite: true },
+  { id: "cp6", name: "Potatoes", category: "Vegetables", pack: "5kg", unit: "Bag", isFavorite: true },
+  { id: "cp7", name: "Spinach", category: "Vegetables", pack: "500g", unit: "Pack", isFavorite: true },
+  { id: "cp8", name: "Onions", category: "Vegetables", pack: "2kg", unit: "Bag", isFavorite: true },
+  { id: "cp9", name: "Beetroot (Cooked)", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: false },
+  { id: "cp10", name: "Parsnips", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: false },
 ];
 
 export const CreateTemplateOrderPage: React.FC = () => {
@@ -103,7 +103,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-12">
       {/* Welcome Header */}
-      <WelcomeHeader userName="Sarah" onNotification={() => { }} />
+      <WelcomeHeader userName="Sarah" />
 
       {/* Breadcrumb Header */}
       <PageSectionHeader
