@@ -7,9 +7,6 @@ import OrderStepper from "../../components/ui/OrderStepper";
 import DeliveryDetails from "../../components/venueDashboard/Confirm/DeliveryDetails";
 import OrderSummary from "../../components/venueDashboard/Confirm/OrderSummary";
 
-
-
-
 export const Confirm: React.FC = () => {
 
     const navigate = useNavigate();
@@ -102,7 +99,6 @@ export const Confirm: React.FC = () => {
 
             <WelcomeHeader
                 userName="Sarah"
-                onNotification={() => { }}
             />
 
             <PageSectionHeader
@@ -137,21 +133,17 @@ export const Confirm: React.FC = () => {
 
 
                         onAddProduct={() => {
-                            navigate("/search-products")
+                            navigate("/dashboard/venue/start-search")
                         }}
 
 
                         onPayAccount={() => {
-                            console.log(
-                                "Pay on account"
-                            );
+                            navigate("/dashboard/venue/orders");
                         }}
 
 
                         onPayCard={() => {
-                            console.log(
-                                "Pay by card"
-                            );
+                            navigate("/dashboard/venue/orders");
                         }}
 
 

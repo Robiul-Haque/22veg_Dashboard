@@ -18,7 +18,7 @@ export const VENUE_TABS = [
 ];
 
 export const SUPPLIER_TABS = [
-  { id: "all", label: "All 22 veg invoices" },
+  { id: "all", label: "All 22 Veg Invoices" },
   { id: "subscription", label: "Subscription" },
   { id: "commission", label: "Commission" },
   { id: "credit_account", label: "Credit Account" },

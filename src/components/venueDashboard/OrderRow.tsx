@@ -78,11 +78,15 @@ export const OrderRow: React.FC<OrderRowProps> = memo(({ order, onConfirm, onCli
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onConfirm?.(id);
+                if (onClick) {
+                  onClick(id);
+                } else if (onConfirm) {
+                  onConfirm(id);
+                }
               }}
               className="bg-[#D97706] hover:bg-[#B45309] text-white text-[16px] font-semibold leading-4 font-cormorant px-5 py-2.5 rounded-xl shadow-xs text-center select-none transition-colors cursor-pointer"
             >
-              Confirm
+              Confirmation Needed
             </button>
           ) : isAwaiting ? (
             <span className="bg-[#D97706] text-white text-[16px] font-semibold leading-4 font-cormorant px-4 py-2 rounded-xl shadow-xs text-center select-none">

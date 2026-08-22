@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
-
 import SummaryTable from "./SummaryTable";
 
 import { useNavigate } from "react-router-dom";
@@ -128,7 +127,7 @@ const OrderSummary = () => {
           <Button
             variant="secondary"
             className="w-full"
-            onClick={()=>{ navigate("/dashboard/venue/compare-suppliers")}}
+            onClick={()=>{ navigate("/dashboard/venue/compare-supplier")}}
             
           >
             Back to Comparison

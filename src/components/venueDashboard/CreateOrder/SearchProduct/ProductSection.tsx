@@ -3,8 +3,6 @@ import Tabs from "../../../ui/Tabs";
 import ProductGrid from "../../../ui/ProductGrid";
 import Loading from "../../../ui/Loading";
 
-
-
 export default function ProductSection({
     loading = false,
     products,
@@ -14,6 +12,10 @@ export default function ProductSection({
     category,
     onCategoryChange,
     showCategories = true,
+    orderQuantities,
+    onIncrease,
+    onDecrease,
+    onFavourite,
 }: any) {
     if (loading) {
         return <Loading />;
@@ -27,7 +29,7 @@ export default function ProductSection({
                 className="w-full"
             />
 
-            {showCategories && (
+            {showCategories && categories && (
                 <Tabs
                     tabs={categories}
                     activeTab={category}
@@ -35,7 +37,13 @@ export default function ProductSection({
                 />
             )}
 
-            <ProductGrid products={products} />
+            <ProductGrid
+                products={products}
+                orderQuantities={orderQuantities}
+                onIncrease={onIncrease}
+                onDecrease={onDecrease}
+                onFavourite={onFavourite}
+            />
         </div>
     );
-}
+}

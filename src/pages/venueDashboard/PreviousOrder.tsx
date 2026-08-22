@@ -27,7 +27,6 @@ export const PreviousOrder: React.FC = () => {
         <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
             <WelcomeHeader
                 userName="Sarah"
-                onNotification={() => { }}
             />
 
             <PageSectionHeader

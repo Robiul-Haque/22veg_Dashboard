@@ -33,7 +33,7 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       {/* Welcome */}
-      <WelcomeHeader userName="Sarah" onNotification={() => { }} />
+      <WelcomeHeader userName="Sarah" />
 
       {/* Breadcrumb Header */}
       <PageSectionHeader
@@ -181,7 +181,17 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   onOrderNow,
 }) => {
   const [showAll, setShowAll] = useState(false);
-  const products = template.products ?? [];
+  const rawItems = (template.items && template.items.length > 0)
+    ? template.items
+    : (template.products ?? []);
+
+  const products: string[] = rawItems.map((item: any) => {
+    if (typeof item === "string") return item;
+    const unitOrPack = item.pack || item.unit || "Unit";
+    const qty = item.quantity ?? 1;
+    return `${item.name} - ${unitOrPack} - ${qty}`;
+  });
+
   const visibleProducts = showAll ? products : products.slice(0, 3);
   const remainingCount = products.length - 3;
 

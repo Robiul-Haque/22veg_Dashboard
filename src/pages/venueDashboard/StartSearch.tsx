@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// import axios from "axios";
 
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
@@ -15,120 +14,151 @@ import { mockCurrentOrder } from "../../data/mockCurrentOrder";
 export const StartSearch: React.FC = () => {
     const navigate = useNavigate();
 
-    // ---------------- Products ----------------
-
     const [products, setProducts] = useState<any[]>([]);
-    // const [productsError, setProductsError] = useState("");
-
     const [search, setSearch] = useState("");
+    const [category, setCategory] = useState("All");
+
+    // ---------------- Current Order ----------------
+    const [currentOrder, setCurrentOrder] = useState<any[]>([]);
 
     useEffect(() => {
-        // Mock
         setProducts(mockDataProducts);
+        setCurrentOrder(mockCurrentOrder);
+    }, []);
 
-        // ================= API =================
-        /*
-        const fetchProducts = async () => {
-            try {
-                setProductsLoading(true);
-                // setProductsError("");
-
-                const { data } = await axios.get("/api/products", {
-                    params: {
-                        search,
-                        category: category === "All" ? undefined : category,
-                    },
-                });
-
-                setProducts(data.data);
-            } catch (error: any) {
-                // setProductsError(error.message);
-            } finally {
-                setProductsLoading(false);
+    // Map of product ID / name to current quantity in cart
+    const orderQuantities = useMemo(() => {
+        const map = new Map<string, number>();
+        currentOrder.forEach((item) => {
+            if (item.product?.id) {
+                map.set(String(item.product.id), item.quantity);
             }
-        };
+            if (item.product?.name) {
+                map.set(item.product.name.toLowerCase(), item.quantity);
+            }
+        });
+        return map;
+    }, [currentOrder]);
 
-        fetchProducts();
-        */
+    const categories = useMemo(() => {
+        const unique = Array.from(new Set(mockDataProducts.map((p: any) => p.category))).filter(Boolean);
+        return [
+            { id: "All", label: "All" },
+            ...unique.map((cat) => ({ id: cat, label: cat })),
+        ];
     }, []);
 
     const filteredProducts = useMemo(() => {
-        return products.filter((product: any) =>
-            product.name.toLowerCase().includes(search.toLowerCase())
-        );
-    }, [products, search]);
+        return products.filter((product: any) => {
+            const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
+            const matchesCategory = category === "All" || product.category === category;
+            return matchesSearch && matchesCategory;
+        });
+    }, [products, search, category]);
 
-    // ---------------- Current Order ----------------
+    // Handle increasing from left-side product cards
+    const handleProductIncrease = (product: any) => {
+        setCurrentOrder((prev: any[]) => {
+            const existingIndex = prev.findIndex(
+                (item) =>
+                    String(item.product?.id) === String(product.id) ||
+                    item.product?.name?.toLowerCase() === product.name?.toLowerCase()
+            );
 
-    const [currentOrder, setCurrentOrder] = useState<any[]>([]);
-    // const [orderError, setOrderError] = useState("");
-
-    useEffect(() => {
-        // Mock
-        setCurrentOrder(mockCurrentOrder);
-
-        // ================= API =================
-        /*
-        const fetchCurrentOrder = async () => {
-            try {
-                setOrderLoading(true);
-                // setOrderError("");
-
-                const { data } = await axios.get("/api/current-order");
-
-                setCurrentOrder(data.data);
-            } catch (error: any) {
-                // setOrderError(error.message);
-            } finally {
-                setOrderLoading(false);
+            if (existingIndex > -1) {
+                return prev.map((item, idx) =>
+                    idx === existingIndex
+                        ? { ...item, quantity: item.quantity + 1 }
+                        : item
+                );
+            } else {
+                return [
+                    ...prev,
+                    {
+                        product: {
+                            id: String(product.id),
+                            name: product.name,
+                            category: product.category || "General",
+                            type: product.type || "Produce",
+                            pack: product.pack || "1 Box",
+                            unit: product.unit || "Unit",
+                            favourite: Boolean(product.favourite),
+                            price: product.price ?? 10,
+                            status: "ACTIVE",
+                        },
+                        quantity: 1,
+                    },
+                ];
             }
-        };
+        });
+    };
 
-        fetchCurrentOrder();
-        */
-    }, []);
+    // Handle decreasing from left-side product cards
+    const handleProductDecrease = (product: any) => {
+        setCurrentOrder((prev: any[]) => {
+            const existingIndex = prev.findIndex(
+                (item) =>
+                    String(item.product?.id) === String(product.id) ||
+                    item.product?.name?.toLowerCase() === product.name?.toLowerCase()
+            );
 
+            if (existingIndex === -1) return prev;
+
+            const currentQty = prev[existingIndex].quantity;
+            if (currentQty <= 1) {
+                return prev.filter((_, idx) => idx !== existingIndex);
+            }
+
+            return prev.map((item, idx) =>
+                idx === existingIndex
+                    ? { ...item, quantity: item.quantity - 1 }
+                    : item
+            );
+        });
+    };
+
+    // Handle increasing from right-side Current Order list
     const handleIncrease = (id: string) => {
         setCurrentOrder((prev: any[]) =>
             prev.map((item) =>
-                item.product.id === id
+                String(item.product?.id) === String(id)
                     ? { ...item, quantity: item.quantity + 1 }
                     : item
             )
         );
-
-        // ================= API =================
-        /*
-        axios.patch(`/api/current-order/${id}/increase`);
-        */
     };
 
+    // Handle decreasing from right-side Current Order list
     const handleDecrease = (id: string) => {
         setCurrentOrder((prev: any[]) =>
             prev
                 .map((item) =>
-                    item.product.id === id
+                    String(item.product?.id) === String(id)
                         ? { ...item, quantity: item.quantity - 1 }
                         : item
                 )
                 .filter((item) => item.quantity > 0)
         );
+    };
 
-        // ================= API =================
-        /*
-        axios.patch(`/api/current-order/${id}/decrease`);
-        */
+    const handleFavourite = (productId: string) => {
+        setProducts((prev) =>
+            prev.map((p) =>
+                String(p.id) === String(productId)
+                    ? { ...p, favourite: !p.favourite }
+                    : p
+            )
+        );
     };
 
     const handleCompare = () => {
-        navigate("/dashboard/venue/compare-suppliers");
+        navigate("/dashboard/venue/compare-supplier");
     };
 
     return (
         <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
             <WelcomeHeader
                 userName="Sarah"
-                onNotification={() => {}}
             />
 
             <PageSectionHeader
@@ -143,9 +173,16 @@ export const StartSearch: React.FC = () => {
                 <div className="min-w-0">
                     <ProductSection
                         products={filteredProducts}
+                        categories={categories}
+                        category={category}
+                        onCategoryChange={setCategory}
                         search={search}
                         onSearchChange={setSearch}
-                        // loading={productsLoading}
+                        orderQuantities={orderQuantities}
+                        onIncrease={handleProductIncrease}
+                        onDecrease={handleProductDecrease}
+                        onFavourite={handleFavourite}
+                        showCategories={true}
                     />
                 </div>
 
@@ -155,10 +192,11 @@ export const StartSearch: React.FC = () => {
                         onIncrease={handleIncrease}
                         onDecrease={handleDecrease}
                         onCompare={handleCompare}
-                        // loading={orderLoading}
                     />
                 </div>
             </div>
         </div>
     );
 };
+
+export default StartSearch;

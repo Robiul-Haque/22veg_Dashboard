@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { StatCard } from '../../components/venueDashboard/StatCard';
@@ -19,6 +19,7 @@ const initialOrders: Order[] = [
 
 export const SupplierDashboardPage: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
@@ -51,23 +52,8 @@ export const SupplierDashboardPage: React.FC = () => {
     }));
   };
 
-  const handleAddProduct = () => {
-    // Add a new mock awaiting confirmation order for interactivity
-    const newId = `#72648${Math.floor(100 + Math.random() * 900)}`;
-    const newOrder: Order = {
-      id: newId,
-      date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      itemsCount: Math.floor(5 + Math.random() * 25),
-      supplierName: ['David Johnson', 'Emily Clark', 'Michael Smith', 'Sarah Brown'][Math.floor(Math.random() * 4)],
-      price: Math.floor(20 + Math.random() * 200),
-      status: 'awaiting_confirmation',
-    };
-
-    setOrders(prev => [newOrder, ...prev]);
-    setStats(prev => ({
-      ...prev,
-      pendingOrders: prev.pendingOrders + 1,
-    }));
+  const handleUpdatePrices = () => {
+    navigate('/dashboard/supplier/manage-price');
   };
 
   const displayOrders = orders.map(o => ({
@@ -114,7 +100,7 @@ export const SupplierDashboardPage: React.FC = () => {
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.94 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
-                    onClick={handleAddProduct}
+                    onClick={handleUpdatePrices}
                     className="bg-[#013220] hover:bg-[#002214] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition-colors duration-200 cursor-pointer"
                   >
                     <Plus className="w-4.5 h-4.5" />
@@ -126,6 +112,7 @@ export const SupplierDashboardPage: React.FC = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
+                    onClick={() => navigate('/dashboard/supplier/settings/help')}
                     className="absolute top-6 right-6 sm:relative sm:top-auto sm:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
                     aria-label="Notifications"
                   >

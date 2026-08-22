@@ -237,7 +237,7 @@ export default function SupplierCard({ supplier }: any) {
 
       <Button
         className="w-full"
-        onClick={() => { navigate("/dashboard/venue/overview") }}
+        onClick={() => { navigate("/dashboard/venue/confirm") }}
       >
         Select Supplier
       </Button>

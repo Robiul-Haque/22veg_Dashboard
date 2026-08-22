@@ -18,6 +18,7 @@ import FavouritesPage from '../pages/venueDashboard/FavouritesPage';
 import Confirm from '../pages/venueDashboard/Confirm';
 import InvoicesPage from '../pages/venueDashboard/InvoicesPage';
 import StatementsPage from '../pages/venueDashboard/StatementsPage';
+import { StartSearch } from '../pages/venueDashboard/StartSearch';
 import SettingsPage from '../pages/venueDashboard/SettingsPage';
 import OrderTemplatesOverviewPage from '../pages/venueDashboard/OrderTemplatesOverviewPage';
 import CreateTemplateOrderPage from '../pages/venueDashboard/CreateTemplateOrderPage';
@@ -85,9 +86,12 @@ export const router = createBrowserRouter([
     element: <VenueDashboardPage />,
     children: [
       { index: true, element: <Overview /> },
+      { path: 'overview', element: <Overview /> },
       { path: 'orders', element: <OrdersPage /> },
       { path: 'create-order', element: <CreateOrderPage /> },
+      { path: 'start-search', element: <StartSearch /> },
       { path: 'compare-supplier', element: <CompareSupplier /> },
+      { path: 'compare-suppliers', element: <CompareSupplier /> },
       { path: 'previous-order', element: <PreviousOrder /> },
       { path: 'favourites', element: <FavouritesPage /> },
       { path: 'confirm', element: <Confirm /> },

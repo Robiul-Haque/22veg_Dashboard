@@ -62,7 +62,6 @@ export default function StatementsPage() {
       ) : (
         <WelcomeHeader
           userName="Sarah"
-          onNotification={() => { }}
         />
       )}
 

@@ -8,6 +8,8 @@ import { InvoicePreviewModal } from "../../components/ui/InvoicePreviewModal";
 import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toOrderInvoiceMock } from "../../lib/orderPdf";
 import type { Order } from "../../types/order";
+import { OrderDetailView } from "../../components/venueDashboard/OrderDetailView";
+import { formatDate } from "../../utils/orderHelpers";
 
 // Sections that expose PDF actions in the Action column (All Orders, Invoices, Credit Notes, etc.)
 const PDF_TABS = ["all", "invoice", "credit", "confirm", "disputes"];
@@ -15,11 +17,15 @@ const PDF_TABS = ["all", "invoice", "credit", "confirm", "disputes"];
 export const OrdersPage = () => {
     const { orders, search, setSearch, sortBy, setSortBy, tab, setTab, page, setPage, totalPages } = useOrders();
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+    const [detailOrder, setDetailOrder] = useState<Order | null>(null);
 
     const showPdfActions = PDF_TABS.includes(tab);
 
     const handleConfirm = (id: string) => {
-        console.log("Confirm order:", id);
+        const found = orders.find(o => o.id === id || o.orderNumber === id);
+        if (found) {
+            setDetailOrder(found);
+        }
     };
 
     const handleViewPdf = (order: Order) => {
@@ -34,11 +40,35 @@ export const OrdersPage = () => {
         printInvoicePDF(toOrderInvoiceMock(order));
     };
 
+    if (detailOrder) {
+        return (
+            <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
+                <WelcomeHeader
+                    userName="Sarah"
+                />
+                <OrderDetailView
+                    order={{
+                        id: detailOrder.orderNumber,
+                        date: formatDate(detailOrder.createdAt),
+                        itemsCount: detailOrder.items,
+                        supplierName: detailOrder.supplier,
+                        price: detailOrder.total,
+                        status: detailOrder.status === "Confirmation_Needed" ? "confirm" : detailOrder.status === "Delivered" ? "confirmed" : "pending",
+                    }}
+                    onBack={() => setDetailOrder(null)}
+                    onConfirm={() => {
+                        detailOrder.status = "Delivered";
+                        setDetailOrder(null);
+                    }}
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
             <WelcomeHeader
                 userName="Sarah"
-                onNotification={() => console.log("Notification")}
             />
 
             <Header
@@ -53,6 +83,7 @@ export const OrdersPage = () => {
             <OrdersTable
                 orders={orders}
                 onConfirm={handleConfirm}
+                onClick={(order) => setDetailOrder(order)}
                 onViewPdf={handleViewPdf}
                 onDownloadPdf={handleDownloadPdf}
                 showPdfActions={showPdfActions}

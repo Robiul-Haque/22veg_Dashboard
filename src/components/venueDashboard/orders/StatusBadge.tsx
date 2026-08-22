@@ -9,7 +9,7 @@ interface Props {
 
 const badgeBaseClass = "inline-flex h-8 max-w-full items-center justify-center rounded-md px-3 text-xs font-medium select-none whitespace-nowrap text-center transition-colors shrink-0";
 
-const StatusBadge = ({ status }: Props) => {
+const StatusBadge = ({ status, onConfirm }: Props) => {
   switch (status) {
     case "Delivered":
       return (
@@ -54,7 +54,18 @@ const StatusBadge = ({ status }: Props) => {
       );
 
     case "Confirmation_Needed":
-      return (
+      return onConfirm ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onConfirm();
+          }}
+          className={cn(badgeBaseClass, "bg-[#D97706] hover:bg-[#B45309] text-white cursor-pointer transition-colors")}
+        >
+          Confirmation Needed
+        </button>
+      ) : (
         <span className={cn(badgeBaseClass, "bg-[#D97706] text-white")}>
           Confirmation Needed
         </span>

@@ -49,6 +49,11 @@ const WelcomeHeader = memo(({ userName = "Sarah", onNotification }: Props) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
+  const handleNotification = onNotification || (() => {
+    const isSupplier = pathname.includes("/supplier");
+    navigate(isSupplier ? "/dashboard/supplier/settings/help" : "/dashboard/venue/settings/help");
+  });
+
   // Resolve route-aware copy (settings prefix covers all settings sub-routes)
   const header = ROUTE_HEADERS[pathname] ?? (pathname.startsWith(SETTINGS_PREFIX) ? SETTINGS_HEADER : null);
 
@@ -92,7 +97,7 @@ const WelcomeHeader = memo(({ userName = "Sarah", onNotification }: Props) => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 600, damping: 15 }}
-            onClick={onNotification}
+            onClick={handleNotification}
             className="absolute top-5 right-5 sm:relative sm:top-auto sm:right-auto w-9 h-9 sm:w-10.5 sm:h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
             aria-label="Notifications"
           >

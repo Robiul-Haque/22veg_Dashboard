@@ -14,7 +14,6 @@ export default function () {
             {/* Welcome */}
             <WelcomeHeader
                 userName="Sarah"
-                onNotification={() => {}}
             />
 
             {/* Header */}

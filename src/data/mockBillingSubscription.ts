@@ -19,8 +19,8 @@ export interface InvoiceRecord {
 
 const mockBillingSubscription = {
     plan: {
-        name: "Supplier Single User Plan",
-        price: 30,
+        name: "Single User Plan",
+        price: 20,
         status: "Active",
     } as BillingPlan,
 
