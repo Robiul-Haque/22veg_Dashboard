@@ -1,6 +1,7 @@
 import React, { memo } from "react";
 import { motion } from "framer-motion";
 import { Bell, AlertCircle } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { StatCard } from "./StatCard";
 
 export interface StatItem {
@@ -28,6 +29,14 @@ export interface DashboardHeroProps {
 const FALLBACK_STATS_EMPTY = "No statistics available at the moment.";
 
 export const DashboardHero: React.FC<DashboardHeroProps> = memo(({ title = "", subtitle = "", actionButton, stats = [], onNotification, hasNotification = true, error = null }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleNotification = onNotification || (() => {
+    const isSupplier = location.pathname.includes('/supplier');
+    navigate(isSupplier ? '/dashboard/supplier/settings/help' : '/dashboard/venue/settings/help');
+  });
+
   if (error) {
     return (
       <section className="rounded-3xl bg-white p-6 sm:p-6">
@@ -80,7 +89,7 @@ export const DashboardHero: React.FC<DashboardHeroProps> = memo(({ title = "", s
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 600, damping: 15 }}
-            onClick={onNotification}
+            onClick={handleNotification}
             className="absolute top-6 right-6 sm:relative sm:top-auto sm:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
             aria-label="Notifications"
           >

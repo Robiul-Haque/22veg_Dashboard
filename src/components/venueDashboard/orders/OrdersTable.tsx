@@ -20,15 +20,15 @@ const OrdersTable = ({ orders, onConfirm, onClick, onViewPdf, onDownloadPdf, sho
     <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left flex flex-col gap-6">
       <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
         <div className="overflow-x-auto scrollbar-none">
-          <table className="table-fixed w-full min-w-220 border-separate border-spacing-0 font-cormorant">
+          <table className="table-fixed w-full min-w-[980px] border-separate border-spacing-0 font-cormorant">
             <colgroup>
               <col className="w-[15%]" />
-              <col className="w-[12%]" />
-              <col className="w-[19%]" />
-              <col className="w-[8%]" />
               <col className="w-[11%]" />
               <col className="w-[17%]" />
-              <col className="w-[18%]" />
+              <col className="w-[7%]" />
+              <col className="w-[10%]" />
+              <col className="w-[16%]" />
+              <col className="w-[24%]" />
             </colgroup>
             <thead>
               <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">

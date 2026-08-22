@@ -117,14 +117,13 @@ export const VenueDashboardPage: React.FC = () => {
                     trendText: "from last month",
                   },
                 ]}
-                onNotification={() => {}}
               />
 
               {/* Recent Orders Section */}
               <section>
                 <RecentOrders
                   orders={displayOrders}
-                  onConfirmOrder={handleConfirmOrder}
+                  onConfirmOrder={setSelectedOrderId}
                   onOrderClick={setSelectedOrderId}
                 />
               </section>

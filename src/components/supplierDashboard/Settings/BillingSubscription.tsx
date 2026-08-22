@@ -51,7 +51,7 @@ export const BillingSubscription: React.FC = () => {
   const [cancelling, setCancelling] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceMock | null>(null);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
-  const [currentPlan, setCurrentPlan] = useState({ name: "Supplier Single User Plan", price: 30, status: "Active" });
+  const [currentPlan, setCurrentPlan] = useState({ name: "Single User Plan", price: 20, status: "Active" });
 
   const handleCancel = async () => {
     setCancelling(true);

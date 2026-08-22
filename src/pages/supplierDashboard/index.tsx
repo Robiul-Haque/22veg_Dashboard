@@ -112,6 +112,7 @@ export const SupplierDashboardPage: React.FC = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: "spring", stiffness: 600, damping: 15 }}
+                    onClick={() => navigate('/dashboard/supplier/settings/help')}
                     className="absolute top-6 right-6 sm:relative sm:top-auto sm:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
                     aria-label="Notifications"
                   >

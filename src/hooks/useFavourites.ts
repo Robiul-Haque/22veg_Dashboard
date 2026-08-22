@@ -94,14 +94,86 @@ export const useFavourites = () => {
     toast.success("Supplier removed from favourites!");
   };
 
+  const orderQuantities = useMemo(() => {
+    const map = new Map<string, number>();
+    currentOrder.forEach((item) => {
+      if (item.product?.id) {
+        map.set(String(item.product.id), item.quantity);
+      }
+      if (item.product?.name) {
+        map.set(item.product.name.toLowerCase(), item.quantity);
+      }
+    });
+    return map;
+  }, [currentOrder]);
+
+  const handleProductIncrease = (product: any) => {
+    setCurrentOrder((prev: any[]) => {
+      const existingIndex = prev.findIndex(
+        (item: any) =>
+          String(item.product?.id) === String(product.id) ||
+          item.product?.name?.toLowerCase() === product.name?.toLowerCase()
+      );
+
+      if (existingIndex > -1) {
+        return prev.map((item: any, idx: number) =>
+          idx === existingIndex
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      } else {
+        return [
+          ...prev,
+          {
+            product: {
+              id: String(product.id),
+              name: product.name,
+              category: product.category || "General",
+              type: product.type || "Produce",
+              pack: product.pack || "1 Box",
+              unit: product.unit || "Unit",
+              favourite: Boolean(product.favourite),
+              price: product.price ?? 10,
+              status: "ACTIVE",
+            },
+            quantity: 1,
+          },
+        ];
+      }
+    });
+  };
+
+  const handleProductDecrease = (product: any) => {
+    setCurrentOrder((prev: any[]) => {
+      const existingIndex = prev.findIndex(
+        (item: any) =>
+          String(item.product?.id) === String(product.id) ||
+          item.product?.name?.toLowerCase() === product.name?.toLowerCase()
+      );
+
+      if (existingIndex === -1) return prev;
+
+      const currentQty = prev[existingIndex].quantity;
+      if (currentQty <= 1) {
+        return prev.filter((_, idx) => idx !== existingIndex);
+      }
+
+      return prev.map((item: any, idx: number) =>
+        idx === existingIndex
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      );
+    });
+  };
+
   const handleIncrease = (id: string) => {
     setCurrentOrder((prev: any[]) =>
       prev.map((item: any) =>
-        item.product.id === id
+        String(item.product?.id) === String(id)
           ? {
-            ...item,
-            quantity: item.quantity + 1,
-          }
+              ...item,
+              quantity: item.quantity + 1,
+            }
           : item
       )
     );
@@ -111,14 +183,24 @@ export const useFavourites = () => {
     setCurrentOrder((prev: any[]) =>
       prev
         .map((item: any) =>
-          item.product.id === id
+          String(item.product?.id) === String(id)
             ? {
-              ...item,
-              quantity: item.quantity - 1,
-            }
+                ...item,
+                quantity: item.quantity - 1,
+              }
             : item
         )
         .filter((item: any) => item.quantity > 0)
+    );
+  };
+
+  const handleFavourite = (productId: string) => {
+    setProducts((prev) =>
+      prev.map((p) =>
+        String(p.id) === String(productId)
+          ? { ...p, favourite: !p.favourite }
+          : p
+      )
     );
   };
 
@@ -136,6 +218,7 @@ export const useFavourites = () => {
     templates,
 
     currentOrder,
+    orderQuantities,
 
     search,
     setSearch,
@@ -144,5 +227,8 @@ export const useFavourites = () => {
 
     handleIncrease,
     handleDecrease,
+    handleProductIncrease,
+    handleProductDecrease,
+    handleFavourite,
   };
 };

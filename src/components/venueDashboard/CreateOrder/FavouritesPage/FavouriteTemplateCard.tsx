@@ -12,7 +12,16 @@ export default function FavouriteTemplateCard({ template }: Props) {
     const [open, setOpen] = useState(false);
     const [showAllProducts, setShowAllProducts] = useState(false);
 
-    const products = template.products ?? [];
+    const rawItems = (template.items && template.items.length > 0)
+        ? template.items
+        : (template.products ?? []);
+
+    const products: string[] = rawItems.map((item: any) => {
+        if (typeof item === "string") return item;
+        const unitOrPack = item.pack || item.unit || "Unit";
+        const qty = item.quantity ?? 1;
+        return `${item.name} - ${unitOrPack} - ${qty}`;
+    });
 
     const visibleProducts = showAllProducts ? products : products.slice(0, 3);
 

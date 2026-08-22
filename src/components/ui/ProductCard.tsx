@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Heart, Minus, Plus } from "lucide-react";
 
 import Card from "./Card";
@@ -19,32 +18,23 @@ export default function ProductCard({
   onDecrease,
   onFavourite,
 }: Props) {
-  const [count, setCount] = useState(quantity);
-
-  useEffect(() => {
-    setCount(quantity);
-  }, [quantity]);
-
   const handleIncrease = () => {
-    const newCount = count + 1;
-    setCount(newCount);
-    onIncrease?.(newCount);
+    onIncrease?.(quantity + 1);
   };
 
   const handleDecrease = () => {
-    if (count === 0) return;
-
-    const newCount = count - 1;
-    setCount(newCount);
-    onDecrease?.(newCount);
+    if (quantity === 0) return;
+    onDecrease?.(quantity - 1);
   };
 
   return (
-    <Card className="relative flex flex-col gap-6 rounded-2xl border border-[#F0F0F0] p-4">
+    <Card className="relative flex flex-col gap-6 rounded-2xl border border-[#F0F0F0] p-4 font-cormorant">
       {/* Favourite */}
       <button
+        type="button"
         onClick={onFavourite}
-        className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F5F580]"
+        className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F5F580] hover:bg-gray-100 transition cursor-pointer"
+        aria-label="Toggle favourite"
       >
         <Heart
           size={18}
@@ -82,12 +72,12 @@ export default function ProductCard({
 
       {/* Quantity */}
       <div className="flex items-center gap-2">
-        <IconButton size="sm" onClick={handleDecrease}>
+        <IconButton size="sm" onClick={handleDecrease} disabled={quantity === 0}>
           <Minus size={16} />
         </IconButton>
 
-        <div className="flex-1 rounded-lg border border-gray-200 py-2 text-center font-semibold">
-          {count}
+        <div className="flex-1 rounded-lg border border-gray-200 py-2 text-center font-semibold tabular-nums text-neutral-dark">
+          {quantity}
         </div>
 
         <IconButton size="sm" onClick={handleIncrease}>
@@ -96,4 +86,4 @@ export default function ProductCard({
       </div>
     </Card>
   );
-}
+}
