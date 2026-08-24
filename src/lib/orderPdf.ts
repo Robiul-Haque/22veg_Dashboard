@@ -6,30 +6,57 @@ import { MOCK_INVOICE } from "../data/mockHelpSupport";
 import { round2, extractUnit } from "./orderInvoice";
 import { formatDate, getStatusLabel } from "../utils/orderHelpers";
 
-export const toOrderInvoiceMock = (order: Order): InvoiceMock => {
-  const invoiceNumber = `INV-${order.orderNumber.replace(/^#/, "")}`;
-  const orderDate = formatDate(order.createdAt);
+const PRODUCE_CATALOG = [
+  { name: "Cherry Tomatoes", unit: "kg", basePrice: 2.50 },
+  { name: "Potatoes (Maris Piper)", unit: "10kg", basePrice: 1.50 },
+  { name: "Carrots (Washed)", unit: "kg", basePrice: 1.80 },
+  { name: "Baby Spinach", unit: "500g", basePrice: 2.20 },
+  { name: "Brown Onions", unit: "kg", basePrice: 1.10 },
+  { name: "Cucumbers", unit: "box", basePrice: 1.60 },
+];
 
-  const delivery = Math.min(MOCK_INVOICE.delivery > 50 ? MOCK_INVOICE.delivery / 100 : MOCK_INVOICE.delivery, Math.max(0, order.total));
+export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): InvoiceMock => {
+  const isCredit = Boolean(isCreditNote || (order.status as string) === "Credit Note created" || (order.status as string)?.toLowerCase().includes("credit"));
+  const invoiceNumber = isCredit ? `CN-${order.orderNumber.replace(/^#/, "")}` : `INV-${order.orderNumber.replace(/^#/, "")}`;
+  const orderDate = formatDate(order.createdAt);
+  const supplierName = order.supplier || "T&J Wholesale";
+
+  const delivery = isCredit ? 0 : Math.min(MOCK_INVOICE.delivery > 50 ? MOCK_INVOICE.delivery / 100 : MOCK_INVOICE.delivery, Math.max(0, order.total));
   const discount = 0;
-  const vatRate = MOCK_INVOICE.vatRate;
+  const vatRate = isCredit ? 0 : MOCK_INVOICE.vatRate;
   const subtotal = Math.max(0, (order.total - delivery) / (1 + vatRate) + discount);
 
-  let items: InvoiceLineItem[];
-  if (order.status === "Confirmation_Needed" || order.status === "Pending") {
-    items = [
-      { product: "Organic Produce Selection", category: "Vegetables", unit: "kg", price: round2(subtotal + 25), qty: 1, amount: round2(subtotal + 25), date: orderDate },
-      { product: "No12349 CR — Damaged Item Return", category: "PO - 56324", unit: "unit", price: -25.00, qty: 1, amount: -25.00, isCredit: true, date: orderDate },
-    ];
-  } else if (order.items > 0 && subtotal > 0) {
-    const qty = order.items;
-    const price = round2(subtotal / qty);
-    let amount = round2(price * qty);
-    const drift = round2(subtotal - amount);
-    if (drift !== 0) amount = round2(amount + drift);
-    items = [{ product: "Organic Produce Selection", category: "Vegetables", unit: "kg", price, qty, amount, date: orderDate }];
-  } else {
-    items = [{ product: "Order items", category: "General", unit: "unit", price: subtotal, qty: 1, amount: subtotal, date: orderDate }];
+  // Generate realistic produce items summing up to subtotal
+  const items: InvoiceLineItem[] = [];
+  const count = Math.max(1, order.items || 3);
+  const numTypes = Math.min(4, count);
+  let remainingSubtotal = subtotal;
+
+  for (let i = 0; i < numTypes; i++) {
+    const isLast = i === numTypes - 1;
+    const produce = PRODUCE_CATALOG[i % PRODUCE_CATALOG.length];
+    const itemQty = isLast ? Math.max(1, count - (numTypes - 1)) : 1;
+
+    let itemAmount: number;
+    if (isLast) {
+      itemAmount = round2(remainingSubtotal);
+    } else {
+      const share = 1 / numTypes;
+      itemAmount = round2(subtotal * share);
+      remainingSubtotal -= itemAmount;
+    }
+
+    const itemPrice = round2(itemAmount / itemQty);
+
+    items.push({
+      product: isCredit ? `${produce.name} (Credit adjustment)` : produce.name,
+      unit: produce.unit,
+      price: itemPrice > 0 ? itemPrice : produce.basePrice,
+      qty: itemQty,
+      amount: itemAmount > 0 ? itemAmount : round2(produce.basePrice * itemQty),
+      isCredit,
+      date: orderDate,
+    });
   }
 
   return {
@@ -37,64 +64,94 @@ export const toOrderInvoiceMock = (order: Order): InvoiceMock => {
     orderNumber: order.orderNumber,
     date: orderDate,
     deliveryDate: orderDate,
-    status: getStatusLabel(order.status),
-    from: { ...MOCK_INVOICE.from, company: order.supplier },
-    to: { ...MOCK_INVOICE.to },
+    status: isCredit ? "Approved Credit Note" : getStatusLabel(order.status),
+    isCreditNote: isCredit,
+    documentTitle: isCredit ? "CREDIT NOTE" : "INVOICE",
+    from: {
+      company: supplierName,
+      address1: "Unit 8",
+      address2: "New Covent Garden, London SW2",
+    },
+    to: {
+      name: "Alice Chef",
+      address1: "92-96 De Beauvoire Road",
+      address2: "London N1 4EN",
+    },
     items,
-    subtotal,
+    subtotal: round2(subtotal),
     delivery,
     discount,
     vatRate,
-    bankDetails: MOCK_INVOICE.bankDetails,
+    bankDetails: `${supplierName} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
   };
 };
 
-export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNumber: string; orderNumber: string; type: string; date: string; amount: string; }): InvoiceMock => {
-  const numericAmount = parseFloat(record.amount.replace(/[^0-9.]/g, "")) || 0;
+export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNumber: string; orderNumber: string; refInvoice?: string; type: string; date: string; amount: string; }): InvoiceMock => {
+  const numericAmount = Math.abs(parseFloat(record.amount.replace(/[^0-9.]/g, "")) || 0);
   const isCredit = record.type === "Credit Notes" || record.type === "Credit Account" || record.amount.includes("-");
+  const isSubscription = record.type === "Subscription";
+  const isCommission = record.type === "Commission";
   const delivery = 0;
-  const vatRate = MOCK_INVOICE.vatRate;
+  const vatRate = isCredit ? 0 : MOCK_INVOICE.vatRate;
   const subtotal = Math.max(0, numericAmount / (1 + vatRate));
+
+  let productTitle: string;
+  if (isSubscription) {
+    productTitle = "Monthly Subscription Plan";
+  } else if (isCommission) {
+    productTitle = "Commission";
+  } else if (isCredit) {
+    productTitle = record.type === "Credit Notes" ? "Credit Note adjustment" : "Credit Account adjustment";
+  } else {
+    productTitle = `${record.type} Fee`;
+  }
+
+  const hasRef = Boolean(!isSubscription && (isCommission || record.refInvoice));
 
   const items: InvoiceLineItem[] = [
     {
-      product: isCredit ? `No12349 CR — Credit Return Adjustment (${record.orderNumber})` : `${record.type} Fee — 22 Veg Platform`,
-      category: record.type,
-      unit: isCredit ? "Unit" : "Month",
-      price: isCredit ? -round2(subtotal) : round2(subtotal),
-      qty: 1,
-      amount: isCredit ? -round2(subtotal) : round2(subtotal),
+      product: productTitle,
+      ...(hasRef ? { refInvoice: record.refInvoice || "1235" } : {}),
+      amount: round2(subtotal),
       isCredit,
       date: record.date,
     },
   ];
 
+  const supplierCompany = "22 Veg Platform Ltd";
+
   return {
-    invoiceNumber: record.invoiceNumber || record.invoiceId,
+    invoiceNumber: isCredit ? `CN-${(record.invoiceNumber || record.invoiceId).replace(/[^0-9]/g, "")}` : (record.invoiceNumber || record.invoiceId),
     orderNumber: record.orderNumber,
     date: record.date,
     deliveryDate: record.date,
-    status: `${record.type} Invoice`,
+    status: isCredit ? "Approved Credit Note" : `${record.type} Invoice`,
+    isCreditNote: isCredit,
+    is22VegInvoice: true,
+    isSubscription,
+    hasRefInvoice: hasRef,
+    documentTitle: isCredit ? "CREDIT NOTE" : `${record.type.toUpperCase()} INVOICE`,
     from: {
-      company: "22 Veg Platform Ltd",
+      company: supplierCompany,
       address1: "10 Green Way, London",
       address2: "EC1A 1BB",
     },
     to: {
-      name: MOCK_INVOICE.to.name || "Customer Venue",
-      address1: MOCK_INVOICE.to.address1 || "Main Venue Street",
-      address2: "",
+      name: "Alice Chef",
+      address1: "92-96 De Beauvoire Road",
+      address2: "London N1 4EN",
     },
     items,
-    subtotal: isCredit ? -round2(subtotal) : round2(subtotal),
+    subtotal: round2(subtotal),
     delivery,
     discount: 0,
     vatRate,
-    bankDetails: MOCK_INVOICE.bankDetails,
+    bankDetails: `${supplierCompany} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
   };
 };
 
 export const toStatementInvoiceMock = (record: {id: number;supplierName?: string;statementMonth?: string;totalInvoices?: string;monthlySpent?: string;creditNotes?: number;}): InvoiceMock => {
+  const supplierName = record.supplierName || "T&J Wholesale";
   const numericSpent = parseFloat((record.monthlySpent || "0").replace(/[^0-9.]/g, "")) || 0;
   const invNumber = `STMT-${(record.statementMonth || "JANUARY-2026").replace(/\s+/g, "-").toUpperCase()}-${record.id || 1}`;
   const getMonthDateRange = (monthStr?: string) => {
@@ -137,11 +194,11 @@ export const toStatementInvoiceMock = (record: {id: number;supplierName?: string
     statementData: {
       dateRange,
       rows,
-      contactEmail: "accounts@t&j.co.uk",
+      contactEmail: `accounts@${supplierName.toLowerCase().replace(/[^a-z0-9]/g, "") || "supplier"}.co.uk`,
       contactPhone: "020 7123 4567",
     },
     from: {
-      company: record.supplierName || "T&J Wholesale",
+      company: supplierName,
       address1: "Unit 8",
       address2: "New Covent Garden",
     },
@@ -155,7 +212,7 @@ export const toStatementInvoiceMock = (record: {id: number;supplierName?: string
     delivery: 0,
     discount: 0,
     vatRate: 0,
-    bankDetails: `${record.supplierName || "T&J Wholesale"} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
+    bankDetails: `${supplierName} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
   };
 };
 
@@ -169,7 +226,6 @@ export const toSupplierOrderInvoiceMock = (order: SupplierOrder): InvoiceMock =>
     order.items && order.items.length > 0
       ? order.items.map((item) => ({
         product: item.name,
-        category: item.category ?? "General",
         unit: extractUnit(item.quantityDescription || ""),
         price: item.unitPrice,
         qty: item.quantity,
@@ -177,12 +233,18 @@ export const toSupplierOrderInvoiceMock = (order: SupplierOrder): InvoiceMock =>
       }))
       : [
         {
-          product: "Order items",
-          category: "—",
-          unit: "—",
-          price: round2(subtotal),
+          product: "Cherry Tomatoes",
+          unit: "kg",
+          price: round2(subtotal * 0.6),
           qty: 1,
-          amount: round2(subtotal),
+          amount: round2(subtotal * 0.6),
+        },
+        {
+          product: "Potatoes (Maris Piper)",
+          unit: "10kg",
+          price: round2(subtotal * 0.4),
+          qty: 1,
+          amount: round2(subtotal * 0.4),
         },
       ];
 
@@ -207,7 +269,7 @@ export const toSupplierOrderInvoiceMock = (order: SupplierOrder): InvoiceMock =>
     delivery,
     discount: 0,
     vatRate,
-    bankDetails: MOCK_INVOICE.bankDetails,
+    bankDetails: "Veneta Wholesale Supplier Ltd Bank Account 1234 5678 Sort Code 20 20 20",
   };
 };
 
@@ -215,59 +277,67 @@ export const toSupplierOrderInvoiceMock = (order: SupplierOrder): InvoiceMock =>
  * Build an InvoiceMock from a Supplier 22Veg InvoiceRecord (Subscription or Commission invoice).
  */
 export const toSupplier22VegInvoiceMock = (
-  record: InvoiceRecord | { invoiceId?: string; invoiceNumber?: string; orderNumber?: string; type: string; date: string; amount: string }
+  record: InvoiceRecord | { invoiceId?: string; invoiceNumber?: string; orderNumber?: string; refInvoice?: string; type: string; date: string; amount: string }
 ): InvoiceMock => {
   const numericAmount = Math.abs(parseFloat(record.amount.replace(/[^0-9.]/g, "")) || 0);
   const isCredit = record.type === "Credit Notes" || record.type === "Credit Account" || record.amount.includes("-");
+  const isSubscription = record.type === "Subscription";
+  const isCommission = record.type === "Commission";
   const delivery = 0;
-  const vatRate = MOCK_INVOICE.vatRate; // 0.1 (10%)
+  const vatRate = isCredit ? 0 : MOCK_INVOICE.vatRate; // 0.1 (10%)
   const subtotal = Math.max(0, numericAmount / (1 + vatRate));
 
   let productTitle: string;
-  if (record.type === "Subscription") {
-    productTitle = "Supplier Subscription Plan — 22 Veg Platform";
-  } else if (record.type === "Commission") {
-    productTitle = "Commission Fee — 22 Veg Platform";
+  if (isSubscription) {
+    productTitle = "Monthly Subscription Plan";
+  } else if (isCommission) {
+    productTitle = "Commission";
   } else if (isCredit) {
-    productTitle = `Credit Return Adjustment (${record.orderNumber || record.invoiceId || ""})`;
+    productTitle = record.type === "Credit Notes" ? "Credit Note adjustment" : "Credit Account adjustment";
   } else {
-    productTitle = `${record.type} Fee — 22 Veg Platform`;
+    productTitle = `${record.type} Fee`;
   }
+
+  const hasRef = Boolean(!isSubscription && (isCommission || ("refInvoice" in record && record.refInvoice)));
 
   const items: InvoiceLineItem[] = [
     {
       product: productTitle,
-      category: record.type,
-      unit: record.type === "Subscription" ? "Month" : isCredit ? "Unit" : "Fee",
-      price: isCredit ? -round2(subtotal) : round2(subtotal),
-      qty: 1,
-      amount: isCredit ? -round2(subtotal) : round2(subtotal),
+      ...(hasRef ? { refInvoice: ("refInvoice" in record && record.refInvoice) ? record.refInvoice : "1235" } : {}),
+      amount: round2(subtotal),
       isCredit,
       date: record.date,
     },
   ];
 
+  const supplierCompany = "22 Veg Platform Ltd";
+
   return {
-    invoiceNumber: record.invoiceNumber || record.invoiceId || "INV-000000",
+    invoiceNumber: isCredit ? `CN-${(record.invoiceNumber || record.invoiceId || "").replace(/[^0-9]/g, "")}` : (record.invoiceNumber || record.invoiceId || "INV-000000"),
     orderNumber: record.orderNumber || "",
     date: record.date,
     deliveryDate: record.date,
-    status: `${record.type} Invoice`,
+    status: isCredit ? "Approved Credit Note" : `${record.type} Invoice`,
+    isCreditNote: isCredit,
+    is22VegInvoice: true,
+    isSubscription,
+    hasRefInvoice: hasRef,
+    documentTitle: isCredit ? "CREDIT NOTE" : `${record.type.toUpperCase()} INVOICE`,
     from: {
-      company: "22 Veg Platform Ltd",
+      company: supplierCompany,
       address1: "10 Green Way, London",
       address2: "EC1A 1BB",
     },
     to: {
-      name: "Veneta Wholesale Supplier",
-      address1: "12 Industrial Estate, London",
-      address2: "E1 6LY",
+      name: "T&J Wholesale",
+      address1: "Unit 8",
+      address2: "New Covent Garden, London SW2",
     },
     items,
-    subtotal: isCredit ? -round2(subtotal) : round2(subtotal),
+    subtotal: round2(subtotal),
     delivery,
     discount: 0,
     vatRate,
-    bankDetails: "22 Veg Platform Ltd Bank Account 9876 5432 Sort Code 20 00 00",
+    bankDetails: `${supplierCompany} Bank Account 9876 5432 Sort Code 20 00 00`,
   };
 };

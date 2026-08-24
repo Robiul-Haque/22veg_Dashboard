@@ -9,6 +9,23 @@ interface InvoiceProps {
 export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
   const fmt = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  const isCreditNote = Boolean(
+    invoice.isCreditNote ||
+    invoice.documentTitle === "CREDIT NOTE" ||
+    invoice.status?.toLowerCase().includes("credit note") ||
+    invoice.invoiceNumber?.startsWith("CN-")
+  );
+
+  const supplierCompany = invoice.from?.company || "T&J Wholesale";
+  const supplierEmail =
+    invoice.statementData?.contactEmail ||
+    `accounts@${supplierCompany.toLowerCase().replace(/[^a-z0-9]/g, "") || "supplier"}.co.uk`;
+  const supplierPhone = invoice.statementData?.contactPhone || "020 7123 4567";
+  const supplierBank =
+    invoice.bankDetails && !invoice.bankDetails.includes("T&J Wholesale")
+      ? invoice.bankDetails
+      : `${supplierCompany} Ltd Bank Account 1234 5678 Sort Code 20 20 20`;
+
   if (invoice.isStatement) {
     const rows = invoice.statementData?.rows || [
       { date: "02/01/2026", invoiceNo: "No12345", purchaseOrder: "PO - 56321", total: 125.00 },
@@ -25,7 +42,7 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
           <div className="flex justify-between items-start w-full">
             <img src="/Icon/Logo.png" alt="22 Veg Logo" className="w-35 h-12 object-contain" />
             <div className="flex flex-col items-end text-right font-['Georgia',serif] leading-snug">
-              <span className="font-bold text-[#111827] text-sm">{invoice.from?.company || "T&J Wholesale"}</span>
+              <span className="font-bold text-[#111827] text-sm">{supplierCompany}</span>
               <span className="font-bold text-[#111827] text-sm">{invoice.from?.address1 || "Unit 8"}</span>
               <span className="font-bold text-[#111827] text-sm">{invoice.from?.address2 || "New Covent Garden"}</span>
               <span className="font-bold text-[#111827] text-sm">London SW2...</span>
@@ -82,20 +99,20 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
         {/* Footer Section */}
         <div className="flex flex-col items-center justify-center text-center gap-2 pt-16 pb-2 font-['Georgia',serif] text-xs text-[#374151] leading-relaxed">
           <p className="font-medium text-[#111827]">
-            {invoice.bankDetails || "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}
+            {supplierBank}
           </p>
           <p className="font-medium text-[#111827]">
             Payment terms 30 days or on 15th of each month
           </p>
           <p className="font-medium text-[#111827] mt-2">
             Thank you for your business. For invoice queries please contact:{" "}
-            <a href={`mailto:${invoice.statementData?.contactEmail || "accounts@t&j.co.uk"}`} className="text-[#2563EB] underline font-normal">
-              {invoice.statementData?.contactEmail || "accounts@t&j.co.uk"}
+            <a href={`mailto:${supplierEmail}`} className="text-[#2563EB] underline font-normal">
+              {supplierEmail}
             </a>{" "}
-            {invoice.statementData?.contactPhone || "020 7123 4567"}
+            {supplierPhone}
           </p>
           <p className="font-medium text-[#6B7280] mt-2">
-            Generated through the 22Veg platform on behalf of {invoice.from?.company || "T&J Wholesale Ltd."}
+            Generated through the 22Veg platform on behalf of {supplierCompany} Ltd.
           </p>
         </div>
       </div>
@@ -106,19 +123,22 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
     invoice.items && invoice.items.length > 0
       ? invoice.items
       : MOCK_INVOICE.items;
-  const safeSubtotal =
+  const rawSubtotal = Math.abs(
     invoice.subtotal > 1000
       ? invoice.subtotal / 100
-      : (invoice.subtotal || safeItems.reduce((acc, item) => acc + item.amount, 0));
-  const safeDelivery =
-    (invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6);
-  const safeDiscount = invoice.discount ?? 0;
+      : (invoice.subtotal || safeItems.reduce((acc, item) => acc + Math.abs(item.amount), 0))
+  );
+  const safeSubtotal = rawSubtotal;
+  const safeDelivery = isCreditNote ? 0 : ((invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6));
+  const safeDiscount = isCreditNote ? 0 : (invoice.discount ?? 0);
   const safeNetSubtotal = Math.max(0, safeSubtotal - safeDiscount);
-  const safeVatRate = invoice.vatRate ?? 0.1;
+  const safeVatRate = isCreditNote ? 0 : (invoice.vatRate ?? 0.1);
   const safeVatAmount = Math.round(safeNetSubtotal * safeVatRate * 100) / 100;
   const safeTotal = safeNetSubtotal + safeDelivery + safeVatAmount;
 
-  // ── Standard Invoice Rendering (Matching Template Image Typography & Layout) ──
+  const docHeaderTitle = isCreditNote ? "CREDIT NOTE" : (invoice.documentTitle || "INVOICE");
+
+  // ── Standard Document Rendering (Product, Unit, Price, Qty, Amount) ──
   return (
     <div className="w-148.75 min-h-210.5 p-11 bg-white font-['Georgia',serif] text-[#111827] flex flex-col justify-between box-border rounded-lg shadow-sm border border-gray-100 mx-auto text-left relative">
       <div className="flex flex-col gap-8 w-full">
@@ -126,7 +146,7 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
         <div className="flex justify-between items-start w-full">
           <img src="/Icon/Logo.png" alt="22 Veg Logo" className="w-35 h-12 object-contain" />
           <div className="flex flex-col items-end text-right font-['Georgia',serif] leading-snug">
-            <span className="font-bold text-[#111827] text-sm">{invoice.from?.company || "T&J Wholesale"}</span>
+            <span className="font-bold text-[#111827] text-sm">{supplierCompany}</span>
             <span className="font-bold text-[#111827] text-sm">{invoice.from?.address1 || "Unit 8"}</span>
             <span className="font-bold text-[#111827] text-sm">{invoice.from?.address2 || "New Covent Garden"}</span>
             <span className="font-bold text-[#111827] text-sm">London SW2...</span>
@@ -135,7 +155,7 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 
         {/* Title Section */}
         <div className="flex flex-col items-center justify-center text-center my-2 font-['Georgia',serif]">
-          <h1 className="text-xl font-bold tracking-wider text-[#111827] uppercase">INVOICE</h1>
+          <h1 className="text-xl font-bold tracking-wider text-[#111827] uppercase">{docHeaderTitle}</h1>
           <p className="text-base font-normal italic text-[#111827] mt-1.5">
             {invoice.invoiceNumber ? `No: ${invoice.invoiceNumber}` : ""} {invoice.date ? `• Date: ${invoice.date}` : ""} {invoice.orderNumber ? `• Order: ${invoice.orderNumber}` : ""}
           </p>
@@ -149,85 +169,151 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
           {invoice.to?.address2 && <span className="font-bold text-[#111827]">{invoice.to.address2}</span>}
         </div>
 
-        {/* Invoice Items Table */}
+        {/* Items Table */}
         <div className="w-full mt-4 font-['Georgia',serif]">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="text-sm font-bold text-[#111827]">
-                <th className="py-2.5 text-left font-bold">Product</th>
-                <th className="py-2.5 text-left font-bold">Category</th>
-                <th className="py-2.5 text-left font-bold">Unit</th>
-                <th className="py-2.5 text-right font-bold">Price</th>
-                <th className="py-2.5 text-center font-bold">Qty</th>
-                <th className="py-2.5 text-right font-bold">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-transparent">
-              {safeItems.map((item, idx) => {
-                const isCR = item.isCredit || item.amount < 0 || item.price < 0 || (item.product && (item.product.includes("CR") || item.product.includes("Credit")));
-                const textColor = isCR ? "text-[#FF3B30]" : "text-[#111827]";
-                const formattedPrice = item.price < 0 ? `-£${Math.abs(item.price).toFixed(2)}` : fmt(item.price);
-                const formattedAmount = item.amount < 0 ? `-£${Math.abs(item.amount).toFixed(2)}` : fmt(item.amount);
+          {invoice.hasRefInvoice || safeItems.some((item) => Boolean(item.refInvoice && item.refInvoice.trim())) ? (
+            /* 3-Column Table: Product - Ref. Invoice - Amount (For Supplier Commission, etc.) */
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="text-sm font-bold text-[#111827]">
+                  <th className="py-2.5 text-left font-bold w-[45%]">Product</th>
+                  <th className="py-2.5 text-left font-bold w-[30%]">Ref. Invoice</th>
+                  <th className="py-2.5 text-right font-bold w-[25%]">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-transparent">
+                {safeItems.map((item, idx) => {
+                  const amountVal = Math.abs(item.amount);
 
-                return (
-                  <tr key={idx} className={`text-sm ${textColor}`}>
-                    <td className="py-1.5 text-left font-semibold">{item.product}</td>
-                    <td className="py-1.5 text-left font-normal">{item.category}</td>
-                    <td className="py-1.5 text-left font-normal">{item.unit}</td>
-                    <td className="py-1.5 text-right font-normal">{formattedPrice}</td>
-                    <td className="py-1.5 text-center font-normal">{item.qty}</td>
-                    <td className="py-1.5 text-right font-semibold">{formattedAmount}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                  return (
+                    <tr key={idx} className="text-sm text-[#111827]">
+                      <td className="py-1.5 text-left font-semibold">{item.product}</td>
+                      <td className="py-1.5 text-left font-normal">{item.refInvoice || "—"}</td>
+                      <td className="py-1.5 text-right font-semibold">{fmt(amountVal)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : invoice.isSubscription || invoice.is22VegInvoice ? (
+            /* 2-Column Table: Product - Amount (For Subscriptions, removing Category/Unit/Qty repetition) */
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="text-sm font-bold text-[#111827]">
+                  <th className="py-2.5 text-left font-bold w-[75%]">Product</th>
+                  <th className="py-2.5 text-right font-bold w-[25%]">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-transparent">
+                {safeItems.map((item, idx) => {
+                  const amountVal = Math.abs(item.amount);
+
+                  return (
+                    <tr key={idx} className="text-sm text-[#111827]">
+                      <td className="py-1.5 text-left font-semibold">{item.product}</td>
+                      <td className="py-1.5 text-right font-semibold">{fmt(amountVal)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+            /* Standard 5-Column Table: Product - Unit - Price - Qty - Amount (For Produce Orders) */
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="text-sm font-bold text-[#111827]">
+                  <th className="py-2.5 text-left font-bold">Product</th>
+                  <th className="py-2.5 text-left font-bold">Unit</th>
+                  <th className="py-2.5 text-right font-bold">Price</th>
+                  <th className="py-2.5 text-center font-bold">Qty</th>
+                  <th className="py-2.5 text-right font-bold">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-transparent">
+                {safeItems.map((item, idx) => {
+                  const priceVal = Math.abs(item.price ?? item.amount);
+                  const amountVal = Math.abs(item.amount);
+
+                  return (
+                    <tr key={idx} className="text-sm text-[#111827]">
+                      <td className="py-1.5 text-left font-semibold">{item.product}</td>
+                      <td className="py-1.5 text-left font-normal">{item.unit || "kg"}</td>
+                      <td className="py-1.5 text-right font-normal">{fmt(priceVal)}</td>
+                      <td className="py-1.5 text-center font-normal">{item.qty ?? 1}</td>
+                      <td className="py-1.5 text-right font-semibold">{fmt(amountVal)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
 
         {/* Totals Summary */}
         <div className="flex flex-col gap-1.5 w-64 ml-auto pt-2 font-['Georgia',serif] text-xs">
-          <div className="flex justify-between items-center font-medium">
-            <span className="text-[#6B7280]">Subtotal</span>
-            <span className="text-[#111827]">{fmt(safeSubtotal)}</span>
-          </div>
-          {safeDiscount > 0 && (
-            <div className="flex justify-between items-center font-medium">
-              <span className="text-[#6B7280]">Discount</span>
-              <span className="text-[#111827]">{fmt(safeDiscount)}</span>
-            </div>
+          {isCreditNote ? (
+            <>
+              <div className="flex justify-between items-center font-medium">
+                <span className="text-[#6B7280]">Credit Subtotal</span>
+                <span className="text-[#111827]">{fmt(safeSubtotal)}</span>
+              </div>
+              {safeVatAmount > 0 && (
+                <div className="flex justify-between items-center font-medium">
+                  <span className="text-[#6B7280]">VAT ({safeVatRate * 100}%)</span>
+                  <span className="text-[#111827]">{fmt(safeVatAmount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between items-center border-t border-[#111827] pt-2 mt-1 text-sm font-bold">
+                <span className="text-[#111827]">Total Credit Amount</span>
+                <span className="text-[#013220]">{fmt(safeTotal)}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-between items-center font-medium">
+                <span className="text-[#6B7280]">Subtotal</span>
+                <span className="text-[#111827]">{fmt(safeSubtotal)}</span>
+              </div>
+              {safeDiscount > 0 && (
+                <div className="flex justify-between items-center font-medium">
+                  <span className="text-[#6B7280]">Discount</span>
+                  <span className="text-[#111827]">{fmt(safeDiscount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between items-center font-medium">
+                <span className="text-[#6B7280]">Delivery</span>
+                <span className="text-[#111827]">{fmt(safeDelivery)}</span>
+              </div>
+              <div className="flex justify-between items-center font-medium">
+                <span className="text-[#6B7280]">VAT ({safeVatRate * 100}%)</span>
+                <span className="text-[#111827]">{fmt(safeVatAmount)}</span>
+              </div>
+              <div className="flex justify-between items-center border-t border-[#111827] pt-2 mt-1 text-sm font-bold">
+                <span className="text-[#111827]">Total Amount</span>
+                <span className="text-[#013220]">{fmt(safeTotal)}</span>
+              </div>
+            </>
           )}
-          <div className="flex justify-between items-center font-medium">
-            <span className="text-[#6B7280]">Delivery</span>
-            <span className="text-[#111827]">{fmt(safeDelivery)}</span>
-          </div>
-          <div className="flex justify-between items-center font-medium">
-            <span className="text-[#6B7280]">VAT ({safeVatRate * 100}%)</span>
-            <span className="text-[#111827]">{fmt(safeVatAmount)}</span>
-          </div>
-          <div className="flex justify-between items-center border-t border-[#111827] pt-2 mt-1 text-sm font-bold">
-            <span className="text-[#111827]">Total Amount</span>
-            <span className="text-[#013220]">{fmt(safeTotal)}</span>
-          </div>
         </div>
       </div>
 
       {/* Footer Section */}
       <div className="flex flex-col items-center justify-center text-center gap-2 pt-16 pb-2 font-['Georgia',serif] text-xs text-[#374151] leading-relaxed">
         <p className="font-medium text-[#111827]">
-          {invoice.bankDetails || "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}
+          {supplierBank}
         </p>
         <p className="font-medium text-[#111827]">
           Payment terms 30 days or on 15th of each month
         </p>
         <p className="font-medium text-[#111827] mt-2">
-          Thank you for your business. For invoice queries please contact:{" "}
-          <a href="mailto:accounts@t&j.co.uk" className="text-[#2563EB] underline font-normal">
-            accounts@t&j.co.uk
+          Thank you for your business. For queries please contact:{" "}
+          <a href={`mailto:${supplierEmail}`} className="text-[#2563EB] underline font-normal">
+            {supplierEmail}
           </a>{" "}
-          020 7123 4567
+          {supplierPhone}
         </p>
         <p className="font-medium text-[#6B7280] mt-2">
-          Generated through the 22Veg platform on behalf of {invoice.from?.company || "T&J Wholesale Ltd."}
+          Generated through the 22Veg platform on behalf of {supplierCompany} Ltd.
         </p>
       </div>
     </div>
@@ -235,4 +321,3 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 };
 
 export default Invoice;
-

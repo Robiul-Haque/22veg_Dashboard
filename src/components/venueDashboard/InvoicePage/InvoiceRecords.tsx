@@ -117,10 +117,10 @@ export default function InvoiceRecords({ data }: Props) {
           </div>
         </div>
 
-      {/* Invoice View Modal */}
+      {/* Invoice / Credit Note View Modal */}
       {selectedInvoice && (
         <InvoicePreviewModal
-          title={`Invoice Preview — ${selectedInvoice.invoiceNumber || selectedInvoice.invoiceId}`}
+          title={`${selectedInvoice.type === "Credit Notes" || selectedInvoice.type === "Credit Account" ? "Credit Note" : "Invoice"} Preview — ${selectedInvoice.invoiceNumber || selectedInvoice.invoiceId}`}
           invoice={toVenueInvoiceRecordMock(selectedInvoice)}
           onDownload={() => handleDownloadPDF(selectedInvoice)}
           onPrint={() => handlePrintPDF(selectedInvoice)}

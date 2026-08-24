@@ -1,16 +1,8 @@
 /**
  * generateInvoicePDF.ts
  *
- * Generates an invoice PDF directly in the browser using html2canvas-pro (via
- * the vite alias) + jsPDF.  This avoids the html2pdf.js wrapper whose internal
- * html2canvas calls are incompatible with html2canvas-pro v2, which caused
- * blank PDF output.
- *
- * The function creates a temporary wrapper div at full opacity (opacity: 1) with
- * position fixed at (0, 0) so html2canvas captures it correctly.  A full-screen
- * loading overlay is shown to the user during generation so they never see the
- * raw invoice HTML flash on screen.  Both the overlay and the wrapper are
- * cleaned up in the `finally` block.
+ * Generates an invoice / credit note PDF directly in the browser using html2canvas-pro (via
+ * the vite alias) + jsPDF.
  */
 
 import html2canvas from "html2canvas"; // vite alias → html2canvas-pro
@@ -132,13 +124,24 @@ function waitForNextPaint(): Promise<void> {
 // ─── Fallback line items ──────────────────────────────────────────────────────
 
 const FALLBACK_ITEMS: InvoiceLineItem[] = [
-  { product: "Carrots", category: "Dirty", unit: "kg", price: 3000, qty: 1, amount: 3000 },
-  { product: "Onions",  category: "Red",   unit: "kg", price: 3000, qty: 1, amount: 3000 },
+  { product: "Cherry Tomatoes", unit: "kg", price: 25.00, qty: 1, amount: 25.00 },
+  { product: "Potatoes (Maris Piper)", unit: "10kg", price: 20.00, qty: 1, amount: 20.00 },
+  { product: "Carrots (Washed)", unit: "kg", price: 15.00, qty: 1, amount: 15.00 },
 ];
 
 // ─── Statement PDF HTML builder ─────────────────────────────────────────────
 
 function buildStatementHTML(invoice: InvoiceMock, _options: PDFOptions = {}): string {
+  const supplierCompany = invoice.from?.company || "T&J Wholesale";
+  const supplierEmail =
+    invoice.statementData?.contactEmail ||
+    `accounts@${supplierCompany.toLowerCase().replace(/[^a-z0-9]/g, "") || "supplier"}.co.uk`;
+  const supplierPhone = invoice.statementData?.contactPhone || "020 7123 4567";
+  const supplierBank =
+    invoice.bankDetails && !invoice.bankDetails.includes("T&J Wholesale")
+      ? invoice.bankDetails
+      : `${supplierCompany} Ltd Bank Account 1234 5678 Sort Code 20 20 20`;
+
   const rows = invoice.statementData?.rows || [
     { date: "02/01/2026", invoiceNo: "No12345", purchaseOrder: "PO - 56321", total: 125.00 },
     { date: "03/01/2026", invoiceNo: "No12346", purchaseOrder: "PO - 56322", total: 150.00 },
@@ -187,7 +190,7 @@ function buildStatementHTML(invoice: InvoiceMock, _options: PDFOptions = {}): st
     <div class="stmt-header">
       <img src="{{LOGO}}" alt="22 Veg Logo" class="stmt-logo"/>
       <div class="stmt-from">
-        <div>${invoice.from?.company || "T&J Wholesale"}</div>
+        <div>${supplierCompany}</div>
         <div>${invoice.from?.address1 || "Unit 8"}</div>
         <div>${invoice.from?.address2 || "New Covent Garden"}</div>
         <div>London SW2...</div>
@@ -218,62 +221,146 @@ function buildStatementHTML(invoice: InvoiceMock, _options: PDFOptions = {}): st
     </table>
   </div>
   <div class="stmt-footer">
-    <div>${invoice.bankDetails || "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}</div>
+    <div>${supplierBank}</div>
     <div>Payment terms 30 days or on 15th of each month</div>
-    <div style="margin-top: 12px;">Thank you for your business. For invoice queries please contact: <a href="mailto:${invoice.statementData?.contactEmail || "accounts@t&j.co.uk"}">${invoice.statementData?.contactEmail || "accounts@t&j.co.uk"}</a> ${invoice.statementData?.contactPhone || "020 7123 4567"}</div>
-    <div class="stmt-subfoot">Generated through the 22Veg platform on behalf of ${invoice.from?.company || "T&J Wholesale Ltd."}</div>
+    <div style="margin-top: 12px;">Thank you for your business. For invoice queries please contact: <a href="mailto:${supplierEmail}">${supplierEmail}</a> ${supplierPhone}</div>
+    <div class="stmt-subfoot">Generated through the 22Veg platform on behalf of ${supplierCompany} Ltd.</div>
   </div>
 </div>`;
 }
 
-// ─── Standard Invoice HTML builder (Unified Template Design) ──────────────────────────────────────
+// ─── Standard Invoice / Credit Note HTML builder ──────────────────────────────────
 
 function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): string {
   if (invoice.isStatement) {
     return buildStatementHTML(invoice, options);
   }
 
+  const isCreditNote = Boolean(
+    invoice.isCreditNote ||
+    options.documentTitle === "CREDIT NOTE" ||
+    invoice.documentTitle === "CREDIT NOTE" ||
+    invoice.status?.toLowerCase().includes("credit note") ||
+    invoice.invoiceNumber?.startsWith("CN-")
+  );
+
+  const supplierCompany = invoice.from?.company || "T&J Wholesale";
+  const supplierEmail =
+    invoice.statementData?.contactEmail ||
+    `accounts@${supplierCompany.toLowerCase().replace(/[^a-z0-9]/g, "") || "supplier"}.co.uk`;
+  const supplierPhone = invoice.statementData?.contactPhone || "020 7123 4567";
+  const supplierBank =
+    invoice.bankDetails && !invoice.bankDetails.includes("T&J Wholesale")
+      ? invoice.bankDetails
+      : `${supplierCompany} Ltd Bank Account 1234 5678 Sort Code 20 20 20`;
+
   const items =
     invoice.items && invoice.items.length > 0 ? invoice.items : FALLBACK_ITEMS;
 
-  const rawSubtotal = invoice.subtotal > 0 ? invoice.subtotal : items.reduce((s, i) => s + i.amount, 0);
-  const subtotal = rawSubtotal > 1000 ? rawSubtotal / 100 : rawSubtotal;
-  const delivery = (invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6);
-  const discount  = invoice.discount ?? 0;
+  const rawSubtotal = Math.abs(
+    invoice.subtotal > 0
+      ? (invoice.subtotal > 1000 ? invoice.subtotal / 100 : invoice.subtotal)
+      : items.reduce((s, i) => s + Math.abs(i.amount), 0)
+  );
+  const subtotal = rawSubtotal;
+  const delivery = isCreditNote ? 0 : ((invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6));
+  const discount = isCreditNote ? 0 : (invoice.discount ?? 0);
   const netSubtotal = Math.max(0, subtotal - discount);
-  const vatRate   = invoice.vatRate >= 0 ? invoice.vatRate : 0.1;
+  const vatRate = isCreditNote ? 0 : (invoice.vatRate >= 0 ? invoice.vatRate : 0.1);
   const vatAmount = Math.round(netSubtotal * vatRate * 100) / 100;
-  const total     = netSubtotal + delivery + vatAmount;
+  const total = netSubtotal + delivery + vatAmount;
 
-  const fmt = (n: number) => {
-    if (n < 0) return `-\u00a3${Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    return `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  const fmt = (n: number) => `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-  const itemRows = items
-    .map(
-      (item) => {
-        const isCR = item.isCredit || item.amount < 0 || item.price < 0 || (item.product && (item.product.includes("CR") || item.product.includes("Credit")));
-        const textColor = isCR ? "color: #FF3B30;" : "color: #111827;";
+  const hasRefInvoice = Boolean(
+    invoice.hasRefInvoice ||
+    items.some((i) => Boolean(i.refInvoice && i.refInvoice.trim()))
+  );
 
-        return `<tr style="${textColor}">
+  const isSubscription = Boolean(
+    invoice.isSubscription ||
+    (!hasRefInvoice && invoice.is22VegInvoice)
+  );
+
+  let tableHeaderHtml: string;
+  let itemRows: string;
+
+  if (hasRefInvoice) {
+    tableHeaderHtml = `<tr>
+      <th style="width: 45%; text-align: left;">Product</th>
+      <th style="width: 30%; text-align: left;">Ref. Invoice</th>
+      <th class="r" style="width: 25%; text-align: right;">Amount</th>
+    </tr>`;
+    itemRows = items
+      .map(
+        (item) => `<tr style="color: #111827;">
           <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.product}</td>
-          <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.category || "General"}</td>
-          <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.unit || "unit"}</td>
-          <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(item.price)}</td>
-          <td style="padding: 6px 0; font-weight: 700; text-align: center;">${item.qty}</td>
-          <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(item.amount)}</td>
-        </tr>`;
-      }
-    )
-    .join("");
+          <td style="padding: 6px 0; font-weight: 400; text-align: left;">${item.refInvoice || "—"}</td>
+          <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(Math.abs(item.amount))}</td>
+        </tr>`
+      )
+      .join("");
+  } else if (isSubscription) {
+    tableHeaderHtml = `<tr>
+      <th style="width: 75%; text-align: left;">Product</th>
+      <th class="r" style="width: 25%; text-align: right;">Amount</th>
+    </tr>`;
+    itemRows = items
+      .map(
+        (item) => `<tr style="color: #111827;">
+          <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.product}</td>
+          <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(Math.abs(item.amount))}</td>
+        </tr>`
+      )
+      .join("");
+  } else {
+    tableHeaderHtml = `<tr>
+      <th>Product</th>
+      <th>Unit</th>
+      <th class="r">Price</th>
+      <th class="c">Qty</th>
+      <th class="r">Amount</th>
+    </tr>`;
+    itemRows = items
+      .map(
+        (item) => {
+          const priceVal = Math.abs(item.price ?? item.amount);
+          const amountVal = Math.abs(item.amount);
 
-  const docTitle = options.documentTitle || "INVOICE";
+          return `<tr style="color: #111827;">
+            <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.product}</td>
+            <td style="padding: 6px 0; font-weight: 700; text-align: left;">${item.unit || "kg"}</td>
+            <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(priceVal)}</td>
+            <td style="padding: 6px 0; font-weight: 700; text-align: center;">${item.qty ?? 1}</td>
+            <td style="padding: 6px 0; font-weight: 700; text-align: right;">${fmt(amountVal)}</td>
+          </tr>`;
+        }
+      )
+      .join("");
+  }
+
+  const docTitle = isCreditNote ? "CREDIT NOTE" : (options.documentTitle || invoice.documentTitle || "INVOICE");
   const metaStr = [
     invoice.invoiceNumber ? `No: ${invoice.invoiceNumber}` : "",
     invoice.date ? `Date: ${invoice.date}` : "",
     invoice.orderNumber ? `Order: ${invoice.orderNumber}` : "",
   ].filter(Boolean).join(" \u2022 ");
+
+  const totalsHtml = isCreditNote
+    ? `<div class="inv-trow"><span class="inv-tl">Credit Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
+       ${vatAmount > 0 ? `<div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>` : ""}
+       <div class="inv-tbox">
+         <span>Total Credit Amount</span>
+         <span style="color: #013220;">${fmt(total)}</span>
+       </div>`
+    : `<div class="inv-trow"><span class="inv-tl">Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
+       ${discount > 0 ? `<div class="inv-trow"><span class="inv-tl">Discount</span><span class="inv-tv">${fmt(discount)}</span></div>` : ""}
+       <div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>
+       <div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>
+       <div class="inv-tbox">
+         <span>Total Amount</span>
+         <span style="color: #013220;">${fmt(total)}</span>
+       </div>`;
 
   return `<style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -309,7 +396,7 @@ function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): strin
     <div class="inv-header">
       <img src="{{LOGO}}" alt="22 Veg Logo" class="inv-logo"/>
       <div class="inv-from">
-        <div>${invoice.from?.company || "T&J Wholesale"}</div>
+        <div>${supplierCompany}</div>
         <div>${invoice.from?.address1 || "Unit 8"}</div>
         <div>${invoice.from?.address2 || "New Covent Garden"}</div>
         <div>London SW2...</div>
@@ -327,35 +414,21 @@ function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): strin
     </div>
     <table class="inv-tab">
       <thead>
-        <tr>
-          <th>Product</th>
-          <th>Category</th>
-          <th>Unit</th>
-          <th class="r">Price</th>
-          <th class="c">Qty</th>
-          <th class="r">Amount</th>
-        </tr>
+        ${tableHeaderHtml}
       </thead>
       <tbody>
         ${itemRows}
       </tbody>
     </table>
     <div class="inv-tsec">
-      <div class="inv-trow"><span class="inv-tl">Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
-      ${discount > 0 ? `<div class="inv-trow"><span class="inv-tl">Discount</span><span class="inv-tv">${fmt(discount)}</span></div>` : ""}
-      <div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>
-      <div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>
-      <div class="inv-tbox">
-        <span>Total Amount</span>
-        <span style="color: #013220;">${fmt(total)}</span>
-      </div>
+      ${totalsHtml}
     </div>
   </div>
   <div class="inv-footer">
-    <div>${invoice.bankDetails || "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20"}</div>
+    <div>${supplierBank}</div>
     <div>Payment terms 30 days or on 15th of each month</div>
-    <div style="margin-top: 10px;">Thank you for your business. For invoice queries please contact: <a href="mailto:accounts@t&j.co.uk">accounts@t&j.co.uk</a> 020 7123 4567</div>
-    <div class="inv-subfoot">Generated through the 22Veg platform on behalf of ${invoice.from?.company || "T&J Wholesale Ltd."}</div>
+    <div style="margin-top: 10px;">Thank you for your business. For queries please contact: <a href="mailto:${supplierEmail}">${supplierEmail}</a> ${supplierPhone}</div>
+    <div class="inv-subfoot">Generated through the 22Veg platform on behalf of ${supplierCompany} Ltd.</div>
   </div>
 </div>`;
 }
@@ -368,13 +441,20 @@ export async function printInvoicePDF(invoice: InvoiceMock, options: PDFOptions 
 
   const logoDataUri = await getLogoDataUri();
   const html = buildInvoiceHTML(invoice, options).replace("{{LOGO}}", logoDataUri);
+  const isCreditNote = Boolean(
+    invoice.isCreditNote ||
+    options.documentTitle === "CREDIT NOTE" ||
+    invoice.documentTitle === "CREDIT NOTE" ||
+    invoice.status?.toLowerCase().includes("credit note") ||
+    invoice.invoiceNumber?.startsWith("CN-")
+  );
 
   printWindow.document.open();
   printWindow.document.write(`<!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Invoice ${invoice.invoiceNumber || "123456"}</title>
+    <title>${isCreditNote ? "Credit Note" : "Invoice"} ${invoice.invoiceNumber || "123456"}</title>
     <style>
       @page { size: A4; margin: 0; }
       body { margin: 0; background: #ffffff; }
@@ -401,13 +481,23 @@ export async function printInvoicePDF(invoice: InvoiceMock, options: PDFOptions 
 }
 
 export async function generateInvoicePDF(invoice: InvoiceMock, options: PDFOptions = {}): Promise<void> {
+  const isCreditNote = Boolean(
+    invoice.isCreditNote ||
+    options.documentTitle === "CREDIT NOTE" ||
+    invoice.documentTitle === "CREDIT NOTE" ||
+    invoice.status?.toLowerCase().includes("credit note") ||
+    invoice.invoiceNumber?.startsWith("CN-")
+  );
+
   const logoDataUri = await getLogoDataUri();
   const html = buildInvoiceHTML(invoice, options).replace("{{LOGO}}", logoDataUri);
-  const docPrefix = options.documentTitle
-    ? options.documentTitle.replace(/\s+/g, "_")
-    : options.isSupplier
-      ? "Supplier_Invoice"
-      : "Invoice";
+  const docPrefix = isCreditNote
+    ? "Credit_Note"
+    : options.documentTitle
+      ? options.documentTitle.replace(/\s+/g, "_")
+      : options.isSupplier
+        ? "Supplier_Invoice"
+        : "Invoice";
   const fileName = `${docPrefix}_${invoice.invoiceNumber || "123456"}.pdf`;
 
   const overlay = createLoadingOverlay();
@@ -489,4 +579,3 @@ export async function generateInvoicePDF(invoice: InvoiceMock, options: PDFOptio
     }
   }
 }
-
