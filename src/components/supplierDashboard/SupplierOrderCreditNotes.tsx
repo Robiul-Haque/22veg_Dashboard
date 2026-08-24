@@ -298,6 +298,7 @@ export const SupplierOrderCreditNotes: React.FC = () => {
           })}
           isSupplier={true}
           onDownload={() => handleDownloadPDF(selectedCreditNote)}
+          onPrint={() => handlePrintPDF(selectedCreditNote)}
           onClose={() => setSelectedCreditNote(null)}
         />
       )}

@@ -51,10 +51,11 @@ export interface MockHelpSupport {
 
 export interface InvoiceLineItem {
   product: string;
-  category: string;
-  unit: string;
-  price: number;
-  qty: number;
+  category?: string;
+  refInvoice?: string;
+  unit?: string;
+  price?: number;
+  qty?: number;
   amount: number;
   isCredit?: boolean;
   date?: string;
@@ -82,6 +83,11 @@ export interface InvoiceMock {
   deliveryDate?: string;  // scheduled delivery date, when available
   status?: string;        // invoice status, when available
   isStatement?: boolean;
+  isCreditNote?: boolean;
+  is22VegInvoice?: boolean;
+  isSubscription?: boolean;
+  hasRefInvoice?: boolean;
+  documentTitle?: string;
   statementData?: StatementData;
   from: {
     company: string;
@@ -115,11 +121,11 @@ export const MOCK_INVOICE: InvoiceMock = {
     address2: "London N1 4EN",
   },
   items: [
-    { product: "Carrots", category: "Dirty", unit: "kg", price: 30.00, qty: 1, amount: 30.00 },
-    { product: "Onions",  category: "Red",   unit: "kg", price: 30.00, qty: 1, amount: 30.00 },
-    { product: "Damaged Goods Return CR", category: "Credit", unit: "kg", price: -5.00, qty: 1, amount: -5.00, isCredit: true },
+    { product: "Cherry Tomatoes", category: "Fresh Produce", unit: "kg", price: 25.00, qty: 1, amount: 25.00 },
+    { product: "Potatoes (Maris Piper)", category: "Root Veg", unit: "10kg", price: 20.00, qty: 1, amount: 20.00 },
+    { product: "Carrots (Washed)", category: "Root Veg", unit: "kg", price: 15.00, qty: 1, amount: 15.00 },
   ],
-  subtotal: 55.00,
+  subtotal: 60.00,
   delivery: 6.00,
   vatRate: 0.1,
   bankDetails: "T&J Wholesale Ltd Bank Account 1234 5678 Sort Code 20 20 20",

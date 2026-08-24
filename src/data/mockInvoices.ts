@@ -3,6 +3,7 @@ export interface InvoiceRecord {
   invoiceId: string;
   invoiceNumber: string;
   orderNumber: string;
+  refInvoice?: string;
   type: "Subscription" | "Commission" | "Credit Account" | "Credit Notes" | string;
   date: string;
   amount: string;
@@ -15,6 +16,7 @@ const mockInvoices: InvoiceRecord[] = [
     invoiceId: "#72648252",
     invoiceNumber: "INV-2025-001",
     orderNumber: "ORD-72648252",
+    refInvoice: "—",
     type: "Subscription",
     date: "05 Feb, 2025",
     amount: "£22.00",
@@ -24,6 +26,7 @@ const mockInvoices: InvoiceRecord[] = [
     invoiceId: "#72648252",
     invoiceNumber: "INV-2025-002",
     orderNumber: "ORD-72648252",
+    refInvoice: "1235",
     type: "Commission",
     date: "06 Feb, 2025",
     amount: "£19.99",
@@ -33,6 +36,7 @@ const mockInvoices: InvoiceRecord[] = [
     invoiceId: "#72648252",
     invoiceNumber: "INV-2025-003",
     orderNumber: "ORD-72648253",
+    refInvoice: "1235",
     type: "Credit Notes",
     date: "07 Feb, 2025",
     amount: "-£25.00",
@@ -42,6 +46,7 @@ const mockInvoices: InvoiceRecord[] = [
     invoiceId: "#72648252",
     invoiceNumber: "INV-2025-004",
     orderNumber: "ORD-72648254",
+    refInvoice: "1235",
     type: "Credit Account",
     date: "08 Feb, 2025",
     amount: "-£45.00",
@@ -51,6 +56,7 @@ const mockInvoices: InvoiceRecord[] = [
     invoiceId: "#72648252",
     invoiceNumber: "INV-2025-005",
     orderNumber: "ORD-72648255",
+    refInvoice: "—",
     type: "Subscription",
     date: "09 Feb, 2025",
     amount: "£25.00",

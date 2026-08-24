@@ -1,36 +1,31 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Star, X, Check, ThumbsUp, MessageSquare } from 'lucide-react';
+import { Star, X, MessageSquare, CheckCircle2 } from 'lucide-react';
+
+export interface OrderRatings {
+  deliveryOnTime: number;
+  qualityOfProducts: number;
+  overallExperience: number;
+}
 
 interface RateOrderModalProps {
   isOpen: boolean;
   orderId: string;
   supplierName: string;
   onClose: () => void;
-  onSubmit: (rating: number, feedback: string, tags: string[]) => void;
+  onSubmit: (ratings: OrderRatings, comment: string) => void;
 }
 
-const QUICK_TAGS = [
-  "Great Produce",
-  "On-Time Delivery",
-  "Accurate Items",
-  "Well Packaged",
-  "Fresh Quality",
-  "Great Communication",
-];
+interface CategoryConfig {
+  key: keyof OrderRatings;
+  label: string;
+}
 
-const RATING_DESCRIPTIONS: Record<number, string> = {
-  10: "⭐ 10/10 - Exceptional - Highly Recommended",
-  9: "⭐ 9/10 - Excellent Quality & Service",
-  8: "⭐ 8/10 - Very Good",
-  7: "👍 7/10 - Good Experience",
-  6: "👍 6/10 - Above Average",
-  5: "👌 5/10 - Satisfactory",
-  4: "⚠️ 4/10 - Below Average",
-  3: "⚠️ 3/10 - Needs Improvement",
-  2: "❌ 2/10 - Poor Experience",
-  1: "❌ 1/10 - Unacceptable",
-};
+const RATING_CATEGORIES: CategoryConfig[] = [
+  { key: 'deliveryOnTime', label: 'Delivery on time' },
+  { key: 'qualityOfProducts', label: 'Quality of products' },
+  { key: 'overallExperience', label: 'Overall experience' },
+];
 
 export const RateOrderModal: React.FC<RateOrderModalProps> = ({
   isOpen,
@@ -39,137 +34,133 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
   onClose,
   onSubmit,
 }) => {
-  const [rating, setRating] = useState<number>(10);
-  const [hoverRating, setHoverRating] = useState<number>(0);
-  const [feedback, setFeedback] = useState("");
-  const [selectedTags, setSelectedTags] = useState<string[]>(["Great Produce", "On-Time Delivery"]);
+  const [ratings, setRatings] = useState<OrderRatings>({
+    deliveryOnTime: 5,
+    qualityOfProducts: 5,
+    overallExperience: 5,
+  });
 
-  const toggleTag = (tag: string) => {
-    setSelectedTags(prev =>
-      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-    );
+  const [hoverRatings, setHoverRatings] = useState<Record<keyof OrderRatings, number>>({
+    deliveryOnTime: 0,
+    qualityOfProducts: 0,
+    overallExperience: 0,
+  });
+
+  const [comment, setComment] = useState("");
+
+  const handleRatingChange = (key: keyof OrderRatings, value: number) => {
+    setRatings(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleHoverChange = (key: keyof OrderRatings, value: number) => {
+    setHoverRatings(prev => ({ ...prev, [key]: value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(rating, feedback, selectedTags);
+    onSubmit(ratings, comment);
   };
-
-  const currentScore = hoverRating || rating;
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 font-cormorant">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 font-cormorant overflow-y-auto">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ duration: 0.2 }}
-            className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECECEC] text-left relative overflow-hidden font-cormorant"
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECECEC] text-left relative overflow-hidden font-cormorant my-8"
           >
             {/* Close Button */}
             <button
               onClick={onClose}
+              type="button"
               className="absolute top-5 right-5 text-gray-400 hover:text-[#013220] transition p-1.5 rounded-full hover:bg-[#F6F7F4] cursor-pointer"
+              aria-label="Close modal"
             >
               <X className="w-5 h-5" />
             </button>
 
             {/* Header */}
-            <div className="flex flex-col gap-1 mb-6">
-              <h3 className="text-2xl sm:text-3xl font-bold text-[#013220] font-cormorant">
-                Rate & Review Supplier
+            <div className="flex flex-col gap-1 mb-6 pr-6">
+              <h3 className="text-2xl sm:text-3xl font-bold text-[#013220] font-cormorant tracking-tight">
+                Confirm and Rate
               </h3>
               <p className="text-sm text-[#475569] font-medium font-cormorant">
-                Order <span className="font-semibold text-[#013220]">{orderId}</span> from <span className="font-semibold text-[#013220]">{supplierName}</span>
+                Order <span className="font-semibold text-[#013220]">{orderId}</span> • <span className="font-semibold text-[#013220]">{supplierName}</span>
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-              {/* 10-Star Rating */}
-              <div className="flex flex-col items-center gap-2.5 bg-[#F6F7F4] p-5 rounded-2xl border border-[#DEE4DF]">
-                <div className="flex items-center justify-between w-full">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#475569] font-cormorant">
-                    Overall Supplier Rating
-                  </span>
-                  <span className="text-sm font-bold text-[#013220] font-cormorant tabular-nums">
-                    {currentScore} / 10
-                  </span>
-                </div>
-                <div className="flex items-center justify-center gap-1 sm:gap-1.5 my-1 w-full flex-wrap sm:flex-nowrap">
-                  {Array.from({ length: 10 }, (_, i) => i + 1).map((star) => {
-                    const active = currentScore >= star;
-                    return (
-                      <button
-                        key={star}
-                        type="button"
-                        onMouseEnter={() => setHoverRating(star)}
-                        onMouseLeave={() => setHoverRating(0)}
-                        onClick={() => setRating(star)}
-                        className="p-0.5 sm:p-1 transition-transform hover:scale-115 cursor-pointer focus:outline-none"
-                        aria-label={`Rate ${star} out of 10`}
-                      >
-                        <Star
-                          className={`w-6 h-6 sm:w-7 sm:h-7 transition-colors ${
-                            active
-                              ? "fill-[#013220] text-[#013220]"
-                              : "fill-transparent text-[#CBD5E1] hover:text-[#013220]/60"
-                          }`}
-                          strokeWidth={1.5}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-                <span className="text-sm font-semibold text-[#013220] font-cormorant text-center mt-1">
-                  {RATING_DESCRIPTIONS[currentScore] || `${currentScore} / 10`}
-                </span>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              {/* Three Rating Categories */}
+              <div className="flex flex-col gap-3.5 bg-[#F6F7F4] p-4 sm:p-5 rounded-2xl border border-[#DEE4DF]">
+                {RATING_CATEGORIES.map((category) => {
+                  const currentScore = hoverRatings[category.key] || ratings[category.key];
+
+                  return (
+                    <div
+                      key={category.key}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 pb-3.5 last:pb-0 border-b border-[#DEE4DF]/60 last:border-b-0"
+                    >
+                      <div className="flex flex-col">
+                        <span className="text-base font-semibold text-[#013220] font-cormorant">
+                          {category.label}
+                        </span>
+                      </div>
+
+                      {/* 5-Star Rating */}
+                      <div className="flex items-center gap-1.5 self-start sm:self-auto">
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => {
+                            const active = currentScore >= star;
+                            return (
+                              <button
+                                key={star}
+                                type="button"
+                                onMouseEnter={() => handleHoverChange(category.key, star)}
+                                onMouseLeave={() => handleHoverChange(category.key, 0)}
+                                onClick={() => handleRatingChange(category.key, star)}
+                                className="p-1 transition-transform hover:scale-120 cursor-pointer focus:outline-none"
+                                aria-label={`Rate ${star} out of 5 for ${category.label}`}
+                              >
+                                <Star
+                                  className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${
+                                    active
+                                      ? "fill-[#013220] text-[#013220]"
+                                      : "fill-transparent text-[#CBD5E1] hover:text-[#013220]/60"
+                                  }`}
+                                  strokeWidth={1.5}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <span className="text-xs font-bold text-[#013220] font-cormorant tabular-nums min-w-7 text-right ml-1">
+                          {currentScore} / 5
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Quick Experience Tags */}
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-semibold text-[#013220] font-cormorant">
-                  What went well? (Optional)
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {QUICK_TAGS.map((tag) => {
-                    const isSelected = selectedTags.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => toggleTag(tag)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium font-cormorant transition cursor-pointer flex items-center gap-1.5 border ${
-                          isSelected
-                            ? "bg-[#013220] text-white border-[#013220]"
-                            : "bg-[#FAFAFA] text-[#475569] border-[#E5E7EB] hover:border-[#013220]/30 hover:bg-[#F6F7F4]"
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3.5 h-3.5" />}
-                        <span>{tag}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Feedback / Note */}
+              {/* Comment (optional) Section */}
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-semibold text-[#013220] font-cormorant flex items-center gap-1.5">
-                  <MessageSquare className="w-4 h-4 text-[#475569]" />
-                  <span>Comments or Notes</span>
+                  <MessageSquare className="w-4 h-4 text-[#013220]" />
+                  <span>Comment (optional)</span>
                 </label>
                 <textarea
-                  value={feedback}
-                  onChange={(e) => setFeedback(e.target.value)}
-                  placeholder="Share any details about produce quality, packaging, or delivery..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Share any comments or feedback about this order..."
                   rows={3}
-                  className="w-full rounded-xl border border-[#DEE4DF] bg-white p-3 text-sm text-[#0F172A] placeholder-[#9CA3AF] outline-none focus:border-[#013220] focus:ring-1 focus:ring-[#013220] font-cormorant transition"
+                  className="w-full rounded-xl border border-[#DEE4DF] bg-white p-3 text-sm text-[#0F172A] placeholder-[#9CA3AF] outline-none focus:border-[#013220] focus:ring-1 focus:ring-[#013220] font-cormorant transition resize-none"
                 />
               </div>
 
-              {/* Buttons */}
+              {/* Action Buttons */}
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
@@ -182,8 +173,8 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-[#013220] hover:bg-[#002214] text-white text-sm font-semibold shadow-sm transition cursor-pointer flex items-center gap-2 font-cormorant"
                 >
-                  <ThumbsUp className="w-4 h-4" />
-                  <span>Submit Rating & Confirm</span>
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Confirm and Rate</span>
                 </button>
               </div>
             </form>
@@ -195,4 +186,3 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
 };
 
 export default RateOrderModal;
-
