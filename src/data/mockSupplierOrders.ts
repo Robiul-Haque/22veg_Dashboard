@@ -23,12 +23,12 @@ export const MOCK_SUPPLIER_ORDERS: SupplierOrder[] = [
     },
     statusNote: 'Order placed at 12:12pm on 27/05/2026, please review the details and get ready for delivery.',
     items: [
-      { id: 'item-1', name: 'Artichoke (Globe)', quantityDescription: '10 x 1kg', quantity: 10, unitPrice: 1.425, totalPrice: 14.25 },
-      { id: 'item-2', name: 'Avocado (Hass)', quantityDescription: '12 x 1kg', quantity: 12, unitPrice: 0.708, totalPrice: 8.50 },
-      { id: 'item-3', name: 'Quinoa Salad (Chilled)', quantityDescription: '2 x 1.5kg', quantity: 2, unitPrice: 12.45, totalPrice: 24.90 },
-      { id: 'item-4', name: 'Quinoa Salad (Chilled)', quantityDescription: '2 x 1.5kg', quantity: 2, unitPrice: 12.45, totalPrice: 24.90 },
-      { id: 'item-5', name: 'Quinoa Salad (Chilled)', quantityDescription: '2 x 1.5kg', quantity: 2, unitPrice: 12.45, totalPrice: 24.90 },
-      { id: 'item-6', name: 'Quinoa Salad (Chilled)', quantityDescription: '2 x 1.5kg', quantity: 2, unitPrice: 12.45, totalPrice: 24.90 }
+      { id: 'item-1', name: 'Cherry Tomatoes', quantityDescription: '10 x 1kg', quantity: 10, unitPrice: 2.50, totalPrice: 25.00 },
+      { id: 'item-2', name: 'Potatoes (Maris Piper)', quantityDescription: '12 x 1kg', quantity: 12, unitPrice: 2.00, totalPrice: 24.00 },
+      { id: 'item-3', name: 'Carrots (Washed)', quantityDescription: '10 x 1kg', quantity: 10, unitPrice: 1.80, totalPrice: 18.00 },
+      { id: 'item-4', name: 'Baby Spinach', quantityDescription: '8 x 500g', quantity: 8, unitPrice: 3.25, totalPrice: 26.00 },
+      { id: 'item-5', name: 'Brown Onions', quantityDescription: '15 x 1kg', quantity: 15, unitPrice: 1.50, totalPrice: 22.50 },
+      { id: 'item-6', name: 'Cucumbers', quantityDescription: '20 x box', quantity: 20, unitPrice: 1.50, totalPrice: 30.00 }
     ]
   },
   {

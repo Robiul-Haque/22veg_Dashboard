@@ -130,16 +130,18 @@ export const SupplierInvoices: React.FC = () => {
   };
 
   const handleDownloadPDF = (invRecord: InvoiceRecord) => {
+    const isCredit = invRecord.type === "Credit Notes" || invRecord.type === "Credit Account";
     generateInvoicePDF(toSupplier22VegInvoiceMock(invRecord), {
       isSupplier: true,
-      documentTitle: `${invRecord.type}_Invoice`,
+      documentTitle: isCredit ? "CREDIT NOTE" : `${invRecord.type}_Invoice`,
     });
   };
 
   const handlePrintPDF = (invRecord: InvoiceRecord) => {
+    const isCredit = invRecord.type === "Credit Notes" || invRecord.type === "Credit Account";
     printInvoicePDF(toSupplier22VegInvoiceMock(invRecord), {
       isSupplier: true,
-      documentTitle: `${invRecord.type}_Invoice`,
+      documentTitle: isCredit ? "CREDIT NOTE" : `${invRecord.type}_Invoice`,
     });
   };
 
@@ -235,10 +237,10 @@ export const SupplierInvoices: React.FC = () => {
         )}
       </section>
 
-      {/* Invoice View Modal */}
+      {/* Invoice / Credit Note View Modal */}
       {selectedInvoice && (
         <InvoicePreviewModal
-          title={`${selectedInvoice.type} Invoice Preview — ${selectedInvoice.invoiceId}`}
+          title={`${selectedInvoice.type === "Credit Notes" || selectedInvoice.type === "Credit Account" ? "Credit Note" : `${selectedInvoice.type} Invoice`} Preview — ${selectedInvoice.invoiceId}`}
           invoice={toSupplier22VegInvoiceMock(selectedInvoice)}
           isSupplier={true}
           onDownload={() => handleDownloadPDF(selectedInvoice)}

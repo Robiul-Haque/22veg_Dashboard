@@ -28,7 +28,7 @@ export const toInvoiceMock = (record: OrderInvoiceRecord): InvoiceMock => {
 
     items = order.items.map((item) => ({
       product: item.name,
-      category: item.category ?? "—",
+      category: "Produce",
       unit: extractUnit(item.quantityDescription),
       price: round2(item.unitPrice * scale),
       qty: item.quantity,
@@ -41,8 +41,13 @@ export const toInvoiceMock = (record: OrderInvoiceRecord): InvoiceMock => {
       items[items.length - 1] = { ...last, amount: round2(last.amount + drift) };
     }
   } else {
-    items = [{ product: "Order items", category: "—", unit: "—", price: subtotal, qty: 1, amount: subtotal }];
+    items = [
+      { product: "Cherry Tomatoes", category: "Produce", unit: "kg", price: round2(subtotal * 0.6), qty: 1, amount: round2(subtotal * 0.6) },
+      { product: "Potatoes (Maris Piper)", category: "Produce", unit: "10kg", price: round2(subtotal * 0.4), qty: 1, amount: round2(subtotal * 0.4) },
+    ];
   }
+
+  const supplierCompany = "Veneta Wholesale Supplier";
 
   return {
     invoiceNumber: record.invoiceNumber,
@@ -50,33 +55,44 @@ export const toInvoiceMock = (record: OrderInvoiceRecord): InvoiceMock => {
     date: record.invoiceDate,
     deliveryDate: record.deliveryDate,
     status: record.status,
-    from: MOCK_INVOICE.from,
+    from: {
+      company: supplierCompany,
+      address1: "12 Industrial Estate, London",
+      address2: "E1 6LY",
+    },
     to: {
       name: record.venue.name,
       address1: record.venue.address,
       address2: "",
     },
     items,
-    subtotal,
+    subtotal: round2(subtotal),
     delivery,
     vatRate,
-    bankDetails: MOCK_INVOICE.bankDetails,
+    bankDetails: `${supplierCompany} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
   };
 };
 
-
 export const toCreditNoteInvoiceMock = (request: { id: string; orderNumber: string; date: string; itemsCount: number; clientName: string; amount: string; status: string; disputeStatus?: string; }): InvoiceMock => {
-  const amountNumber = parseFloat(request.amount.replace(/[^0-9.]/g, "")) || 0;
+  const amountNumber = Math.abs(parseFloat(request.amount.replace(/[^0-9.]/g, "")) || 0);
   const creditNoteRef = `CN-${request.orderNumber.replace(/^#/, "")}`;
+  const supplierCompany = "Veneta Wholesale Supplier";
 
   const items: InvoiceLineItem[] = [
     {
-      product: `No12349 CR — Credit Adjustment (${request.orderNumber})`,
-      category: "Credit Note",
-      unit: "Unit",
-      price: -amountNumber,
+      product: "Cherry Tomatoes (Damaged return credit)",
+      unit: "kg",
+      price: round2(amountNumber * 0.6),
       qty: 1,
-      amount: -amountNumber,
+      amount: round2(amountNumber * 0.6),
+      isCredit: true,
+    },
+    {
+      product: "Potatoes (Maris Piper) (Quality credit adjustment)",
+      unit: "10kg",
+      price: round2(amountNumber * 0.4),
+      qty: 1,
+      amount: round2(amountNumber * 0.4),
       isCredit: true,
     },
   ];
@@ -86,7 +102,13 @@ export const toCreditNoteInvoiceMock = (request: { id: string; orderNumber: stri
     orderNumber: request.orderNumber,
     date: request.date,
     status: request.status === "Credit Note created" ? "Approved Credit Note" : request.status,
-    from: MOCK_INVOICE.from,
+    isCreditNote: true,
+    documentTitle: "CREDIT NOTE",
+    from: {
+      company: supplierCompany,
+      address1: "12 Industrial Estate, London",
+      address2: "E1 6LY",
+    },
     to: {
       name: request.clientName,
       address1: "Customer Venue",
@@ -95,7 +117,8 @@ export const toCreditNoteInvoiceMock = (request: { id: string; orderNumber: stri
     items,
     subtotal: amountNumber,
     delivery: 0,
+    discount: 0,
     vatRate: 0,
-    bankDetails: "22 Veg — Approved Credit Note Certificate",
+    bankDetails: `${supplierCompany} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
   };
 };

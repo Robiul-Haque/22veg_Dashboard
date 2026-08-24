@@ -23,9 +23,7 @@ export const OrdersPage = () => {
 
     const handleConfirm = (id: string) => {
         const found = orders.find(o => o.id === id || o.orderNumber === id);
-        if (found) {
-            setDetailOrder(found);
-        }
+        if (found) setDetailOrder(found);
     };
 
     const handleViewPdf = (order: Order) => {
@@ -33,11 +31,17 @@ export const OrdersPage = () => {
     };
 
     const handleDownloadPdf = (order: Order) => {
-        generateInvoicePDF(toOrderInvoiceMock(order));
+        const isCredit = tab === "credit";
+        generateInvoicePDF(toOrderInvoiceMock(order, isCredit), {
+            documentTitle: isCredit ? "CREDIT NOTE" : "INVOICE",
+        });
     };
 
     const handlePrintPdf = (order: Order) => {
-        printInvoicePDF(toOrderInvoiceMock(order));
+        const isCredit = tab === "credit";
+        printInvoicePDF(toOrderInvoiceMock(order, isCredit), {
+            documentTitle: isCredit ? "CREDIT NOTE" : "INVOICE",
+        });
     };
 
     if (detailOrder) {
@@ -102,8 +106,8 @@ export const OrdersPage = () => {
 
             {selectedOrder && (
                 <InvoicePreviewModal
-                    title={`Invoice Preview — ${selectedOrder.orderNumber}`}
-                    invoice={toOrderInvoiceMock(selectedOrder)}
+                    title={`${tab === "credit" ? "Credit Note" : "Invoice"} Preview — ${selectedOrder.orderNumber}`}
+                    invoice={toOrderInvoiceMock(selectedOrder, tab === "credit")}
                     onDownload={() => handleDownloadPdf(selectedOrder)}
                     onPrint={() => handlePrintPdf(selectedOrder)}
                     onClose={() => setSelectedOrder(null)}
@@ -113,4 +117,4 @@ export const OrdersPage = () => {
     );
 };
 
-export default OrdersPage;
+export default OrdersPage;
