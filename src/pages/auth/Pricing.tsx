@@ -45,7 +45,7 @@ const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, pric
       onClick={isLeft ? onClick : undefined}
       style={{ fontFamily: "'Cormorant Garamond', serif" }}
       className={`flex flex-col cursor-pointer transition-all font-cormorant ${isLeft
-        ? 'bg-[#F6F7F4] rounded-[24px] border border-forest-green p-6'
+        ? 'bg-[#F6F7F4] rounded-3xl border border-forest-green p-6'
         : 'p-6 rounded-[20px] bg-white border border-[#F2F2F2] shadow-[0_8px_25px_rgba(0,0,0,0.04)] self-start w-full'
         } ${isSelected && isLeft ? 'shadow-[0_12px_40px_rgba(0,0,0,0.06)]' : ''}`}
     >
@@ -222,9 +222,9 @@ export const Pricing: React.FC = () => {
     } else if (planId === 'supplier-commission' || planId === 'supplier-monthly') {
       navigate('/choose-plan?role=supplier');
     } else if (role === 'venue') {
-      navigate('/auth/venue');
+      navigate('/signup/venue');
     } else {
-      navigate('/auth/supplier');
+      navigate('/signup/supplier');
     }
   };
 
@@ -233,21 +233,6 @@ export const Pricing: React.FC = () => {
       <Helmet>
         <title>Pricing Plan | Veneta</title>
       </Helmet>
-
-      {/* Background SVG curve (Inline so it is never broken) */}
-      {/* <svg
-        className="pointer-events-none absolute bottom-0 left-0 w-full select-none"
-        viewBox="0 0 1440 320"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M0,192L48,197.3C96,203,192,213,288,192C384,171,480,117,576,112C672,107,768,149,864,165.3C960,181,1056,171,1152,144C1248,117,1344,75,1392,53.3L1440,32L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-          fill="#DEE4DF"
-          fillOpacity="0.3"
-        />
-      </svg> */}
 
       <div className="mx-auto max-w-4xl px-6 w-full z-10">
         {/* Top Back Navigation Link */}
@@ -265,13 +250,13 @@ export const Pricing: React.FC = () => {
         <div className="mx-auto mb-20 max-w-2xl text-center">
           <h2
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
-            className="text-center font-bold text-[#171515] font-cormorant text-[32px] leading-[44px] md:text-[48px] md:leading-[64px]"
+            className="text-center font-bold text-[#171515] font-cormorant text-[32px] leading-11 md:text-[48px] md:leading-16"
           >
             {role === 'venue' ? venueTitle : supplierTitle}
           </h2>
           <p
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
-            className="mx-auto mt-2 text-center text-[#515151] font-medium font-cormorant w-full max-w-[634px] text-[18px] leading-[26px] md:text-[24px] md:leading-[36px]"
+            className="mx-auto mt-2 text-center text-[#515151] font-medium font-cormorant w-full max-w-158.5 text-[18px] leading-6.5 md:text-[24px] md:leading-9"
           >
             {role === 'venue' ? venueSubtitle : supplierSubtitle}
           </p>

@@ -150,6 +150,9 @@ export const supplierSchemas = {
     agreeToTerms: z.boolean().refine((val) => val === true, {
       message: 'You must agree to the terms and conditions',
     }),
+    agreeToAutoAcceptOrders: z.boolean().refine((val) => val === true, {
+      message: 'You must agree to automatic order acceptance',
+    }),
   }),
 };
 
