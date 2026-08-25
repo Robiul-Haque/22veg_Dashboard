@@ -82,6 +82,14 @@ export const router = createBrowserRouter([
     element: <SupplierAuth />,
   },
   {
+    path: '/auth/venue',
+    element: <VenueAuth />,
+  },
+  {
+    path: '/auth/supplier',
+    element: <SupplierAuth />,
+  },
+  {
     path: '/dashboard/venue',
     element: <VenueDashboardPage />,
     children: [

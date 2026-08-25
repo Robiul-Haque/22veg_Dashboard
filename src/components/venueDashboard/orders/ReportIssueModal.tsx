@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, X, Check, FileText, Send, DollarSign, Upload, Image as ImageIcon } from 'lucide-react';
+import { AlertCircle, X, Check, FileText, Send, DollarSign, Upload, Image as ImageIcon } from 'lucide-react';
 
 interface ReportIssueModalProps {
   isOpen: boolean;
@@ -80,8 +80,8 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
 
             {/* Header */}
             <div className="flex items-start gap-3.5 mb-6 pr-6">
-              <div className="w-12 h-12 rounded-2xl bg-[#F6F7F4] border border-[#DEE4DF] flex items-center justify-center text-[#013220] shrink-0">
-                <AlertTriangle className="w-6 h-6 text-[#013220]" />
+              <div className="w-12 h-12 rounded-2xl bg-[#F0F5F2] border border-[#D1E2D7] flex items-center justify-center text-[#013220] shrink-0">
+                <AlertCircle className="w-6 h-6 text-[#013220]" />
               </div>
               <div className="flex flex-col gap-1">
                 <h3 className="text-2xl sm:text-3xl font-bold text-[#013220] font-cormorant tracking-tight">
@@ -103,7 +103,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                   <select
                     value={issueType}
                     onChange={(e) => setIssueType(e.target.value)}
-                    className="w-full rounded-xl border border-[#DEE4DF] bg-white p-3 text-sm text-[#0F172A] outline-none focus:border-[#013220] focus:ring-1 focus:ring-[#013220] font-cormorant transition cursor-pointer appearance-none pr-10"
+                    className="w-full rounded-xl border border-[#DEE4DF] bg-white p-3 text-sm text-[#013220] font-semibold outline-none focus:border-[#013220] focus:ring-1 focus:ring-[#013220] font-cormorant transition cursor-pointer appearance-none pr-10"
                   >
                     {ISSUE_TYPES.map((type) => (
                       <option key={type} value={type}>
@@ -168,7 +168,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                         onClick={() => setActionRequested(action)}
                         className={`p-2.5 rounded-xl text-xs font-semibold font-cormorant transition border text-center cursor-pointer ${
                           isSelected
-                            ? "bg-[#013220] text-white border-[#013220] shadow-2xs"
+                            ? "bg-[#013220] text-white border-[#013220] shadow-xs"
                             : "bg-white text-[#475569] border-[#DEE4DF] hover:border-[#013220]/40 hover:bg-[#F6F7F4]"
                         }`}
                       >
@@ -201,7 +201,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                   <ImageIcon className="w-4 h-4 text-[#013220]" />
                   <span>Attach Photos (Optional)</span>
                 </label>
-                <label className="border border-dashed border-[#DEE4DF] hover:border-[#013220]/50 bg-[#F6F7F4] hover:bg-[#F0F2ED] rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs text-[#475569] font-medium font-cormorant">
+                <label className="border border-dashed border-[#DEE4DF] hover:border-[#013220]/50 bg-[#F6F7F4] hover:bg-[#F0F5F2] rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs text-[#013220] font-medium font-cormorant">
                   <Upload className="w-4 h-4 text-[#013220]" />
                   <span>
                     {attachedFiles.length > 0

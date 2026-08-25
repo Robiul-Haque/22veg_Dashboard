@@ -64,6 +64,12 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
         teamMembers: [{ fullName: '', email: '', position: '', phone: '', permissions: [] }],
         ...savedValues
       }
+    : stepId === 'finish'
+    ? {
+        agreeToTerms: false,
+        agreeToAutoAcceptOrders: false,
+        ...savedValues
+      }
     : savedValues;
 
   const form = useForm({
@@ -72,11 +78,36 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
     mode: 'onTouched',
   });
 
+  const supplierState = useAppSelector((state) => state.auth?.supplier);
+
   const onNext = form.handleSubmit((data) => {
     dispatch(updateSupplierData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
-      console.log('Onboarding complete for supplier:', data);
+      const company = (supplierState?.company as Record<string, string>) || {};
+      const accountOwner = (supplierState?.accountOwner as Record<string, string>) || {};
+
+      const acceptanceAuditRecord = {
+        businessName: company.companyName || company.tradingName || 'Registered Supplier',
+        acceptedByName: accountOwner.fullName || 'Account Owner',
+        email: accountOwner.email || '',
+        position: accountOwner.position || 'Authorized Representative',
+        acceptedAt: new Date().toLocaleString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        ipAddress: 'Recorded on submission',
+        termsVersion: 'Supplier Terms v1.0',
+        privacyNoticeVersion: 'Privacy Notice v1.0 (August 2026)',
+        commercialScheduleVersion: 'Supplier Commercial Schedule & SLA v1.0',
+        automaticOrderAcceptanceConfirmed: true,
+      };
+
+      dispatch(updateSupplierData({ step: 'acceptanceAuditRecord', data: acceptanceAuditRecord as Record<string, unknown> }));
+      console.log('22Veg Terms accepted:', acceptanceAuditRecord);
       navigate('/login?role=supplier');
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));

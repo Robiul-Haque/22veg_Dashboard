@@ -53,6 +53,12 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
         teamMembers: [{ fullName: '', email: '', position: '', phone: '', permissions: [] }],
         ...savedValues
       }
+    : stepId === 'finish'
+    ? {
+        hearAboutUs: '',
+        agreeToTerms: false,
+        ...savedValues
+      }
     : savedValues;
 
   const form = useForm({
@@ -61,11 +67,36 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
     mode: 'onTouched',
   });
 
+  const venueState = useAppSelector((state) => state.auth?.venue);
+
   const onNext = form.handleSubmit((data) => {
     dispatch(updateVenueData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
-      console.log('Onboarding complete for venue:', data);
+      const company = (venueState?.company as Record<string, string>) || {};
+      const accountOwner = (venueState?.accountOwner as Record<string, string>) || {};
+      const payment = (venueState?.payment as Record<string, string>) || {};
+
+      const acceptanceAuditRecord = {
+        businessName: company.companyName || company.tradingName || 'Registered Venue',
+        acceptedByName: accountOwner.fullName || 'Account Owner',
+        email: accountOwner.email || '',
+        position: accountOwner.position || 'Authorized Representative',
+        acceptedAt: new Date().toLocaleString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        ipAddress: 'Recorded on submission',
+        termsVersion: 'Venue Terms v1.0',
+        privacyNoticeVersion: 'Privacy Notice v1.0 (August 2026)',
+        creditTermsVersion: payment.paymentMethod === 'credit' ? 'Credit Terms v1.0' : undefined,
+      };
+
+      dispatch(updateVenueData({ step: 'acceptanceAuditRecord', data: acceptanceAuditRecord as Record<string, unknown> }));
+      console.log('22Veg Terms accepted:', acceptanceAuditRecord);
       navigate('/login?role=venue');
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
@@ -166,6 +197,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
             errors={form.formState.errors}
             watch={form.watch}
             setValue={form.setValue}
+            role="venue"
           />
         ) : (
           <div className="space-y-4">
