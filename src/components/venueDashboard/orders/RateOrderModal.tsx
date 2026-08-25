@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Star, X, MessageSquare, CheckCircle2 } from 'lucide-react';
+import { Star, X, MessageSquare, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export interface OrderRatings {
   deliveryOnTime: number;
@@ -27,17 +27,11 @@ const RATING_CATEGORIES: CategoryConfig[] = [
   { key: 'overallExperience', label: 'Overall experience' },
 ];
 
-export const RateOrderModal: React.FC<RateOrderModalProps> = ({
-  isOpen,
-  orderId,
-  supplierName,
-  onClose,
-  onSubmit,
-}) => {
+export const RateOrderModal: React.FC<RateOrderModalProps> = ({ isOpen, orderId, supplierName, onClose, onSubmit }) => {
   const [ratings, setRatings] = useState<OrderRatings>({
-    deliveryOnTime: 5,
-    qualityOfProducts: 5,
-    overallExperience: 5,
+    deliveryOnTime: 10,
+    qualityOfProducts: 10,
+    overallExperience: 10,
   });
 
   const [hoverRatings, setHoverRatings] = useState<Record<keyof OrderRatings, number>>({
@@ -70,7 +64,7 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-[#ECECEC] text-left relative overflow-hidden font-cormorant my-8"
+            className="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl border border-[#ECECEC] text-left relative overflow-hidden font-cormorant my-8"
           >
             {/* Close Button */}
             <button
@@ -83,13 +77,19 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
             </button>
 
             {/* Header */}
-            <div className="flex flex-col gap-1 mb-6 pr-6">
+            <div className="flex flex-col gap-1 mb-4 pr-6">
               <h3 className="text-2xl sm:text-3xl font-bold text-[#013220] font-cormorant tracking-tight">
                 Confirm and Rate
               </h3>
               <p className="text-sm text-[#475569] font-medium font-cormorant">
                 Order <span className="font-semibold text-[#013220]">{orderId}</span> • <span className="font-semibold text-[#013220]">{supplierName}</span>
               </p>
+            </div>
+
+            {/* Anonymous Review Banner */}
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 mb-5 rounded-xl bg-[#F0F5F2] border border-[#D1E2D7] text-xs sm:text-sm text-[#013220] font-medium font-cormorant">
+              <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#013220] shrink-0" />
+              <span>Your review is anonymous and helps suppliers improve service quality.</span>
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -101,7 +101,7 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
                   return (
                     <div
                       key={category.key}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 pb-3.5 last:pb-0 border-b border-[#DEE4DF]/60 last:border-b-0"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-3.5 last:pb-0 border-b border-[#DEE4DF]/60 last:border-b-0"
                     >
                       <div className="flex flex-col">
                         <span className="text-base font-semibold text-[#013220] font-cormorant">
@@ -109,10 +109,10 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
                         </span>
                       </div>
 
-                      {/* 5-Star Rating */}
-                      <div className="flex items-center gap-1.5 self-start sm:self-auto">
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((star) => {
+                      {/* 10-Star Rating */}
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <div className="flex items-center gap-0.5 sm:gap-1">
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => {
                             const active = currentScore >= star;
                             return (
                               <button
@@ -121,23 +121,22 @@ export const RateOrderModal: React.FC<RateOrderModalProps> = ({
                                 onMouseEnter={() => handleHoverChange(category.key, star)}
                                 onMouseLeave={() => handleHoverChange(category.key, 0)}
                                 onClick={() => handleRatingChange(category.key, star)}
-                                className="p-1 transition-transform hover:scale-120 cursor-pointer focus:outline-none"
-                                aria-label={`Rate ${star} out of 5 for ${category.label}`}
+                                className="p-0.5 transition-transform hover:scale-120 cursor-pointer focus:outline-none"
+                                aria-label={`Rate ${star} out of 10 for ${category.label}`}
                               >
                                 <Star
-                                  className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${
-                                    active
-                                      ? "fill-[#013220] text-[#013220]"
-                                      : "fill-transparent text-[#CBD5E1] hover:text-[#013220]/60"
-                                  }`}
+                                  className={`w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 transition-colors ${active
+                                    ? "fill-[#013220] text-[#013220]"
+                                    : "fill-transparent text-[#CBD5E1] hover:text-[#013220]/60"
+                                    }`}
                                   strokeWidth={1.5}
                                 />
                               </button>
                             );
                           })}
                         </div>
-                        <span className="text-xs font-bold text-[#013220] font-cormorant tabular-nums min-w-7 text-right ml-1">
-                          {currentScore} / 5
+                        <span className="text-xs font-bold text-[#013220] font-cormorant tabular-nums min-w-13 text-right ml-1">
+                          {currentScore} / 10
                         </span>
                       </div>
                     </div>

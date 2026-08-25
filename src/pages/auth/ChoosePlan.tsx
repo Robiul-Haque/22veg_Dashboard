@@ -57,9 +57,9 @@ export default function ChoosePlan() {
   const handleContinue = () => {
     dispatch(setPricingTier(selectedPlanId));
     if (role === 'venue') {
-      navigate('/auth/venue');
+      navigate('/signup/venue');
     } else {
-      navigate('/auth/supplier');
+      navigate('/signup/supplier');
     }
   };
 
@@ -97,12 +97,12 @@ export default function ChoosePlan() {
         <title>{content.headTitle}</title>
       </Helmet>
 
-      <div className="relative w-full max-w-[800px] flex justify-center">
+      <div className="relative w-full max-w-200 flex justify-center">
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="flex flex-col w-full p-6 md:p-12 gap-6 rounded-[32px] bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
+          className="flex flex-col w-full p-6 md:p-12 gap-6 rounded-4xl bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
         >
           {/* Top back arrow navigation */}
           <motion.button
