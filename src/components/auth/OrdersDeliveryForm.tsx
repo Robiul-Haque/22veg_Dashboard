@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import type { UseFormRegister, FieldErrors, UseFormSetValue, UseFormWatch, FieldValues } from 'react-hook-form';
 import { Check } from 'lucide-react';
-import { useAppSelector } from '../../store/hooks';
+import { useAppSelector } from '../../redux/hook';
 
 interface OrdersDeliveryFormProps {
   register: UseFormRegister<FieldValues>;

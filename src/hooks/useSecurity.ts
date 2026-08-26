@@ -1,81 +1,77 @@
-import { useEffect, useState } from "react";
-import mockSecurity from "../data/mockSecurity";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useChangePasswordMutation } from "../redux/api/authApi";
 
 export default function useSecurity() {
-    const [formData, setFormData] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
+  const [formData, setFormData] = useState<{
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }>({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-    useEffect(() => {
-        fetchSecurity();
-    }, []);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-    const fetchSecurity = async () => {
-        try {
-            setLoading(true);
+  const [changePasswordMutation, { isLoading: saving }] = useChangePasswordMutation();
 
-            // TODO:
-            // const res = await api.get("/security")
-            // setFormData(res.data)
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-            setTimeout(() => {
-                setFormData(mockSecurity);
-                setLoading(false);
-            }, 500);
-        } catch (error) {
-            console.error(error);
-            setFormData({
-                currentPassword: "",
-                newPassword: "",
-                confirmPassword: "",
-            });
-            setLoading(false);
-        }
-    };
+  const handleSave = async () => {
+    if (!formData.currentPassword) {
+      toast.error("Please enter your current password");
+      return;
+    }
+    if (!formData.newPassword || formData.newPassword.length < 6) {
+      toast.error("New password must be at least 6 characters");
+      return;
+    }
+    if (formData.newPassword !== formData.confirmPassword) {
+      toast.error("New passwords do not match");
+      return;
+    }
 
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement>
-    ) => {
-        const { name, value } = e.target;
+    try {
+      setStatusMessage(null);
 
-        setFormData((prev: any) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
+      const res = await changePasswordMutation({
+        currentPassword: formData.currentPassword,
+        newPassword: formData.newPassword,
+        confirmPassword: formData.confirmPassword,
+      }).unwrap();
 
-    const handleSave = async () => {
-        if (!formData) return;
+      const successMsg = res.message || "Password updated successfully";
+      toast.success(successMsg);
+      setStatusMessage({ type: 'success', text: successMsg });
+      setFormData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+    } catch (error: any) {
+      const msg =
+        error?.data?.message ||
+        error?.message ||
+        "Failed to update password. Please check your current password.";
+      toast.error(msg);
+      setStatusMessage({ type: 'error', text: msg });
+    }
+  };
 
-        try {
-            setSaving(true);
-
-            const payload = {
-                currentPassword: formData.currentPassword ?? "",
-                newPassword: formData.newPassword ?? "",
-                confirmPassword: formData.confirmPassword ?? "",
-            };
-
-            // Console output
-            console.log(payload);
-
-            // TODO:
-            // await api.put("/security/password", payload);
-
-            await new Promise((resolve) =>
-                setTimeout(resolve, 1000)
-            );
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setSaving(false);
-        }
-    };
-    return {
-        formData,
-        loading,
-        saving,
-        handleChange,
-        handleSave,
-    };
+  return {
+    formData,
+    loading: false,
+    saving,
+    statusMessage,
+    handleChange,
+    handleSave,
+  };
 }

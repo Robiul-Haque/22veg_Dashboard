@@ -1,12 +1,6 @@
-export type CreditRequestStatus =
-  | "Review Credit Request"
-  | "Credit Rejected"
-  | "Credit Note created";
+export type CreditRequestStatus = | "Review Credit Request" | "Credit Rejected" | "Credit Note created";
 
-export type DisputeStatus =
-  | "Pending"
-  | "Solved"
-  | "Solved by Admin";
+export type DisputeStatus = | "Pending" | "Solved" | "Solved by Admin";
 
 export interface CreditRequest {
   id: string;

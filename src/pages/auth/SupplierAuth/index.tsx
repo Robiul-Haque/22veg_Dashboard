@@ -1,22 +1,23 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { AlertCircle } from 'lucide-react';
+import { useAppDispatch, useAppSelector } from '../../../redux/hook';
 import { StepLayout } from '../../../components/auth/StepLayout';
 import { AuthNavigation } from '../../../components/auth/AuthNavigation';
 import { SupplierCompanyForm } from '../../../components/auth/SupplierCompanyForm';
 import { AccountOwnerForm } from '../../../components/auth/AccountOwnerForm';
-import { supplierConfig, getSchemas } from '../../../config/authConfig';
-import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
 import { FinanceForm } from '../../../components/auth/FinanceForm';
-import { FinishForm } from '../../../components/auth/FinishForm';
 import { PaymentForm } from '../../../components/auth/PaymentForm';
 import { SupplierDeliveryForm } from '../../../components/auth/SupplierDeliveryForm';
-import {
-  updateSupplierData,
-  setCurrentStepIndex,
-} from '../../../store/features/auth/authSlice';
+import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
+import { FinishForm } from '../../../components/auth/FinishForm';
+import { supplierConfig, getSchemas } from '../../../config/authConfig';
+import { updateSupplierData, setCurrentStepIndex, setCredentials, clearAuthData } from '../../../redux/features/auth/authSlice';
+import type { RegisterSupplierPayload } from '../../../types/auth';
+import { useRegisterSupplierMutation } from '../../../redux/api/authApi';
 
 const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
@@ -31,16 +32,21 @@ const getSchemaFields = (schema: unknown): string[] => {
 interface SupplierStepProps {
   stepId: string;
   title: string;
-  description: string;
+  description?: string;
   schemaKey: string;
 }
 
 const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const [registerSupplier, { isLoading: isRegistering }] = useRegisterSupplierMutation();
 
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const savedValues = useAppSelector((state) => state.auth?.supplier?.[stepId] || {});
+  const pricingTier = useAppSelector((state) => state.auth?.pricingTier) || 'supplier-commission';
+  const supplierState = useAppSelector((state) => state.auth?.supplier);
 
   const schemas = getSchemas('supplier');
   const schema = (schemas as Record<string, unknown>)[schemaKey] as Parameters<typeof zodResolver>[0];
@@ -51,8 +57,8 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
 
   const defaultValues = stepId === 'delivery'
     ? {
-        minOrderValue: '50.00',
-        dontAcceptBelowMin: true,
+        minOrderValue: '100.00',
+        dontAcceptBelowMin: false,
         deliveryFee: '10.00',
         deliveryDays: [],
         deliveryAreas: [],
@@ -78,37 +84,87 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
     mode: 'onTouched',
   });
 
-  const supplierState = useAppSelector((state) => state.auth?.supplier);
-
-  const onNext = form.handleSubmit((data) => {
+  const onNext = form.handleSubmit(async (data) => {
     dispatch(updateSupplierData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
-      const company = (supplierState?.company as Record<string, string>) || {};
-      const accountOwner = (supplierState?.accountOwner as Record<string, string>) || {};
+      try {
+        setSubmitError(null);
 
-      const acceptanceAuditRecord = {
-        businessName: company.companyName || company.tradingName || 'Registered Supplier',
-        acceptedByName: accountOwner.fullName || 'Account Owner',
-        email: accountOwner.email || '',
-        position: accountOwner.position || 'Authorized Representative',
-        acceptedAt: new Date().toLocaleString('en-GB', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
-        ipAddress: 'Recorded on submission',
-        termsVersion: 'Supplier Terms v1.0',
-        privacyNoticeVersion: 'Privacy Notice v1.0 (August 2026)',
-        commercialScheduleVersion: 'Supplier Commercial Schedule & SLA v1.0',
-        automaticOrderAcceptanceConfirmed: true,
-      };
+        const companyData = (supplierState?.company || {}) as any;
+        const accountOwnerData = (supplierState?.accountOwner || {}) as any;
+        const financeData = (supplierState?.finance || {}) as any;
+        const paymentData = (supplierState?.payment || {}) as any;
+        const deliveryData = (supplierState?.delivery || {}) as any;
+        const inviteTeamData = (supplierState?.inviteTeam || {}) as any;
 
-      dispatch(updateSupplierData({ step: 'acceptanceAuditRecord', data: acceptanceAuditRecord as Record<string, unknown> }));
-      console.log('22Veg Terms accepted:', acceptanceAuditRecord);
-      navigate('/login?role=supplier');
+        const teamMembers = (inviteTeamData.teamMembers || []).filter(
+          (tm: any) => tm.fullName && tm.email
+        );
+
+        const payload: RegisterSupplierPayload = {
+          company: {
+            companyName: companyData.companyName || '',
+            tradingName: companyData.tradingName,
+            registrationNumber: companyData.registrationNumber || '',
+            yearsInBusiness: companyData.yearsInBusiness,
+            vatNumber: companyData.vatNumber,
+            businessAddress: companyData.businessAddress || '',
+          },
+          accountOwner: {
+            fullName: accountOwnerData.fullName || '',
+            email: accountOwnerData.email || '',
+            phoneNumber: accountOwnerData.phoneNumber || '',
+            position: accountOwnerData.position || '',
+            password: accountOwnerData.password || '',
+            confirmPassword: accountOwnerData.confirmPassword || '',
+          },
+          finance: financeData.accountantName ? {
+            accountantName: financeData.accountantName,
+            accountantEmail: financeData.accountantEmail,
+            accountantPhone: financeData.accountantPhone,
+            directorName: financeData.directorName,
+            directorEmail: financeData.directorEmail,
+            directorPhone: financeData.directorPhone,
+          } : undefined,
+          payment: paymentData.accountName ? {
+            accountName: paymentData.accountName,
+            accountNumber: paymentData.accountNumber,
+            bankName: paymentData.bankName,
+            sortCode: paymentData.sortCode,
+            bankAddress: paymentData.bankAddress,
+          } : undefined,
+          delivery: deliveryData.minOrderValue ? {
+            minOrderValue: deliveryData.minOrderValue,
+            dontAcceptBelowMin: deliveryData.dontAcceptBelowMin,
+            deliveryFee: deliveryData.deliveryFee,
+            deliveryDays: deliveryData.deliveryDays,
+            deliveryAreas: deliveryData.deliveryAreas,
+            deliveryWindows: deliveryData.deliveryWindows,
+          } : undefined,
+          teamMembers: teamMembers.length > 0 ? teamMembers : undefined,
+          agreeToTerms: Boolean((data as any).agreeToTerms),
+          pricingTier,
+        };
+
+        const res = await registerSupplier(payload).unwrap();
+
+        if (res.data) {
+          dispatch(clearAuthData());
+          dispatch(setCredentials({
+            user: res.data.user,
+            accessToken: res.data.accessToken,
+          }));
+
+          navigate('/dashboard/supplier');
+        }
+      } catch (err: any) {
+        const errorMsg =
+          err?.data?.message ||
+          err?.message ||
+          'Registration failed. Please check your information and try again.';
+        setSubmitError(errorMsg);
+      }
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
     }
@@ -126,7 +182,6 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   const isCompanyStep = stepId === 'company';
   const isAccountOwnerStep = stepId === 'accountOwner';
 
-  // Override title and description for Company & Account Owner steps to match Figma mockups
   const displayTitle = isCompanyStep 
     ? 'Company information' 
     : isAccountOwnerStep 
@@ -148,6 +203,13 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
       <Helmet>
         <title>{`Supplier - ${displayTitle} | Veneta`}</title>
       </Helmet>
+
+      {submitError && (
+        <div className="mb-6 flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans">
+          <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
+          <span>{submitError}</span>
+        </div>
+      )}
 
       <form onSubmit={onNext} className="space-y-6">
         {isCompanyStep ? (
@@ -228,7 +290,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
           isFirstStep={isFirstStep} 
           isLastStep={isLastStep} 
           onSkip={stepId === 'inviteTeam' ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
-          primaryButtonText={isLastStep ? 'Proceed to Payment' : undefined}
+          primaryButtonText={isLastStep ? (form.formState.isSubmitting || isRegistering ? 'Registering Supplier...' : 'Submit Application') : undefined}
         />
       </form>
     </>

@@ -5,8 +5,8 @@ const stringRequired = (msg: string) => z.string().min(1, { message: msg });
 
 // Onboarding Entry Schemas
 export const loginSchema = z.object({
-  name: stringRequired('Full name is required'),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+  email: z.string().min(1, { message: 'Email address is required' }).email({ message: 'Invalid email address' }),
+  password: z.string().min(1, { message: 'Password is required' }),
 });
 
 export type LoginFormData = z.infer<typeof loginSchema>;

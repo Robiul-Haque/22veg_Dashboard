@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAppSelector } from '../../store/hooks';
+import { useAppSelector } from '../../redux/hook';
 
 export const RoleGuard: React.FC = () => {
   const role = useAppSelector((state) => state.auth?.role);
