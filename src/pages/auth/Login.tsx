@@ -1,58 +1,59 @@
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
-import { loginSchema, type LoginFormData } from "../../store/features/auth/authSchemas";
-import { useAppDispatch, useAppSelector } from "../../store/hooks";
-import { setLoginData, clearAuthData } from "../../store/features/auth/authSlice";
+import { loginSchema, type LoginFormData } from "../../redux/features/auth/authSchemas";
+import { useAppDispatch, useAppSelector } from "../../redux/hook";
+import { setCredentials, clearAuthData } from "../../redux/features/auth/authSlice";
+import { useLoginMutation } from "../../redux/api/authApi";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  const [searchParams] = useSearchParams();
-  const dispatch = useAppDispatch();
+  const [authError, setAuthError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const [searchParams] = useSearchParams();
 
-  // Determine role: check query param first, then Redux state, default to 'venue'
+  // RTK Query Mutation Hook
+  const [loginMutation, { isLoading: isApiLoading }] = useLoginMutation();
+
+  // Role detection: query param > redux role > fallback to 'venue'
   const roleQuery = searchParams.get('role');
   const reduxRole = useAppSelector((state) => state.auth?.role);
   const role = (roleQuery === 'supplier' || roleQuery === 'venue') ? roleQuery : (reduxRole === 'supplier' ? 'supplier' : 'venue');
 
-  useEffect(() => {
-    // Clear onboarding form state from Redux once safely on the login page
-    dispatch(clearAuthData());
-  }, [dispatch]);
-
-  // Dynamic content configuration based on role to match both Figma mockups
   const content = {
     venue: {
       headTitle: "Sign In to my Account | Veneta",
       title: "Sign In to my Account",
       description: "Start ordering fresh produce from top suppliers across London",
       buttonText: "Log In",
-      submittingText: "Logging in…",
+      submittingText: "Logging in...",
     },
     supplier: {
       headTitle: "Join as a Supplier | Veneta",
-      title: "Join as a Supplier",
-      description: "Create your account to start ordering fresh produce from top suppliers across London.",
+      title: "Sign In as Supplier",
+      description: "Access your dashboard to manage orders, inventory, and venue clients across London.",
       buttonText: "Sign In",
-      submittingText: "Signing in…",
+      submittingText: "Signing in...",
     }
   }[role];
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      name: "",
+      email: "",
       password: "",
     },
     mode: "onTouched",
   });
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
+
+  const isLoading = isSubmitting || isApiLoading;
 
   const containerVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -82,9 +83,35 @@ export default function Login() {
   } as const;
 
   const onSubmit = async (data: LoginFormData) => {
-    dispatch(setLoginData({ name: data.name }));
-    console.log("Login submitted:", { name: data.name, role });
-    navigate("/account-type");
+    try {
+      setAuthError(null);
+      const res = await loginMutation({
+        email: data.email,
+        password: data.password,
+      }).unwrap();
+
+      if (res.data) {
+        dispatch(clearAuthData());
+        dispatch(
+          setCredentials({
+            user: res.data.user,
+            accessToken: res.data.accessToken,
+          })
+        );
+
+        if (res.data.user.role === 'SUPPLIER') {
+          navigate('/dashboard/supplier');
+        } else {
+          navigate('/dashboard/venue');
+        }
+      }
+    } catch (err: any) {
+      const errorMsg =
+        err?.data?.message ||
+        err?.message ||
+        'Invalid email or password. Please try again.';
+      setAuthError(errorMsg);
+    }
   };
 
   return (
@@ -93,65 +120,77 @@ export default function Login() {
         <title>{content.headTitle}</title>
       </Helmet>
 
-      <div className="relative w-full max-w-[560px] flex justify-center">
+      <div className="relative w-full max-w-140 flex justify-center">
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="flex flex-col items-center w-full p-6 sm:p-12 gap-10 rounded-[32px] bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
-          style={{ fontFamily: '"SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
+          className="flex flex-col items-center w-full p-6 sm:p-12 gap-8 rounded-4xl bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
         >
           {/* Logo */}
           <motion.div variants={childVariants} className="flex justify-center">
             <img
               src="/Icon/Logo.png"
               alt="Logo"
-              className="w-[176px] h-auto object-contain"
+              className="w-44 h-auto object-contain"
             />
           </motion.div>
 
           {/* Heading */}
           <motion.div variants={childVariants} className="text-center my-1">
-            <h1 className="text-3xl sm:text-4xl font-bold text-neutral-dark tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-neutral-dark tracking-tight font-cormorant">
               {content.title}
             </h1>
 
-            <p className="mt-4 text-[16px] sm:text-[18px] font-normal leading-relaxed text-neutral-gray px-1 sm:px-4 font-sans">
+            <p className="mt-3 text-[16px] sm:text-[18px] font-normal leading-relaxed text-neutral-gray px-1 sm:px-4 font-cormorant">
               {content.description}
             </p>
           </motion.div>
+
+          {/* Error Alert */}
+          {authError && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans"
+            >
+              <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
+              <span>{authError}</span>
+            </motion.div>
+          )}
 
           {/* Form */}
           <motion.form
             variants={childVariants}
             onSubmit={handleSubmit(onSubmit)}
-            className="w-full mt-2 space-y-6"
+            className="w-full space-y-5"
           >
-            {/* Full Name / Company Name */}
+            {/* Email Address */}
             <div className="w-full text-left font-cormorant">
               <label
-                htmlFor="name"
+                htmlFor="email"
                 className="mb-2 block text-sm font-semibold text-neutral-dark font-cormorant"
               >
-                Full Name
+                Email Address
               </label>
 
               <motion.input
                 whileFocus={{ scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                id="name"
-                type="text"
-                placeholder="type your company name"
-                {...register("name")}
-                className={`h-14 w-full rounded-lg border bg-[#FFF] px-4 text-base outline-none transition-colors duration-200 font-cormorant placeholder:italic placeholder:text-[#9CA3AF] ${errors.name
-                  ? "border-red-400 focus:border-red-500"
-                  : "border-border-light focus:border-primary-green"
-                  }`}
+                id="email"
+                type="email"
+                placeholder="your.name@company.co.uk"
+                {...register("email")}
+                className={`h-14 w-full rounded-lg border bg-white px-4 text-base outline-none transition-colors duration-200 font-sans placeholder:italic placeholder:text-[#9CA3AF] ${
+                  errors.email
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-border-light focus:border-primary-green"
+                }`}
               />
 
-              {errors.name && (
-                <p className="mt-1.5 text-xs text-red-500 font-cormorant">
-                  {errors.name.message}
+              {errors.email && (
+                <p className="mt-1.5 text-xs text-red-500 font-sans">
+                  {errors.email.message}
                 </p>
               )}
             </div>
@@ -173,10 +212,11 @@ export default function Login() {
                   type={showPassword ? "text" : "password"}
                   placeholder="************"
                   {...register("password")}
-                  className={`h-14 w-full rounded-lg border bg-[#FFF] px-4 pr-12 text-base outline-none transition-colors duration-200 font-cormorant placeholder:text-[#9CA3AF] ${errors.password
-                    ? "border-red-400 focus:border-red-500"
-                    : "border-border-light focus:border-primary-green"
-                    }`}
+                  className={`h-14 w-full rounded-lg border bg-white px-4 pr-12 text-base outline-none transition-colors duration-200 font-sans placeholder:text-[#9CA3AF] ${
+                    errors.password
+                      ? "border-red-400 focus:border-red-500"
+                      : "border-border-light focus:border-primary-green"
+                  }`}
                 />
 
                 <button
@@ -194,7 +234,7 @@ export default function Login() {
               </div>
 
               {errors.password && (
-                <p className="mt-1.5 text-xs text-red-500 font-cormorant">
+                <p className="mt-1.5 text-xs text-red-500 font-sans">
                   {errors.password.message}
                 </p>
               )}
@@ -206,10 +246,10 @@ export default function Login() {
               whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 300, damping: 15 }}
               type="submit"
-              disabled={isSubmitting}
+              disabled={isLoading}
               className="h-14 w-full rounded-xl bg-forest-green hover:bg-forest-green-hover font-semibold text-white text-lg transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-8 mb-2 cursor-pointer shadow-sm font-sans"
             >
-              {isSubmitting ? (
+              {isLoading ? (
                 <>
                   <Loader2 size={18} className="animate-spin" />
                   {content.submittingText}
@@ -225,7 +265,7 @@ export default function Login() {
             variants={childVariants}
             className="text-center text-base text-neutral-gray font-cormorant"
           >
-            Don't have account!{" "}
+            Don't have an account?{" "}
             <Link
               to="/account-type"
               className="font-semibold text-primary-green hover:text-primary-green-hover hover:underline transition-all duration-200 font-cormorant"

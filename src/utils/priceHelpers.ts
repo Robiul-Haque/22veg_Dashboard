@@ -19,13 +19,9 @@ export interface PriceEligibility {
  */
 export function parsePriceValue(rawPrice: string | number | null | undefined): number {
   if (rawPrice === null || rawPrice === undefined) return 0;
-  if (typeof rawPrice === "number") {
-    return isNaN(rawPrice) || !isFinite(rawPrice) ? 0 : rawPrice;
-  }
+  if (typeof rawPrice === "number") return isNaN(rawPrice) || !isFinite(rawPrice) ? 0 : rawPrice;
 
-  const cleaned = String(rawPrice)
-    .replace(/[£$€,\s]/g, "")
-    .trim();
+  const cleaned = String(rawPrice).replace(/[£$€,\s]/g, "").trim();
 
   if (!cleaned) return 0;
 
@@ -46,9 +42,7 @@ export function isPriceEligible(rawPrice: string | number | null | undefined): b
 /**
  * Evaluates detailed eligibility metadata for UI badges, tooltips, and derived state.
  */
-export function getPriceEligibilityStatus(
-  rawPrice: string | number | null | undefined
-): PriceEligibility {
+export function getPriceEligibilityStatus(rawPrice: string | number | null | undefined): PriceEligibility {
   const numericPrice = parsePriceValue(rawPrice);
   const eligible = numericPrice > 0;
 
@@ -57,29 +51,18 @@ export function getPriceEligibilityStatus(
     numericPrice,
     label: eligible ? "Eligible" : "Not Eligible",
     badgeVariant: eligible ? "eligible" : "ineligible",
-    reason: eligible
-      ? "Participates in Compare Prices"
-      : numericPrice === 0
-      ? "Price is £0.00 (excluded from Compare Prices)"
-      : "Missing price (excluded from Compare Prices)",
+    reason: eligible ? "Participates in Compare Prices" : numericPrice === 0 ? "Price is £0.00 (excluded from Compare Prices)" : "Missing price (excluded from Compare Prices)",
   };
 }
 
 /**
  * Formats a raw price for display in supplier tables and comparison views.
  */
-export function formatPriceDisplay(
-  rawPrice: string | number | null | undefined,
-  currencySymbol = "£"
-): string {
-  if (rawPrice === null || rawPrice === undefined || rawPrice === "") {
-    return "—";
-  }
+export function formatPriceDisplay(rawPrice: string | number | null | undefined, currencySymbol = "£"): string {
+  if (rawPrice === null || rawPrice === undefined || rawPrice === "") return "—";
 
   const numeric = parsePriceValue(rawPrice);
-  if (numeric === 0) {
-    return `${currencySymbol}0.00`;
-  }
+  if (numeric === 0) return `${currencySymbol}0.00`;
 
   return `${currencySymbol}${numeric.toFixed(2)}`;
 }
@@ -88,10 +71,7 @@ export function formatPriceDisplay(
  * Centralized filter helper for Compare Prices calculations and aggregations.
  * Filters out all items with invalid or zero price.
  */
-export function filterEligibleProducts<T>(
-  items: T[],
-  getPrice: (item: T) => string | number | null | undefined
-): T[] {
+export function filterEligibleProducts<T>(items: T[], getPrice: (item: T) => string | number | null | undefined): T[] {
   return items.filter((item) => isPriceEligible(getPrice(item)));
 }
 
@@ -101,18 +81,12 @@ export function filterEligibleProducts<T>(
  * to update existing records without creating duplicates, inserting new items,
  * and preserving existing items not present in the current upload batch.
  */
-export function batchUpsertPriceList<T extends Record<string, any>>(
-  existingList: T[],
-  incomingList: T[],
-  keyField: keyof T
-): { result: T[]; updatedCount: number; insertedCount: number } {
+export function batchUpsertPriceList<T extends Record<string, any>>(existingList: T[], incomingList: T[], keyField: keyof T): { result: T[]; updatedCount: number; insertedCount: number } {
   let updatedCount = 0;
   let insertedCount = 0;
 
   const existingMap = new Map<any, T>();
-  existingList.forEach((item) => {
-    existingMap.set(item[keyField], item);
-  });
+  existingList.forEach((item) => existingMap.set(item[keyField], item));
 
   const updatedMap = new Map<any, T>(existingMap);
 

@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { AlertCircle } from 'lucide-react';
+import { useAppDispatch, useAppSelector } from '../../../redux/hook';
 import { StepLayout } from '../../../components/auth/StepLayout';
 import { AuthNavigation } from '../../../components/auth/AuthNavigation';
 import { CompanyForm } from '../../../components/auth/CompanyForm';
@@ -15,7 +17,9 @@ import { TradeReferencesForm } from '../../../components/auth/TradeReferencesFor
 import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
 import { FinishForm } from '../../../components/auth/FinishForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
-import { updateVenueData, setCurrentStepIndex } from '../../../store/features/auth/authSlice';
+import { updateVenueData, setCurrentStepIndex, setCredentials, clearAuthData } from '../../../redux/features/auth/authSlice';
+import type { RegisterVenuePayload } from '../../../types/auth';
+import { useRegisterVenueMutation } from '../../../redux/api/authApi';
 
 const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
@@ -37,6 +41,9 @@ interface VenueStepProps {
 const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const [registerVenue, { isLoading: isRegistering }] = useRegisterVenueMutation();
 
   const currentStepIndex = useAppSelector((state) => state.auth?.currentStepIndex || 0);
   const savedValues = useAppSelector((state) => state.auth?.venue?.[stepId] || {});
@@ -68,36 +75,116 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   });
 
   const venueState = useAppSelector((state) => state.auth?.venue);
+  const pricingTier = useAppSelector((state) => state.auth?.pricingTier || 'venue-monthly');
 
-  const onNext = form.handleSubmit((data) => {
+  const onNext = form.handleSubmit(async (data) => {
+    setSubmitError(null);
     dispatch(updateVenueData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
-      const company = (venueState?.company as Record<string, string>) || {};
-      const accountOwner = (venueState?.accountOwner as Record<string, string>) || {};
-      const payment = (venueState?.payment as Record<string, string>) || {};
+      try {
+        const companyData = (venueState?.company || {}) as any;
+        const accountOwnerData = (venueState?.accountOwner || {}) as any;
+        const ordersDeliveryData = (venueState?.ordersDelivery || {}) as any;
+        const financeData = (venueState?.finance || {}) as any;
+        const paymentData = (venueState?.payment || {}) as any;
+        const deliveryTimesData = (venueState?.deliveryTimes || {}) as any;
+        const tradeRefData = (venueState?.tradeReferences || {}) as any;
+        const inviteTeamData = (venueState?.inviteTeam || {}) as any;
 
-      const acceptanceAuditRecord = {
-        businessName: company.companyName || company.tradingName || 'Registered Venue',
-        acceptedByName: accountOwner.fullName || 'Account Owner',
-        email: accountOwner.email || '',
-        position: accountOwner.position || 'Authorized Representative',
-        acceptedAt: new Date().toLocaleString('en-GB', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
-        ipAddress: 'Recorded on submission',
-        termsVersion: 'Venue Terms v1.0',
-        privacyNoticeVersion: 'Privacy Notice v1.0 (August 2026)',
-        creditTermsVersion: payment.paymentMethod === 'credit' ? 'Credit Terms v1.0' : undefined,
-      };
+        // Transform trade references into array
+        const tradeReferences = [];
+        if (tradeRefData.reference1CompanyName) {
+          tradeReferences.push({
+            companyName: tradeRefData.reference1CompanyName,
+            emailAddress: tradeRefData.reference1EmailAddress,
+            contactAddress: tradeRefData.reference1ContactAddress,
+            phoneNumber: tradeRefData.reference1PhoneNumber,
+            yearsTrading: String(tradeRefData.reference1YearsTrading),
+          });
+        }
+        if (tradeRefData.reference2CompanyName) {
+          tradeReferences.push({
+            companyName: tradeRefData.reference2CompanyName,
+            emailAddress: tradeRefData.reference2EmailAddress,
+            contactAddress: tradeRefData.reference2ContactAddress,
+            phoneNumber: tradeRefData.reference2PhoneNumber,
+            yearsTrading: String(tradeRefData.reference2YearsTrading),
+          });
+        }
 
-      dispatch(updateVenueData({ step: 'acceptanceAuditRecord', data: acceptanceAuditRecord as Record<string, unknown> }));
-      console.log('22Veg Terms accepted:', acceptanceAuditRecord);
-      navigate('/login?role=venue');
+        const teamMembers = (inviteTeamData.teamMembers || []).filter(
+          (tm: any) => tm.fullName && tm.email
+        );
+
+        const payload: RegisterVenuePayload = {
+          company: {
+            companyName: companyData.companyName || '',
+            tradingName: companyData.tradingName,
+            registrationNumber: companyData.registrationNumber || '',
+            yearsInBusiness: companyData.yearsInBusiness,
+            vatNumber: companyData.vatNumber,
+            tradingAddress: companyData.tradingAddress || '',
+            registrationAddress: companyData.registrationAddress || '',
+          },
+          accountOwner: {
+            fullName: accountOwnerData.fullName || '',
+            email: accountOwnerData.email || '',
+            phoneNumber: accountOwnerData.phoneNumber || '',
+            position: accountOwnerData.position || '',
+            password: accountOwnerData.password || '',
+            confirmPassword: accountOwnerData.confirmPassword || '',
+          },
+          deliveryContact: ordersDeliveryData.fullName ? {
+            fullName: ordersDeliveryData.fullName,
+            email: ordersDeliveryData.email,
+            phoneNumber: ordersDeliveryData.phoneNumber,
+            position: ordersDeliveryData.position,
+            deliveryAddress: ordersDeliveryData.deliveryAddress,
+            sameAsTradingAddress: ordersDeliveryData.sameAsTradingAddress,
+          } : undefined,
+          finance: financeData.accountantName ? {
+            accountantName: financeData.accountantName,
+            accountantEmail: financeData.accountantEmail,
+            accountantPhone: financeData.accountantPhone,
+            directorName: financeData.directorName,
+            directorEmail: financeData.directorEmail,
+            directorPhone: financeData.directorPhone,
+          } : undefined,
+          payment: paymentData.accountName ? {
+            paymentMethod: paymentData.paymentMethod,
+            accountName: paymentData.accountName,
+            accountNumber: paymentData.accountNumber,
+            bankName: paymentData.bankName,
+            sortCode: paymentData.sortCode,
+            bankAddress: paymentData.bankAddress,
+          } : undefined,
+          deliveryWindow: deliveryTimesData.deliveryWindow,
+          tradeReferences: tradeReferences.length > 0 ? tradeReferences : undefined,
+          teamMembers: teamMembers.length > 0 ? teamMembers : undefined,
+          hearAboutUs: (data as any).hearAboutUs,
+          agreeToTerms: Boolean((data as any).agreeToTerms),
+          pricingTier,
+        };
+
+        const res = await registerVenue(payload).unwrap();
+
+        if (res.data) {
+          dispatch(clearAuthData());
+          dispatch(setCredentials({
+            user: res.data.user,
+            accessToken: res.data.accessToken,
+          }));
+
+          navigate('/dashboard/venue');
+        }
+      } catch (err: any) {
+        const errorMsg =
+          err?.data?.message ||
+          err?.message ||
+          'Registration failed. Please check your information and try again.';
+        setSubmitError(errorMsg);
+      }
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
     }
@@ -148,6 +235,13 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
       <Helmet>
         <title>{`Venue - ${displayTitle} | Veneta`}</title>
       </Helmet>
+
+      {submitError && (
+        <div className="mb-6 flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans">
+          <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
+          <span>{submitError}</span>
+        </div>
+      )}
 
       <form onSubmit={onNext} className="space-y-6">
         {isCompanyStep ? (
@@ -250,7 +344,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
           isFirstStep={isFirstStep}
           isLastStep={isLastStep}
           onSkip={isInviteTeamStep || isTradeReferencesStep ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
-          primaryButtonText={isLastStep ? 'Submit Application' : (stepId === 'payment' ? 'Proceed to Payment' : undefined)}
+          primaryButtonText={isLastStep ? (form.formState.isSubmitting || isRegistering ? 'Registering Venue...' : 'Submit Application') : (stepId === 'payment' ? 'Proceed to Payment' : undefined)}
         />
       </form>
     </>

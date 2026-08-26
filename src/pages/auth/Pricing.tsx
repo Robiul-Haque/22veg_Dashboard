@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Building2, Store, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setPricingTier } from '../../store/features/auth/authSlice';
+import { useAppDispatch, useAppSelector } from '../../redux/hook';
+import { setPricingTier } from '../../redux/features/auth/authSlice';
 
 interface PriceOption {
   amount: string;

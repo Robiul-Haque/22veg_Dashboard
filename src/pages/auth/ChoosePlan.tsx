@@ -3,8 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setPricingTier } from '../../store/features/auth/authSlice';
+import { useAppDispatch, useAppSelector } from '../../redux/hook';
+import { setPricingTier } from '../../redux/features/auth/authSlice';
 
 interface PlanOption {
   id: string;
@@ -92,7 +92,7 @@ export default function ChoosePlan() {
   } as const;
 
   return (
-    <div className="min-h-screen bg-bg-light flex items-center justify-center px-5 py-10 overflow-hidden relative">
+    <div className="min-h-screen bg-bg-light flex items-center justify-center px-4 sm:px-6 py-8 sm:py-10 overflow-hidden relative">
       <Helmet>
         <title>{content.headTitle}</title>
       </Helmet>
@@ -102,7 +102,7 @@ export default function ChoosePlan() {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="flex flex-col w-full p-6 md:p-12 gap-6 rounded-4xl bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
+          className="flex flex-col w-full p-5 sm:p-8 md:p-12 gap-5 sm:gap-6 rounded-3xl sm:rounded-4xl bg-white shrink-0 shadow-sm border border-border-light animate-fade-in relative z-10"
         >
           {/* Top back arrow navigation */}
           <motion.button
@@ -126,7 +126,7 @@ export default function ChoosePlan() {
           {/* Plan selection grid */}
           <motion.div
             variants={childVariants}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-2"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-2"
           >
             {plans.map((plan) => {
               const isSelected = selectedPlanId === plan.id;
@@ -136,7 +136,7 @@ export default function ChoosePlan() {
                   whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => setSelectedPlanId(plan.id)}
-                  className={`p-6 rounded-[20px] border-2 cursor-pointer transition-all duration-200 flex flex-col items-start gap-4 flex-1 font-plus-jakarta ${
+                  className={`p-5 sm:p-6 rounded-[20px] border-2 cursor-pointer transition-all duration-200 flex flex-col items-start gap-4 flex-1 font-plus-jakarta ${
                     isSelected
                       ? 'border-primary-green bg-[#F6F7F4]'
                       : 'border-border-light bg-white hover:border-gray-300'
@@ -160,13 +160,13 @@ export default function ChoosePlan() {
 
           <motion.div
             variants={childVariants}
-            className="flex items-center justify-between mt-6 pt-4"
+            className="flex items-center justify-between gap-3 sm:gap-4 mt-6 pt-4"
           >
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleBack}
-              className="px-8 py-3 border border-border-light text-neutral-gray font-semibold rounded-xl hover:bg-gray-50 transition-colors text-base cursor-pointer font-cormorant"
+              className="px-5 sm:px-8 py-2.5 sm:py-3 border border-border-light text-neutral-gray font-semibold rounded-xl hover:bg-gray-50 transition-colors text-sm sm:text-base cursor-pointer font-cormorant shrink-0 min-h-11 flex items-center justify-center"
             >
               Back
             </motion.button>
@@ -175,7 +175,7 @@ export default function ChoosePlan() {
               whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 300, damping: 15 }}
               onClick={handleContinue}
-              className="px-8 py-3 bg-forest-green hover:bg-forest-green-hover text-white font-semibold rounded-xl transition-colors shadow-sm text-base cursor-pointer font-cormorant animate-fade-in"
+              className="px-4 sm:px-8 py-2.5 sm:py-3 bg-forest-green hover:bg-forest-green-hover text-white font-semibold rounded-xl transition-colors shadow-sm text-sm sm:text-base cursor-pointer font-cormorant animate-fade-in flex items-center justify-center text-center whitespace-nowrap min-h-11"
             >
               Continue to Registration
             </motion.button>
