@@ -1,4 +1,4 @@
-import { type VenueSchemas, type SupplierSchemas, venueSchemas, supplierSchemas } from '../store/features/auth/authSchemas';
+import { type VenueSchemas, type SupplierSchemas, venueSchemas, supplierSchemas } from '../redux/features/auth/authSchemas';
 
 export interface AuthStepConfig<T> {
   id: string;

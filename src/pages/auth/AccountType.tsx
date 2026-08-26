@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Building2, Store, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setRole } from '../../store/features/auth/authSlice';
+import { useAppDispatch, useAppSelector } from '../../redux/hook';
+import { setRole } from '../../redux/features/auth/authSlice';
 
 export const AccountType: React.FC = () => {
   const navigate = useNavigate();
@@ -63,7 +63,7 @@ export const AccountType: React.FC = () => {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="w-full max-w-4xl bg-white rounded-[32px] p-6 sm:p-12 shadow-sm flex flex-col gap-6 border border-border-light"
+        className="w-full max-w-4xl bg-white rounded-4xl p-6 sm:p-12 shadow-sm flex flex-col gap-6 border border-border-light"
       >
 
 
@@ -88,7 +88,7 @@ export const AccountType: React.FC = () => {
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             onClick={() => setSelectedRole('venue')}
-            className={`flex flex-col items-start p-6 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'venue'
+            className={`flex flex-col items-start p-6 border-2 rounded-3xl cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'venue'
               ? 'border-primary-green bg-light-green-bg shadow-sm'
               : 'border-border-light hover:border-gray-300 bg-white'
               }`}
@@ -107,7 +107,7 @@ export const AccountType: React.FC = () => {
               Purchase produce and manage orders from suppliers.
             </p>
 
-            <div className="mt-6 min-h-[24px]">
+            <div className="mt-6 min-h-6">
               {selectedRole === 'venue' ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}
@@ -131,7 +131,7 @@ export const AccountType: React.FC = () => {
             whileTap={{ scale: 0.985 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             onClick={() => setSelectedRole('supplier')}
-            className={`flex flex-col items-start p-6 border-2 rounded-[24px] cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'supplier'
+            className={`flex flex-col items-start p-6 border-2 rounded-3xl cursor-pointer transition-colors duration-200 text-left ${selectedRole === 'supplier'
               ? 'border-primary-green bg-light-green-bg shadow-sm'
               : 'border-border-light hover:border-gray-300 bg-white'
               }`}
@@ -150,7 +150,7 @@ export const AccountType: React.FC = () => {
               List products and sell to venues across the platform.
             </p>
 
-            <div className="mt-6 min-h-[24px]">
+            <div className="mt-6 min-h-6">
               {selectedRole === 'supplier' ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}

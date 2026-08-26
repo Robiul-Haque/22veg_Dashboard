@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { UseFormRegister, FieldErrors, FieldValues, UseFormWatch, UseFormSetValue } from 'react-hook-form';
 import { Info, FileText, Check, X, ShieldCheck, ExternalLink, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAppSelector } from '../../store/hooks';
+import { useAppSelector } from '../../redux/hook';
 
 interface FinishFormProps {
   register: UseFormRegister<FieldValues>;
