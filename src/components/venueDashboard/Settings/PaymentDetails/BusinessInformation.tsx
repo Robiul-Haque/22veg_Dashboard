@@ -1,13 +1,15 @@
 import { Field } from "../../../ui/Field";
+import { TextAreaField } from "../../../ui/TextAreaField";
 
 export default function BusinessInformation({
   formData,
   handleChange,
 }: any) {
   return (
-    <div className="rounded-2xl flex flex-col justify-center items-center gap-6">
-      <div className="self-stretch grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 font-cormorant text-left">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left Column */}
+        <div className="flex flex-col gap-4">
           <Field
             label="Registered Business Name"
             name="registeredBusinessName"
@@ -38,7 +40,7 @@ export default function BusinessInformation({
             placeholder="GB123456789"
           />
 
-          <Field
+          <TextAreaField
             label="Registered Business Address"
             name="registeredBusinessAddress"
             value={formData?.registeredBusinessAddress}
@@ -49,7 +51,8 @@ export default function BusinessInformation({
           />
         </div>
 
-        <div className="flex flex-col gap-6">
+        {/* Right Column */}
+        <div className="flex flex-col gap-4">
           <Field
             label="Trading Name"
             name="tradingName"
@@ -70,7 +73,7 @@ export default function BusinessInformation({
             placeholder="Type years in business"
           />
 
-          <Field
+          <TextAreaField
             label="Trading Address"
             name="tradingAddress"
             value={formData?.tradingAddress}
@@ -83,4 +86,4 @@ export default function BusinessInformation({
       </div>
     </div>
   );
-}
+}
