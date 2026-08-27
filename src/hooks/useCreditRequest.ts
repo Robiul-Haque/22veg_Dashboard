@@ -4,9 +4,8 @@ import mockCreditRequest from "../data/mockCreditRequest";
 export default function useCreditRequest() {
   const [loading] = useState(false);
   const [saving, setSaving] = useState(false);
-
   const [step, setStep] = useState(1);
-
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState<any>(mockCreditRequest);
 
   const handleChange = (
@@ -58,11 +57,18 @@ export default function useCreditRequest() {
     }
   };
 
+  const goToStep = (stepNumber: number) => {
+    if (stepNumber >= 1 && stepNumber <= 4) {
+      setStep(stepNumber);
+    }
+  };
+
   const handleSubmit = async () => {
     try {
       setSaving(true);
-
-      console.log(formData);
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      console.log("Submitted credit request application:", formData);
+      setIsSubmitted(true);
     } catch (error) {
       console.error(error);
     } finally {
@@ -70,20 +76,25 @@ export default function useCreditRequest() {
     }
   };
 
+  const resetForm = () => {
+    setFormData(mockCreditRequest);
+    setStep(1);
+    setIsSubmitted(false);
+  };
+
   return {
     loading,
     saving,
-
     step,
+    isSubmitted,
     formData,
-
     setStep,
-
+    goToStep,
     handleChange,
     handleTradeReferenceChange,
-
     nextStep,
     previousStep,
     handleSubmit,
+    resetForm,
   };
-}
+}
