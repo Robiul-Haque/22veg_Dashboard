@@ -10,25 +10,19 @@ export default function TradeReferences({
   handleChange,
 }: TradeReferencesProps) {
   return (
-    <div
-      className="
-        self-stretch rounded-2xl
-        flex flex-col md:flex-row gap-6
-      "
-    >
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 font-cormorant">
       {/* Reference 1 */}
       <TradeReferenceForm
-        title="Reference 1"
+        title="Trade Reference 1"
         formData={formData?.reference1}
         onChange={(e: any) =>
           handleChange("reference1", e)
         }
       />
 
-
       {/* Reference 2 */}
       <TradeReferenceForm
-        title="Reference 2"
+        title="Trade Reference 2"
         formData={formData?.reference2}
         onChange={(e: any) =>
           handleChange("reference2", e)
@@ -36,4 +30,4 @@ export default function TradeReferences({
       />
     </div>
   );
-}
+}

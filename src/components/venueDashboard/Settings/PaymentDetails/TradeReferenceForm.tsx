@@ -13,12 +13,12 @@ export default function TradeReferenceForm({
   onChange,
 }: TradeReferenceFormProps) {
   return (
-    <div className="w-full flex flex-col gap-6">
-      <h3 className="text-2xl font-medium font-['Cormorant_Garamond'] leading-9 ">
+    <div className="w-full flex flex-col gap-4 font-cormorant text-left">
+      <h3 className="text-xl font-bold text-[#0A0A0A] border-b border-gray-100 pb-2">
         {title}
       </h3>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
         <Field
           label="Company Name"
           name="companyName"
@@ -30,6 +30,7 @@ export default function TradeReferenceForm({
         <Field
           label="Email Address"
           name="email"
+          type="email"
           value={formData?.email}
           placeholder="Example@gmail.com"
           onChange={onChange}
@@ -55,7 +56,7 @@ export default function TradeReferenceForm({
         <SelectField
           label="Years Trading Together"
           name="years"
-          value={formData?.years}
+          value={formData?.years || "2"}
           onChange={onChange}
           placeholder="Select years"
           maxVisibleItems={2}
@@ -70,4 +71,4 @@ export default function TradeReferenceForm({
       </div>
     </div>
   );
-}
+}
