@@ -350,16 +350,13 @@ export const CreateTemplateOrderPage: React.FC = () => {
           >
             Cancel
           </button>
-          <motion.button
+          <button
             type="button"
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={handleSave}
-            className="h-11 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
+            className="h-11 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs hover:bg-[#002214] transition-colors cursor-pointer"
           >
             Save Template
-          </motion.button>
+          </button>
         </div>
       </div>
     </div>

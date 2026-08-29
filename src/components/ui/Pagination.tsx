@@ -1,6 +1,5 @@
 import { memo, useMemo } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "../../lib/cn";
 
 export interface PaginationProps {
@@ -18,8 +17,6 @@ export interface PaginationProps {
 }
 
 const MAX_VISIBLE_PAGES = 5;
-
-const btnSpring = { type: "spring", stiffness: 500, damping: 20 } as const;
 
 /**
  * Builds the page list with a maximum of five visible page buttons:
@@ -63,13 +60,10 @@ const Pagination = ({ currentPage, totalPages, onChange, loading = false, error 
       className={cn("flex items-center justify-center gap-1.5 sm:gap-2 select-none", className)}
     >
       {/* Previous */}
-      <motion.button
+      <button
         type="button"
         aria-label="Previous page"
         disabled={loading || error || safePage === 1}
-        whileHover={safePage > 1 && !loading && !error ? { scale: 1.08 } : undefined}
-        whileTap={safePage > 1 && !loading && !error ? { scale: 0.92 } : undefined}
-        transition={btnSpring}
         onClick={() => goTo(safePage - 1)}
         className={cn(
           "flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-colors duration-200",
@@ -79,7 +73,7 @@ const Pagination = ({ currentPage, totalPages, onChange, loading = false, error 
         )}
       >
         <ChevronLeft className="h-4 w-4" />
-      </motion.button>
+      </button>
 
       {/* Page numbers / loading / error state */}
       {loading ? (
@@ -108,35 +102,29 @@ const Pagination = ({ currentPage, totalPages, onChange, loading = false, error 
               ...
             </span>
           ) : (
-            <motion.button
+            <button
               key={item}
               type="button"
               aria-current={item === safePage ? "page" : undefined}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.94 }}
-              transition={btnSpring}
               onClick={() => goTo(item)}
               className={cn("flex h-9 w-9 sm:h-10 sm:w-10 select-none items-center justify-center rounded-full border font-cormorant text-sm font-semibold transition-colors duration-200", item === safePage ? "cursor-default border-[#013220] bg-[#013220] text-white shadow-xs font-bold" : "cursor-pointer border-transparent bg-[#F4F4F4]/80 text-[#374151] hover:border-[#013220] hover:bg-[#E8F5EE] hover:text-[#013220]")}
             >
               {item}
-            </motion.button>
+            </button>
           )
         )
       )}
 
       {/* Next */}
-      <motion.button
+      <button
         type="button"
         aria-label="Next page"
         disabled={loading || error || safePage === safeTotal}
-        whileHover={safePage < safeTotal && !loading && !error ? { scale: 1.08 } : undefined}
-        whileTap={safePage < safeTotal && !loading && !error ? { scale: 0.92 } : undefined}
-        transition={btnSpring}
         onClick={() => goTo(safePage + 1)}
         className={cn("flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-colors duration-200", safePage === safeTotal || loading || error ? "cursor-not-allowed border-[#E5E7EB] bg-white text-[#9CA3AF] opacity-50" : "cursor-pointer border-gray-200 bg-white text-[#363B54] hover:border-[#013220] hover:bg-[#E8F5EE] hover:text-[#013220]")}
       >
         <ChevronRight className="h-4 w-4" />
-      </motion.button>
+      </button>
     </nav>
   );
 };

@@ -13,7 +13,14 @@ export interface ApiResponse<T = any> {
   message?: string;
   data?: T;
   errors?: Array<{ field: string; message: string }>;
-  meta?: Record<string, any>;
+  meta?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNextPage?: boolean;
+    hasPrevPage?: boolean;
+  };
 }
 
 const rawBaseQuery = fetchBaseQuery({
@@ -30,7 +37,9 @@ const rawBaseQuery = fetchBaseQuery({
       headers.set('Authorization', `Bearer ${token}`);
     }
 
-    if (!headers.has('Content-Type')) {
+    if (headers.get('Content-Type') === 'multipart/form-data') {
+      headers.delete('Content-Type');
+    } else if (!headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
 
@@ -44,6 +53,17 @@ const baseQueryWithReauth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
+  // If args body is FormData, remove Content-Type so browser sets boundary automatically
+  if (typeof args !== 'string' && args.body instanceof FormData) {
+    if (args.headers) {
+      if (args.headers instanceof Headers) {
+        args.headers.delete('Content-Type');
+      } else if (typeof args.headers === 'object') {
+        delete (args.headers as Record<string, any>)['Content-Type'];
+      }
+    }
+  }
+
   let result = await rawBaseQuery(args, api, extraOptions);
 
   const endpointUrl = typeof args === 'string' ? args : args.url;
@@ -110,6 +130,8 @@ export const baseApi = createApi({
     'Invoices',
     'TeamMembers',
     'Settings',
+    'Products',
+    'ProductImports',
   ],
   endpoints: () => ({}),
 });

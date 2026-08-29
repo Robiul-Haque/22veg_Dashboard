@@ -105,6 +105,7 @@ export const authSlice = createSlice({
       state.accessToken = null;
       state.token = null;
       state.email = null;
+      state.role = null;
       state.isAuthenticated = false;
       state.venue = {};
       state.supplier = {};
@@ -113,6 +114,8 @@ export const authSlice = createSlice({
       state.currentStepIndex = 0;
       if (typeof window !== 'undefined') {
         localStorage.removeItem('veneta_access_token');
+        localStorage.removeItem('veneta_user_role');
+        localStorage.removeItem('persist:auth');
       }
     },
     logOut: (state) => {
@@ -120,6 +123,7 @@ export const authSlice = createSlice({
       state.accessToken = null;
       state.token = null;
       state.email = null;
+      state.role = null;
       state.isAuthenticated = false;
       state.venue = {};
       state.supplier = {};
@@ -128,6 +132,8 @@ export const authSlice = createSlice({
       state.currentStepIndex = 0;
       if (typeof window !== 'undefined') {
         localStorage.removeItem('veneta_access_token');
+        localStorage.removeItem('veneta_user_role');
+        localStorage.removeItem('persist:auth');
       }
     },
     resetAccountEmail: (state, action: PayloadAction<{ email: string } | string>) => {

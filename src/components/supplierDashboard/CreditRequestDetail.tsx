@@ -90,19 +90,18 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
           <div className="flex items-center justify-between gap-4 flex-wrap">
             {/* Left: back arrow + breadcrumb */}
             <div className="flex items-center gap-3 min-w-0">
-              <motion.button
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: "spring", stiffness: 500, damping: 20 }}
+              <button
+                type="button"
                 onClick={onBack}
                 aria-label="Back to Credit Requests"
-                className="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F6F7F4] hover:bg-[#EAECE9] border border-[#E0E2DF] flex items-center justify-center text-[#013220] transition cursor-pointer"
+                className="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F6F7F4] hover:bg-[#EAECE9] border border-[#E0E2DF] flex items-center justify-center text-[#013220] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </motion.button>
+              </button>
 
               <div className="flex items-center gap-1.5 font-cormorant text-sm sm:text-base flex-wrap">
                 <button
+                  type="button"
                   onClick={onBack}
                   className="text-[#64748B] hover:text-[#013220] transition cursor-pointer"
                 >
@@ -118,9 +117,8 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
             {/* Right: status badge + download PDF button if approved */}
             <div className="flex items-center gap-3">
               {request.status === "Credit Note created" && (
-                <motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
+                <button
+                  type="button"
                   onClick={async () => {
                     const invoice = toCreditNoteInvoiceMock(request);
                     await generateInvoicePDF(invoice, {
@@ -128,11 +126,16 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                       documentTitle: "CREDIT NOTE",
                     });
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#013220] bg-[#E8F5EE] text-[#013220] hover:bg-[#013220] hover:text-white transition font-cormorant text-xs font-semibold whitespace-nowrap shrink-0"
+                  className={cn(
+                    "flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl",
+                    "border border-[#013220] bg-white text-[#013220]",
+                    "font-cormorant text-xs sm:text-sm font-semibold",
+                    "hover:bg-[#E8F5EE] transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+                  )}
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span className="whitespace-nowrap">Download PDF</span>
-                </motion.button>
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span>Download PDF</span>
+                </button>
               )}
 
               <span
@@ -279,10 +282,8 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                 {/* Download Invoice */}
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                <button
+                  type="button"
                   onClick={async () => {
                     const invoice = toCreditNoteInvoiceMock(request);
                     await generateInvoicePDF(invoice, { isSupplier: true, documentTitle: "CREDIT NOTE" });
@@ -296,13 +297,11 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                 >
                   <Download className="w-4 h-4 shrink-0" />
                   Download Invoice
-                </motion.button>
+                </button>
 
                 {/* Raise Credit Report → opens Modal 1 */}
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                <button
+                  type="button"
                   onClick={handleRaiseCreditReport}
                   className={cn(
                     "flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 rounded-lg",
@@ -313,7 +312,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                 >
                   <FileText className="w-4 h-4 shrink-0" />
                   Review Credit Request
-                </motion.button>
+                </button>
               </div>
             </motion.div>
           )}

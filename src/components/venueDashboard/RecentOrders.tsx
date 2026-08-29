@@ -127,14 +127,12 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
           />
 
           {/* View All */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 600, damping: 15 }}
-            className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-4 py-2 rounded-xl text-[14px] font-semibold leading-5 font-cormorant text-center transition cursor-pointer w-full sm:w-auto shrink-0"
+          <button
+            type="button"
+            className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-4 py-2 rounded-xl text-[14px] font-semibold leading-5 font-cormorant text-center transition-colors cursor-pointer w-full sm:w-auto shrink-0"
           >
             View all orders
-          </motion.button>
+          </button>
         </div>
       </div>
 
