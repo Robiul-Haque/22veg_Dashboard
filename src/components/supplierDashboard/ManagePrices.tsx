@@ -1,23 +1,81 @@
-import { useMemo, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, HelpCircle, Pencil, Search, Upload, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState, useMemo, useEffect } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  Edit2,
+  History,
+  RefreshCw,
+  Search,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
+
 import { Pagination } from "../ui/Pagination";
-import { OrderHeader } from "./OrderHeader";
-import AddProductModal from "./AddProductModal";
+import AddProductModal, { type Product as ImportedProduct } from "./AddProductModal";
 import ConfirmPasswordModal from "./ConfirmPasswordModal";
-import type { Product as ImportedProduct } from "./AddProductModal";
-import { batchUpsertPriceList, formatPriceDisplay, getPriceEligibilityStatus, isPriceEligible, parsePriceValue } from "../../utils/priceHelpers";
+import PdfCatalogUploadModal from "./PdfCatalogUploadModal";
+import ImportHistoryModal from "./ImportHistoryModal";
+
+import {
+  useGetSupplierProductsQuery,
+  useGetCategoriesQuery,
+  useBulkUpdateProductsMutation,
+} from "../../redux/features/product/productApi";
+import type { ProductItem } from "../../types/product";
+
+export function getPriceEligibilityStatus(priceStr: string): {
+  isEligible: boolean;
+  label: string;
+  badgeBg: string;
+  badgeText: string;
+  badgeBorder: string;
+  priceClass: string;
+} {
+  const numericStr = priceStr.replace(/[^0-9.]/g, "");
+  const val = parseFloat(numericStr);
+
+  if (!priceStr || isNaN(val) || val <= 0) {
+    return {
+      isEligible: false,
+      label: "Not Eligible",
+      badgeBg: "bg-[#F1F5F9]",
+      badgeText: "text-[#64748B]",
+      badgeBorder: "border-[#CBD5E1]",
+      priceClass: "text-[#94A3B8] font-normal italic",
+    };
+  }
+
+  return {
+    isEligible: true,
+    label: "Eligible",
+    badgeBg: "bg-[#DCFCE7]",
+    badgeText: "text-[#15803D]",
+    badgeBorder: "border-[#BBF7D0]",
+    priceClass: "text-[#0A0A0A] font-semibold",
+  };
+}
+
+export function parsePriceValue(raw: string): number {
+  const cleaned = raw.replace(/[^0-9.]/g, "");
+  const num = parseFloat(cleaned);
+  return isNaN(num) ? 0 : Math.round(num * 100) / 100;
+}
+
+export function formatPriceDisplay(val: number): string {
+  if (val <= 0) return "£0.00";
+  return `£${val.toFixed(2)}`;
+}
 
 export type StatusDisplayMode = "eligibility" | "availability" | "hidden";
-
 export const STATUS_COLUMN_MODE: StatusDisplayMode = "eligibility";
 
 export type PriceListProduct = {
-  id: number;
+  id: string | number;
   sku: string;
   name: string;
   category: string;
+  categoryId?: string;
   updated: string;
   unit: string;
   price: string;
@@ -25,7 +83,7 @@ export type PriceListProduct = {
 };
 
 type EditData = Record<
-  number,
+  string | number,
   {
     price: string;
     unit: string;
@@ -33,58 +91,58 @@ type EditData = Record<
   }
 >;
 
-const initialProducts: PriceListProduct[] = [
-  // --- Page 1 (10 items, 2 Not Eligible) ---
-  { id: 1, sku: "VEG-44771", name: "Potatoes (Mars Piper)", category: "Onions & Potatoes", updated: "09 Feb, 2025", unit: "Kg", price: "£22.00", status: "Active" },
-  { id: 2, sku: "VEG-44772", name: "Carrots (Washed)", category: "Onions & Potatoes", updated: "12 Feb, 2025", unit: "Beg", price: "£29.99", status: "Active" },
-  { id: 3, sku: "VEG-44773", name: "Potatoes (Peeled)", category: "Carrots & Parsnips", updated: "13 Feb, 2025", unit: "Kg", price: "£34.99", status: "Active" },
-  { id: 4, sku: "VEG-44774", name: "Seasonal Squash (Unpriced)", category: "Mushrooms & Broccoli", updated: "14 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
-  { id: 5, sku: "VEG-44775", name: "Broccoli (Fresh)", category: "Tomatoes & Eggplants", updated: "15 Feb, 2025", unit: "Kg", price: "£39.99", status: "Active" },
-  { id: 6, sku: "VEG-44776", name: "Spinach (Organic)", category: "Bell Peppers & Zucchini", updated: "16 Feb, 2025", unit: "Beg", price: "£49.99", status: "Active" },
-  { id: 7, sku: "VEG-44777", name: "Heirloom Pumpkin (Unpriced)", category: "Carrots & Parsnips", updated: "17 Feb, 2025", unit: "Unit", price: "£0.00", status: "Active" },
-  { id: 8, sku: "VEG-44778", name: "Tomatoes (Ripe)", category: "Spinach & Kale", updated: "18 Feb, 2025", unit: "Beg", price: "£39.99", status: "Active" },
-  { id: 9, sku: "VEG-44779", name: "Cucumbers (Sliced)", category: "Garlic & Shallots", updated: "19 Feb, 2025", unit: "Kg", price: "£24.99", status: "Active" },
-  { id: 10, sku: "VEG-44780", name: "Zucchini (Grated)", category: "Cucumbers & Radishes", updated: "19 Feb, 2025", unit: "Beg", price: "£54.99", status: "Active" },
-
-  // --- Page 2 (10 items, 2 Not Eligible) ---
-  { id: 11, sku: "VEG-44781", name: "Wild Forest Mushrooms", category: "Mushrooms & Broccoli", updated: "20 Feb, 2025", unit: "Kg", price: "£0.00", status: "Active" },
-  { id: 12, sku: "VEG-44782", name: "Onions (Diced)", category: "Lettuce & Arugula", updated: "20 Feb, 2025", unit: "Kg", price: "£39.99", status: "Active" },
-  { id: 13, sku: "VEG-44783", name: "Red Cabbage (Fresh)", category: "Salad & Greens", updated: "21 Feb, 2025", unit: "Unit", price: "£18.50", status: "Active" },
-  { id: 14, sku: "VEG-44784", name: "Baby Leeks (Unpriced)", category: "Onions & Potatoes", updated: "21 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
-  { id: 15, sku: "VEG-44785", name: "Cherry Tomatoes (Plum)", category: "Tomatoes & Eggplants", updated: "22 Feb, 2025", unit: "Kg", price: "£42.00", status: "Active" },
-  { id: 16, sku: "VEG-44786", name: "Sweet Corn (Husks)", category: "Carrots & Parsnips", updated: "22 Feb, 2025", unit: "Unit", price: "£16.99", status: "Active" },
-  { id: 17, sku: "VEG-44787", name: "Cauliflower (White)", category: "Mushrooms & Broccoli", updated: "23 Feb, 2025", unit: "Unit", price: "£28.50", status: "Active" },
-  { id: 18, sku: "VEG-44788", name: "Fresh Rosemary Bundles", category: "Herbs & Seasonings", updated: "23 Feb, 2025", unit: "Beg", price: "£14.50", status: "Active" },
-  { id: 19, sku: "VEG-44789", name: "Parsnips (Unpriced)", category: "Carrots & Parsnips", updated: "24 Feb, 2025", unit: "Kg", price: "£0.00", status: "Active" },
-  { id: 20, sku: "VEG-44790", name: "Button Mushrooms", category: "Mushrooms & Broccoli", updated: "24 Feb, 2025", unit: "Beg", price: "£31.20", status: "Active" },
-
-  // --- Page 3 (10 items, 2 Not Eligible) ---
-  { id: 21, sku: "VEG-44791", name: "Green Asparagus", category: "Salad & Greens", updated: "25 Feb, 2025", unit: "Beg", price: "£48.00", status: "Active" },
-  { id: 22, sku: "VEG-44792", name: "Fresh Mint Leaves (Unpriced)", category: "Herbs & Seasonings", updated: "25 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
-  { id: 23, sku: "VEG-44793", name: "Red Bell Peppers", category: "Bell Peppers & Zucchini", updated: "26 Feb, 2025", unit: "Kg", price: "£36.75", status: "Active" },
-  { id: 24, sku: "VEG-44794", name: "Butterhead Lettuce", category: "Salad & Greens", updated: "26 Feb, 2025", unit: "Unit", price: "£15.20", status: "Active" },
-  { id: 25, sku: "VEG-44795", name: "King Oyster Mushrooms", category: "Mushrooms & Broccoli", updated: "27 Feb, 2025", unit: "Kg", price: "£44.50", status: "Active" },
-  { id: 26, sku: "VEG-44796", name: "Yellow Courgettes (Unpriced)", category: "Bell Peppers & Zucchini", updated: "27 Feb, 2025", unit: "Beg", price: "£0.00", status: "Active" },
-  { id: 27, sku: "VEG-44797", name: "Savoy Cabbage", category: "Salad & Greens", updated: "28 Feb, 2025", unit: "Unit", price: "£19.80", status: "Active" },
-  { id: 28, sku: "VEG-44798", name: "Spring Onions (Bunch)", category: "Onions & Potatoes", updated: "28 Feb, 2025", unit: "Beg", price: "£12.40", status: "Active" },
-  { id: 29, sku: "VEG-44799", name: "Purple Beetroot (Raw)", category: "Carrots & Parsnips", updated: "01 Mar, 2025", unit: "Kg", price: "£21.00", status: "Active" },
-  { id: 30, sku: "VEG-44800", name: "Fresh Coriander Bunches", category: "Herbs & Seasonings", updated: "01 Mar, 2025", unit: "Beg", price: "£13.50", status: "Active" },
-];
-
 const PAGE_SIZE = 10;
 
 export default function ManagePrices() {
-  const [products, setProducts] = useState<PriceListProduct[]>(initialProducts);
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editData, setEditData] = useState<EditData>({});
+  const [localProducts, setLocalProducts] = useState<PriceListProduct[]>([]);
+
+  // Modals
   const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
-  const [isBulkUploadModalOpen, setIsBulkUploadModalOpen] = useState(false);
-  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [isPdfUploadModalOpen, setIsPdfUploadModalOpen] = useState(false);
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  // Backend RTK Queries
+  const {
+    data: backendProductsData,
+    isLoading: isLoadingProducts,
+    isFetching: isFetchingProducts,
+    refetch: refetchProducts,
+  } = useGetSupplierProductsQuery();
+
+  const { data: categoriesData } = useGetCategoriesQuery();
+  const [bulkUpdateProducts, { isLoading: isUpdatingPrices }] = useBulkUpdateProductsMutation();
+
+  const categories = categoriesData?.data || [];
+
+  // Synchronize backend products with local state
+  useEffect(() => {
+    if (backendProductsData?.data && Array.isArray(backendProductsData.data)) {
+      const mapped: PriceListProduct[] = backendProductsData.data.map((p: ProductItem, idx: number) => ({
+        id: p.id,
+        sku: `SKU-${p.id.slice(-5).toUpperCase() || (10000 + idx)}`,
+        name: p.name,
+        category: p.category?.label || "General",
+        categoryId: p.categoryId,
+        updated: p.updatedAt
+          ? new Date(p.updatedAt).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "Today",
+        unit: p.unit || "unit",
+        price: formatPriceDisplay(typeof p.price === "number" ? p.price : parseFloat(String(p.price || "0"))),
+        status: p.status === "UNLISTED" ? "Unlisted" : "Active",
+      }));
+      setLocalProducts(mapped);
+    }
+  }, [backendProductsData]);
 
   // Dynamic table headings based on STATUS_COLUMN_MODE
   const tableHeadings = useMemo(() => {
@@ -98,10 +156,20 @@ export default function ManagePrices() {
     return base;
   }, []);
 
+  // Filtered products based on search & category
   const filteredProducts = useMemo(() => {
+    let list = localProducts;
+
+    if (selectedCategory !== "all") {
+      list = list.filter(
+        (p) => p.category.toLowerCase() === selectedCategory.toLowerCase()
+      );
+    }
+
     const query = search.trim().toLowerCase();
-    if (!query) return products;
-    return products.filter((p) => {
+    if (!query) return list;
+
+    return list.filter((p) => {
       const eligibility = getPriceEligibilityStatus(p.price);
       return (
         p.name.toLowerCase().includes(query) ||
@@ -111,7 +179,7 @@ export default function ManagePrices() {
         eligibility.label.toLowerCase().includes(query)
       );
     });
-  }, [products, search]);
+  }, [localProducts, search, selectedCategory]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
 
@@ -122,9 +190,9 @@ export default function ManagePrices() {
 
   const handleEditPrice = () => {
     const data: EditData = {};
-    products.forEach((p) => {
+    localProducts.forEach((p) => {
       data[p.id] = {
-        price: p.price.replace("£", ""),
+        price: p.price.replace("£", "").trim(),
         unit: p.unit,
         status: p.status,
       };
@@ -134,8 +202,8 @@ export default function ManagePrices() {
   };
 
   const handleEditChange = (
-    id: number,
-    field: keyof EditData[number],
+    id: string | number,
+    field: keyof EditData[string | number],
     value: string
   ) => {
     setEditData((prev) => ({
@@ -148,40 +216,57 @@ export default function ManagePrices() {
     setIsConfirmModalOpen(true);
   };
 
-  const handleConfirmUpdate = () => {
-    setProducts((prev) =>
-      prev.map((p) => {
-        const updated = editData[p.id];
-        if (!updated) return p;
-        const parsed = parsePriceValue(updated.price);
-        return {
-          ...p,
-          price: formatPriceDisplay(parsed),
-          unit: updated.unit,
-          status: updated.status,
-          updated: new Date().toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          }),
-        };
-      })
-    );
-    setIsConfirmModalOpen(false);
-    setIsEditMode(false);
-    setEditData({});
-    toast.success("Prices updated successfully!");
+  const handleConfirmUpdate = async () => {
+    try {
+      const updates = Object.entries(editData).map(([id, val]) => ({
+        id: String(id),
+        price: parsePriceValue(val.price),
+        unit: val.unit,
+        status: (val.status === "Unlisted" ? "UNLISTED" : "ACTIVE") as "ACTIVE" | "UNLISTED",
+      }));
+
+      if (updates.length > 0 && typeof updates[0].id === "string" && updates[0].id.length > 5) {
+        await bulkUpdateProducts(updates).unwrap();
+      }
+
+      setLocalProducts((prev) =>
+        prev.map((p) => {
+          const updated = editData[p.id];
+          if (!updated) return p;
+          const parsed = parsePriceValue(updated.price);
+          return {
+            ...p,
+            price: formatPriceDisplay(parsed),
+            unit: updated.unit,
+            status: updated.status,
+            updated: new Date().toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            }),
+          };
+        })
+      );
+
+      setIsConfirmModalOpen(false);
+      setIsEditMode(false);
+      setEditData({});
+      toast.success("Prices updated and saved successfully!");
+      refetchProducts();
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to update prices on server");
+    }
   };
 
   const handleCancelEdit = () => {
     setIsEditMode(false);
     setEditData({});
-    toast("Edit cancelled", { icon: "ℹ️" });
+    toast("Edit cancelled", { icon: "↩️" });
   };
 
   const handleAddProducts = (newProducts: ImportedProduct[]) => {
     const mapped: PriceListProduct[] = newProducts.map((np, idx) => ({
-      id: Date.now() + idx,
+      id: `temp-${Date.now()}-${idx}`,
       sku: `VEG-${Math.floor(10000 + Math.random() * 90000)}`,
       name: np.name,
       category: np.category,
@@ -191,303 +276,307 @@ export default function ManagePrices() {
       status: np.status,
     }));
 
-    setProducts((prev) => [...mapped, ...prev]);
+    setLocalProducts((prev) => [...mapped, ...prev]);
     setIsAddProductModalOpen(false);
     toast.success(
       `${newProducts.length} product${newProducts.length > 1 ? "s" : ""} added successfully!`
     );
+    refetchProducts();
   };
 
   const handleDownloadTemplate = () => {
-    const headers = "SKU,Product Name,Category,Unit,Price (£),Status\n";
-    const sampleRows =
-      "VEG-44771,Potatoes (Mars Piper),Onions & Potatoes,Kg,22.00,Active\n" +
-      "VEG-44772,Carrots (Washed),Onions & Potatoes,Beg,29.99,Active\n" +
-      "VEG-44778,Seasonal Squash (Unpriced),Mushrooms & Broccoli,Beg,0.00,Active\n";
-    const blob = new Blob([headers + sampleRows], { type: "text/csv;charset=utf-8;" });
+    const lines = [
+      "Product Name | Category | Pack Size | Unit | Unit Price",
+      "Maris Piper Potatoes | Onions & Potatoes | 25kg | kg | 22.00",
+      "Dutch Washed Carrots | Roots | 10kg | kg | 14.50",
+      "Seasonal Squash (Unpriced) | Mushrooms & Broccoli | 5kg | bag | 0.00",
+      "Button Mushrooms | Mushrooms & Broccoli | 3kg | box | 8.90",
+    ];
+    const blob = new Blob([lines.join('\n')], { type: "text/plain;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", "supplier_price_list_template.csv");
+    link.setAttribute("download", "veneta_supplier_price_list_template.txt");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
     toast.success("Price list template downloaded");
-  };
-
-  const handleProcessDailyUpload = (incomingItems: Partial<PriceListProduct>[]) => {
-    const formattedIncoming: PriceListProduct[] = incomingItems.map((item, idx) => ({
-      id: item.id || Date.now() + idx,
-      sku: item.sku || `VEG-${Math.floor(10000 + Math.random() * 90000)}`,
-      name: item.name || "Unnamed Product",
-      category: item.category || "General",
-      updated: new Date().toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }),
-      unit: item.unit || "Kg",
-      price: formatPriceDisplay(item.price),
-      status: item.status || "Active",
-    }));
-
-    const { result, updatedCount, insertedCount } = batchUpsertPriceList(
-      products,
-      formattedIncoming,
-      "sku"
-    );
-
-    setProducts(result);
-    setIsBulkUploadModalOpen(false);
-    setUploadedFileName(null);
-    toast.success(
-      `Daily price list uploaded: ${updatedCount} updated, ${insertedCount} added, ${result.length} total products in catalogue.`
-    );
-  };
-
-  const handleSimulateDailyUpload = () => {
-    // Example daily full list containing existing updated items, a 0.00 item, and a new product
-    const dailyUploadedList: Partial<PriceListProduct>[] = [
-      { sku: "VEG-44771", name: "Potatoes (Mars Piper)", category: "Onions & Potatoes", unit: "Kg", price: "£23.50", status: "Active" },
-      { sku: "VEG-44772", name: "Carrots (Washed)", category: "Onions & Potatoes", unit: "Beg", price: "£28.50", status: "Active" },
-      { sku: "VEG-44778", name: "Seasonal Squash (Unpriced)", category: "Mushrooms & Broccoli", unit: "Beg", price: "£0.00", status: "Active" },
-      { sku: "VEG-44799", name: "Fresh Rosemary Bundles", category: "Herbs", unit: "Beg", price: "£14.50", status: "Active" },
-    ];
-
-    handleProcessDailyUpload(dailyUploadedList);
   };
 
   return (
     <>
-      <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
-        {/* ========== HEADER ========== */}
-        <OrderHeader
-          title="Price List"
-          subtitle="Manage your complete product catalogue, pricing, and daily uploads"
-        />
-
-        {/* ========== CONTENT CARD ========== */}
-        <section className="bg-white rounded-3xl p-5 sm:p-6 border border-[#F4F4F4] shadow-xs">
-          {/* ---------- Toolbar ---------- */}
-          <div className="mb-5 flex flex-col gap-3.5 xl:flex-row xl:items-center">
-            <div className="relative flex-1">
-              <Search
-                size={16}
-                strokeWidth={1.7}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B]"
-              />
-              <input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Search by product name, SKU, category, or eligibility..."
-                className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white pl-10 pr-4 font-cormorant text-base text-[#363B54] outline-none transition placeholder:text-[#9CA3AF] focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
-              />
+      <div className="space-y-6">
+        {/* ========== TOP TITLE / BANNER SECTION ========== */}
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="font-cormorant text-2xl font-bold text-[#0A0A0A] sm:text-3xl">
+                Manage Price List & Catalog
+              </h1>
+              <p className="mt-1 font-cormorant text-sm text-[#64748B]">
+                Upload PDF price lists, update product availability, and manage your daily catalog.
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Template Download */}
+              {/* Ingestion History Button */}
+              <button
+                type="button"
+                onClick={() => setIsHistoryModalOpen(true)}
+                className="flex h-10 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 font-cormorant text-sm font-semibold text-[#334155] hover:bg-gray-50 transition shadow-xs cursor-pointer select-none"
+              >
+                <History size={16} />
+                Upload History
+              </button>
+
+              {/* Upload PDF Catalog Button */}
+              <button
+                type="button"
+                onClick={() => setIsPdfUploadModalOpen(true)}
+                className="flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-4 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
+              >
+                <Upload size={16} strokeWidth={2} />
+                Upload PDF Catalog
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ========== TABLE TOOLBAR / ACTIONS ========== */}
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            {/* Search Input & Category Filter */}
+            <div className="flex flex-1 flex-wrap items-center gap-3">
+              <div className="relative w-full max-w-sm">
+                <Search
+                  size={18}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"
+                />
+                <input
+                  type="text"
+                  placeholder="Search by product name, SKU, or category..."
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="h-10.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 font-cormorant text-sm text-[#1E293B] outline-none transition focus:border-forest-green focus:bg-white focus:ring-1 focus:ring-forest-green/20 placeholder:text-[#94A3B8]"
+                />
+              </div>
+
+              {categories.length > 0 && (
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => {
+                    setSelectedCategory(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="h-10.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-cormorant text-sm text-[#334155] outline-none transition focus:border-forest-green focus:bg-white cursor-pointer"
+                >
+                  <option value="all">All Categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id || c.slug} value={c.label}>
+                      {c.label} ({c.count || 0})
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => refetchProducts()}
+                disabled={isFetchingProducts}
+                className="flex size-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-gray-50 transition cursor-pointer"
+                title="Refresh products"
+              >
+                <RefreshCw size={16} className={isFetchingProducts ? "animate-spin" : ""} />
+              </button>
+
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="flex h-10 items-center gap-2 rounded-xl border border-forest-green/30 bg-white px-4 font-cormorant text-sm font-semibold text-forest-green transition hover:bg-[#E8F5EE] hover:border-forest-green cursor-pointer select-none"
+                className="flex h-10 items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 font-cormorant text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] transition shadow-xs cursor-pointer select-none"
               >
-                <Download size={15} strokeWidth={1.7} />
-                Template
+                <Download size={16} />
+                Download Format Guide
               </button>
 
-              {/* Bulk Daily Upload */}
-              <button
-                type="button"
-                onClick={() => setIsBulkUploadModalOpen(true)}
-                className="flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-4 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
-              >
-                <Upload size={15} strokeWidth={1.7} />
-                Bulk upload
-              </button>
-
-              {/* Edit / Save / Cancel */}
-              {!isEditMode ? (
-                <button
-                  type="button"
-                  onClick={handleEditPrice}
-                  className="flex h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 font-cormorant text-sm font-semibold text-[#363B54] transition hover:border-forest-green hover:text-forest-green cursor-pointer select-none"
-                >
-                  <Pencil size={14} strokeWidth={1.7} />
-                  Edit Price
-                </button>
-              ) : (
-                <div className="flex items-center gap-2">
+              {isEditMode ? (
+                <>
                   <button
                     type="button"
                     onClick={handleCancelEdit}
-                    className="flex h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 font-cormorant text-sm font-semibold text-[#64748B] transition hover:border-red-300 hover:text-red-600 cursor-pointer select-none"
+                    className="flex h-10 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 font-cormorant text-sm font-semibold text-[#64748B] hover:bg-[#F8FAFC] transition cursor-pointer select-none"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleSaveClick}
-                    className="h-10 rounded-xl bg-forest-green hover:bg-forest-green-hover px-6 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
+                    disabled={isUpdatingPrices}
+                    className="flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-5 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none disabled:opacity-50"
                   >
-                    Save
+                    <CheckCircle2 size={16} />
+                    {isUpdatingPrices ? "Saving..." : "Save Changes"}
                   </button>
-                </div>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleEditPrice}
+                  className="flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-4 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
+                >
+                  <Edit2 size={15} />
+                  Edit Prices
+                </button>
               )}
             </div>
           </div>
 
-          {/* ---------- Table ---------- */}
-          <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
-            <div className="overflow-x-auto scrollbar-none">
-              <table className="table-fixed w-full min-w-175 border-separate border-spacing-0 font-cormorant text-left">
-                <colgroup>
-                  <col className="w-[20%]" />
-                  <col className="w-[16%]" />
-                  <col className="w-[16%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[16%]" />
-                  {STATUS_COLUMN_MODE !== "hidden" && <col className="w-[18%]" />}
-                </colgroup>
+          {/* ========== PRODUCTS TABLE ========== */}
+          <div className="overflow-hidden rounded-xl border border-[#E5E7EB]">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
-                    {tableHeadings.map((heading) => (
+                  <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
+                    {tableHeadings.map((h, i) => (
                       <th
-                        key={heading}
-                        className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54]"
+                        key={i}
+                        className="px-5 py-3.5 font-cormorant text-xs font-semibold uppercase tracking-wider text-[#64748B]"
                       >
-                        {heading}
+                        {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody>
-                  {paginatedProducts.length > 0 ? (
+                <tbody className="divide-y divide-[#E5E7EB] bg-white">
+                  {isLoadingProducts ? (
+                    <tr>
+                      <td
+                        colSpan={tableHeadings.length}
+                        className="h-32 text-center font-cormorant text-base text-[#64748B]"
+                      >
+                        <div className="flex items-center justify-center gap-2">
+                          <RefreshCw size={18} className="animate-spin text-forest-green" />
+                          <span>Loading live supplier catalog...</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : paginatedProducts.length > 0 ? (
                     paginatedProducts.map((product) => {
-                      const edit = editData[product.id];
-                      const eligibility = getPriceEligibilityStatus(
-                        isEditMode && edit ? edit.price : product.price
-                      );
+                      const eligibility = getPriceEligibilityStatus(product.price);
+                      const currentEdit = editData[product.id];
 
                       return (
                         <tr
                           key={product.id}
-                          className="h-12 border-b border-[#F0F0F0] transition-colors duration-150 hover:bg-[#F9FAFB]"
+                          className="transition hover:bg-[#F8FAFC]/80 group"
                         >
-                          {/* Name + SKU */}
-                          <td className="max-w-48 px-4 text-center">
-                            <span className="block truncate font-cormorant text-base font-medium text-[#363B54]">
+                          {/* Name & SKU */}
+                          <td className="px-5 py-4">
+                            <p className="font-cormorant text-base font-semibold text-[#0A0A0A]">
                               {product.name}
-                            </span>
-                            <span className="block font-cormorant text-xs text-[#94A3B8]">
+                            </p>
+                            <span className="font-mono text-xs text-[#94A3B8]">
                               {product.sku}
                             </span>
                           </td>
 
                           {/* Category */}
-                          <td className="max-w-48 px-4 text-center">
-                            <span className="block truncate font-cormorant text-base font-normal text-[#64748B]">
-                              {product.category}
-                            </span>
+                          <td className="px-5 py-4 font-cormorant text-sm text-[#475569]">
+                            {product.category}
                           </td>
 
                           {/* Last Updated */}
-                          <td className="whitespace-nowrap px-4 text-center font-cormorant text-base text-[#64748B]">
+                          <td className="px-5 py-4 font-cormorant text-sm text-[#64748B]">
                             {product.updated}
                           </td>
 
                           {/* Unit */}
-                          <td className="px-4 text-center">
-                            {isEditMode && edit ? (
-                              <select
-                                value={edit.unit}
+                          <td className="px-5 py-4">
+                            {isEditMode ? (
+                              <input
+                                type="text"
+                                value={currentEdit?.unit || product.unit}
                                 onChange={(e) =>
                                   handleEditChange(product.id, "unit", e.target.value)
                                 }
-                                className="appearance-none rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 px-3 py-1.5 font-cormorant text-sm text-[#374151] outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 transition cursor-pointer select-none"
-                              >
-                                <option value="Kg">Kg</option>
-                                <option value="Beg">Beg</option>
-                                <option value="Bag">Bag</option>
-                                <option value="Unit">Unit</option>
-                              </select>
+                                className="h-8 w-20 rounded-md border border-forest-green bg-white px-2 font-cormorant text-sm text-[#0A0A0A] outline-none"
+                              />
                             ) : (
-                              <span className="font-cormorant text-base font-medium text-[#363B54]">
+                              <span className="font-cormorant text-sm text-[#475569]">
                                 {product.unit}
                               </span>
                             )}
                           </td>
 
                           {/* Price */}
-                          <td className="px-4 text-center">
-                            {isEditMode && edit ? (
-                              <div className="inline-flex items-center gap-0.5">
-                                <span className="font-cormorant text-base font-semibold text-[#363B54]">£</span>
+                          <td className="px-5 py-4">
+                            {isEditMode ? (
+                              <div className="relative w-28">
+                                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-cormorant text-sm text-[#64748B]">
+                                  £
+                                </span>
                                 <input
-                                  value={edit.price}
+                                  type="text"
+                                  value={currentEdit?.price ?? product.price.replace("£", "").trim()}
                                   onChange={(e) =>
                                     handleEditChange(product.id, "price", e.target.value)
                                   }
-                                  placeholder="0.00"
-                                  className="w-20 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-right font-cormorant text-sm font-semibold text-[#363B54] outline-none focus:border-forest-green focus:ring-2 focus:ring-forest-green/20"
+                                  className="h-8 w-full rounded-md border border-forest-green bg-white pl-6 pr-2 font-cormorant text-sm font-semibold text-[#0A0A0A] outline-none"
                                 />
                               </div>
                             ) : (
-                              <div className="inline-flex flex-col items-center">
-                                <span
-                                  className={`font-cormorant text-base font-bold ${isPriceEligible(product.price)
-                                      ? "text-[#013220]"
-                                      : "text-[#94A3B8]"
-                                    }`}
-                                >
-                                  {product.price}
-                                </span>
-                                {!isPriceEligible(product.price) && (
-                                  <span className="font-cormorant text-[11px] text-[#DC2626]">
-                                    No Compare Price
-                                  </span>
-                                )}
-                              </div>
+                              <span className={`font-cormorant text-base ${eligibility.priceClass}`}>
+                                {product.price}
+                              </span>
                             )}
                           </td>
 
-                          {/* Status / Eligibility Column (Flexible) */}
-                          {STATUS_COLUMN_MODE !== "hidden" && (
-                            <td className="px-4 text-center">
-                              {STATUS_COLUMN_MODE === "eligibility" ? (
-                                <span
-                                  title={eligibility.reason}
-                                  className={`inline-flex min-w-22 items-center justify-center gap-1 rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${eligibility.isEligible
-                                      ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
-                                      : "bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]"
-                                    }`}
-                                >
-                                  {eligibility.isEligible ? (
-                                    <CheckCircle2 size={12} strokeWidth={2} />
-                                  ) : (
-                                    <AlertCircle size={12} strokeWidth={2} />
-                                  )}
-                                  {eligibility.label}
-                                </span>
-                              ) : isEditMode && edit ? (
+                          {/* Eligibility / Status Badge */}
+                          {STATUS_COLUMN_MODE === "eligibility" && (
+                            <td className="px-5 py-4">
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none border ${eligibility.badgeBg} ${eligibility.badgeText} ${eligibility.badgeBorder}`}
+                              >
+                                {eligibility.isEligible ? (
+                                  <CheckCircle2 size={12} strokeWidth={2.5} />
+                                ) : (
+                                  <AlertCircle size={12} strokeWidth={2.5} />
+                                )}
+                                {eligibility.label}
+                              </span>
+                            </td>
+                          )}
+
+                          {STATUS_COLUMN_MODE === "availability" && (
+                            <td className="px-5 py-4">
+                              {isEditMode ? (
                                 <select
-                                  value={edit.status}
+                                  value={currentEdit?.status || product.status}
                                   onChange={(e) =>
-                                    handleEditChange(product.id, "status", e.target.value)
+                                    handleEditChange(
+                                      product.id,
+                                      "status",
+                                      e.target.value as PriceListProduct["status"]
+                                    )
                                   }
-                                  className="appearance-none rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 px-3 py-1.5 font-cormorant text-sm text-[#374151] outline-none focus:border-forest-green focus:ring-1 focus:ring-forest-green/20 transition cursor-pointer select-none"
+                                  className="h-8 rounded-md border border-forest-green bg-white px-2 font-cormorant text-xs font-semibold text-[#0A0A0A] outline-none"
                                 >
                                   <option value="Active">Active</option>
                                   <option value="Unlisted">Unlisted</option>
                                 </select>
                               ) : (
                                 <span
-                                  className={`inline-flex min-w-17.5 items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${product.status === "Active"
+                                  className={`inline-flex min-w-17.5 items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${
+                                    product.status === "Active"
                                       ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
                                       : "bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]"
-                                    }`}
+                                  }`}
                                 >
                                   {product.status}
                                 </span>
@@ -503,7 +592,7 @@ export default function ManagePrices() {
                         colSpan={tableHeadings.length}
                         className="h-24 text-center font-cormorant text-base text-[#64748B]"
                       >
-                        No products found.
+                        No products found matching your search.
                       </td>
                     </tr>
                   )}
@@ -511,19 +600,6 @@ export default function ManagePrices() {
               </table>
             </div>
           </div>
-
-          {/* ---------- Add New Product Button ---------- */}
-          {/* <motion.button
-            type="button"
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 600, damping: 15 }}
-            onClick={() => setIsAddProductModalOpen(true)}
-            className="mt-5 flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-5 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
-          >
-            <Plus size={16} strokeWidth={2} />
-            Add New Products
-          </motion.button> */}
 
           {/* ---------- Pagination ---------- */}
           {totalPages > 1 && (
@@ -545,111 +621,27 @@ export default function ManagePrices() {
         onAddProducts={handleAddProducts}
       />
 
-      {/* ========== CONFIRM PASSWORD MODAL ========== */}
+      {/* ========== CONFIRM UPDATE MODAL ========== */}
       <ConfirmPasswordModal
         isOpen={isConfirmModalOpen}
         onClose={() => setIsConfirmModalOpen(false)}
         onConfirm={handleConfirmUpdate}
       />
 
-      {/* ========== BULK UPLOAD MODAL ========== */}
-      <AnimatePresence>
-        {isBulkUploadModalOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[5px] sm:p-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setIsBulkUploadModalOpen(false);
-            }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-160 rounded-2xl bg-white p-6 shadow-2xl"
-            >
-              <div className="mb-5 flex items-start justify-between">
-                <div>
-                  <h3 className="font-cormorant text-xl font-medium text-[#0A0A0A]">
-                    Upload Daily Price List
-                  </h3>
-                  <p className="mt-1 font-cormorant text-sm text-[#64748B]">
-                    Upload your complete daily catalogue. Existing products will be updated by SKU, new products added, and unpriced/£0.00 items preserved.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsBulkUploadModalOpen(false)}
-                  className="flex size-8 items-center justify-center rounded-full text-[#64748B] hover:bg-[#F4F4F4]"
-                >
-                  <X size={17} />
-                </button>
-              </div>
+      {/* ========== PDF CATALOG UPLOAD MODAL ========== */}
+      <PdfCatalogUploadModal
+        isOpen={isPdfUploadModalOpen}
+        onClose={() => setIsPdfUploadModalOpen(false)}
+        onSuccess={() => {
+          refetchProducts();
+        }}
+      />
 
-              {/* Upload Dropzone */}
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="mb-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E5E7EB] bg-[#F8FAFC] p-8 text-center transition hover:border-forest-green hover:bg-[#F2F7F4] cursor-pointer"
-              >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".csv, .xlsx, .xls"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      setUploadedFileName(file.name);
-                    }
-                  }}
-                />
-                <FileSpreadsheet size={36} className="text-forest-green mb-2" />
-                <p className="font-cormorant text-base font-semibold text-[#363B54]">
-                  {uploadedFileName ? uploadedFileName : "Click to select or drop price list file (CSV, Excel)"}
-                </p>
-                <p className="mt-1 font-cormorant text-xs text-[#94A3B8]">
-                  Matches items by SKU / Product Code
-                </p>
-              </div>
-
-              {/* Rule Notice */}
-              <div className="mb-5 rounded-xl border border-[#E0E7FF] bg-[#F5F7FF] p-3.5">
-                <div className="flex items-start gap-2">
-                  <HelpCircle size={16} className="text-[#3B82F6] shrink-0 mt-0.5" />
-                  <div className="font-cormorant text-xs text-[#374151] space-y-1">
-                    <p className="font-semibold text-[#1E40AF]">Daily Upload Rules:</p>
-                    <p>• Products with price £0.00 or empty figures will be saved in your catalogue but excluded from Compare Prices.</p>
-                    <p>• Existing products matched by SKU will update price and unit without creating duplicates.</p>
-                    <p>• Products currently in your catalogue not in this file remain preserved.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsBulkUploadModalOpen(false)}
-                  className="h-10 rounded-md border border-[#E5E7EB] bg-white px-5 font-cormorant text-sm text-[#363B54] hover:bg-[#F8FAFC]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSimulateDailyUpload}
-                  className="h-10 rounded-md bg-forest-green hover:bg-forest-green-hover px-6 font-cormorant text-sm font-semibold text-white transition shadow-xs"
-                >
-                  Confirm & Process Daily List
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* ========== PDF INGESTION HISTORY MODAL ========== */}
+      <ImportHistoryModal
+        isOpen={isHistoryModalOpen}
+        onClose={() => setIsHistoryModalOpen(false)}
+      />
     </>
   );
 }

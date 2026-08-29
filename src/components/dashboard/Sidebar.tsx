@@ -1,7 +1,24 @@
 import { memo } from "react";
-import { LayoutDashboard, ShoppingBag, Plus, FileText, Heart, Settings, Tag, Star, ShieldCheck, PoundSterling, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  ShoppingBag,
+  Plus,
+  FileText,
+  Heart,
+  Settings,
+  Tag,
+  Star,
+  ShieldCheck,
+  PoundSterling,
+  X,
+  LogOut,
+} from "lucide-react";
 import { motion } from "framer-motion";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../redux/hook";
+import { logout } from "../../redux/features/auth/authSlice";
+import { useLogoutMutation } from "../../redux/api/authApi";
+import { toast } from "sonner";
 
 interface SidebarItem {
   id: string;
@@ -112,72 +129,135 @@ const supplierSidebarItems: SidebarItem[] = [
 ];
 
 function Sidebar({ role, onClose }: SidebarProps) {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const [logoutMutation] = useLogoutMutation();
+  const user = useAppSelector((state) => state.auth?.user);
+
   const sidebarItems = role === "venue" ? venueSidebarItems : supplierSidebarItems;
 
-  return (
-    <div className="w-70 h-full max-h-full lg:h-[calc(100vh-4rem)] bg-white rounded-3xl p-6 flex flex-col gap-6 overflow-y-auto shrink-0 overscroll-contain">
-      {/* Logo */}
-      <div
-        className={`flex items-center px-2 py-1 ${onClose ? "justify-between" : "justify-center"}`}
-      >
-        <img
-          src="/Icon/Logo.png"
-          alt="Logo"
-          className="w-35 h-auto object-contain"
-        />
+  const displayName = user?.fullName || (role === "venue" ? "Sarah Johnson" : "Tom Williams");
+  const displayEmail = user?.email || (role === "venue" ? "sarah@greenvalley.co.uk" : "tom@kentvegbox.co.uk");
+  const initials = displayName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
-        {onClose && (
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{
-              type: "spring",
-              stiffness: 600,
-              damping: 15,
-            }}
-            onClick={onClose}
-            className="lg:hidden w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center"
-          >
-            <X className="w-4 h-4" />
-          </motion.button>
-        )}
+  const handleLogout = () => {
+    // Fire logout mutation in background without blocking UI navigation
+    try {
+      logoutMutation();
+    } catch {
+      // Ignore
+    }
+
+    dispatch(logout());
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("veneta_access_token");
+      localStorage.removeItem("veneta_user_role");
+      localStorage.removeItem("persist:auth");
+    }
+    if (onClose) onClose();
+    toast.success("Logged out successfully", {
+      description: "You have been safely signed out.",
+      duration: 3000,
+    });
+    navigate("/login", { replace: true });
+  };
+
+  return (
+    <div className="w-70 h-full max-h-full lg:h-[calc(100vh-4rem)] bg-white rounded-3xl p-6 flex flex-col justify-between overflow-y-auto shrink-0 overscroll-contain shadow-xs border border-[#F4F4F4]">
+      {/* Top Section: Logo + Navigation */}
+      <div className="flex flex-col gap-6">
+        {/* Logo */}
+        <div
+          className={`flex items-center px-2 py-1 ${onClose ? "justify-between" : "justify-center"}`}
+        >
+          <img
+            src="/Icon/Logo.png"
+            alt="Logo"
+            className="w-35 h-auto object-contain"
+          />
+
+          {onClose && (
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{
+                type: "spring",
+                stiffness: 600,
+                damping: 15,
+              }}
+              onClick={onClose}
+              className="lg:hidden w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-500 hover:text-gray-900 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </motion.button>
+          )}
+        </div>
+
+        {/* Menu */}
+        <nav className="flex flex-col gap-2.5">
+          {sidebarItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.id}
+                to={item.path}
+                end={item.id === "dashboard"}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `flex items-center gap-3.5 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? "bg-forest-green text-white border-forest-green shadow-sm shadow-forest-green/20 font-semibold"
+                      : "border-[#F4F4F4] bg-white text-[#4B5563] hover:border-gray-200 hover:bg-gray-50/50"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`h-5 w-5 shrink-0 ${
+                        isActive ? "text-white" : "text-[#6B7280]"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </nav>
       </div>
 
-      {/* Menu */}
-      <nav className="flex flex-col gap-3.5">
-        {sidebarItems.map((item) => {
-          const Icon = item.icon;
+      {/* Bottom Section: User Info & Logout Button */}
+      <div className="pt-5 mt-6 border-t border-[#F1F5F9] flex flex-col gap-3">
+        <div className="flex items-center gap-3 px-1">
+          <div className="w-10 h-10 rounded-full bg-forest-green/10 text-forest-green font-bold flex items-center justify-center text-sm uppercase shrink-0 border border-forest-green/20 font-sans">
+            {initials}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[15px] font-bold text-[#0F172A] truncate leading-tight">
+              {displayName}
+            </p>
+            <p className="text-xs text-[#64748B] truncate mt-0.5 font-sans">
+              {displayEmail}
+            </p>
+          </div>
+        </div>
 
-          return (
-            <NavLink
-              key={item.id}
-              to={item.path}
-              end={item.id === "dashboard"}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `flex items-center gap-3.5 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 ${isActive
-                  ? "bg-forest-green text-white border-forest-green shadow-sm shadow-forest-green/20"
-                  : "border-[#F4F4F4] bg-white text-[#4B5563] hover:border-gray-200 hover:bg-gray-50/50"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    className={`h-5 w-5 shrink-0 ${isActive
-                      ? "text-white"
-                      : "text-[#6B7280]"
-                      }`}
-                  />
-                  <span className="truncate">
-                    {item.label}
-                  </span>
-                </>
-              )}
-            </NavLink>
-          );
-        })}
-      </nav>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-200/80 bg-red-50/60 hover:bg-red-50 text-red-600 hover:text-red-700 py-2.5 px-4 text-sm font-semibold transition-all duration-150 cursor-pointer shadow-2xs hover:shadow-xs active:scale-[0.98]"
+        >
+          <LogOut className="w-4 h-4 text-red-500" />
+          <span>Log Out</span>
+        </button>
+      </div>
     </div>
   );
 }

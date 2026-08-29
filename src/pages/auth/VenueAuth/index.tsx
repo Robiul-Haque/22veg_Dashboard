@@ -20,6 +20,7 @@ import { venueConfig, getSchemas } from '../../../config/authConfig';
 import { updateVenueData, setCurrentStepIndex, setCredentials, clearAuthData } from '../../../redux/features/auth/authSlice';
 import type { RegisterVenuePayload } from '../../../types/auth';
 import { useRegisterVenueMutation } from '../../../redux/api/authApi';
+import { toast } from 'sonner';
 
 const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
@@ -176,6 +177,11 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
             accessToken: res.data.accessToken,
           }));
 
+          toast.success('Registration Complete!', {
+            description: 'Your Venue account is ready. Redirecting to your dashboard...',
+            duration: 4000,
+          });
+
           navigate('/dashboard/venue');
         }
       } catch (err: any) {
@@ -184,6 +190,10 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
           err?.message ||
           'Registration failed. Please check your information and try again.';
         setSubmitError(errorMsg);
+        toast.error('Registration Failed', {
+          description: errorMsg,
+          duration: 4000,
+        });
       }
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));

@@ -1,0 +1,81 @@
+import { baseApi, type ApiResponse } from '../../api/baseApi';
+import type {
+  ProductItem,
+  ProductListQuery,
+  ProductCategory,
+  CreateProductPayload,
+  UpdateProductPayload,
+  BulkUpdateProductItem,
+} from '../../../types/product';
+
+export const productApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    // Get products for supplier management view
+    getSupplierProducts: builder.query<ApiResponse<ProductItem[]>, ProductListQuery | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params?.page) queryParams.append('page', params.page.toString());
+        if (params?.limit) queryParams.append('limit', params.limit.toString());
+        if (params?.search) queryParams.append('search', params.search);
+        if (params?.category) queryParams.append('category', params.category);
+        if (params?.status) queryParams.append('status', params.status);
+
+        const qs = queryParams.toString();
+        return {
+          url: `/products/manage${qs ? `?${qs}` : ''}`,
+          method: 'GET',
+        };
+      },
+      providesTags: ['Products'],
+    }),
+
+    // Get product categories
+    getCategories: builder.query<ApiResponse<ProductCategory[]>, void>({
+      query: () => ({
+        url: '/products/categories',
+        method: 'GET',
+      }),
+    }),
+
+    // Create a new product
+    createProduct: builder.mutation<ApiResponse<ProductItem>, CreateProductPayload>({
+      query: (payload) => ({
+        url: '/products',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['Products'],
+    }),
+
+    // Update single product
+    updateProduct: builder.mutation<ApiResponse<ProductItem>, { id: string; data: UpdateProductPayload }>({
+      query: ({ id, data }) => ({
+        url: `/products/${id}`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: ['Products'],
+    }),
+
+    // Bulk update products
+    bulkUpdateProducts: builder.mutation<ApiResponse<{ count: number }>, BulkUpdateProductItem[]>({
+      query: (updates) => ({
+        url: '/products/bulk',
+        method: 'PATCH',
+        body: updates,
+      }),
+      invalidatesTags: ['Products'],
+    }),
+  }),
+});
+
+export const {
+  useGetSupplierProductsQuery,
+  useLazyGetSupplierProductsQuery,
+  useGetCategoriesQuery,
+  useCreateProductMutation,
+  useUpdateProductMutation,
+  useBulkUpdateProductsMutation,
+} = productApi;
+
+export default productApi;

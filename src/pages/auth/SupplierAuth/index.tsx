@@ -18,6 +18,7 @@ import { supplierConfig, getSchemas } from '../../../config/authConfig';
 import { updateSupplierData, setCurrentStepIndex, setCredentials, clearAuthData } from '../../../redux/features/auth/authSlice';
 import type { RegisterSupplierPayload } from '../../../types/auth';
 import { useRegisterSupplierMutation } from '../../../redux/api/authApi';
+import { toast } from 'sonner';
 
 const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
@@ -156,6 +157,11 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
             accessToken: res.data.accessToken,
           }));
 
+          toast.success('Registration Complete!', {
+            description: 'Your Supplier account is ready. Redirecting to your dashboard...',
+            duration: 4000,
+          });
+
           navigate('/dashboard/supplier');
         }
       } catch (err: any) {
@@ -164,6 +170,10 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
           err?.message ||
           'Registration failed. Please check your information and try again.';
         setSubmitError(errorMsg);
+        toast.error('Registration Failed', {
+          description: errorMsg,
+          duration: 4000,
+        });
       }
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));

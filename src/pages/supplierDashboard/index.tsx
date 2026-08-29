@@ -6,7 +6,6 @@ import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
 import { DeliveriesThisWeek } from '../../components/supplierDashboard/DeliveriesThisWeek';
 import type { Order } from '../../components/venueDashboard/OrderRow';
-import { motion } from 'framer-motion';
 import { OrderDetailView } from '../../components/venueDashboard/OrderDetailView';
 
 const initialOrders: Order[] = [
@@ -96,29 +95,25 @@ export const SupplierDashboardPage: React.FC = () => {
 
                 <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
                   {/* Add New Products Button */}
-                  <motion.button
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.94 }}
-                    transition={{ type: "spring", stiffness: 600, damping: 15 }}
+                  <button
+                    type="button"
                     onClick={handleUpdatePrices}
                     className="bg-[#013220] hover:bg-[#002214] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition-colors duration-200 cursor-pointer"
                   >
                     <Plus className="w-4.5 h-4.5" />
                     <span>Update prices</span>
-                  </motion.button>
+                  </button>
 
                   {/* Notification Bell (Absolute top-right on Mobile, Inline on Tablet & Desktop) */}
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.92 }}
-                    transition={{ type: "spring", stiffness: 600, damping: 15 }}
+                  <button
+                    type="button"
                     onClick={() => navigate('/dashboard/supplier/settings/help')}
-                    className="absolute top-6 right-6 sm:relative sm:top-auto sm:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition shadow-xs cursor-pointer shrink-0"
+                    className="absolute top-6 right-6 sm:relative sm:top-auto sm:right-auto w-10.5 h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-[#013220] hover:border-[#013220]/30 transition-colors shadow-xs cursor-pointer shrink-0"
                     aria-label="Notifications"
                   >
                     <Bell className="w-5 h-5 text-[#013220]" />
                     <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white" />
-                  </motion.button>
+                  </button>
                 </div>
               </div>
 

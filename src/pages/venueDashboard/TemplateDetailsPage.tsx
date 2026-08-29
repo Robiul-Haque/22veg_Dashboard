@@ -134,39 +134,32 @@ export const TemplateDetailsPage: React.FC = () => {
 
         {/* Bottom Actions Row */}
         <div className="pt-6 border-t border-gray-100 flex flex-wrap items-center justify-end gap-3 font-cormorant">
-          <motion.button
+          <button
             type="button"
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 450, damping: 18 }}
             onClick={() => navigate("/dashboard/venue/compare-supplier")}
-            className="flex h-11 items-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
+            className="flex h-11 items-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs hover:bg-[#002214] transition-colors cursor-pointer"
           >
             <ShoppingCart size={16} />
             Compare Prices
-          </motion.button>
+          </button>
 
-          <motion.button
+          <button
             type="button"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
             onClick={() => navigate(`/dashboard/venue/order-templates/edit/${displayTemplate.id}`)}
-            className="flex h-11 items-center gap-2 rounded-xl border border-gray-300 bg-white px-6 text-base font-medium text-neutral-700 hover:bg-gray-50 transition cursor-pointer font-cormorant"
+            className="flex h-11 items-center gap-2 rounded-xl border border-gray-300 bg-white px-6 text-base font-medium text-neutral-700 hover:bg-gray-50 transition-colors cursor-pointer font-cormorant"
           >
             <Edit2 size={16} />
             Edit Template
-          </motion.button>
+          </button>
 
-          <motion.button
+          <button
             type="button"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
             onClick={() => setShowDeleteModal(true)}
-            className="flex h-11 items-center gap-2 rounded-xl border border-red-200 bg-white px-6 text-base font-medium text-red-600 hover:bg-red-50 transition cursor-pointer font-cormorant"
+            className="flex h-11 items-center gap-2 rounded-xl border border-red-200 bg-white px-6 text-base font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer font-cormorant"
           >
             <Trash2 size={16} />
             Delete Template
-          </motion.button>
+          </button>
         </div>
       </div>
 

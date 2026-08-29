@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { motion } from 'framer-motion';
 import type { Order } from './OrderRow';
 import { RateOrderModal } from './orders/RateOrderModal';
 import { ReportIssueModal } from './orders/ReportIssueModal';
@@ -86,16 +85,14 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
   return (
     <div className="flex flex-col gap-6 text-left">
       {/* Back Button */}
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ type: "spring", stiffness: 600, damping: 15 }}
+      <button
+        type="button"
         onClick={onBack}
         className="flex items-center gap-2 text-neutral-gray hover:text-neutral-dark transition font-semibold text-sm self-start cursor-pointer group"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
         <span>Back to Orders</span>
-      </motion.button>
+      </button>
 
       {/* Main Order Details Card */}
       <div className="bg-white rounded-[24px] p-6 sm:p-6 flex flex-col gap-6">
@@ -228,21 +225,17 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
         {(isConfirm || isAwaiting) && (
           <div className="flex items-center justify-end gap-3.5 mt-5">
             {isConfirm && (
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.94 }}
-                transition={{ type: "spring", stiffness: 600, damping: 15 }}
-                className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-6 py-2.5 rounded-[12px] text-sm font-semibold transition cursor-pointer bg-white"
+              <button
+                type="button"
+                className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-6 py-2.5 rounded-[12px] text-sm font-semibold transition-colors cursor-pointer bg-white"
                 onClick={() => setIsReportModalOpen(true)}
               >
                 Report issue with order
-              </motion.button>
+              </button>
             )}
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: "spring", stiffness: 600, damping: 15 }}
-              className="bg-forest-green hover:bg-forest-green-hover text-white px-6 py-2.5 rounded-[12px] text-sm font-semibold shadow-sm transition cursor-pointer"
+            <button
+              type="button"
+              className="bg-forest-green hover:bg-forest-green-hover text-white px-6 py-2.5 rounded-[12px] text-sm font-semibold shadow-sm transition-colors cursor-pointer"
               onClick={() => {
                 if (isConfirm) {
                   setIsRateModalOpen(true);
@@ -252,7 +245,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               }}
             >
               {isConfirm ? "Confirm & Rate" : "Confirm Order"}
-            </motion.button>
+            </button>
           </div>
         )}
 

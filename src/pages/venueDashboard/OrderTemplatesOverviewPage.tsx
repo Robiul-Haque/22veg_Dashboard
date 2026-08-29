@@ -60,16 +60,14 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
             />
           </div>
 
-          <motion.button
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 450, damping: 18 }}
+          <button
+            type="button"
             onClick={() => navigate("/dashboard/venue/order-templates/create")}
             className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs transition-colors hover:bg-[#002214] cursor-pointer shrink-0"
           >
             <Plus size={18} />
             Create Template Order
-          </motion.button>
+          </button>
         </div>
 
         {/* Templates Grid */}
