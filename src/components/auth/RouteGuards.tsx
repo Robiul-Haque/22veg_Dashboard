@@ -12,12 +12,6 @@ export const RoleGuard: React.FC = () => {
   return <Outlet />;
 };
 
-export const PricingGuard: React.FC = () => {
-  const pricingTier = useAppSelector((state) => state.auth?.pricingTier);
+export { ProtectedRoute } from './ProtectedRoute';
+export { PublicRoute } from './PublicRoute';
 
-  if (!pricingTier) {
-    return <Navigate to="/pricing" replace />;
-  }
-
-  return <Outlet />;
-};

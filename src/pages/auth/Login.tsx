@@ -9,6 +9,7 @@ import { loginSchema, type LoginFormData } from "../../redux/features/auth/authS
 import { useAppDispatch, useAppSelector } from "../../redux/hook";
 import { setCredentials, clearAuthData } from "../../redux/features/auth/authSlice";
 import { useLoginMutation } from "../../redux/api/authApi";
+import { toast } from "sonner";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -99,6 +100,14 @@ export default function Login() {
           })
         );
 
+        const userName = res.data.user.fullName || (res.data.user.role === 'SUPPLIER' ? 'Supplier' : 'Venue Partner');
+        const roleLabel = res.data.user.role === 'SUPPLIER' ? 'Supplier Dashboard' : 'Venue Dashboard';
+
+        toast.success(`Welcome back, ${userName}!`, {
+          description: `Successfully signed in. Opening ${roleLabel}...`,
+          duration: 3500,
+        });
+
         if (res.data.user.role === 'SUPPLIER') {
           navigate('/dashboard/supplier');
         } else {
@@ -111,6 +120,10 @@ export default function Login() {
         err?.message ||
         'Invalid email or password. Please try again.';
       setAuthError(errorMsg);
+      toast.error('Sign-in Failed', {
+        description: errorMsg,
+        duration: 4000,
+      });
     }
   };
 

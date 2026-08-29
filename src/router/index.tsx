@@ -7,6 +7,7 @@ import VenueAuth from '../pages/auth/VenueAuth';
 import SupplierAuth from '../pages/auth/SupplierAuth';
 import VenueDashboardPage from '../pages/venueDashboard';
 import SupplierDashboardPage from '../pages/supplierDashboard';
+import { ProtectedRoute, PublicRoute } from '../components/auth/RouteGuards';
 
 // Venue Dashboard Subpages
 import Overview from '../pages/venueDashboard/Overview';
@@ -57,100 +58,118 @@ export const router = createBrowserRouter([
     path: '/',
     element: <Navigate to="/login" replace />,
   },
+  // Public/Guest-only Auth Routes (redirects to dashboard if already authenticated)
   {
-    path: '/login',
-    element: <Login />,
-  },
-  {
-    path: '/account-type',
-    element: <AccountType />,
-  },
-  {
-    path: '/pricing',
-    element: <Pricing />,
-  },
-  {
-    path: '/choose-plan',
-    element: <ChoosePlan />,
-  },
-  {
-    path: '/signup/venue',
-    element: <VenueAuth />,
-  },
-  {
-    path: '/signup/supplier',
-    element: <SupplierAuth />,
-  },
-  {
-    path: '/auth/venue',
-    element: <VenueAuth />,
-  },
-  {
-    path: '/auth/supplier',
-    element: <SupplierAuth />,
-  },
-  {
-    path: '/dashboard/venue',
-    element: <VenueDashboardPage />,
+    element: <PublicRoute />,
     children: [
-      { index: true, element: <Overview /> },
-      { path: 'overview', element: <Overview /> },
-      { path: 'orders', element: <OrdersPage /> },
-      { path: 'create-order', element: <CreateOrderPage /> },
-      { path: 'start-search', element: <StartSearch /> },
-      { path: 'compare-supplier', element: <CompareSupplier /> },
-      { path: 'compare-suppliers', element: <CompareSupplier /> },
-      { path: 'previous-order', element: <PreviousOrder /> },
-      { path: 'favourites', element: <FavouritesPage /> },
-      { path: 'confirm', element: <Confirm /> },
-      { path: 'invoices', element: <InvoicesPage /> },
-      { path: 'statements', element: <StatementsPage /> },
-      { path: 'order-templates', element: <OrderTemplatesOverviewPage /> },
-      { path: 'order-templates/create', element: <CreateTemplateOrderPage /> },
-      { path: 'order-templates/edit/:id', element: <CreateTemplateOrderPage /> },
-      { path: 'order-templates/:id', element: <TemplateDetailsPage /> },
       {
-        path: 'settings',
-        element: <SettingsPage />,
+        path: '/login',
+        element: <Login />,
+      },
+      {
+        path: '/account-type',
+        element: <AccountType />,
+      },
+      {
+        path: '/pricing',
+        element: <Pricing />,
+      },
+      {
+        path: '/choose-plan',
+        element: <ChoosePlan />,
+      },
+      {
+        path: '/signup/venue',
+        element: <VenueAuth />,
+      },
+      {
+        path: '/signup/supplier',
+        element: <SupplierAuth />,
+      },
+      {
+        path: '/auth/venue',
+        element: <VenueAuth />,
+      },
+      {
+        path: '/auth/supplier',
+        element: <SupplierAuth />,
+      },
+    ],
+  },
+  // Protected Venue Dashboard Routes (Requires Authentication & VENUE role)
+  {
+    element: <ProtectedRoute allowedRole="VENUE" />,
+    children: [
+      {
+        path: '/dashboard/venue',
+        element: <VenueDashboardPage />,
         children: [
-          { index: true, element: <Navigate to="company" replace /> },
-          { path: 'company', element: <CompanyDetails /> },
-          { path: 'owner', element: <AccountOwner /> },
-          { path: 'payment', element: <PaymentDetails /> },
-          { path: 'notifications', element: <Notifications /> },
-          { path: 'team', element: <TeamMembers /> },
-          { path: 'security', element: <Security /> },
-          { path: 'billing', element: <BillingSubscription /> },
-          { path: 'help', element: <HelpSupport /> },
+          { index: true, element: <Overview /> },
+          { path: 'overview', element: <Overview /> },
+          { path: 'orders', element: <OrdersPage /> },
+          { path: 'create-order', element: <CreateOrderPage /> },
+          { path: 'start-search', element: <StartSearch /> },
+          { path: 'compare-supplier', element: <CompareSupplier /> },
+          { path: 'compare-suppliers', element: <CompareSupplier /> },
+          { path: 'previous-order', element: <PreviousOrder /> },
+          { path: 'favourites', element: <FavouritesPage /> },
+          { path: 'confirm', element: <Confirm /> },
+          { path: 'invoices', element: <InvoicesPage /> },
+          { path: 'statements', element: <StatementsPage /> },
+          { path: 'order-templates', element: <OrderTemplatesOverviewPage /> },
+          { path: 'order-templates/create', element: <CreateTemplateOrderPage /> },
+          { path: 'order-templates/edit/:id', element: <CreateTemplateOrderPage /> },
+          { path: 'order-templates/:id', element: <TemplateDetailsPage /> },
+          {
+            path: 'settings',
+            element: <SettingsPage />,
+            children: [
+              { index: true, element: <Navigate to="company" replace /> },
+              { path: 'company', element: <CompanyDetails /> },
+              { path: 'owner', element: <AccountOwner /> },
+              { path: 'payment', element: <PaymentDetails /> },
+              { path: 'notifications', element: <Notifications /> },
+              { path: 'team', element: <TeamMembers /> },
+              { path: 'security', element: <Security /> },
+              { path: 'billing', element: <BillingSubscription /> },
+              { path: 'help', element: <HelpSupport /> },
+            ],
+          },
         ],
       },
     ],
   },
+  // Protected Supplier Dashboard Routes (Requires Authentication & SUPPLIER role)
   {
-    path: '/dashboard/supplier',
-    element: <SupplierDashboardPage />,
+    element: <ProtectedRoute allowedRole="SUPPLIER" />,
     children: [
-      { index: true, element: <SupplierOrdersPage /> },
-      { path: 'orders', element: <SupplierOrdersPage /> },
-      { path: 'statements', element: <StatementsPage /> },
-      { path: 'credit-requests', element: <SupplierCreditRequestsPage /> },
-      { path: 'invoices', element: <SupplierInvoicesPage /> },
-      { path: 'manage-price', element: <SupplierManagePricePage /> },
-      { path: 'reviews', element: <SupplierReviewsPage /> },
       {
-        path: 'settings',
-        element: <SupplierSettingsPage />,
+        path: '/dashboard/supplier',
+        element: <SupplierDashboardPage />,
         children: [
-          { index: true, element: <Navigate to="company" replace /> },
-          { path: 'company', element: <SupplierCompanyDetails /> },
-          { path: 'delivery', element: <SupplierDeliveryDetails /> },
-          { path: 'owner', element: <SupplierAccountOwner /> },
-          { path: 'payment', element: <SupplierPaymentDetails /> },
-          { path: 'notifications', element: <SupplierNotifications /> },
-          { path: 'team', element: <SupplierTeamMembers /> },
-          { path: 'security', element: <SupplierSecurity /> },
-          { path: 'billing', element: <SupplierBillingSubscription /> },
-          { path: 'help', element: <HelpSupport /> },
+          { index: true, element: <SupplierOrdersPage /> },
+          { path: 'orders', element: <SupplierOrdersPage /> },
+          { path: 'statements', element: <StatementsPage /> },
+          { path: 'credit-requests', element: <SupplierCreditRequestsPage /> },
+          { path: 'invoices', element: <SupplierInvoicesPage /> },
+          { path: 'manage-price', element: <SupplierManagePricePage /> },
+          { path: 'reviews', element: <SupplierReviewsPage /> },
+          {
+            path: 'settings',
+            element: <SupplierSettingsPage />,
+            children: [
+              { index: true, element: <Navigate to="company" replace /> },
+              { path: 'company', element: <SupplierCompanyDetails /> },
+              { path: 'delivery', element: <SupplierDeliveryDetails /> },
+              { path: 'owner', element: <SupplierAccountOwner /> },
+              { path: 'payment', element: <SupplierPaymentDetails /> },
+              { path: 'notifications', element: <SupplierNotifications /> },
+              { path: 'team', element: <SupplierTeamMembers /> },
+              { path: 'security', element: <SupplierSecurity /> },
+              { path: 'billing', element: <SupplierBillingSubscription /> },
+              { path: 'help', element: <HelpSupport /> },
+            ],
+          },
         ],
       },
     ],

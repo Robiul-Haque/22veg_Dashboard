@@ -50,31 +50,28 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
         </div>
 
         {/* Notification Bell Button (Absolute top-right on Mobile, Inline on Desktop) */}
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.94 }}
-          transition={{ type: "spring", stiffness: 600, damping: 15 }}
+        <button
+          type="button"
           onClick={() => navigate('/dashboard/supplier/settings/help')}
-          className="absolute top-5 right-5 sm:relative sm:top-auto sm:right-auto w-9 h-9 sm:w-10.5 sm:h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-forest-green hover:border-forest-green/30 transition shadow-xs cursor-pointer shrink-0"
+          className="absolute top-5 right-5 sm:relative sm:top-auto sm:right-auto w-9 h-9 sm:w-10.5 sm:h-10.5 rounded-full border border-[#F4F4F4] bg-white flex items-center justify-center text-forest-green hover:border-forest-green/30 transition-colors shadow-xs cursor-pointer shrink-0"
           aria-label="Notifications"
         >
           <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#013220]" />
           <span className="absolute top-2 sm:top-2.5 right-2 sm:right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white" />
-        </motion.button>
+        </button>
       </section>
 
       <section className="bg-white rounded-3xl p-4 sm:p-6 flex flex-col gap-6 border border-[#F4F4F4] shadow-xs">
         {/* Breadcrumb Navigation Bar */}
         <div className="flex items-center gap-3 border-b border-gray-100 pb-3">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.94 }}
+          <button
+            type="button"
             onClick={onBack}
-            className="w-8 h-8 rounded-full bg-[#F6F7F4] hover:bg-[#EAECE9] border border-[#E0E2DF] flex items-center justify-center text-[#013220] transition cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full bg-[#F6F7F4] hover:bg-[#EAECE9] border border-[#E0E2DF] flex items-center justify-center text-[#013220] transition-colors cursor-pointer shrink-0"
             aria-label="Go back"
           >
             <ArrowLeft className="w-4 h-4" />
-          </motion.button>
+          </button>
           <div className="font-cormorant text-sm sm:text-base text-[#64748B] flex items-center gap-1.5 flex-wrap">
             <button onClick={onBack} className="hover:text-[#013220] transition cursor-pointer">
               Orders
@@ -98,17 +95,14 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
 
           <div className="flex items-center gap-3 self-start sm:self-auto flex-wrap">
             {isCreditRequested && (
-              <motion.button
-                whileHover={{ scale: 1.02, y: -1 }}
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: "spring", stiffness: 450, damping: 18 }}
+              <button
                 type="button"
                 onClick={() => navigate("/dashboard/supplier/credit-requests")}
-                className="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold transition-all shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold transition-colors shadow-xs cursor-pointer"
               >
                 <FileText className="w-4 h-4" />
                 Review Credit Request
-              </motion.button>
+              </button>
             )}
 
             <span className={cn("inline-flex h-10 items-center justify-start gap-2 overflow-hidden rounded-xl px-7.25 py-1", "font-cormorant text-base font-semibold leading-4 select-none", getBadgeStyle(order.status))}>
@@ -257,16 +251,14 @@ export const SupplierOrderDetail: React.FC<SupplierOrderDetailProps> = ({ order,
                 </p>
               </div>
             </div>
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.96 }}
+            <button
               type="button"
               onClick={() => navigate("/dashboard/supplier/credit-requests")}
-              className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E03137] hover:bg-[#C5282E] text-white font-cormorant text-sm font-semibold transition shadow-xs cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E03137] hover:bg-[#C5282E] text-white font-cormorant text-sm font-semibold transition-colors shadow-xs cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               Review Credit Request
-            </motion.button>
+            </button>
           </div>
         ) : (
           /* Bottom Alert Banner */
