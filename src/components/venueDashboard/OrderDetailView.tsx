@@ -53,14 +53,10 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
       const isLast = i === numTypes - 1 || remainingCount <= numTypes - i;
       const baseItem = baseItems[i % baseItems.length];
 
-      const itemQty = !isLast
-        ? Math.max(1, Math.floor(remainingCount / (numTypes - i)))
-        : remainingCount;
+      const itemQty = !isLast ? Math.max(1, Math.floor(remainingCount / (numTypes - i))) : remainingCount;
 
       const calculatedPrice = Number((remainingPrice * (itemQty / remainingCount)).toFixed(2));
-      const itemPriceTotal = !isLast
-        ? (calculatedPrice <= 0 ? 0.50 * itemQty : calculatedPrice)
-        : Number(remainingPrice.toFixed(2));
+      const itemPriceTotal = !isLast ? (calculatedPrice <= 0 ? 0.50 * itemQty : calculatedPrice) : Number(remainingPrice.toFixed(2));
 
       const unitPrice = Number((itemPriceTotal / itemQty).toFixed(2));
 
@@ -95,7 +91,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
       </button>
 
       {/* Main Order Details Card */}
-      <div className="bg-white rounded-[24px] p-6 sm:p-6 flex flex-col gap-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6">
 
         {/* Header section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6">
@@ -148,7 +144,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               {items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-[12px] p-6 flex items-center justify-between gap-4"
+                  className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-6 flex items-center justify-between gap-4"
                 >
                   <div className="flex flex-col gap-1">
                     <span className="font-bold text-neutral-dark text-sm sm:text-base">
@@ -173,7 +169,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">
                 Supplier
               </h3>
-              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-[12px] p-6 flex flex-col gap-2">
+              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-6 flex flex-col gap-2">
                 <span className="font-bold text-neutral-dark text-sm sm:text-base">
                   {supplierName}
                 </span>
@@ -189,7 +185,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">
                 Delivery
               </h3>
-              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-[12px] p-6 flex flex-col gap-4">
+              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-6 flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="text-xs text-neutral-gray font-semibold uppercase tracking-wider">
                     Date & Time
@@ -227,7 +223,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
             {isConfirm && (
               <button
                 type="button"
-                className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-6 py-2.5 rounded-[12px] text-sm font-semibold transition-colors cursor-pointer bg-white"
+                className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-6 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer bg-white"
                 onClick={() => setIsReportModalOpen(true)}
               >
                 Report issue with order
@@ -235,7 +231,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
             )}
             <button
               type="button"
-              className="bg-forest-green hover:bg-forest-green-hover text-white px-6 py-2.5 rounded-[12px] text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+              className="bg-forest-green hover:bg-forest-green-hover text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors cursor-pointer"
               onClick={() => {
                 if (isConfirm) {
                   setIsRateModalOpen(true);
