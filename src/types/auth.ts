@@ -66,6 +66,7 @@ export interface RegisterVenuePayload {
     bankAddress: string;
   };
   deliveryWindow?: string;
+  deliveryWindows?: string[];
   tradeReferences?: Array<{
     companyName: string;
     emailAddress: string;
