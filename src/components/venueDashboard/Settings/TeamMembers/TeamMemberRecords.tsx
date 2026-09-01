@@ -5,7 +5,7 @@ interface Props {
   onPermissionChange?: (memberId: string, permission: string, value: boolean) => void;
 }
 
-const columns = ["Staff Member", "Role", "Orders", "Company Details", "Documents", "Favourites", "Team Members"];
+const columns = ["Staff Member", "Role", "Orders", "Company Details", "Documents", "Favourites", "Team Members", ""];
 
 export default function TeamMemberRecords({ members, onPermissionChange }: Props) {
   if (!members) return (<div className="rounded-3xl bg-white p-10 text-center text-neutral-500">No records found.</div>);
@@ -14,15 +14,16 @@ export default function TeamMemberRecords({ members, onPermissionChange }: Props
   return (
     <div className="overflow-hidden rounded-3xl border border-[#F4F4F4] bg-white shadow-xs font-cormorant text-left">
       <div className="overflow-x-auto scrollbar-none">
-        <table className="table-fixed w-full min-w-212.5 border-separate border-spacing-0 font-cormorant text-left">
+        <table className="table-fixed w-full min-w-225 border-separate border-spacing-0 font-cormorant text-left">
             <colgroup>
-              <col className="w-[24%]" />
-              <col className="w-[12%]" />
+              <col className="w-[20%]" />
+              <col className="w-[11%]" />
               <col className="w-[10%]" />
-              <col className="w-[14%]" />
+              <col className="w-[13%]" />
               <col className="w-[11%]" />
               <col className="w-[11%]" />
-              <col className="w-[18%]" />
+              <col className="w-[12%]" />
+              <col className="w-[12%]" />
             </colgroup>
             <thead>
               <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">

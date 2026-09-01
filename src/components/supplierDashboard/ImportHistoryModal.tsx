@@ -18,7 +18,7 @@ import {
   useGetProductImportByIdQuery,
   useCancelProductImportMutation,
 } from '../../redux/features/productImport/productImportApi';
-import type { ProductImportErrorItem } from '../../types/productImport';
+import type { ProductImport, ProductImportErrorItem } from '../../types/productImport';
 
 interface ImportHistoryModalProps {
   isOpen: boolean;
@@ -35,21 +35,37 @@ export const ImportHistoryModal: React.FC<ImportHistoryModalProps> = ({
     data: importsData,
     isLoading,
     isFetching,
+    isError,
+    error,
     refetch,
   } = useListProductImportsQuery(undefined, {
     skip: !isOpen,
+    pollingInterval: isOpen ? 2000 : 0,
+    refetchOnMountOrArgChange: true,
   });
 
   const { data: jobDetailData, isLoading: isLoadingJobDetail } = useGetProductImportByIdQuery(
     selectedJobId || '',
     {
       skip: !selectedJobId,
+      pollingInterval: selectedJobId ? 2000 : 0,
+      refetchOnMountOrArgChange: true,
     }
   );
 
   const [cancelImport, { isLoading: isCancelling }] = useCancelProductImportMutation();
 
-  const importList = importsData?.data || [];
+  const rawList =
+    (importsData as any)?.data?.items ||
+    (importsData as any)?.data?.data ||
+    (importsData as any)?.data?.imports ||
+    (importsData as any)?.data?.result ||
+    (importsData as any)?.data ||
+    (importsData as any)?.items ||
+    (importsData as any)?.imports ||
+    importsData;
+
+  const importList: ProductImport[] = Array.isArray(rawList) ? rawList : [];
   const selectedJob = jobDetailData?.data;
 
   const handleCancel = async (id: string) => {
@@ -142,12 +158,29 @@ export const ImportHistoryModal: React.FC<ImportHistoryModalProps> = ({
 
             {/* Content Body */}
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-              {isLoading ? (
+              {isLoading && !importsData && !isError ? (
                 <div className="flex flex-col items-center justify-center py-14 text-center">
                   <RefreshCw size={28} className="animate-spin text-forest-green mb-2" />
                   <p className="font-cormorant text-sm text-[#64748B]">
                     Loading ingestion history...
                   </p>
+                </div>
+              ) : isError && importList.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center rounded-xl border border-red-200 bg-red-50/50 p-6">
+                  <AlertCircle size={32} className="text-red-500 mb-2" />
+                  <p className="font-cormorant text-base font-bold text-red-800">
+                    Failed to load ingestion history
+                  </p>
+                  <p className="font-cormorant text-xs text-red-600 mt-1 max-w-sm">
+                    {(error as any)?.data?.message || (error as any)?.message || 'Could not connect to the backend server.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="mt-4 px-4 py-2 bg-white border border-red-300 text-red-700 rounded-xl text-xs font-semibold hover:bg-red-50 transition cursor-pointer shadow-xs"
+                  >
+                    Retry Connection
+                  </button>
                 </div>
               ) : importList.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-14 text-center rounded-xl border border-dashed border-gray-200">
@@ -229,10 +262,10 @@ export const ImportHistoryModal: React.FC<ImportHistoryModalProps> = ({
                                   Ingested
                                 </span>
                                 <span className="font-cormorant text-sm font-bold text-green-700">
-                                  {job.successfulRows + job.updatedRows} items
+                                  {(job.successfulRows || 0) + (job.updatedRows || 0)} items
                                 </span>
                               </div>
-                              {job.failedRows > 0 && (
+                              {(job.failedRows || 0) > 0 && (
                                 <div>
                                   <span className="block font-cormorant text-xs text-[#64748B]">
                                     Warnings
@@ -275,25 +308,25 @@ export const ImportHistoryModal: React.FC<ImportHistoryModalProps> = ({
                               <div className="rounded-lg bg-white p-2.5 border border-gray-200">
                                 <span className="text-gray-500">Total Lines</span>
                                 <p className="text-base font-bold text-[#0F172A]">
-                                  {job.totalRows || job.processedRows}
+                                  {job.totalRows || job.processedRows || 0}
                                 </p>
                               </div>
                               <div className="rounded-lg bg-white p-2.5 border border-green-200">
                                 <span className="text-green-600 font-semibold">Created New</span>
                                 <p className="text-base font-bold text-green-700">
-                                  {job.successfulRows}
+                                  {job.successfulRows || 0}
                                 </p>
                               </div>
                               <div className="rounded-lg bg-white p-2.5 border border-blue-200">
                                 <span className="text-blue-600 font-semibold">Updated</span>
                                 <p className="text-base font-bold text-blue-700">
-                                  {job.updatedRows}
+                                  {job.updatedRows || 0}
                                 </p>
                               </div>
                               <div className="rounded-lg bg-white p-2.5 border border-red-200">
                                 <span className="text-red-600 font-semibold">Failed Lines</span>
                                 <p className="text-base font-bold text-red-600">
-                                  {job.failedRows}
+                                  {job.failedRows || 0}
                                 </p>
                               </div>
                             </div>

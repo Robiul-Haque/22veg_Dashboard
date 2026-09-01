@@ -260,11 +260,13 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
           isOpen={isReportModalOpen}
           orderId={id}
           supplierName={supplierName}
+          orderDate={date}
+          totalPrice={displayTotal}
           items={items}
           onClose={() => setIsReportModalOpen(false)}
-          onSubmit={(issueType) => {
+          onSubmit={(data) => {
             setIsReportModalOpen(false);
-            alert(`Issue Reported: "${issueType}". Credit request has been submitted to ${supplierName}.`);
+            alert(`Credit Request submitted for Order ${data.orderId} to ${data.supplierName}. Total estimated credit: £${data.totalCredit.toFixed(2)}`);
           }}
         />
       </div>

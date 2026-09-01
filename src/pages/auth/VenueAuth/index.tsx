@@ -61,6 +61,11 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
         teamMembers: [{ fullName: '', email: '', position: '', phone: '', permissions: [] }],
         ...savedValues
       }
+    : stepId === 'deliveryTimes'
+    ? {
+        deliveryWindows: [],
+        ...savedValues
+      }
     : stepId === 'finish'
     ? {
         hearAboutUs: '',
@@ -160,7 +165,12 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
             sortCode: paymentData.sortCode,
             bankAddress: paymentData.bankAddress,
           } : undefined,
-          deliveryWindow: deliveryTimesData.deliveryWindow,
+          deliveryWindow: Array.isArray(deliveryTimesData.deliveryWindows)
+            ? deliveryTimesData.deliveryWindows.join(', ')
+            : deliveryTimesData.deliveryWindow,
+          deliveryWindows: Array.isArray(deliveryTimesData.deliveryWindows)
+            ? deliveryTimesData.deliveryWindows
+            : deliveryTimesData.deliveryWindow ? [deliveryTimesData.deliveryWindow] : undefined,
           tradeReferences: tradeReferences.length > 0 ? tradeReferences : undefined,
           teamMembers: teamMembers.length > 0 ? teamMembers : undefined,
           hearAboutUs: (data as any).hearAboutUs,
@@ -240,6 +250,12 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
                     ? 'Almost done'
                     : title;
 
+  const paymentMethod = (venueState?.payment as any)?.paymentMethod || 'card';
+  const isCardPayment = paymentMethod === 'card';
+  const canSkipTradeReferences = isTradeReferencesStep && isCardPayment;
+  const canSkipInviteTeam = isInviteTeamStep;
+  const canSkip = canSkipInviteTeam || canSkipTradeReferences;
+
   return (
     <>
       <Helmet>
@@ -266,21 +282,20 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
             watch={form.watch}
           />
         ) : isFinanceStep ? (
-          <FinanceForm
-            register={form.register}
-            errors={form.formState.errors}
-          />
+          <FinanceForm register={form.register} errors={form.formState.errors} />
         ) : isPaymentStep ? (
           <PaymentForm
             register={form.register}
             errors={form.formState.errors}
             watch={form.watch}
+            role="venue"
           />
         ) : isDeliveryTimesStep ? (
           <DeliveryTimesForm
             register={form.register}
             errors={form.formState.errors}
             watch={form.watch}
+            setValue={form.setValue}
           />
         ) : isTradeReferencesStep ? (
           <TradeReferencesForm
@@ -294,6 +309,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
             errors={form.formState.errors}
             watch={form.watch}
             setValue={form.setValue}
+            role="venue"
           />
         ) : isFinishStep ? (
           <FinishForm
@@ -353,8 +369,8 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
           onBack={onBack}
           isFirstStep={isFirstStep}
           isLastStep={isLastStep}
-          onSkip={isInviteTeamStep || isTradeReferencesStep ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
-          primaryButtonText={isLastStep ? (form.formState.isSubmitting || isRegistering ? 'Registering Venue...' : 'Submit Application') : (stepId === 'payment' ? 'Proceed to Payment' : undefined)}
+          onSkip={canSkip ? () => dispatch(setCurrentStepIndex(currentStepIndex + 1)) : undefined}
+          primaryButtonText={isLastStep ? (form.formState.isSubmitting || isRegistering ? 'Registering Venue...' : 'Submit Application') : undefined}
         />
       </form>
     </>

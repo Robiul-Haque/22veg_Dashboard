@@ -12,21 +12,19 @@ interface InviteTeamFormProps {
 }
 
 const PERMISSION_OPTIONS = [
-  { id: 'ordering', label: 'Ordering' },
-  { id: 'viewStatements', label: 'View Statements' },
-  { id: 'viewInvoices', label: 'View Invoices/Credit Notes' },
-  { id: 'manageTeam', label: 'Manage Team Members' },
-  { id: 'createTemplates', label: 'Create Templates' },
-  { id: 'editAccountDetails', label: 'Edit Account Details' },
-  { id: 'fullAccess', label: 'Full Access' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'companyDetails', label: 'Company Details' },
+  { id: 'documents', label: 'Documents' },
+  { id: 'favourites', label: 'Favourites' },
+  { id: 'teamMembers', label: 'Team Members' },
 ];
 
 const SUPPLIER_PERMISSION_OPTIONS = [
-  { id: 'updatePriceList', label: 'Update Price List' },
-  { id: 'viewStatements', label: 'View Statements' },
-  { id: 'viewCreditNotes', label: 'View Credit Notes' },
-  { id: 'manageTeam', label: 'Manage Team Members' },
-  { id: 'editAccountDetails', label: 'Edit Account Details' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'companyDetails', label: 'Company Details' },
+  { id: 'documents', label: 'Documents' },
+  { id: 'teamMembers', label: 'Team Members' },
+  { id: 'priceLists', label: 'Price Lists' },
 ];
 
 export const InviteTeamForm: React.FC<InviteTeamFormProps> = ({ control, register, errors, watch, setValue, role }) => {

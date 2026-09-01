@@ -9,7 +9,7 @@ export const mockInviteMember = {
   email: "",
   role: "",
 
-  permissions: ["manageProducts", "manageOrders", "manageDelivery", "received", "manageTeamMembers"],
+  permissions: ["orders", "companyDetails", "documents", "favourites", "teamMembers"],
 };
 
 export const roleOptions = [
@@ -41,29 +41,31 @@ export const roleOptions = [
 
 export const permissionOptions: PermissionOption[] = [
   {
-    label: "Manage Products",
-    value: "manageProducts",
-    description: "Create, edit, and manage venue products",
+    label: "Orders",
+    value: "orders",
+    description: "Create, edit, place and view orders.",
   },
   {
-    label: "Manage Orders",
-    value: "manageOrders",
-    description: "View and update customer order status",
+    label: "Company Details",
+    value: "companyDetails",
+    description:
+      "Company information, delivery addresses, contacts and notification settings, etc.",
   },
   {
-    label: "Manage Delivery",
-    value: "manageDelivery",
-    description: "Manage delivery schedules and fulfillment",
+    label: "Documents",
+    value: "documents",
+    description:
+      "View and download orders, invoices, credit notes and statements.",
   },
   {
-    label: "Received",
-    value: "received",
-    description: "Confirm and process received inventory items",
+    label: "Favourites",
+    value: "favourites",
+    description: "Manage favorite products, templates, and shopping lists.",
   },
   {
-    label: "Manage Team Members",
-    value: "manageTeamMembers",
-    description: "Invite, update roles, and manage staff permissions",
+    label: "Team Members",
+    value: "teamMembers",
+    description: "Invite, remove and manage team members and their permissions.",
   },
 ];
 

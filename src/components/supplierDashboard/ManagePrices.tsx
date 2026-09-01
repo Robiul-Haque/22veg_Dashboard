@@ -2,10 +2,9 @@ import { useState, useMemo, useEffect } from "react";
 import {
   AlertCircle,
   CheckCircle2,
-  Download,
   Edit2,
   History,
-  RefreshCw,
+  PackageX,
   Search,
   Upload,
 } from "lucide-react";
@@ -118,7 +117,18 @@ export default function ManagePrices() {
   const { data: categoriesData } = useGetCategoriesQuery();
   const [bulkUpdateProducts, { isLoading: isUpdatingPrices }] = useBulkUpdateProductsMutation();
 
-  const categories = categoriesData?.data || [];
+  const categories = useMemo(() => {
+    if (categoriesData?.data && categoriesData.data.length > 0) {
+      return categoriesData.data;
+    }
+    const uniqueCats = Array.from(new Set(localProducts.map((p) => p.category))).filter(Boolean);
+    return uniqueCats.map((cat, i) => ({
+      id: String(i + 1),
+      label: cat,
+      slug: cat.toLowerCase().replace(/\s+/g, "-"),
+      count: localProducts.filter((p) => p.category === cat).length,
+    }));
+  }, [categoriesData, localProducts]);
 
   // Synchronize backend products with local state
   useEffect(() => {
@@ -141,6 +151,8 @@ export default function ManagePrices() {
         status: p.status === "UNLISTED" ? "Unlisted" : "Active",
       }));
       setLocalProducts(mapped);
+    } else if (backendProductsData && !backendProductsData.data) {
+      setLocalProducts([]);
     }
   }, [backendProductsData]);
 
@@ -284,26 +296,6 @@ export default function ManagePrices() {
     refetchProducts();
   };
 
-  const handleDownloadTemplate = () => {
-    const lines = [
-      "Product Name | Category | Pack Size | Unit | Unit Price",
-      "Maris Piper Potatoes | Onions & Potatoes | 25kg | kg | 22.00",
-      "Dutch Washed Carrots | Roots | 10kg | kg | 14.50",
-      "Seasonal Squash (Unpriced) | Mushrooms & Broccoli | 5kg | bag | 0.00",
-      "Button Mushrooms | Mushrooms & Broccoli | 3kg | box | 8.90",
-    ];
-    const blob = new Blob([lines.join('\n')], { type: "text/plain;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", "veneta_supplier_price_list_template.txt");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast.success("Price list template downloaded");
-  };
-
   return (
     <>
       <div className="space-y-6">
@@ -345,10 +337,10 @@ export default function ManagePrices() {
 
         {/* ========== TABLE TOOLBAR / ACTIONS ========== */}
         <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
-          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             {/* Search Input & Category Filter */}
-            <div className="flex flex-1 flex-wrap items-center gap-3">
-              <div className="relative w-full max-w-sm">
+            <div className="flex flex-1 items-center gap-3">
+              <div className="relative w-72">
                 <Search
                   size={18}
                   className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"
@@ -372,7 +364,7 @@ export default function ManagePrices() {
                     setSelectedCategory(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-cormorant text-sm text-[#334155] outline-none transition focus:border-forest-green focus:bg-white cursor-pointer"
+                  className="h-10.5 w-48 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-cormorant text-sm text-[#334155] outline-none transition focus:border-forest-green focus:bg-white cursor-pointer"
                 >
                   <option value="all">All Categories</option>
                   {categories.map((c) => (
@@ -386,25 +378,6 @@ export default function ManagePrices() {
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => refetchProducts()}
-                disabled={isFetchingProducts}
-                className="flex size-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-gray-50 transition cursor-pointer"
-                title="Refresh products"
-              >
-                <RefreshCw size={16} className={isFetchingProducts ? "animate-spin" : ""} />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDownloadTemplate}
-                className="flex h-10 items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 font-cormorant text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] transition shadow-xs cursor-pointer select-none"
-              >
-                <Download size={16} />
-                Download Format Guide
-              </button>
-
               {isEditMode ? (
                 <>
                   <button
@@ -454,18 +427,33 @@ export default function ManagePrices() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E7EB] bg-white">
-                  {isLoadingProducts ? (
-                    <tr>
-                      <td
-                        colSpan={tableHeadings.length}
-                        className="h-32 text-center font-cormorant text-base text-[#64748B]"
-                      >
-                        <div className="flex items-center justify-center gap-2">
-                          <RefreshCw size={18} className="animate-spin text-forest-green" />
-                          <span>Loading live supplier catalog...</span>
-                        </div>
-                      </td>
-                    </tr>
+                  {(isLoadingProducts || isFetchingProducts) && localProducts.length === 0 ? (
+                    // Skeleton Loading Rows
+                    [...Array(6)].map((_, idx) => (
+                      <tr key={idx} className="animate-pulse">
+                        <td className="px-5 py-4 space-y-2">
+                          <div className="h-4.5 w-44 rounded-md bg-gray-200" />
+                          <div className="h-3 w-20 rounded-md bg-gray-100" />
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="h-4 w-28 rounded-md bg-gray-200" />
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="h-4 w-20 rounded-md bg-gray-100" />
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="h-4 w-12 rounded-md bg-gray-100" />
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="h-4.5 w-16 rounded-md bg-gray-200" />
+                        </td>
+                        {STATUS_COLUMN_MODE !== "hidden" && (
+                          <td className="px-5 py-4">
+                            <div className="h-6 w-20 rounded-full bg-gray-100" />
+                          </td>
+                        )}
+                      </tr>
+                    ))
                   ) : paginatedProducts.length > 0 ? (
                     paginatedProducts.map((product) => {
                       const eligibility = getPriceEligibilityStatus(product.price);
@@ -590,9 +578,35 @@ export default function ManagePrices() {
                     <tr>
                       <td
                         colSpan={tableHeadings.length}
-                        className="h-24 text-center font-cormorant text-base text-[#64748B]"
+                        className="py-14 text-center"
                       >
-                        No products found matching your search.
+                        <div className="flex flex-col items-center justify-center space-y-3">
+                          <div className="flex size-12 items-center justify-center rounded-2xl bg-[#F1F5F9] text-[#94A3B8]">
+                            <PackageX size={24} />
+                          </div>
+                          <div>
+                            <p className="font-cormorant text-lg font-bold text-[#1E293B]">
+                              {search || selectedCategory !== "all"
+                                ? "No products found matching your filter"
+                                : "No products found in catalog"}
+                            </p>
+                            <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
+                              {search || selectedCategory !== "all"
+                                ? "Try adjusting your search terms or category filter."
+                                : "Upload your PDF catalog above to populate your live prices."}
+                            </p>
+                          </div>
+                          {!search && selectedCategory === "all" && (
+                            <button
+                              type="button"
+                              onClick={() => setIsPdfUploadModalOpen(true)}
+                              className="mt-2 flex items-center gap-1.5 rounded-xl bg-forest-green px-4 py-2 font-cormorant text-xs font-semibold text-white shadow-xs hover:bg-forest-green-hover transition cursor-pointer"
+                            >
+                              <Upload size={14} />
+                              Upload PDF Catalog
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )}
