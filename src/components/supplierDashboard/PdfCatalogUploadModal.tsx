@@ -40,12 +40,13 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
 
   const [uploadPdfCatalog, { isLoading: isUploading }] = useUploadPdfCatalogMutation();
 
-  // Poll active import status every 1.5s while processing
+  // Poll active import status every 1s while processing
   const { data: activeImportData } = useGetProductImportByIdQuery(
     activeImportId || '',
     {
       skip: !activeImportId,
-      pollingInterval: activeImportId ? 1500 : 0,
+      pollingInterval: activeImportId ? 1000 : 0,
+      refetchOnMountOrArgChange: true,
     }
   );
 
@@ -225,13 +226,12 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                   onDragLeave={() => setIsDragOver(false)}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition cursor-pointer ${
-                    isDragOver
+                  className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition cursor-pointer ${isDragOver
                       ? 'border-forest-green bg-forest-green/5 ring-4 ring-forest-green/10'
                       : selectedFile
-                      ? 'border-forest-green/60 bg-[#F4F9F5]'
-                      : 'border-gray-200 bg-[#FAFAFC] hover:border-forest-green hover:bg-[#F4F9F5]'
-                  }`}
+                        ? 'border-forest-green/60 bg-[#F4F9F5]'
+                        : 'border-gray-200 bg-[#FAFAFC] hover:border-forest-green hover:bg-[#F4F9F5]'
+                    }`}
                 >
                   <input
                     ref={fileInputRef}
@@ -312,15 +312,14 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                     </div>
 
                     <span
-                      className={`rounded-full px-3 py-1 font-cormorant text-xs font-bold ${
-                        currentJob.status === 'COMPLETED'
+                      className={`rounded-full px-3 py-1 font-cormorant text-xs font-bold ${currentJob.status === 'COMPLETED'
                           ? 'bg-green-100 text-green-800'
                           : currentJob.status === 'PARTIAL'
-                          ? 'bg-amber-100 text-amber-800'
-                          : currentJob.status === 'FAILED'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-blue-100 text-blue-800'
-                      }`}
+                            ? 'bg-amber-100 text-amber-800'
+                            : currentJob.status === 'FAILED'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-blue-100 text-blue-800'
+                        }`}
                     >
                       {currentJob.status}
                     </span>

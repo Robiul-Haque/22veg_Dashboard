@@ -58,8 +58,15 @@ export const venueSchemas = {
     bankAddress: stringRequired('Bank address is required'),
   }),
   step6: z.object({
-    deliveryWindow: stringRequired('Select a preferred delivery window'),
-  }),
+    deliveryWindows: z.array(z.string()).optional(),
+    deliveryWindow: z.string().optional(),
+  }).refine(
+    (data) => (data.deliveryWindows && data.deliveryWindows.length > 0) || (Boolean(data.deliveryWindow && data.deliveryWindow.trim().length > 0)),
+    {
+      message: 'Select at least one preferred delivery time slot',
+      path: ['deliveryWindows'],
+    }
+  ),
   step7: z.object({
     reference1CompanyName: stringRequired('Company name is required for reference 1'),
     reference1EmailAddress: z.string().email({ message: 'Invalid email address' }),

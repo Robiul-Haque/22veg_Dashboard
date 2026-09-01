@@ -69,6 +69,15 @@ export default function TeamMemberRecordCard({ member, onPermissionChange }: Pro
         />
       </td>
 
+      <td className="px-4 text-center">
+        <PermissionSwitch
+          checked={member?.permissions?.teamMembers ?? true}
+          onChange={(value) =>
+            onPermissionChange?.(member?.id, "teamMembers", value)
+          }
+        />
+      </td>
+
       <td className="px-3 sm:px-4 text-center">
         <TeamMemberActions member={member} />
       </td>
