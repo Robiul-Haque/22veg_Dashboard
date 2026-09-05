@@ -307,7 +307,7 @@ export default function ManagePrices() {
                 Manage Price List & Catalog
               </h1>
               <p className="mt-1 font-cormorant text-sm text-[#64748B]">
-                Upload PDF price lists, update product availability, and manage your daily catalog.
+                Upload Excel, CSV or PDF price lists, update product availability, and manage your live comparison catalog.
               </p>
             </div>
 
@@ -322,14 +322,14 @@ export default function ManagePrices() {
                 Upload History
               </button>
 
-              {/* Upload PDF Catalog Button */}
+              {/* Upload Price List Button */}
               <button
                 type="button"
                 onClick={() => setIsPdfUploadModalOpen(true)}
                 className="flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-4 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
               >
                 <Upload size={16} strokeWidth={2} />
-                Upload PDF Catalog
+                Upload Price List
               </button>
             </div>
           </div>
@@ -593,7 +593,7 @@ export default function ManagePrices() {
                             <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
                               {search || selectedCategory !== "all"
                                 ? "Try adjusting your search terms or category filter."
-                                : "Upload your PDF catalog above to populate your live prices."}
+                                : "Upload your Excel, CSV or PDF price list above to populate your live prices."}
                             </p>
                           </div>
                           {!search && selectedCategory === "all" && (
@@ -603,7 +603,7 @@ export default function ManagePrices() {
                               className="mt-2 flex items-center gap-1.5 rounded-xl bg-forest-green px-4 py-2 font-cormorant text-xs font-semibold text-white shadow-xs hover:bg-forest-green-hover transition cursor-pointer"
                             >
                               <Upload size={14} />
-                              Upload PDF Catalog
+                              Upload Price List
                             </button>
                           )}
                         </div>

@@ -14,11 +14,13 @@ export const productApi = baseApi.injectEndpoints({
     getSupplierProducts: builder.query<ApiResponse<ProductItem[]>, ProductListQuery | void>({
       query: (params) => {
         const queryParams = new URLSearchParams();
-        if (params?.page) queryParams.append('page', params.page.toString());
-        if (params?.limit) queryParams.append('limit', params.limit.toString());
-        if (params?.search) queryParams.append('search', params.search);
-        if (params?.category) queryParams.append('category', params.category);
-        if (params?.status) queryParams.append('status', params.status);
+        if (params) {
+          if (params.page) queryParams.append('page', params.page.toString());
+          if (params.limit) queryParams.append('limit', params.limit.toString());
+          if (params.search) queryParams.append('search', params.search);
+          if (params.category) queryParams.append('category', params.category);
+          if (params.status) queryParams.append('status', params.status);
+        }
 
         const qs = queryParams.toString();
         return {

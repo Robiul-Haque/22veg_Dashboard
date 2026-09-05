@@ -33,6 +33,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
   onSuccess,
 }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [replacePrevious, setReplacePrevious] = useState(true);
   const [activeImportId, setActiveImportId] = useState<string | null>(null);
   const [showErrorDetails, setShowErrorDetails] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -58,7 +59,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
 
     if (currentJob.status === 'COMPLETED') {
       toast.success(
-        `Catalog imported successfully! Added: ${currentJob.successfulRows}, Updated: ${currentJob.updatedRows}`
+        `Price list imported successfully! Added: ${currentJob.successfulRows}, Updated: ${currentJob.updatedRows}`
       );
       if (onSuccess) onSuccess();
     } else if (currentJob.status === 'PARTIAL') {
@@ -68,18 +69,27 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
       );
       if (onSuccess) onSuccess();
     } else if (currentJob.status === 'FAILED') {
-      toast.error(currentJob.errorMessage || 'PDF catalog processing failed.');
+      toast.error(currentJob.errorMessage || 'Price list processing failed.');
     }
   }, [currentJob?.status]);
 
   const handleFileSelect = (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
-      toast.error('Please upload a valid PDF document (.pdf)');
+    const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+    const validExtensions = ['.xlsx', '.xls', '.csv', '.pdf'];
+    const validTypes = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
+      'text/csv',
+      'application/pdf',
+    ];
+
+    if (!validExtensions.includes(ext) && !validTypes.includes(file.type)) {
+      toast.error('Please upload a valid file format (.xlsx, .xls, .csv, or .pdf)');
       return;
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error('File exceeds maximum allowed size of 10MB');
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error('File exceeds maximum allowed size of 50MB');
       return;
     }
 
@@ -98,65 +108,64 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
 
   const handleUploadSubmit = async () => {
     if (!selectedFile) {
-      toast.error('Please select a PDF file first');
+      toast.error('Please select a price list file first');
       return;
     }
 
     try {
       const formData = new FormData();
       formData.append('file', selectedFile);
+      formData.append('replacePrevious', String(replacePrevious));
 
       const res = await uploadPdfCatalog(formData).unwrap();
       if (res.success && res.data) {
         setActiveImportId(res.data.id);
-        toast.success('PDF uploaded! Processing catalog in background...');
+        toast.success('Price list uploaded! Extracting product data in background...');
       } else {
-        toast.error(res.message || 'Failed to start PDF processing');
+        toast.error(res.message || 'Failed to start price list processing');
       }
     } catch (err: any) {
-      const msg = err?.data?.message || err?.message || 'Error uploading PDF catalog';
+      const msg = err?.data?.message || err?.message || 'Error uploading price list catalog';
       toast.error(msg);
     }
   };
 
   const handleDownloadSamplePdf = () => {
     const lines = [
-      'VENETA PRODUCE CATALOG IMPORT GUIDE',
-      '========================================',
-      'You can generate or export your catalog to PDF using standard table or structured line layouts.',
+      'VENETA 22VEG PRICE LIST UPLOAD GUIDE (EXCEL / CSV / PDF)',
+      '================================================================',
+      'You can upload your supplier price lists in Excel (.xlsx, .xls), CSV, or PDF formats.',
+      'No custom reformatting is needed — our smart parser extracts the following fields:',
       '',
-      'SUPPORTED COLUMN FORMATS:',
-      '----------------------------------------',
-      '1. Standard 5 Columns:',
-      '   Product Name | Category | Pack Size | Unit | Unit Price',
-      '   Example:',
-      '   Maris Piper Potatoes | Onions & Potatoes | 25kg | kg | 22.00',
-      '   Dutch Washed Carrots | Roots | 10kg | kg | 14.50',
-      '   Fresh Rosemary Bundles | Herbs | 1 bunch | bunch | 3.50',
+      'AUTOMATED FIELD EXTRACTION:',
+      '----------------------------------------------------------------',
+      '1. Product Name (e.g. Maris Piper Potatoes, Dutch Washed Carrots)',
+      '2. Size / Packaging (e.g. 25kg, 10kg box, 500g pack, 1 bunch)',
+      '3. Unit Price / Current Price (e.g. 22.00, £14.50)',
+      '4. SKU / Product Code (e.g. VEG-10294, SKU-8821, where available)',
       '',
-      '2. 4 Columns (Category / Unit inferred):',
-      '   Baby Spinach | Salad & Greens | 500g | 4.20',
-      '   Button Mushrooms | Mushrooms | 3kg | 8.90',
+      'EXAMPLE COLUMNS (EXCEL / CSV / PDF):',
+      '----------------------------------------------------------------',
+      'Item Code | Product Description | Pack Size | Unit | Price (£)',
+      'VEG-101   | Baby Spinach         | 500g      | bag  | 4.20',
+      'VEG-102   | Button Mushrooms     | 3kg       | box  | 8.90',
+      'VEG-103   | Heirloom Tomatoes    | 5kg       | crate| 12.50',
       '',
-      '3. Line text with trailing price:',
-      '   Heirloom Tomatoes 5kg £12.50',
-      '   King Oyster Mushrooms 1kg £9.00',
-      '',
-      'RULES & MATCHING:',
-      '- If a product with the same name already exists in your inventory, its price, unit, and pack will be updated.',
-      '- Missing categories will be auto-created.',
-      '- Unpriced items (0.00) are safely saved in inventory.',
+      'PRICE LIST REPLACEMENT & DEACTIVATION:',
+      '- By default, uploading an updated price list automatically updates prices for existing items.',
+      '- Previously listed products not included in the new upload will be deactivated (Unlisted)',
+      '  so customers always compare against your current live prices.',
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'Veneta_Catalog_PDF_Format_Guide.txt';
+    link.download = 'Veneta_Price_List_Upload_Guide.txt';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    toast.success('Catalog layout guide downloaded');
+    toast.success('Price list upload guide downloaded');
   };
 
   const handleReset = () => {
@@ -197,10 +206,10 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                 </div>
                 <div>
                   <h3 className="font-cormorant text-xl font-bold text-[#0A0A0A]">
-                    Upload PDF Product Catalog
+                    Upload Price List Catalog
                   </h3>
                   <p className="font-cormorant text-xs text-[#64748B]">
-                    Automated asynchronous PDF text parser & catalog updater
+                    Multi-format parser (Excel, CSV, PDF) & price comparison sync
                   </p>
                 </div>
               </div>
@@ -218,58 +227,80 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
               {/* Dropzone */}
               {!currentJob && (
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragOver(true);
-                  }}
-                  onDragLeave={() => setIsDragOver(false)}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition cursor-pointer ${isDragOver
-                      ? 'border-forest-green bg-forest-green/5 ring-4 ring-forest-green/10'
-                      : selectedFile
-                        ? 'border-forest-green/60 bg-[#F4F9F5]'
-                        : 'border-gray-200 bg-[#FAFAFC] hover:border-forest-green hover:bg-[#F4F9F5]'
-                    }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf,application/pdf"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) handleFileSelect(f);
+                <div className="space-y-4">
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragOver(true);
                     }}
-                  />
+                    onDragLeave={() => setIsDragOver(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition cursor-pointer ${isDragOver
+                        ? 'border-forest-green bg-forest-green/5 ring-4 ring-forest-green/10'
+                        : selectedFile
+                          ? 'border-forest-green/60 bg-[#F4F9F5]'
+                          : 'border-gray-200 bg-[#FAFAFC] hover:border-forest-green hover:bg-[#F4F9F5]'
+                      }`}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".xlsx,.xls,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleFileSelect(f);
+                      }}
+                    />
 
-                  <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-white shadow-xs text-forest-green">
-                    <Upload size={26} />
+                    <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-white shadow-xs text-forest-green">
+                      <Upload size={26} />
+                    </div>
+
+                    {selectedFile ? (
+                      <div>
+                        <p className="font-cormorant text-base font-bold text-forest-green">
+                          {selectedFile.name}
+                        </p>
+                        <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
+                          {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Ready to upload
+                        </p>
+                        <span className="mt-2 inline-block rounded-full bg-forest-green/10 px-3 py-1 font-cormorant text-xs font-semibold text-forest-green">
+                          Click or drag another file to replace
+                        </span>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="font-cormorant text-base font-bold text-[#1E293B]">
+                          Click to select or drag & drop your Price List file
+                        </p>
+                        <p className="mt-1 font-cormorant text-xs text-[#94A3B8]">
+                          Supports Excel (.xlsx, .xls), CSV (.csv), and PDF (.pdf) up to 50MB
+                        </p>
+                      </div>
+                    )}
                   </div>
 
-                  {selectedFile ? (
-                    <div>
-                      <p className="font-cormorant text-base font-bold text-forest-green">
-                        {selectedFile.name}
-                      </p>
-                      <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
-                        {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Ready to upload
-                      </p>
-                      <span className="mt-2 inline-block rounded-full bg-forest-green/10 px-3 py-1 font-cormorant text-xs font-semibold text-forest-green">
-                        Click or drag another file to replace
-                      </span>
-                    </div>
-                  ) : (
-                    <div>
-                      <p className="font-cormorant text-base font-bold text-[#1E293B]">
-                        Click to select or drag & drop your PDF catalog
-                      </p>
-                      <p className="mt-1 font-cormorant text-xs text-[#94A3B8]">
-                        Supports price lists, daily catalogs & produce sheets (PDF only, up to 10MB)
-                      </p>
-                    </div>
-                  )}
+                  {/* Replace/Deactivate Previous Price List Toggle */}
+                  <div className="rounded-xl border border-gray-200 bg-[#F8FAFC] p-4">
+                    <label className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={replacePrevious}
+                        onChange={(e) => setReplacePrevious(e.target.checked)}
+                        className="mt-0.5 size-4 rounded border-gray-300 text-forest-green focus:ring-forest-green cursor-pointer"
+                      />
+                      <div>
+                        <span className="font-cormorant text-sm font-bold text-[#0F172A]">
+                          Deactivate & Replace Previous Price List
+                        </span>
+                        <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
+                          Automatically unlists products from older uploads not present in this new file so customers always compare your latest prices.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
                 </div>
               )}
 
@@ -299,8 +330,8 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                       <div>
                         <h4 className="font-cormorant text-base font-bold text-[#0F172A]">
                           {currentJob.status === 'PENDING' && 'Job Queued for Processing'}
-                          {currentJob.status === 'PROCESSING' && 'Parsing PDF & Ingesting Products...'}
-                          {currentJob.status === 'COMPLETED' && 'Ingestion Completed Successfully'}
+                          {currentJob.status === 'PROCESSING' && 'Parsing File & Extracting Product Data...'}
+                          {currentJob.status === 'COMPLETED' && 'Price List Ingested Successfully'}
                           {currentJob.status === 'PARTIAL' && 'Completed with Line Warnings'}
                           {currentJob.status === 'FAILED' && 'Ingestion Failed'}
                           {currentJob.status === 'CANCELLED' && 'Job Cancelled'}
@@ -407,17 +438,17 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                   <Info size={18} className="text-forest-green shrink-0 mt-0.5" />
                   <div className="space-y-1 font-cormorant text-xs">
                     <p className="font-bold text-forest-green text-sm">
-                      Smart Produce Catalog Extraction:
+                      Smart Multi-Format Price List Extraction:
                     </p>
                     <ul className="list-disc pl-4 space-y-0.5 text-[#4A5568]">
                       <li>
-                        <b>SKU & Name Match:</b> Existing items update price and packaging without duplicates.
+                        <b>Excel, CSV & PDF Support:</b> Dynamic column detection for Product Name, Size/Packaging, Price, and SKU.
                       </li>
                       <li>
-                        <b>Auto-Categorization:</b> Automatically detects and maps produce categories (Roots, Mushrooms, Greens, etc.).
+                        <b>Price Comparison Engine Sync:</b> Automatic replacement & deactivation of obsolete items.
                       </li>
                       <li>
-                        <b>Batch Optimization:</b> 500-product chunked execution for zero timeouts.
+                        <b>No Manual Reformatting:</b> Accepts varied supplier file layouts without prep work.
                       </li>
                     </ul>
                   </div>
@@ -456,7 +487,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                 </button>
               ) : (
                 <span className="font-cormorant text-xs text-[#94A3B8]">
-                  Max file size: 10MB
+                  Max file size: 50MB
                 </span>
               )}
 
@@ -485,7 +516,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                     ) : (
                       <>
                         <Upload size={16} />
-                        Process PDF Catalog
+                        Process Price List
                       </>
                     )}
                   </button>

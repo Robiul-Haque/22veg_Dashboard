@@ -33,6 +33,8 @@ export interface ProductImport {
   createdAt: string;
   updatedAt: string;
   supplierId: string;
+  fileType?: 'EXCEL' | 'CSV' | 'PDF' | string;
+  replacePrevious?: boolean;
   errors?: ProductImportErrorItem[];
   _count?: {
     errors: number;
