@@ -111,22 +111,28 @@ export default function SupplierCard({ supplier }: any) {
         </h4>
 
         <div className="mt-3 overflow-hidden rounded-xl border border-[#E5E7EB]">
-          <table className="w-full">
+          <table className="table-fixed w-full">
+            <colgroup>
+              <col className="w-[45%]" />
+              <col className="w-[18%]" />
+              <col className="w-[15%]" />
+              <col className="w-[22%]" />
+            </colgroup>
             <thead className="bg-[#F9FAFB]">
               <tr>
-                <th className="px-3 py-3 text-left text-sm font-medium text-[#374151]">
+                <th className="px-3 py-3 text-left text-sm font-medium text-[#374151] whitespace-nowrap">
                   Product
                 </th>
 
-                <th className="px-3 py-3 text-left text-sm font-medium text-[#374151]">
+                <th className="px-3 py-3 text-left text-sm font-medium text-[#374151] whitespace-nowrap">
                   Unit
                 </th>
 
-                <th className="px-3 py-3 text-right text-sm font-medium text-[#374151]">
+                <th className="px-3 py-3 text-right text-sm font-medium text-[#374151] whitespace-nowrap">
                   Qty
                 </th>
 
-                <th className="px-3 py-3 text-right text-sm font-medium text-[#374151]">
+                <th className="px-3 py-3 text-right text-sm font-medium text-[#374151] whitespace-nowrap">
                   Unit Price
                 </th>
               </tr>
@@ -138,19 +144,19 @@ export default function SupplierCard({ supplier }: any) {
                   key={item.id}
                   className="border-t border-[#F3F4F6]"
                 >
-                  <td className="px-3 py-3 text-sm">
+                  <td className="px-3 py-3 text-sm font-medium text-[#111827] truncate" title={item.name}>
                     {item.name}
                   </td>
 
-                  <td className="px-3 py-3 text-sm text-[#6B7280]">
+                  <td className="px-3 py-3 text-sm text-[#6B7280] whitespace-nowrap">
                     {item.unit}
                   </td>
 
-                  <td className="px-3 py-3 text-right text-sm">
+                  <td className="px-3 py-3 text-right text-sm whitespace-nowrap">
                     {item.qty}
                   </td>
 
-                  <td className="px-3 py-3 text-right text-sm">
+                  <td className="px-3 py-3 text-right text-sm whitespace-nowrap font-medium">
                     {item.price}
                   </td>
                 </tr>

@@ -14,29 +14,31 @@ interface Props {
   onDecrease: (id: string) => void;
 }
 
-const SummaryTable = ({
-  items,
-  onIncrease,
-  onDecrease,
-}: Props) => {
+const SummaryTable = ({ items, onIncrease, onDecrease }: Props) => {
   return (
     <div className="overflow-hidden rounded-2xl border border-[#ECECEC]">
-      <table className="min-w-[200px] w-full border-collapse">
+      <table className="table-fixed min-w-50 w-full border-collapse">
+        <colgroup>
+          <col className="w-[44%]" />
+          <col className="w-[18%]" />
+          <col className="w-[20%]" />
+          <col className="w-[18%]" />
+        </colgroup>
         <thead>
           <tr className="bg-[#F7F7F7]">
-            <th className="px-3 py-4 text-left font-semibold">
+            <th className="px-3 py-4 text-left font-semibold whitespace-nowrap">
               Product
             </th>
 
-            <th className="px-3 py-4 text-center font-semibold">
+            <th className="px-3 py-4 text-center font-semibold whitespace-nowrap">
               Unit
             </th>
 
-            <th className="px-3 py-4 text-center font-semibold">
+            <th className="px-3 py-4 text-center font-semibold whitespace-nowrap">
               Quantity
             </th>
 
-            <th className="px-3 py-4 text-center font-semibold">
+            <th className="px-3 py-4 text-center font-semibold whitespace-nowrap">
               Unit Price
             </th>
           </tr>

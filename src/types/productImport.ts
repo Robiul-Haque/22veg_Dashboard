@@ -33,7 +33,7 @@ export interface ProductImport {
   createdAt: string;
   updatedAt: string;
   supplierId: string;
-  fileType?: 'EXCEL' | 'CSV' | 'PDF' | string;
+  fileType?: 'EXCEL' | 'CSV' | 'PDF' | 'TXT' | string;
   replacePrevious?: boolean;
   errors?: ProductImportErrorItem[];
   _count?: {

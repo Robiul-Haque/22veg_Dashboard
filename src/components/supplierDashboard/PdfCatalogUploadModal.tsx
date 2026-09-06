@@ -35,9 +35,11 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [replacePrevious, setReplacePrevious] = useState(true);
   const [activeImportId, setActiveImportId] = useState<string | null>(null);
+  const [initialJob, setInitialJob] = useState<ProductImport | null>(null);
   const [showErrorDetails, setShowErrorDetails] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const notifiedJobIdRef = useRef<string | null>(null);
 
   const [uploadPdfCatalog, { isLoading: isUploading }] = useUploadPdfCatalogMutation();
 
@@ -51,40 +53,56 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
     }
   );
 
-  const currentJob: ProductImport | undefined = activeImportData?.data;
+  const currentJob: ProductImport | undefined = activeImportId
+    ? (activeImportData?.data?.id === activeImportId
+        ? activeImportData.data
+        : initialJob?.id === activeImportId
+          ? initialJob
+          : undefined)
+    : undefined;
 
   // Detect completion or failure
   useEffect(() => {
-    if (!currentJob) return;
+    if (!currentJob || !currentJob.id) return;
+    if (
+      notifiedJobIdRef.current === currentJob.id &&
+      (currentJob.status === 'COMPLETED' || currentJob.status === 'PARTIAL' || currentJob.status === 'FAILED')
+    ) {
+      return;
+    }
 
     if (currentJob.status === 'COMPLETED') {
+      notifiedJobIdRef.current = currentJob.id;
       toast.success(
         `Price list imported successfully! Added: ${currentJob.successfulRows}, Updated: ${currentJob.updatedRows}`
       );
       if (onSuccess) onSuccess();
     } else if (currentJob.status === 'PARTIAL') {
+      notifiedJobIdRef.current = currentJob.id;
       toast(
         `Import finished with warnings. ${currentJob.successfulRows + currentJob.updatedRows} processed, ${currentJob.failedRows} failed.`,
         { icon: '⚠️' }
       );
       if (onSuccess) onSuccess();
     } else if (currentJob.status === 'FAILED') {
+      notifiedJobIdRef.current = currentJob.id;
       toast.error(currentJob.errorMessage || 'Price list processing failed.');
     }
-  }, [currentJob?.status]);
+  }, [currentJob?.id, currentJob?.status, onSuccess]);
 
   const handleFileSelect = (file: File) => {
     const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
-    const validExtensions = ['.xlsx', '.xls', '.csv', '.pdf'];
+    const validExtensions = ['.xlsx', '.xls', '.csv', '.pdf', '.txt'];
     const validTypes = [
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       'application/vnd.ms-excel',
       'text/csv',
+      'text/plain',
       'application/pdf',
     ];
 
     if (!validExtensions.includes(ext) && !validTypes.includes(file.type)) {
-      toast.error('Please upload a valid file format (.xlsx, .xls, .csv, or .pdf)');
+      toast.error('Please upload a valid file format (.xlsx, .xls, .csv, .txt, or .pdf)');
       return;
     }
 
@@ -119,6 +137,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
 
       const res = await uploadPdfCatalog(formData).unwrap();
       if (res.success && res.data) {
+        setInitialJob(res.data);
         setActiveImportId(res.data.id);
         toast.success('Price list uploaded! Extracting product data in background...');
       } else {
@@ -132,9 +151,9 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
 
   const handleDownloadSamplePdf = () => {
     const lines = [
-      'VENETA 22VEG PRICE LIST UPLOAD GUIDE (EXCEL / CSV / PDF)',
+      'VENETA 22VEG PRICE LIST UPLOAD GUIDE (EXCEL / CSV / TXT / PDF)',
       '================================================================',
-      'You can upload your supplier price lists in Excel (.xlsx, .xls), CSV, or PDF formats.',
+      'You can upload your supplier price lists in Excel (.xlsx, .xls), CSV, TXT, or PDF formats.',
       'No custom reformatting is needed — our smart parser extracts the following fields:',
       '',
       'AUTOMATED FIELD EXTRACTION:',
@@ -168,14 +187,35 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
     toast.success('Price list upload guide downloaded');
   };
 
+  const formatFileSize = (bytes: number) => {
+    if (!bytes || bytes <= 0) return '0 KB';
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  };
+
   const handleReset = () => {
     setSelectedFile(null);
     setActiveImportId(null);
+    setInitialJob(null);
     setShowErrorDetails(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const isJobRunning = currentJob?.status === 'PENDING' || currentJob?.status === 'PROCESSING';
+
+  const handleClose = () => {
+    if (!isJobRunning) {
+      handleReset();
+      onClose();
+    }
+  };
+
+  // Reset state whenever modal opens or closes if not currently processing
+  useEffect(() => {
+    if (!isOpen && !isJobRunning) {
+      handleReset();
+    }
+  }, [isOpen, isJobRunning]);
 
   return (
     <AnimatePresence>
@@ -186,7 +226,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget && !isJobRunning) onClose();
+            if (e.target === e.currentTarget && !isJobRunning) handleClose();
           }}
         >
           <motion.div
@@ -198,6 +238,18 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex w-full max-w-2xl flex-col max-h-[90vh] rounded-2xl bg-white shadow-2xl overflow-hidden"
           >
+            {/* Persistent hidden file input */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls,.csv,.pdf,.txt,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleFileSelect(f);
+              }}
+            />
+
             {/* Header */}
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
               <div className="flex items-center gap-3">
@@ -209,13 +261,13 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                     Upload Price List Catalog
                   </h3>
                   <p className="font-cormorant text-xs text-[#64748B]">
-                    Multi-format parser (Excel, CSV, PDF) & price comparison sync
+                    Multi-format parser (Excel, CSV, TXT, PDF) & price comparison sync
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 disabled={isJobRunning}
                 className="flex size-8 items-center justify-center rounded-full text-[#64748B] hover:bg-gray-100 disabled:opacity-40 transition cursor-pointer"
               >
@@ -243,32 +295,29 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                           : 'border-gray-200 bg-[#FAFAFC] hover:border-forest-green hover:bg-[#F4F9F5]'
                       }`}
                   >
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".xlsx,.xls,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleFileSelect(f);
-                      }}
-                    />
-
                     <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-white shadow-xs text-forest-green">
                       <Upload size={26} />
                     </div>
 
                     {selectedFile ? (
-                      <div>
-                        <p className="font-cormorant text-base font-bold text-forest-green">
-                          {selectedFile.name}
-                        </p>
-                        <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
-                          {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Ready to upload
-                        </p>
-                        <span className="mt-2 inline-block rounded-full bg-forest-green/10 px-3 py-1 font-cormorant text-xs font-semibold text-forest-green">
+                      <div className="space-y-2">
+                        <div className="inline-flex items-center gap-2 rounded-xl bg-forest-green/10 px-4 py-1.5 text-forest-green">
+                          <FileText size={18} />
+                          <span className="font-cormorant text-base font-bold">
+                            {selectedFile.name}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-center gap-2">
+                          <span className="rounded-lg bg-white px-3 py-1 font-cormorant text-xs font-bold text-[#0F172A] border border-gray-200 shadow-2xs">
+                            File Size: {formatFileSize(selectedFile.size)}
+                          </span>
+                          <span className="rounded-lg bg-emerald-100 px-3 py-1 font-cormorant text-xs font-bold text-emerald-800">
+                            Ready to upload
+                          </span>
+                        </div>
+                        <p className="font-cormorant text-xs text-forest-green/80 mt-1">
                           Click or drag another file to replace
-                        </span>
+                        </p>
                       </div>
                     ) : (
                       <div>
@@ -276,7 +325,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                           Click to select or drag & drop your Price List file
                         </p>
                         <p className="mt-1 font-cormorant text-xs text-[#94A3B8]">
-                          Supports Excel (.xlsx, .xls), CSV (.csv), and PDF (.pdf) up to 50MB
+                          Supports Excel (.xlsx, .xls), CSV (.csv), TXT (.txt), and PDF (.pdf) up to 50MB
                         </p>
                       </div>
                     )}
@@ -336,14 +385,32 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                           {currentJob.status === 'FAILED' && 'Ingestion Failed'}
                           {currentJob.status === 'CANCELLED' && 'Job Cancelled'}
                         </h4>
-                        <p className="font-cormorant text-xs text-[#64748B]">
-                          File: {currentJob.fileName} ({(currentJob.fileSize / 1024).toFixed(1)} KB)
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] mt-0.5">
+                          <span className="font-cormorant font-medium text-[#334155]">
+                            File: {currentJob.fileName}
+                          </span>
+                          <span>•</span>
+                          <span className="rounded-md bg-white border border-gray-200 px-2 py-0.5 font-cormorant font-bold text-[#0F172A] shadow-2xs">
+                            Size: {formatFileSize(currentJob.fileSize)}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    <span
-                      className={`rounded-full px-3 py-1 font-cormorant text-xs font-bold ${currentJob.status === 'COMPLETED'
+                    <div className="flex items-center gap-2">
+                      {!isJobRunning && (
+                        <button
+                          type="button"
+                          onClick={handleReset}
+                          className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1 font-cormorant text-xs font-semibold text-forest-green hover:bg-emerald-50 transition cursor-pointer shadow-xs"
+                          title="Upload another price list"
+                        >
+                          <Upload size={13} />
+                          <span>New File</span>
+                        </button>
+                      )}
+                      <span
+                        className={`rounded-full px-3 py-1 font-cormorant text-xs font-bold ${currentJob.status === 'COMPLETED'
                           ? 'bg-green-100 text-green-800'
                           : currentJob.status === 'PARTIAL'
                             ? 'bg-amber-100 text-amber-800'
@@ -351,9 +418,10 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                               ? 'bg-red-100 text-red-800'
                               : 'bg-blue-100 text-blue-800'
                         }`}
-                    >
-                      {currentJob.status}
-                    </span>
+                      >
+                        {currentJob.status}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Metrics Badges */}
@@ -481,8 +549,9 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
                   type="button"
                   onClick={handleReset}
                   disabled={isJobRunning}
-                  className="font-cormorant text-xs font-semibold text-[#64748B] hover:text-[#0F172A] disabled:opacity-40 cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-xl border border-forest-green/30 bg-forest-green/10 px-3.5 py-2 font-cormorant text-xs font-bold text-forest-green hover:bg-forest-green hover:text-white transition cursor-pointer disabled:opacity-40 shadow-sm"
                 >
+                  <Upload size={14} />
                   Upload Another Catalog
                 </button>
               ) : (
@@ -494,7 +563,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={handleClose}
                   disabled={isJobRunning}
                   className="h-10 rounded-xl border border-gray-300 bg-white px-5 font-cormorant text-sm font-semibold text-[#334155] hover:bg-gray-50 transition cursor-pointer disabled:opacity-40"
                 >

@@ -238,12 +238,17 @@ export const CreateTemplateOrderPage: React.FC = () => {
 
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="table-fixed w-full min-w-75 text-left text-sm">
+                  <colgroup>
+                    <col className="w-[50%]" />
+                    <col className="w-[22%]" />
+                    <col className="w-[28%]" />
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-gray-200 text-neutral-500 font-semibold">
-                      <th className="pb-3 font-semibold">Product</th>
-                      <th className="pb-3 font-semibold">Unit</th>
-                      <th className="pb-3 text-center font-semibold">Quantity</th>
+                      <th className="pb-3 font-semibold whitespace-nowrap">Product</th>
+                      <th className="pb-3 font-semibold whitespace-nowrap">Unit</th>
+                      <th className="pb-3 text-center font-semibold whitespace-nowrap">Quantity</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 text-neutral-700">
@@ -261,9 +266,9 @@ export const CreateTemplateOrderPage: React.FC = () => {
                         { id: "9", name: "Parsnips", unit: "1 Kg", qty: 4 },
                       ].map((item, idx) => (
                         <tr key={idx} className="hover:bg-gray-50/50">
-                          <td className="py-2.5 font-semibold text-neutral-800">{item.name}</td>
-                          <td className="py-2.5 text-neutral-500">{item.unit}</td>
-                          <td className="py-2.5">
+                          <td className="py-2.5 font-semibold text-neutral-800 truncate" title={item.name}>{item.name}</td>
+                          <td className="py-2.5 text-neutral-500 whitespace-nowrap">{item.unit}</td>
+                          <td className="py-2.5 whitespace-nowrap">
                             <div className="flex items-center justify-center gap-1">
                               <button type="button" className="h-6 w-6 rounded-md border border-gray-200 flex items-center justify-center text-neutral-600 hover:bg-gray-100">
                                 <Minus size={12} />
@@ -279,9 +284,9 @@ export const CreateTemplateOrderPage: React.FC = () => {
                     ) : (
                       selectedItemList.map((item) => (
                         <tr key={item.id} className="hover:bg-gray-50/50">
-                          <td className="py-2.5 font-semibold text-neutral-800">{item.name}</td>
-                          <td className="py-2.5 text-neutral-500">{item.unit}</td>
-                          <td className="py-2.5">
+                          <td className="py-2.5 font-semibold text-neutral-800 truncate" title={item.name}>{item.name}</td>
+                          <td className="py-2.5 text-neutral-500 whitespace-nowrap">{item.unit}</td>
+                          <td className="py-2.5 whitespace-nowrap">
                             <div className="flex items-center justify-center gap-1">
                               <button
                                 type="button"
