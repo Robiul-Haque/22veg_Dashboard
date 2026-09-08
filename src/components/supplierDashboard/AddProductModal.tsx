@@ -51,10 +51,7 @@ function validateUniqueId(value: string): string | null {
   return null;
 }
 
-function validateCategory(value: string): string | null {
-  const trimmed = value.trim();
-  if (!trimmed) return "Category is required";
-  if (trimmed.length > 60) return "Category must be under 60 characters";
+function validateCategory(_value: string): string | null {
   return null;
 }
 
@@ -81,7 +78,7 @@ function validateProduct(product: NewProduct): Record<string, string> {
   return {
     name: validateName(product.name) ?? "",
     uniqueId: validateUniqueId(product.uniqueId) ?? "",
-    category: validateCategory(product.category) ?? "",
+    category: "",
     unitPrice: validateUnitPrice(product.unitPrice) ?? "",
     unit: "",
     availabilityStatus: "",
@@ -204,7 +201,7 @@ export default function AddProductModal({ isOpen, onClose, onAddProducts }: AddP
 
     const formattedProducts: Product[] = newProducts.map((product) => ({
       name: product.name.trim(),
-      category: product.category.trim(),
+      category: "General",
       updated: new Date().toLocaleDateString("en-GB", {
         day: "2-digit",
         month: "short",
@@ -384,39 +381,6 @@ export default function AddProductModal({ isOpen, onClose, onAddProducts }: AddP
                         )}
                     </div>
 
-                    {/* Category */}
-                    <div>
-                      <label className="mb-1.5 block font-cormorant text-sm font-medium text-[#363B54]">
-                        Category
-                      </label>
-
-                      <input
-                        type="text"
-                        value={product.category}
-                        onBlur={() => handleFieldBlur(index, "category")}
-                        onChange={(e) =>
-                          handleNewProductChange(
-                            index,
-                            "category",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Vegetables"
-                        className={`h-10 w-full rounded-md border bg-white px-3 font-cormorant text-sm text-[#363B54] outline-none transition placeholder:text-[#A1A1AA] ${isFieldTouched(index, "category") &&
-                          getFieldError(index, "category")
-                          ? "border-red-400 focus:border-red-500"
-                          : "border-[#E5E7EB] focus:border-forest-green"
-                          }`}
-                      />
-
-                      {isFieldTouched(index, "category") &&
-                        getFieldError(index, "category") && (
-                          <p className="mt-1 flex items-center gap-1 font-cormorant text-xs leading-4 text-red-500">
-                            <AlertCircle size={12} strokeWidth={1.8} />
-                            {getFieldError(index, "category")}
-                          </p>
-                        )}
-                    </div>
 
                     {/* Unit Price */}
                     <div>

@@ -78,10 +78,10 @@ export const OrderRow: React.FC<OrderRowProps> = memo(({ order, onConfirm, onCli
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                if (onClick) {
-                  onClick(id);
-                } else if (onConfirm) {
+                if (onConfirm) {
                   onConfirm(id);
+                } else if (onClick) {
+                  onClick(id);
                 }
               }}
               className="bg-[#D97706] hover:bg-[#B45309] text-white text-[16px] font-semibold leading-4 font-cormorant px-5 py-2.5 rounded-xl shadow-xs text-center select-none transition-colors cursor-pointer"
@@ -89,9 +89,22 @@ export const OrderRow: React.FC<OrderRowProps> = memo(({ order, onConfirm, onCli
               Confirmation Needed
             </button>
           ) : isAwaiting ? (
-            <span className="bg-[#D97706] text-white text-[16px] font-semibold leading-4 font-cormorant px-4 py-2 rounded-xl shadow-xs text-center select-none">
-              Awaiting confirmation
-            </span>
+            onConfirm ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onConfirm(id);
+                }}
+                className="bg-[#D97706] hover:bg-[#B45309] text-white text-[15px] font-semibold leading-4 font-cormorant px-4 py-2 rounded-xl shadow-xs text-center select-none transition-colors cursor-pointer"
+              >
+                Confirm Order
+              </button>
+            ) : (
+              <span className="bg-[#D97706] text-white text-[16px] font-semibold leading-4 font-cormorant px-4 py-2 rounded-xl shadow-xs text-center select-none">
+                Awaiting confirmation
+              </span>
+            )
           ) : isPending ? (
             <span className="bg-[#FEF9C3] text-[#854D0E] border border-[#FEF08A] text-xs font-semibold px-4 py-2 rounded-xl text-center capitalize select-none">
               Pending

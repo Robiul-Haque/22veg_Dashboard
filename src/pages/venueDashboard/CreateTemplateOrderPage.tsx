@@ -186,9 +186,6 @@ export const CreateTemplateOrderPage: React.FC = () => {
                         <h4 className="font-bold text-neutral-900 text-base">
                           {product.name}
                         </h4>
-                        <p className="text-sm text-neutral-500 font-medium">
-                          {product.category}
-                        </p>
                       </div>
 
                       {/* Specs */}

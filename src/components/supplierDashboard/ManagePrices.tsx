@@ -9,7 +9,7 @@ import PdfCatalogUploadModal from "./PdfCatalogUploadModal";
 import ImportHistoryModal from "./ImportHistoryModal";
 import { OrderHeader } from "./OrderHeader";
 
-import { useGetSupplierProductsQuery, useGetCategoriesQuery, useBulkUpdateProductsMutation } from "../../redux/features/product/productApi";
+import { useGetSupplierProductsQuery, useBulkUpdateProductsMutation } from "../../redux/features/product/productApi";
 import type { ProductItem } from "../../types/product";
 
 function getPriceEligibilityStatus(priceStr: string): { isEligible: boolean; label: string; badgeBg: string; badgeText: string; badgeBorder: string; priceClass: string; } {
@@ -76,7 +76,6 @@ const PAGE_SIZE = 10;
 
 export default function ManagePrices() {
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editData, setEditData] = useState<EditData>({});
@@ -91,38 +90,7 @@ export default function ManagePrices() {
   // Backend RTK Queries - fetch all products for supplier catalog management
   const { data: backendProductsData, isLoading: isLoadingProducts, isFetching: isFetchingProducts, refetch: refetchProducts } = useGetSupplierProductsQuery({ limit: 1000 });
 
-  const { data: categoriesData } = useGetCategoriesQuery();
   const [bulkUpdateProducts, { isLoading: isUpdatingPrices }] = useBulkUpdateProductsMutation();
-
-  const categories = useMemo(() => {
-    // Count products per category based on loaded products to ensure 100% sync
-    const countMap = new Map<string, number>();
-    localProducts.forEach((p) => {
-      const cat = (p.category || "General").trim().toLowerCase();
-      countMap.set(cat, (countMap.get(cat) || 0) + 1);
-    });
-
-    if (categoriesData?.data && categoriesData.data.length > 0) {
-      return categoriesData.data
-        .map((c) => {
-          const catKey = (c.label || "").trim().toLowerCase();
-          const localCount = countMap.get(catKey);
-          return {
-            ...c,
-            count: localCount !== undefined ? localCount : (c.count || 0),
-          };
-        })
-        .filter((c) => (c.count ?? 0) > 0);
-    }
-
-    const uniqueCats = Array.from(new Set(localProducts.map((p) => p.category))).filter(Boolean);
-    return uniqueCats.map((cat, i) => ({
-      id: String(i + 1),
-      label: cat,
-      slug: cat.toLowerCase().replace(/\s+/g, "-"),
-      count: localProducts.filter((p) => p.category.toLowerCase() === cat.toLowerCase()).length,
-    }));
-  }, [categoriesData, localProducts]);
 
   // Synchronize backend products with local state
   useEffect(() => {
@@ -152,7 +120,7 @@ export default function ManagePrices() {
 
   // Dynamic table headings based on STATUS_COLUMN_MODE
   const tableHeadings = useMemo(() => {
-    const base = ["Product Name", "Category", "Last Updated", "Unit", "Current Price (£)"];
+    const base = ["Product Name", "Last Updated", "Unit", "Current Price (£)"];
     if (STATUS_COLUMN_MODE === "eligibility") {
       return [...base, "Compare Eligibility"];
     }
@@ -162,15 +130,9 @@ export default function ManagePrices() {
     return base;
   }, []);
 
-  // Filtered products based on search & category
+  // Filtered products based on search
   const filteredProducts = useMemo(() => {
     let list = localProducts;
-
-    if (selectedCategory !== "all") {
-      list = list.filter(
-        (p) => (p.category || "").trim().toLowerCase() === selectedCategory.trim().toLowerCase()
-      );
-    }
 
     const query = search.trim().toLowerCase();
     if (!query) return list;
@@ -179,13 +141,12 @@ export default function ManagePrices() {
       const eligibility = getPriceEligibilityStatus(p.price);
       return (
         p.name.toLowerCase().includes(query) ||
-        p.category.toLowerCase().includes(query) ||
         p.sku.toLowerCase().includes(query) ||
         p.status.toLowerCase().includes(query) ||
         eligibility.label.toLowerCase().includes(query)
       );
     });
-  }, [localProducts, search, selectedCategory]);
+  }, [localProducts, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
 
@@ -335,7 +296,7 @@ export default function ManagePrices() {
         {/* ========== TABLE TOOLBAR / ACTIONS ========== */}
         <section className="bg-white rounded-3xl p-4 sm:p-6 border border-[#F4F4F4] shadow-xs">
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            {/* Search Input & Category Filter */}
+            {/* Search Input */}
             <div className="flex flex-1 items-center gap-3">
               <div className="relative w-72">
                 <Search
@@ -344,7 +305,7 @@ export default function ManagePrices() {
                 />
                 <input
                   type="text"
-                  placeholder="Search by product name, SKU, or category..."
+                  placeholder="Search by product name or SKU..."
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
@@ -353,24 +314,6 @@ export default function ManagePrices() {
                   className="h-10.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 font-cormorant text-sm text-[#1E293B] outline-none transition focus:border-forest-green focus:bg-white focus:ring-1 focus:ring-forest-green/20 placeholder:text-[#94A3B8]"
                 />
               </div>
-
-              {categories.length > 0 && (
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => {
-                    setSelectedCategory(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="h-10.5 w-48 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-cormorant text-sm text-[#334155] outline-none transition focus:border-forest-green focus:bg-white cursor-pointer"
-                >
-                  <option value="all">All Categories ({localProducts.length})</option>
-                  {categories.map((c) => (
-                    <option key={c.id || c.slug} value={c.label}>
-                      {c.label} ({c.count || 0})
-                    </option>
-                  ))}
-                </select>
-              )}
             </div>
 
             {/* Action Buttons */}
@@ -412,12 +355,11 @@ export default function ManagePrices() {
             <div className="overflow-x-auto">
               <table className="table-fixed w-full min-w-195 text-left border-collapse">
                 <colgroup>
-                  <col className="w-[30%]" />
+                  <col className="w-[36%]" />
                   <col className="w-[16%]" />
                   <col className="w-[14%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[14%]" />
+                  <col className="w-[17%]" />
+                  <col className="w-[17%]" />
                 </colgroup>
                 <thead>
                   <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
@@ -439,9 +381,6 @@ export default function ManagePrices() {
                         <td className="px-5 py-4 space-y-2">
                           <div className="h-4.5 w-44 rounded-md bg-gray-200" />
                           <div className="h-3 w-20 rounded-md bg-gray-100" />
-                        </td>
-                        <td className="px-5 py-4">
-                          <div className="h-4 w-28 rounded-md bg-gray-200" />
                         </td>
                         <td className="px-5 py-4">
                           <div className="h-4 w-20 rounded-md bg-gray-100" />
@@ -477,11 +416,6 @@ export default function ManagePrices() {
                             <span className="font-mono text-xs text-[#94A3B8]">
                               {product.sku}
                             </span>
-                          </td>
-
-                          {/* Category */}
-                          <td className="px-5 py-4 font-cormorant text-sm text-[#475569] truncate" title={product.category}>
-                            {product.category}
                           </td>
 
                           {/* Last Updated */}
@@ -590,17 +524,17 @@ export default function ManagePrices() {
                           </div>
                           <div>
                             <p className="font-cormorant text-lg font-bold text-[#1E293B]">
-                              {search || selectedCategory !== "all"
+                              {search
                                 ? "No products found matching your filter"
                                 : "No products found in catalog"}
                             </p>
                             <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
-                              {search || selectedCategory !== "all"
-                                ? "Try adjusting your search terms or category filter."
+                              {search
+                                ? "Try adjusting your search terms."
                                 : "Upload your Excel, CSV or PDF price list above to populate your live prices."}
                             </p>
                           </div>
-                          {!search && selectedCategory === "all" && (
+                          {!search && (
                             <button
                               type="button"
                               onClick={() => setIsPdfUploadModalOpen(true)}
