@@ -104,12 +104,17 @@ export const TemplateDetailsPage: React.FC = () => {
 
           <div className="overflow-hidden rounded-2xl border border-gray-100 font-cormorant">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm sm:text-base">
+              <table className="table-fixed w-full min-w-125 text-left text-sm sm:text-base">
+                <colgroup>
+                  <col className="w-[50%]" />
+                  <col className="w-[25%]" />
+                  <col className="w-[25%]" />
+                </colgroup>
                 <thead>
                   <tr className="border-b border-gray-100 bg-[#FBFBFB] text-neutral-500 font-semibold text-sm">
-                    <th className="px-6 py-3.5">Product</th>
-                    <th className="px-6 py-3.5">Unit</th>
-                    <th className="px-6 py-3.5 text-right sm:text-left">
+                    <th className="px-6 py-3.5 whitespace-nowrap">Product</th>
+                    <th className="px-6 py-3.5 whitespace-nowrap">Unit</th>
+                    <th className="px-6 py-3.5 text-right sm:text-left whitespace-nowrap">
                       Default Quantity
                     </th>
                   </tr>
@@ -117,11 +122,11 @@ export const TemplateDetailsPage: React.FC = () => {
                 <tbody className="divide-y divide-gray-100 text-neutral-700 font-cormorant">
                   {displayTemplate.items?.map((item, idx) => (
                     <tr key={idx} className="hover:bg-gray-50/50 transition text-sm sm:text-base">
-                      <td className="px-6 py-4 font-semibold text-neutral-900">
+                      <td className="px-6 py-4 font-semibold text-neutral-900 truncate" title={item.name}>
                         {item.name}
                       </td>
-                      <td className="px-6 py-4 text-neutral-500">{item.unit}</td>
-                      <td className="px-6 py-4 font-bold text-neutral-900 text-right sm:text-left">
+                      <td className="px-6 py-4 text-neutral-500 whitespace-nowrap">{item.unit}</td>
+                      <td className="px-6 py-4 font-bold text-neutral-900 text-right sm:text-left whitespace-nowrap">
                         {item.quantity}
                       </td>
                     </tr>

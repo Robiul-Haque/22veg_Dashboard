@@ -20,9 +20,11 @@ export const productImportApi = baseApi.injectEndpoints({
     listProductImports: builder.query<ApiResponse<ProductImport[]>, ProductImportQuery | void>({
       query: (params) => {
         const queryParams = new URLSearchParams();
-        if (params?.page) queryParams.append('page', params.page.toString());
-        if (params?.limit) queryParams.append('limit', params.limit.toString());
-        if (params?.status) queryParams.append('status', params.status);
+        if (params) {
+          if (params.page) queryParams.append('page', params.page.toString());
+          if (params.limit) queryParams.append('limit', params.limit.toString());
+          if (params.status) queryParams.append('status', params.status);
+        }
 
         const qs = queryParams.toString();
         return {
@@ -55,6 +57,7 @@ export const productImportApi = baseApi.injectEndpoints({
 
 export const {
   useUploadPdfCatalogMutation,
+  useUploadPdfCatalogMutation: useUploadPriceListCatalogMutation,
   useListProductImportsQuery,
   useLazyListProductImportsQuery,
   useGetProductImportByIdQuery,

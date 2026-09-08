@@ -165,7 +165,14 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
 
           {/* Line items table */}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-120">
+            <table className="table-fixed w-full min-w-120">
+              <colgroup>
+                <col className="w-[10%]" />
+                <col className="w-[42%]" />
+                <col className="w-[16%]" />
+                <col className="w-[16%]" />
+                <col className="w-[16%]" />
+              </colgroup>
               <thead>
                 <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
                   {["Qty", "Description", "Unit Price", "Net Amount", "Total"].map(
@@ -173,9 +180,9 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                       <th
                         key={col}
                         className={cn(
-                          "px-4 sm:px-6 py-3 sm:py-4",
+                          "px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap",
                           "font-cormorant text-sm sm:text-base font-semibold text-[#374151]",
-                          i === 0 ? "text-center w-16" : i >= 2 ? "text-right" : "text-left"
+                          i === 0 ? "text-center" : i >= 2 ? "text-right" : "text-left"
                         )}
                       >
                         {col}

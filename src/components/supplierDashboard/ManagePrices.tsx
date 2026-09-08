@@ -1,13 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Edit2,
-  History,
-  PackageX,
-  Search,
-  Upload,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Edit2, History, PackageX, Search, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Pagination } from "../ui/Pagination";
@@ -15,22 +7,12 @@ import AddProductModal, { type Product as ImportedProduct } from "./AddProductMo
 import ConfirmPasswordModal from "./ConfirmPasswordModal";
 import PdfCatalogUploadModal from "./PdfCatalogUploadModal";
 import ImportHistoryModal from "./ImportHistoryModal";
+import { OrderHeader } from "./OrderHeader";
 
-import {
-  useGetSupplierProductsQuery,
-  useGetCategoriesQuery,
-  useBulkUpdateProductsMutation,
-} from "../../redux/features/product/productApi";
+import { useGetSupplierProductsQuery, useBulkUpdateProductsMutation } from "../../redux/features/product/productApi";
 import type { ProductItem } from "../../types/product";
 
-export function getPriceEligibilityStatus(priceStr: string): {
-  isEligible: boolean;
-  label: string;
-  badgeBg: string;
-  badgeText: string;
-  badgeBorder: string;
-  priceClass: string;
-} {
+function getPriceEligibilityStatus(priceStr: string): { isEligible: boolean; label: string; badgeBg: string; badgeText: string; badgeBorder: string; priceClass: string; } {
   const numericStr = priceStr.replace(/[^0-9.]/g, "");
   const val = parseFloat(numericStr);
 
@@ -55,19 +37,19 @@ export function getPriceEligibilityStatus(priceStr: string): {
   };
 }
 
-export function parsePriceValue(raw: string): number {
+function parsePriceValue(raw: string): number {
   const cleaned = raw.replace(/[^0-9.]/g, "");
   const num = parseFloat(cleaned);
   return isNaN(num) ? 0 : Math.round(num * 100) / 100;
 }
 
-export function formatPriceDisplay(val: number): string {
+function formatPriceDisplay(val: number): string {
   if (val <= 0) return "£0.00";
   return `£${val.toFixed(2)}`;
 }
 
-export type StatusDisplayMode = "eligibility" | "availability" | "hidden";
-export const STATUS_COLUMN_MODE: StatusDisplayMode = "eligibility";
+type StatusDisplayMode = "eligibility" | "availability" | "hidden";
+const STATUS_COLUMN_MODE: StatusDisplayMode = "eligibility";
 
 export type PriceListProduct = {
   id: string | number;
@@ -94,7 +76,6 @@ const PAGE_SIZE = 10;
 
 export default function ManagePrices() {
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editData, setEditData] = useState<EditData>({});
@@ -106,29 +87,10 @@ export default function ManagePrices() {
   const [isPdfUploadModalOpen, setIsPdfUploadModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
 
-  // Backend RTK Queries
-  const {
-    data: backendProductsData,
-    isLoading: isLoadingProducts,
-    isFetching: isFetchingProducts,
-    refetch: refetchProducts,
-  } = useGetSupplierProductsQuery();
+  // Backend RTK Queries - fetch all products for supplier catalog management
+  const { data: backendProductsData, isLoading: isLoadingProducts, isFetching: isFetchingProducts, refetch: refetchProducts } = useGetSupplierProductsQuery({ limit: 1000 });
 
-  const { data: categoriesData } = useGetCategoriesQuery();
   const [bulkUpdateProducts, { isLoading: isUpdatingPrices }] = useBulkUpdateProductsMutation();
-
-  const categories = useMemo(() => {
-    if (categoriesData?.data && categoriesData.data.length > 0) {
-      return categoriesData.data;
-    }
-    const uniqueCats = Array.from(new Set(localProducts.map((p) => p.category))).filter(Boolean);
-    return uniqueCats.map((cat, i) => ({
-      id: String(i + 1),
-      label: cat,
-      slug: cat.toLowerCase().replace(/\s+/g, "-"),
-      count: localProducts.filter((p) => p.category === cat).length,
-    }));
-  }, [categoriesData, localProducts]);
 
   // Synchronize backend products with local state
   useEffect(() => {
@@ -141,10 +103,10 @@ export default function ManagePrices() {
         categoryId: p.categoryId,
         updated: p.updatedAt
           ? new Date(p.updatedAt).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
           : "Today",
         unit: p.unit || "unit",
         price: formatPriceDisplay(typeof p.price === "number" ? p.price : parseFloat(String(p.price || "0"))),
@@ -158,7 +120,7 @@ export default function ManagePrices() {
 
   // Dynamic table headings based on STATUS_COLUMN_MODE
   const tableHeadings = useMemo(() => {
-    const base = ["Product Name", "Category", "Last Updated", "Unit", "Current Price (£)"];
+    const base = ["Product Name", "Last Updated", "Unit", "Current Price (£)"];
     if (STATUS_COLUMN_MODE === "eligibility") {
       return [...base, "Compare Eligibility"];
     }
@@ -168,15 +130,9 @@ export default function ManagePrices() {
     return base;
   }, []);
 
-  // Filtered products based on search & category
+  // Filtered products based on search
   const filteredProducts = useMemo(() => {
     let list = localProducts;
-
-    if (selectedCategory !== "all") {
-      list = list.filter(
-        (p) => p.category.toLowerCase() === selectedCategory.toLowerCase()
-      );
-    }
 
     const query = search.trim().toLowerCase();
     if (!query) return list;
@@ -185,13 +141,12 @@ export default function ManagePrices() {
       const eligibility = getPriceEligibilityStatus(p.price);
       return (
         p.name.toLowerCase().includes(query) ||
-        p.category.toLowerCase().includes(query) ||
         p.sku.toLowerCase().includes(query) ||
         p.status.toLowerCase().includes(query) ||
         eligibility.label.toLowerCase().includes(query)
       );
     });
-  }, [localProducts, search, selectedCategory]);
+  }, [localProducts, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
 
@@ -218,10 +173,17 @@ export default function ManagePrices() {
     field: keyof EditData[string | number],
     value: string
   ) => {
-    setEditData((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], [field]: value },
-    }));
+    setEditData((prev) => {
+      const existing = prev[id] || {
+        price: localProducts.find((p) => p.id === id)?.price.replace("£", "").trim() || "",
+        unit: localProducts.find((p) => p.id === id)?.unit || "",
+        status: localProducts.find((p) => p.id === id)?.status || "Active",
+      };
+      return {
+        ...prev,
+        [id]: { ...existing, [field]: value },
+      };
+    });
   };
 
   const handleSaveClick = () => {
@@ -230,12 +192,15 @@ export default function ManagePrices() {
 
   const handleConfirmUpdate = async () => {
     try {
-      const updates = Object.entries(editData).map(([id, val]) => ({
-        id: String(id),
-        price: parsePriceValue(val.price),
-        unit: val.unit,
-        status: (val.status === "Unlisted" ? "UNLISTED" : "ACTIVE") as "ACTIVE" | "UNLISTED",
-      }));
+      const updates = Object.entries(editData).map(([id, val]) => {
+        const original = localProducts.find((p) => String(p.id) === String(id));
+        return {
+          id: String(id),
+          price: parsePriceValue(val.price),
+          unit: val.unit?.trim() ? val.unit.trim() : (original?.unit || "unit"),
+          status: (val.status === "Unlisted" ? "UNLISTED" : "ACTIVE") as "ACTIVE" | "UNLISTED",
+        };
+      });
 
       if (updates.length > 0 && typeof updates[0].id === "string" && updates[0].id.length > 5) {
         await bulkUpdateProducts(updates).unwrap();
@@ -249,7 +214,7 @@ export default function ManagePrices() {
           return {
             ...p,
             price: formatPriceDisplay(parsed),
-            unit: updated.unit,
+            unit: updated.unit?.trim() ? updated.unit.trim() : p.unit,
             status: updated.status,
             updated: new Date().toLocaleDateString("en-GB", {
               day: "2-digit",
@@ -298,19 +263,12 @@ export default function ManagePrices() {
 
   return (
     <>
-      <div className="space-y-6">
-        {/* ========== TOP TITLE / BANNER SECTION ========== */}
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="font-cormorant text-2xl font-bold text-[#0A0A0A] sm:text-3xl">
-                Manage Price List & Catalog
-              </h1>
-              <p className="mt-1 font-cormorant text-sm text-[#64748B]">
-                Upload PDF price lists, update product availability, and manage your daily catalog.
-              </p>
-            </div>
-
+      <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
+        {/* ========== TOP TITLE / BANNER SECTION (WELCOME HEADER) ========== */}
+        <OrderHeader
+          title="Manage Price List & Catalog"
+          subtitle="Upload Excel, CSV or PDF price lists, update product availability, and manage your live comparison catalog."
+          actions={
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Ingestion History Button */}
               <button
@@ -322,23 +280,23 @@ export default function ManagePrices() {
                 Upload History
               </button>
 
-              {/* Upload PDF Catalog Button */}
+              {/* Upload Price List Button */}
               <button
                 type="button"
                 onClick={() => setIsPdfUploadModalOpen(true)}
                 className="flex h-10 items-center gap-2 rounded-xl bg-forest-green hover:bg-forest-green-hover px-4 font-cormorant text-sm font-semibold text-white transition shadow-xs cursor-pointer select-none"
               >
                 <Upload size={16} strokeWidth={2} />
-                Upload PDF Catalog
+                Upload Price List
               </button>
             </div>
-          </div>
-        </div>
+          }
+        />
 
         {/* ========== TABLE TOOLBAR / ACTIONS ========== */}
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
+        <section className="bg-white rounded-3xl p-4 sm:p-6 border border-[#F4F4F4] shadow-xs">
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            {/* Search Input & Category Filter */}
+            {/* Search Input */}
             <div className="flex flex-1 items-center gap-3">
               <div className="relative w-72">
                 <Search
@@ -347,7 +305,7 @@ export default function ManagePrices() {
                 />
                 <input
                   type="text"
-                  placeholder="Search by product name, SKU, or category..."
+                  placeholder="Search by product name or SKU..."
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
@@ -356,24 +314,6 @@ export default function ManagePrices() {
                   className="h-10.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 font-cormorant text-sm text-[#1E293B] outline-none transition focus:border-forest-green focus:bg-white focus:ring-1 focus:ring-forest-green/20 placeholder:text-[#94A3B8]"
                 />
               </div>
-
-              {categories.length > 0 && (
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => {
-                    setSelectedCategory(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="h-10.5 w-48 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 font-cormorant text-sm text-[#334155] outline-none transition focus:border-forest-green focus:bg-white cursor-pointer"
-                >
-                  <option value="all">All Categories</option>
-                  {categories.map((c) => (
-                    <option key={c.id || c.slug} value={c.label}>
-                      {c.label} ({c.count || 0})
-                    </option>
-                  ))}
-                </select>
-              )}
             </div>
 
             {/* Action Buttons */}
@@ -413,13 +353,20 @@ export default function ManagePrices() {
           {/* ========== PRODUCTS TABLE ========== */}
           <div className="overflow-hidden rounded-xl border border-[#E5E7EB]">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="table-fixed w-full min-w-195 text-left border-collapse">
+                <colgroup>
+                  <col className="w-[36%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[17%]" />
+                  <col className="w-[17%]" />
+                </colgroup>
                 <thead>
                   <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
                     {tableHeadings.map((h, i) => (
                       <th
                         key={i}
-                        className="px-5 py-3.5 font-cormorant text-xs font-semibold uppercase tracking-wider text-[#64748B]"
+                        className="px-5 py-3.5 font-cormorant text-xs font-semibold uppercase tracking-wider text-[#64748B] whitespace-nowrap"
                       >
                         {h}
                       </th>
@@ -434,9 +381,6 @@ export default function ManagePrices() {
                         <td className="px-5 py-4 space-y-2">
                           <div className="h-4.5 w-44 rounded-md bg-gray-200" />
                           <div className="h-3 w-20 rounded-md bg-gray-100" />
-                        </td>
-                        <td className="px-5 py-4">
-                          <div className="h-4 w-28 rounded-md bg-gray-200" />
                         </td>
                         <td className="px-5 py-4">
                           <div className="h-4 w-20 rounded-md bg-gray-100" />
@@ -465,8 +409,8 @@ export default function ManagePrices() {
                           className="transition hover:bg-[#F8FAFC]/80 group"
                         >
                           {/* Name & SKU */}
-                          <td className="px-5 py-4">
-                            <p className="font-cormorant text-base font-semibold text-[#0A0A0A]">
+                          <td className="px-5 py-4 min-w-0">
+                            <p className="font-cormorant text-base font-semibold text-[#0A0A0A] truncate" title={product.name}>
                               {product.name}
                             </p>
                             <span className="font-mono text-xs text-[#94A3B8]">
@@ -474,22 +418,17 @@ export default function ManagePrices() {
                             </span>
                           </td>
 
-                          {/* Category */}
-                          <td className="px-5 py-4 font-cormorant text-sm text-[#475569]">
-                            {product.category}
-                          </td>
-
                           {/* Last Updated */}
-                          <td className="px-5 py-4 font-cormorant text-sm text-[#64748B]">
+                          <td className="px-5 py-4 font-cormorant text-sm text-[#64748B] whitespace-nowrap">
                             {product.updated}
                           </td>
 
                           {/* Unit */}
-                          <td className="px-5 py-4">
+                          <td className="px-5 py-4 whitespace-nowrap">
                             {isEditMode ? (
                               <input
                                 type="text"
-                                value={currentEdit?.unit || product.unit}
+                                value={currentEdit?.unit ?? product.unit}
                                 onChange={(e) =>
                                   handleEditChange(product.id, "unit", e.target.value)
                                 }
@@ -503,7 +442,7 @@ export default function ManagePrices() {
                           </td>
 
                           {/* Price */}
-                          <td className="px-5 py-4">
+                          <td className="px-5 py-4 whitespace-nowrap">
                             {isEditMode ? (
                               <div className="relative w-28">
                                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-cormorant text-sm text-[#64748B]">
@@ -527,9 +466,9 @@ export default function ManagePrices() {
 
                           {/* Eligibility / Status Badge */}
                           {STATUS_COLUMN_MODE === "eligibility" && (
-                            <td className="px-5 py-4">
+                            <td className="px-5 py-4 whitespace-nowrap">
                               <span
-                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none border ${eligibility.badgeBg} ${eligibility.badgeText} ${eligibility.badgeBorder}`}
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none border whitespace-nowrap ${eligibility.badgeBg} ${eligibility.badgeText} ${eligibility.badgeBorder}`}
                               >
                                 {eligibility.isEligible ? (
                                   <CheckCircle2 size={12} strokeWidth={2.5} />
@@ -542,10 +481,10 @@ export default function ManagePrices() {
                           )}
 
                           {STATUS_COLUMN_MODE === "availability" && (
-                            <td className="px-5 py-4">
+                            <td className="px-5 py-4 whitespace-nowrap">
                               {isEditMode ? (
                                 <select
-                                  value={currentEdit?.status || product.status}
+                                  value={currentEdit?.status ?? product.status}
                                   onChange={(e) =>
                                     handleEditChange(
                                       product.id,
@@ -560,11 +499,10 @@ export default function ManagePrices() {
                                 </select>
                               ) : (
                                 <span
-                                  className={`inline-flex min-w-17.5 items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none ${
-                                    product.status === "Active"
-                                      ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
-                                      : "bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]"
-                                  }`}
+                                  className={`inline-flex min-w-17.5 items-center justify-center rounded-full px-3 py-1 font-cormorant text-xs font-semibold select-none whitespace-nowrap ${product.status === "Active"
+                                    ? "bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]"
+                                    : "bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]"
+                                    }`}
                                 >
                                   {product.status}
                                 </span>
@@ -586,24 +524,24 @@ export default function ManagePrices() {
                           </div>
                           <div>
                             <p className="font-cormorant text-lg font-bold text-[#1E293B]">
-                              {search || selectedCategory !== "all"
+                              {search
                                 ? "No products found matching your filter"
                                 : "No products found in catalog"}
                             </p>
                             <p className="font-cormorant text-xs text-[#64748B] mt-0.5">
-                              {search || selectedCategory !== "all"
-                                ? "Try adjusting your search terms or category filter."
-                                : "Upload your PDF catalog above to populate your live prices."}
+                              {search
+                                ? "Try adjusting your search terms."
+                                : "Upload your Excel, CSV or PDF price list above to populate your live prices."}
                             </p>
                           </div>
-                          {!search && selectedCategory === "all" && (
+                          {!search && (
                             <button
                               type="button"
                               onClick={() => setIsPdfUploadModalOpen(true)}
                               className="mt-2 flex items-center gap-1.5 rounded-xl bg-forest-green px-4 py-2 font-cormorant text-xs font-semibold text-white shadow-xs hover:bg-forest-green-hover transition cursor-pointer"
                             >
                               <Upload size={14} />
-                              Upload PDF Catalog
+                              Upload Price List
                             </button>
                           )}
                         </div>

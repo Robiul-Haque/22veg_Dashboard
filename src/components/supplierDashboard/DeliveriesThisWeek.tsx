@@ -1,17 +1,18 @@
+import React from 'react';
 import { ShoppingCart } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-interface DeliveryItem {
+export interface DeliveryItem {
   id: string;
   time: string;
 }
 
-interface DayGroup {
+export interface DayGroup {
   day: string;
   deliveries: DeliveryItem[];
 }
 
-const deliveryData: DayGroup[] = [
+const defaultDeliveryData: DayGroup[] = [
   {
     day: 'Monday',
     deliveries: [
@@ -30,15 +31,21 @@ const deliveryData: DayGroup[] = [
   },
 ];
 
-export const DeliveriesThisWeek: React.FC = () => {
+interface DeliveriesThisWeekProps {
+  groups?: DayGroup[];
+}
+
+export const DeliveriesThisWeek: React.FC<DeliveriesThisWeekProps> = ({ groups }) => {
+  const displayData = groups && groups.length > 0 ? groups : defaultDeliveryData;
+
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6">
+    <div className="bg-white rounded-3xl p-6 sm:p-6 flex flex-col gap-6 font-cormorant">
       <h3 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
         Deliveries This Week
       </h3>
 
       <div className="flex flex-col gap-6">
-        {deliveryData.map((group, groupIdx) => (
+        {displayData.map((group, groupIdx) => (
           <div key={group.day} className="flex flex-col gap-3 text-left">
             {/* Day Title */}
             <span className="font-cormorant text-lg font-normal leading-6 text-[#363B54] px-1">
@@ -55,7 +62,7 @@ export const DeliveriesThisWeek: React.FC = () => {
                   transition={{ 
                     type: "spring", 
                     stiffness: 400, 
-                    damping: 25,
+                    damping: 25, 
                     delay: (groupIdx * 3 + idx) * 0.05 
                   }}
                   whileHover={{ y: -1, boxShadow: "0 4px 12px rgba(0,0,0,0.02)" }}

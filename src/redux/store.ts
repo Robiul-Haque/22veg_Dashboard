@@ -1,23 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
-import {
-  persistStore,
-  persistReducer,
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
-} from 'redux-persist';
+import { persistStore, persistReducer, FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 import authReducer from './features/auth/authSlice';
 import { baseApi } from './api/baseApi';
 
 // Handle potential ESM default export nesting in Vite/environments
-const safeStorage = (typeof storage === 'object' && storage !== null && 'default' in storage 
-  ? (storage as Record<string, unknown>).default 
-  : storage) as import('redux-persist').Storage;
+const safeStorage = (typeof storage === 'object' && storage !== null && 'default' in storage ? (storage as Record<string, unknown>).default : storage) as import('redux-persist').Storage;
 
 const authPersistConfig = {
   key: 'auth',

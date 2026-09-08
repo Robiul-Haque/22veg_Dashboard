@@ -194,7 +194,14 @@ export const BillingSubscription: React.FC = () => {
         {/* ── Invoice Table ── */}
         <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs font-cormorant">
           <div className="overflow-x-auto scrollbar-none">
-            <table className="w-full min-w-150 border-separate border-spacing-0 text-left">
+            <table className="table-fixed w-full min-w-150 border-separate border-spacing-0 text-left">
+              <colgroup>
+                <col className="w-[20%]" />
+                <col className="w-[22%]" />
+                <col className="w-[20%]" />
+                <col className="w-[20%]" />
+                <col className="w-[18%]" />
+              </colgroup>
               {/* Table head */}
               <thead>
                 <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">

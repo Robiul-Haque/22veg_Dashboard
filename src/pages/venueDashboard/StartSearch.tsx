@@ -16,7 +16,6 @@ export const StartSearch: React.FC = () => {
 
     const [products, setProducts] = useState<any[]>([]);
     const [search, setSearch] = useState("");
-    const [category, setCategory] = useState("All");
 
     // ---------------- Current Order ----------------
     const [currentOrder, setCurrentOrder] = useState<any[]>([]);
@@ -40,21 +39,12 @@ export const StartSearch: React.FC = () => {
         return map;
     }, [currentOrder]);
 
-    const categories = useMemo(() => {
-        const unique = Array.from(new Set(mockDataProducts.map((p: any) => p.category))).filter(Boolean);
-        return [
-            { id: "All", label: "All" },
-            ...unique.map((cat) => ({ id: cat, label: cat })),
-        ];
-    }, []);
-
     const filteredProducts = useMemo(() => {
         return products.filter((product: any) => {
             const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-            const matchesCategory = category === "All" || product.category === category;
-            return matchesSearch && matchesCategory;
+            return matchesSearch;
         });
-    }, [products, search, category]);
+    }, [products, search]);
 
     // Handle increasing from left-side product cards
     const handleProductIncrease = (product: any) => {
@@ -173,16 +163,13 @@ export const StartSearch: React.FC = () => {
                 <div className="min-w-0">
                     <ProductSection
                         products={filteredProducts}
-                        categories={categories}
-                        category={category}
-                        onCategoryChange={setCategory}
                         search={search}
                         onSearchChange={setSearch}
                         orderQuantities={orderQuantities}
                         onIncrease={handleProductIncrease}
                         onDecrease={handleProductDecrease}
                         onFavourite={handleFavourite}
-                        showCategories={true}
+                        showCategories={false}
                     />
                 </div>
 

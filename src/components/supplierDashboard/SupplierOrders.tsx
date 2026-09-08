@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MOCK_SUPPLIER_ORDERS } from "../../data/mockSupplierOrders";
+import { Loader2, AlertCircle } from "lucide-react";
 import type { SupplierOrder, TabType } from "../../types/supplierOrder";
 import { OrderHeader } from "./OrderHeader";
 import { OrderTabsBar } from "./OrderTabsBar";
@@ -12,13 +12,22 @@ import { Pagination } from "../ui/Pagination";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toSupplierOrderInvoiceMock } from "../../lib/orderPdf";
+import { useGetSupplierOrdersQuery } from "../../redux/features/order/orderApi";
+import { mapBackendOrderToSupplierOrder } from "../../types/order";
 
 const TABS: TabType[] = ["All Order History", "Placed in the last 24hrs", "Delivered", "Credit Requested", "Invoices", "Credit Notes"];
 
 const PAGE_SIZE = 5;
 
 export const SupplierOrders: React.FC = () => {
-  const [orders] = useState<SupplierOrder[]>(MOCK_SUPPLIER_ORDERS);
+  // Query live orders from backend
+  const { data: ordersResponse, isLoading, error, refetch } = useGetSupplierOrdersQuery({ limit: 100 });
+
+  const orders: SupplierOrder[] = useMemo(() => {
+    if (!ordersResponse?.data) return [];
+    return ordersResponse.data.map(mapBackendOrderToSupplierOrder);
+  }, [ordersResponse]);
+
   const [activeTab, setActiveTab] = useState<TabType>("All Order History");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "price_high" | "price_low">("newest");
@@ -33,13 +42,13 @@ export const SupplierOrders: React.FC = () => {
   const parseOrderDate = (order: SupplierOrder) => {
     if (order.placedTime) {
       const parts = order.placedTime.split(' on ');
-      if (parts.length === 2) {
+      if (parts.length === 2 && parts[1]) {
         const [day, month, year] = parts[1].split('/');
         if (day && month && year) return new Date(`${year}-${month}-${day}`).getTime();
       }
     }
-    const time = new Date(order.placedDate).getTime();
-    return isNaN(time) ? Number(order.id) || 0 : time;
+    const time = order.placedDate ? new Date(order.placedDate).getTime() : 0;
+    return isNaN(time) ? 0 : time;
   };
 
   // Filter orders based on active tab and search query
@@ -60,7 +69,12 @@ export const SupplierOrders: React.FC = () => {
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      result = result.filter((o) => o.orderNumber.toLowerCase().includes(q) || o.client.name.toLowerCase().includes(q) || o.placedDate.toLowerCase().includes(q));
+      result = result.filter(
+        (o) =>
+          (o.orderNumber && o.orderNumber.toLowerCase().includes(q)) ||
+          (o.client?.name && o.client.name.toLowerCase().includes(q)) ||
+          (o.placedDate && o.placedDate.toLowerCase().includes(q))
+      );
     }
 
     result.sort((a, b) => {
@@ -126,8 +140,30 @@ export const SupplierOrders: React.FC = () => {
                 showControls={activeTab !== "Invoices" && activeTab !== "Credit Notes"}
               />
 
+              {/* Loading State */}
+              {isLoading && (
+                <div className="py-20 flex flex-col items-center justify-center gap-3">
+                  <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
+                  <p className="font-cormorant text-sm text-[#64748B]">Loading orders...</p>
+                </div>
+              )}
+
+              {/* Error State */}
+              {!isLoading && error && (
+                <div className="py-12 flex flex-col items-center justify-center gap-3">
+                  <AlertCircle className="w-8 h-8 text-red-500" />
+                  <p className="font-cormorant text-sm text-red-600">Failed to load orders from the server.</p>
+                  <button
+                    onClick={() => refetch()}
+                    className="px-4 py-2 bg-forest-green text-white text-xs font-semibold rounded-xl hover:bg-forest-green-hover transition"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              )}
+
               {/* Orders Table (hidden on Invoices and Credit Notes tabs) */}
-              {activeTab !== "Invoices" && activeTab !== "Credit Notes" && (
+              {!isLoading && !error && activeTab !== "Invoices" && activeTab !== "Credit Notes" && (
                 <SupplierOrdersTable
                   orders={displayedOrders}
                   onSelectOrder={setSelectedOrder}
@@ -137,13 +173,13 @@ export const SupplierOrders: React.FC = () => {
               )}
 
               {/* Order Invoices tab */}
-              {activeTab === "Invoices" && <SupplierOrderInvoices />}
+              {!isLoading && activeTab === "Invoices" && <SupplierOrderInvoices />}
 
               {/* Credit Notes tab */}
-              {activeTab === "Credit Notes" && <SupplierOrderCreditNotes />}
+              {!isLoading && activeTab === "Credit Notes" && <SupplierOrderCreditNotes />}
 
               {/* Pagination Controls */}
-              {activeTab !== "Invoices" && activeTab !== "Credit Notes" && totalPages > 1 && (
+              {!isLoading && !error && activeTab !== "Invoices" && activeTab !== "Credit Notes" && totalPages > 1 && (
                 <div className="pt-4">
                   <Pagination
                     currentPage={currentPage}

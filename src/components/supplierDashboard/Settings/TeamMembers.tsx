@@ -423,7 +423,17 @@ export const TeamMembers: React.FC = () => {
 
         {/* Table */}
         <div className="mt-6 overflow-x-auto -mx-1">
-          <table className="w-full min-w-225 border-collapse">
+          <table className="table-fixed w-full min-w-225 border-collapse">
+            <colgroup>
+              <col className="w-[20%]" />
+              <col className="w-[12%]" />
+              <col className="w-[10%]" />
+              <col className="w-[14%]" />
+              <col className="w-[11%]" />
+              <col className="w-[12%]" />
+              <col className="w-[11%]" />
+              <col className="w-[10%]" />
+            </colgroup>
             {/* Table Head */}
             <thead>
               <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">

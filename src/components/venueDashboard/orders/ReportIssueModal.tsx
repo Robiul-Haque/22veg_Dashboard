@@ -546,41 +546,48 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                     {/* Left Column: Table of Reported Items */}
                     <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-xs">
                       <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
+                        <table className="table-fixed w-full min-w-125 text-left border-collapse">
+                          <colgroup>
+                            <col className="w-[36%]" />
+                            <col className="w-[20%]" />
+                            <col className="w-[16%]" />
+                            <col className="w-[16%]" />
+                            <col className="w-[12%]" />
+                          </colgroup>
                           <thead>
                             <tr className="border-b border-[#E2E8F0] bg-[#FAFAFA] text-xs font-bold text-[#475569] uppercase tracking-wider">
-                              <th className="py-3 px-4">Item</th>
-                              <th className="py-3 px-4">Issue Type</th>
-                              <th className="py-3 px-4">Quantity</th>
-                              <th className="py-3 px-4">Est. Credit</th>
-                              <th className="py-3 px-4 text-right">Action</th>
+                              <th className="py-3 px-4 whitespace-nowrap">Item</th>
+                              <th className="py-3 px-4 whitespace-nowrap">Issue Type</th>
+                              <th className="py-3 px-4 whitespace-nowrap">Quantity</th>
+                              <th className="py-3 px-4 whitespace-nowrap">Est. Credit</th>
+                              <th className="py-3 px-4 text-right whitespace-nowrap">Action</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
                             {reportedIssues.map((issue) => (
                               <tr key={issue.itemName} className="hover:bg-[#F8FAFC] transition">
                                 <td className="py-3 px-4">
-                                  <div className="flex items-center gap-2.5">
+                                  <div className="flex items-center gap-2.5 min-w-0">
                                     <img
                                       src={issue.image}
                                       alt={issue.itemName}
                                       className="w-8 h-8 rounded-md object-cover border border-[#E2E8F0] shrink-0"
                                     />
-                                    <span className="font-bold text-[#013220]">
+                                    <span className="font-bold text-[#013220] truncate" title={issue.itemName}>
                                       {issue.itemName}
                                     </span>
                                   </div>
                                 </td>
-                                <td className="py-3 px-4 text-[#475569] font-medium">
+                                <td className="py-3 px-4 text-[#475569] font-medium whitespace-nowrap">
                                   {issue.issueType}
                                 </td>
-                                <td className="py-3 px-4 font-semibold text-[#334155]">
+                                <td className="py-3 px-4 font-semibold text-[#334155] whitespace-nowrap">
                                   {issue.quantity} {issue.unit}
                                 </td>
-                                <td className="py-3 px-4 font-bold text-[#166534]">
+                                <td className="py-3 px-4 font-bold text-[#166534] whitespace-nowrap">
                                   £{issue.estCredit.toFixed(2)}
                                 </td>
-                                <td className="py-3 px-4 text-right">
+                                <td className="py-3 px-4 text-right whitespace-nowrap">
                                   <div className="flex items-center justify-end gap-2">
                                     <button
                                       type="button"
