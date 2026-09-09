@@ -128,10 +128,10 @@ export const ImportHistoryModal: React.FC<ImportHistoryModalProps> = ({
                 </div>
                 <div>
                   <h3 className="font-cormorant text-xl font-bold text-[#0A0A0A]">
-                    PDF Catalog Ingestion History
+                    Price List Ingestion History
                   </h3>
                   <p className="font-cormorant text-xs text-[#64748B]">
-                    Audit log of all uploaded price lists, row parsing stats and errors
+                    Audit log of uploaded Excel, CSV and PDF price lists, parsing stats and errors
                   </p>
                 </div>
               </div>
@@ -186,10 +186,10 @@ export const ImportHistoryModal: React.FC<ImportHistoryModalProps> = ({
                 <div className="flex flex-col items-center justify-center py-14 text-center rounded-xl border border-dashed border-gray-200">
                   <FileText size={32} className="text-gray-300 mb-2" />
                   <p className="font-cormorant text-base font-bold text-[#334155]">
-                    No PDF catalog imports found
+                    No price list imports found
                   </p>
                   <p className="font-cormorant text-xs text-[#94A3B8] mt-0.5">
-                    Upload your first PDF catalog to see execution logs here.
+                    Upload your first Excel, CSV or PDF price list to see execution logs here.
                   </p>
                 </div>
               ) : (

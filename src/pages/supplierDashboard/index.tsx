@@ -1,66 +1,106 @@
-import { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus } from 'lucide-react';
+import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
-import { DeliveriesThisWeek } from '../../components/supplierDashboard/DeliveriesThisWeek';
+import { DeliveriesThisWeek, type DayGroup } from '../../components/supplierDashboard/DeliveriesThisWeek';
 import type { Order } from '../../components/venueDashboard/OrderRow';
-import { OrderDetailView } from '../../components/venueDashboard/OrderDetailView';
-
-const initialOrders: Order[] = [
-  { id: '#72648252', date: '15 Feb, 2025', itemsCount: 12, supplierName: 'David Johnson', price: 220.00, status: 'awaiting_confirmation' },
-  { id: '#72648252-2', date: '15 Feb, 2025', itemsCount: 12, supplierName: 'David Johnson', price: 220.00, status: 'awaiting_confirmation' },
-  { id: '#72648253', date: '16 Feb, 2025', itemsCount: 8, supplierName: 'Emily Clark', price: 15.90, status: 'cancelled' },
-  { id: '#72648254', date: '15 Feb, 2025', itemsCount: 10, supplierName: 'Michael Smith', price: 45.00, status: 'delivery_done' },
-  { id: '#72648255', date: '16 Feb, 2025', itemsCount: 10, supplierName: 'Sarah Brown', price: 75.00, status: 'delivery_done' }
-];
+import { SupplierOrderDetail } from '../../components/supplierDashboard/SupplierOrderDetail';
+import { useAppSelector } from '../../redux/hook';
+import { useGetSupplierOrdersQuery, useUpdateOrderStatusMutation } from '../../redux/features/order/orderApi';
+import { mapBackendOrderToDashboardOrder, mapBackendOrderToSupplierOrder } from '../../types/order';
 
 export const SupplierDashboardPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+
+  // Auth User for dynamic greeting
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Supplier';
+
+  // Live Orders from Backend
+  const { data: ordersResponse, isLoading: isLoadingOrders } = useGetSupplierOrdersQuery({ limit: 50 });
+  const [updateOrderStatus] = useUpdateOrderStatusMutation();
+
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
-  // Dashboard stats state
-  const [stats, setStats] = useState({
-    pendingOrders: 18,
-    creditRequests: 210,
-    totalSales: 65,
-    rating: 2.34
-  });
+  const backendOrders = ordersResponse?.data || [];
 
-  const handleConfirmOrder = (orderId: string) => {
-    const targetOrder = orders.find(o => o.id === orderId || o.id.replace(/-2$/, '') === orderId);
-    if (!targetOrder) return;
+  // Map backend orders to frontend OrderRow interface
+  const displayOrders: Order[] = useMemo(() => {
+    return backendOrders.map(mapBackendOrderToDashboardOrder);
+  }, [backendOrders]);
 
-    // Update status to delivery_done
-    setOrders(prevOrders =>
-      prevOrders.map(order =>
-        (order.id === orderId || order.id.replace(/-2$/, '') === orderId)
-          ? { ...order, status: 'delivery_done' }
-          : order
-      )
+  // Compute live dashboard metrics
+  const stats = useMemo(() => {
+    const pendingCount = backendOrders.filter((o) => o.status === 'PENDING').length;
+    const confirmedOrDelivered = backendOrders.filter((o) => o.status === 'CONFIRMED' || o.status === 'DELIVERED');
+    const totalSalesSum = confirmedOrDelivered.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+    return {
+      pendingOrders: pendingCount,
+      creditRequests: 0,
+      totalSales: totalSalesSum,
+      rating: 4.8,
+    };
+  }, [backendOrders]);
+
+  // Dynamic deliveries grouped by day from backend orders
+  const deliveryGroups: DayGroup[] = useMemo(() => {
+    if (!backendOrders.length) return [];
+
+    const groupsMap = new Map<string, Array<{ id: string; time: string }>>();
+    backendOrders.forEach((o) => {
+      const dateObj = o.deliveryDate ? new Date(o.deliveryDate) : new Date(o.createdAt);
+      const dayName = dateObj.toLocaleDateString('en-GB', { weekday: 'long' });
+      const timeStr = `${dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} · Standard Window`;
+
+      if (!groupsMap.has(dayName)) {
+        groupsMap.set(dayName, []);
+      }
+      groupsMap.get(dayName)!.push({
+        id: o.orderNumber || `#${o.id.slice(-6)}`,
+        time: timeStr,
+      });
+    });
+
+    return Array.from(groupsMap.entries()).map(([day, deliveries]) => ({
+      day,
+      deliveries: deliveries.slice(0, 3),
+    }));
+  }, [backendOrders]);
+
+  const handleConfirmOrder = async (orderId: string) => {
+    const target = backendOrders.find(
+      (o) => o.orderNumber === orderId || o.id === orderId || orderId.includes(o.orderNumber)
     );
 
-    // Update stats
-    setStats(prevStats => ({
-      ...prevStats,
-      pendingOrders: Math.max(prevStats.pendingOrders - 1, 0),
-      totalSales: prevStats.totalSales + targetOrder.price
-    }));
+    if (!target) {
+      toast.error('Order not found');
+      return;
+    }
+
+    try {
+      await updateOrderStatus({ id: target.id, status: 'CONFIRMED' }).unwrap();
+      toast.success(`Order ${target.orderNumber} confirmed successfully!`);
+    } catch (err: any) {
+      toast.error(err?.data?.message || 'Failed to update order status');
+    }
   };
 
   const handleUpdatePrices = () => {
     navigate('/dashboard/supplier/manage-price');
   };
 
-  const displayOrders = orders.map(o => ({
-    ...o,
-    id: o.id.replace(/-2$/, ''),
-  }));
-
-  const selectedOrder = displayOrders.find(o => o.id === selectedOrderId);
+  const selectedSupplierOrder = useMemo(() => {
+    if (!selectedOrderId) return null;
+    const target = backendOrders.find(
+      (o) => o.orderNumber === selectedOrderId || o.id === selectedOrderId || selectedOrderId.includes(o.orderNumber)
+    );
+    return target ? mapBackendOrderToSupplierOrder(target) : null;
+  }, [selectedOrderId, backendOrders]);
 
   // Determine if we're on the index route to show dashboard overview
   const isIndexRoute = location.pathname === '/dashboard/supplier';
@@ -71,11 +111,10 @@ export const SupplierDashboardPage: React.FC = () => {
       title="Supplier Dashboard | Veneta"
     >
       {isIndexRoute ? (
-        selectedOrder ? (
-          <OrderDetailView
-            order={selectedOrder}
+        selectedSupplierOrder ? (
+          <SupplierOrderDetail
+            order={selectedSupplierOrder}
             onBack={() => setSelectedOrderId(null)}
-            onConfirm={handleConfirmOrder}
           />
         ) : (
           <>
@@ -86,7 +125,7 @@ export const SupplierDashboardPage: React.FC = () => {
                 {/* Title & Subtitle */}
                 <div className="text-left pr-10 sm:pr-0 min-w-0">
                   <h1 className="font-cormorant text-[24px] font-medium leading-9 text-[#0A0A0A] sm:text-[28px] md:text-[32px] md:leading-10">
-                    Welcome back, Sarah!
+                    Welcome back, {userFirstName}!
                   </h1>
                   <p className="mt-1.5 font-cormorant text-base leading-6 text-[#64748B] sm:mt-2">
                     Here's what's happening with your orders today.
@@ -104,7 +143,7 @@ export const SupplierDashboardPage: React.FC = () => {
                     <span>Update prices</span>
                   </button>
 
-                  {/* Notification Bell (Absolute top-right on Mobile, Inline on Tablet & Desktop) */}
+                  {/* Notification Bell */}
                   <button
                     type="button"
                     onClick={() => navigate('/dashboard/supplier/settings/help')}
@@ -122,19 +161,19 @@ export const SupplierDashboardPage: React.FC = () => {
                 <StatCard
                   icon={<Clock className="w-6 h-6" />}
                   title="Pending Orders"
-                  value={stats.pendingOrders}
+                  value={isLoadingOrders ? '...' : stats.pendingOrders}
                   trendText="Needs confirmation"
                 />
                 <StatCard
                   icon={<ShieldCheck className="w-6 h-6" />}
                   title="Credit Requests"
-                  value={`£${stats.creditRequests}`}
+                  value={isLoadingOrders ? '...' : `£${stats.creditRequests}`}
                   trendText="Needs action"
                 />
                 <StatCard
                   icon={<TrendingUp className="w-6 h-6" />}
                   title="Total Sales"
-                  value={`£${stats.totalSales}`}
+                  value={isLoadingOrders ? '...' : `£${stats.totalSales.toFixed(2)}`}
                   trendText="This Month"
                 />
                 <StatCard
@@ -149,17 +188,25 @@ export const SupplierDashboardPage: React.FC = () => {
 
             {/* Recent Orders Section */}
             <section>
-              <RecentOrders
-                orders={displayOrders}
-                onConfirmOrder={handleConfirmOrder}
-                onOrderClick={setSelectedOrderId}
-                sortSupplierLabel="Sort By: Venue"
-              />
+              {isLoadingOrders ? (
+                <div className="bg-white rounded-3xl p-12 border border-[#F4F4F4] flex flex-col items-center justify-center gap-3">
+                  <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
+                  <p className="font-cormorant text-sm text-[#64748B]">Loading your latest orders...</p>
+                </div>
+              ) : (
+                <RecentOrders
+                  orders={displayOrders}
+                  onConfirmOrder={handleConfirmOrder}
+                  onOrderClick={setSelectedOrderId}
+                  onViewAll={() => navigate('/dashboard/supplier/orders')}
+                  sortSupplierLabel="Sort By: Venue"
+                />
+              )}
             </section>
 
             {/* Deliveries This Week Section */}
             <section>
-              <DeliveriesThisWeek />
+              <DeliveriesThisWeek groups={deliveryGroups} />
             </section>
           </>
         )

@@ -60,10 +60,6 @@ const ProductCard = ({
           <h3 className={ui.heading}>
             {product.name}
           </h3>
-
-          <p className={ui.bodySmall}>
-            {product.category}
-          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

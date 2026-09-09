@@ -11,7 +11,7 @@ export default function ProductSection({
     onSearchChange,
     category,
     onCategoryChange,
-    showCategories = true,
+    showCategories = false,
     orderQuantities,
     onIncrease,
     onDecrease,

@@ -21,22 +21,28 @@ const SummaryTable = ({
 }: Props) => {
   return (
     <div className="overflow-hidden rounded-2xl border border-[#ECECEC]">
-      <table className="w-full">
+      <table className="table-fixed w-full">
+        <colgroup>
+          <col className="w-[44%]" />
+          <col className="w-[18%]" />
+          <col className="w-[20%]" />
+          <col className="w-[18%]" />
+        </colgroup>
         <thead className="bg-[#F8F8F8]">
           <tr>
-            <th className="px-5 py-4 text-left text-sm font-semibold text-[#363B54]">
+            <th className="px-5 py-4 text-left text-sm font-semibold text-[#363B54] whitespace-nowrap">
               Product
             </th>
 
-            <th className="px-5 py-4 text-center text-sm font-semibold text-[#363B54]">
+            <th className="px-5 py-4 text-center text-sm font-semibold text-[#363B54] whitespace-nowrap">
               Unit
             </th>
 
-            <th className="px-5 py-4 text-center text-sm font-semibold text-[#363B54]">
+            <th className="px-5 py-4 text-center text-sm font-semibold text-[#363B54] whitespace-nowrap">
               Qty
             </th>
 
-            <th className="px-5 py-4 text-right text-sm font-semibold text-[#363B54]">
+            <th className="px-5 py-4 text-right text-sm font-semibold text-[#363B54] whitespace-nowrap">
               Price
             </th>
           </tr>

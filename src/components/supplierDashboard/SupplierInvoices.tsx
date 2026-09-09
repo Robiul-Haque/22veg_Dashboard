@@ -184,19 +184,26 @@ export const SupplierInvoices: React.FC = () => {
         {/* Table Container */}
         <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
           <div className="overflow-x-auto scrollbar-none">
-            <table className="w-full min-w-175 border-separate border-spacing-0 font-cormorant">
+            <table className="table-fixed w-full min-w-175 border-separate border-spacing-0 font-cormorant text-left">
+              <colgroup>
+                <col className="w-[22%]" />
+                <col className="w-[18%]" />
+                <col className="w-[22%]" />
+                <col className="w-[20%]" />
+                <col className="w-[18%]" />
+              </colgroup>
               {/* Table Header */}
               <thead>
                 <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
                   {["Invoice ID", "Type", "Date", "Amount"].map((col) => (
                     <th
                       key={col}
-                      className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54]"
+                      className="px-4 sm:px-6 py-3.5 text-left font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap"
                     >
                       {col}
                     </th>
                   ))}
-                  <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54]">
+                  <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">
                     Action
                   </th>
                 </tr>

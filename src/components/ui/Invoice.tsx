@@ -67,13 +67,19 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 
           {/* Statement Table */}
           <div className="w-full mt-6 font-['Georgia',serif]">
-            <table className="w-full border-collapse">
+            <table className="table-fixed w-full border-collapse">
+              <colgroup>
+                <col className="w-[25%]" />
+                <col className="w-[25%]" />
+                <col className="w-[30%]" />
+                <col className="w-[20%]" />
+              </colgroup>
               <thead>
                 <tr className="text-sm font-bold text-[#111827]">
-                  <th className="py-2.5 text-left font-bold w-[25%]">Date</th>
-                  <th className="py-2.5 text-left font-bold w-[25%]">Invoice No</th>
-                  <th className="py-2.5 text-left font-bold w-[30%]">Purchase Order</th>
-                  <th className="py-2.5 text-right font-bold w-[20%]">Invoice/Credit Total</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Date</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Invoice No</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Purchase Order</th>
+                  <th className="py-2.5 text-right font-bold whitespace-nowrap">Invoice/Credit Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-transparent">
@@ -84,10 +90,10 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 
                   return (
                     <tr key={idx} className={`text-sm ${textColor}`}>
-                      <td className="py-1.5 text-left font-bold">{row.date}</td>
-                      <td className="py-1.5 text-left font-normal">{row.invoiceNo}</td>
-                      <td className="py-1.5 text-left font-normal">{row.purchaseOrder}</td>
-                      <td className="py-1.5 text-right font-normal">{formattedTotal}</td>
+                      <td className="py-1.5 text-left font-bold whitespace-nowrap">{row.date}</td>
+                      <td className="py-1.5 text-left font-normal whitespace-nowrap">{row.invoiceNo}</td>
+                      <td className="py-1.5 text-left font-normal truncate" title={row.purchaseOrder}>{row.purchaseOrder}</td>
+                      <td className="py-1.5 text-right font-normal whitespace-nowrap">{formattedTotal}</td>
                     </tr>
                   );
                 })}
@@ -173,12 +179,17 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
         <div className="w-full mt-4 font-['Georgia',serif]">
           {invoice.hasRefInvoice || safeItems.some((item) => Boolean(item.refInvoice && item.refInvoice.trim())) ? (
             /* 3-Column Table: Product - Ref. Invoice - Amount (For Supplier Commission, etc.) */
-            <table className="w-full border-collapse">
+            <table className="table-fixed w-full border-collapse">
+              <colgroup>
+                <col className="w-[45%]" />
+                <col className="w-[30%]" />
+                <col className="w-[25%]" />
+              </colgroup>
               <thead>
                 <tr className="text-sm font-bold text-[#111827]">
-                  <th className="py-2.5 text-left font-bold w-[45%]">Product</th>
-                  <th className="py-2.5 text-left font-bold w-[30%]">Ref. Invoice</th>
-                  <th className="py-2.5 text-right font-bold w-[25%]">Amount</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Product</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Ref. Invoice</th>
+                  <th className="py-2.5 text-right font-bold whitespace-nowrap">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-transparent">
@@ -187,9 +198,9 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 
                   return (
                     <tr key={idx} className="text-sm text-[#111827]">
-                      <td className="py-1.5 text-left font-semibold">{item.product}</td>
-                      <td className="py-1.5 text-left font-normal">{item.refInvoice || "—"}</td>
-                      <td className="py-1.5 text-right font-semibold">{fmt(amountVal)}</td>
+                      <td className="py-1.5 text-left font-semibold truncate" title={item.product}>{item.product}</td>
+                      <td className="py-1.5 text-left font-normal whitespace-nowrap">{item.refInvoice || "—"}</td>
+                      <td className="py-1.5 text-right font-semibold whitespace-nowrap">{fmt(amountVal)}</td>
                     </tr>
                   );
                 })}
@@ -197,11 +208,15 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
             </table>
           ) : invoice.isSubscription || invoice.is22VegInvoice ? (
             /* 2-Column Table: Product - Amount (For Subscriptions, removing Category/Unit/Qty repetition) */
-            <table className="w-full border-collapse">
+            <table className="table-fixed w-full border-collapse">
+              <colgroup>
+                <col className="w-[75%]" />
+                <col className="w-[25%]" />
+              </colgroup>
               <thead>
                 <tr className="text-sm font-bold text-[#111827]">
-                  <th className="py-2.5 text-left font-bold w-[75%]">Product</th>
-                  <th className="py-2.5 text-right font-bold w-[25%]">Amount</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Product</th>
+                  <th className="py-2.5 text-right font-bold whitespace-nowrap">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-transparent">
@@ -210,8 +225,8 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 
                   return (
                     <tr key={idx} className="text-sm text-[#111827]">
-                      <td className="py-1.5 text-left font-semibold">{item.product}</td>
-                      <td className="py-1.5 text-right font-semibold">{fmt(amountVal)}</td>
+                      <td className="py-1.5 text-left font-semibold truncate" title={item.product}>{item.product}</td>
+                      <td className="py-1.5 text-right font-semibold whitespace-nowrap">{fmt(amountVal)}</td>
                     </tr>
                   );
                 })}
@@ -219,14 +234,21 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
             </table>
           ) : (
             /* Standard 5-Column Table: Product - Unit - Price - Qty - Amount (For Produce Orders) */
-            <table className="w-full border-collapse">
+            <table className="table-fixed w-full border-collapse">
+              <colgroup>
+                <col className="w-[40%]" />
+                <col className="w-[18%]" />
+                <col className="w-[16%]" />
+                <col className="w-[10%]" />
+                <col className="w-[16%]" />
+              </colgroup>
               <thead>
                 <tr className="text-sm font-bold text-[#111827]">
-                  <th className="py-2.5 text-left font-bold">Product</th>
-                  <th className="py-2.5 text-left font-bold">Unit</th>
-                  <th className="py-2.5 text-right font-bold">Price</th>
-                  <th className="py-2.5 text-center font-bold">Qty</th>
-                  <th className="py-2.5 text-right font-bold">Amount</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Product</th>
+                  <th className="py-2.5 text-left font-bold whitespace-nowrap">Unit</th>
+                  <th className="py-2.5 text-right font-bold whitespace-nowrap">Price</th>
+                  <th className="py-2.5 text-center font-bold whitespace-nowrap">Qty</th>
+                  <th className="py-2.5 text-right font-bold whitespace-nowrap">Amount</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-transparent">
@@ -236,11 +258,11 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
 
                   return (
                     <tr key={idx} className="text-sm text-[#111827]">
-                      <td className="py-1.5 text-left font-semibold">{item.product}</td>
-                      <td className="py-1.5 text-left font-normal">{item.unit || "kg"}</td>
-                      <td className="py-1.5 text-right font-normal">{fmt(priceVal)}</td>
-                      <td className="py-1.5 text-center font-normal">{item.qty ?? 1}</td>
-                      <td className="py-1.5 text-right font-semibold">{fmt(amountVal)}</td>
+                      <td className="py-1.5 text-left font-semibold truncate" title={item.product}>{item.product}</td>
+                      <td className="py-1.5 text-left font-normal whitespace-nowrap">{item.unit || "kg"}</td>
+                      <td className="py-1.5 text-right font-normal whitespace-nowrap">{fmt(priceVal)}</td>
+                      <td className="py-1.5 text-center font-normal whitespace-nowrap">{item.qty ?? 1}</td>
+                      <td className="py-1.5 text-right font-semibold whitespace-nowrap">{fmt(amountVal)}</td>
                     </tr>
                   );
                 })}

@@ -72,13 +72,13 @@ export const SupplierOrdersTable: React.FC<SupplierOrdersTableProps> = ({ orders
                       {order.placedDate}
                     </td>
                     <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-neutral-dark font-medium font-cormorant text-sm sm:text-base truncate">
-                      {order.client.name}
+                      {order.client?.name || "Venue Client"}
                     </td>
                     <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-center text-[#64748B] font-cormorant text-sm sm:text-base">
-                      {order.itemsCount}
+                      {order.itemsCount ?? (order.items?.length || 0)}
                     </td>
                     <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 whitespace-nowrap font-semibold text-neutral-dark font-cormorant text-sm sm:text-base">
-                      £{order.totalPrice.toFixed(2)}
+                      £{Number(order.totalPrice || 0).toFixed(2)}
                     </td>
                     <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-center align-middle">
                       <StatusBadge status={order.status} />

@@ -9,9 +9,10 @@ interface OrderHeaderProps {
   totalReviews?: number | string;
   rating?: number | string;
   onNotification?: () => void;
+  actions?: React.ReactNode;
 }
 
-export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders', subtitle = 'Manage orders from your clients', totalReviews, rating, onNotification }) => {
+export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders', subtitle = 'Manage orders from your clients', totalReviews, rating, onNotification, actions }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -31,8 +32,10 @@ export const OrderHeader: React.FC<OrderHeaderProps> = memo(({ title = 'Orders',
         </p>
       </div>
 
-      {/* Action Cluster (Rating badge + Total Reviews badge + Notification Bell) */}
+      {/* Action Cluster (Actions + Rating badge + Total Reviews badge + Notification Bell) */}
       <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-4 shrink-0 w-full sm:w-auto flex-wrap">
+        {actions}
+
         {(rating !== undefined || totalReviews !== undefined) && (
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             {rating !== undefined && (

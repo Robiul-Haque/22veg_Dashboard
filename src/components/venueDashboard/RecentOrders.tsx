@@ -7,6 +7,7 @@ interface RecentOrdersProps {
   orders: Order[];
   onConfirmOrder: (id: string) => void;
   onOrderClick?: (id: string) => void;
+  onViewAll?: () => void;
   sortSupplierLabel?: string;
 }
 
@@ -70,7 +71,7 @@ const RecentOrdersSortDropdown: React.FC<{
   );
 };
 
-export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrder, onOrderClick, sortSupplierLabel = "Sort By: Supplier" }) => {
+export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrder, onOrderClick, onViewAll, sortSupplierLabel = "Sort By: Supplier" }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<'date' | 'price' | 'supplier'>('date');
 
@@ -86,6 +87,11 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
       if (sortBy === 'price') return b.price - a.price;
       if (sortBy === 'supplier') return a.supplierName.localeCompare(b.supplierName);
 
+      const timeA = new Date(a.date).getTime();
+      const timeB = new Date(b.date).getTime();
+      if (!isNaN(timeA) && !isNaN(timeB)) {
+        return timeB - timeA;
+      }
       return b.date.localeCompare(a.date);
     });
 
@@ -129,6 +135,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({ orders, onConfirmOrd
           {/* View All */}
           <button
             type="button"
+            onClick={onViewAll}
             className="border border-forest-green text-forest-green hover:bg-[#F6F7F4] px-4 py-2 rounded-xl text-[14px] font-semibold leading-5 font-cormorant text-center transition-colors cursor-pointer w-full sm:w-auto shrink-0"
           >
             View all orders
