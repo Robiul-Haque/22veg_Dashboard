@@ -73,7 +73,7 @@ export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): Invoic
       address2: "New Covent Garden, London SW2",
     },
     to: {
-      name: "Alice Chef",
+      name: record.venueName || "Alice Chef",
       address1: "92-96 De Beauvoire Road",
       address2: "London N1 4EN",
     },
@@ -137,7 +137,7 @@ export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNum
       address2: "EC1A 1BB",
     },
     to: {
-      name: "Alice Chef",
+      name: record.venueName || "Alice Chef",
       address1: "92-96 De Beauvoire Road",
       address2: "London N1 4EN",
     },
@@ -150,9 +150,17 @@ export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNum
   };
 };
 
-export const toStatementInvoiceMock = (record: {id: number;supplierName?: string;statementMonth?: string;totalInvoices?: string;monthlySpent?: string;creditNotes?: number;}): InvoiceMock => {
+export const toStatementInvoiceMock = (record: {
+  id: number | string;
+  supplierName?: string;
+  venueName?: string;
+  statementMonth?: string;
+  totalInvoices?: string;
+  monthlySpent?: string | number;
+  creditNotes?: number;
+}): InvoiceMock => {
   const supplierName = record.supplierName || "T&J Wholesale";
-  const numericSpent = parseFloat((record.monthlySpent || "0").replace(/[^0-9.]/g, "")) || 0;
+  const numericSpent = typeof record.monthlySpent === "number" ? record.monthlySpent : (parseFloat(String(record.monthlySpent || "0").replace(/[^0-9.]/g, "")) || 0);
   const invNumber = `STMT-${(record.statementMonth || "JANUARY-2026").replace(/\s+/g, "-").toUpperCase()}-${record.id || 1}`;
   const getMonthDateRange = (monthStr?: string) => {
     if (!monthStr) return "01/01/2026 - 31/01/2026";
@@ -203,7 +211,7 @@ export const toStatementInvoiceMock = (record: {id: number;supplierName?: string
       address2: "New Covent Garden",
     },
     to: {
-      name: "Alice Chef",
+      name: record.venueName || "Alice Chef",
       address1: "92-96 De Beauvoire Road",
       address2: "London N1 4EN",
     },
