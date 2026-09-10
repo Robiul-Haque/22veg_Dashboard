@@ -210,12 +210,20 @@ export default function Login() {
 
             {/* Password */}
             <div className="w-full text-left font-cormorant">
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-neutral-dark font-cormorant"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-semibold text-neutral-dark font-cormorant"
+                >
+                  Password
+                </label>
+                <Link
+                  to={`/forgot-password${roleQuery ? `?role=${roleQuery}` : ''}`}
+                  className="text-sm font-semibold text-primary-green hover:text-primary-green-hover hover:underline transition-colors duration-200 font-cormorant cursor-pointer"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
 
               <div className="relative">
                 <motion.input

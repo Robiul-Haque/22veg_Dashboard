@@ -11,6 +11,24 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
+// Forgot & Reset Password Schemas
+export const forgotPasswordSchema = z.object({
+  email: z.string().min(1, { message: 'Email address is required' }).email({ message: 'Invalid email address' }),
+});
+
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, { message: '6-digit verification code (OTP) is required' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+  confirmPassword: z.string().min(6, { message: 'Confirm password is required' }),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
+});
+
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+
 // Venue specific schemas (9 Steps)
 export const venueSchemas = {
   step1: z.object({
