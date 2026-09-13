@@ -98,7 +98,7 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 dontAcceptBelowMin ? 'bg-primary-green border-primary-green text-white' : 'border-[#CBD5E1] bg-white'
               }`}
             >
-              {dontAcceptBelowMin && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+              {dontAcceptBelowMin && <Check className="w-3.5 h-3.5 stroke-3" />}
             </div>
             <span className="text-sm font-semibold text-[#047857]">
               Don't Accept Orders Below Minimum.
