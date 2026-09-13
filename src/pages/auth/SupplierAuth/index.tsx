@@ -135,13 +135,13 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
             sortCode: paymentData.sortCode,
             bankAddress: paymentData.bankAddress,
           } : undefined,
-          delivery: deliveryData.minOrderValue ? {
-            minOrderValue: deliveryData.minOrderValue,
-            dontAcceptBelowMin: deliveryData.dontAcceptBelowMin,
-            deliveryFee: deliveryData.deliveryFee,
-            deliveryDays: deliveryData.deliveryDays,
-            deliveryAreas: deliveryData.deliveryAreas,
-            deliveryWindows: deliveryData.deliveryWindows,
+          delivery: deliveryData ? {
+            minOrderValue: String(deliveryData.minOrderValue || '0'),
+            dontAcceptBelowMin: Boolean(deliveryData.dontAcceptBelowMin),
+            deliveryFee: String(deliveryData.deliveryFee || '0'),
+            deliveryDays: deliveryData.deliveryDays || [],
+            deliveryAreas: deliveryData.deliveryAreas || [],
+            deliveryWindows: deliveryData.deliveryWindows || [],
           } : undefined,
           teamMembers: teamMembers.length > 0 ? teamMembers : undefined,
           agreeToTerms: Boolean((data as any).agreeToTerms),
@@ -152,17 +152,16 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
 
         if (res.data) {
           dispatch(clearAuthData());
-          dispatch(setCredentials({
-            user: res.data.user,
-            accessToken: res.data.accessToken,
-          }));
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('veneta_access_token');
+          }
 
           toast.success('Registration Complete!', {
-            description: 'Your Supplier account is ready. Redirecting to your dashboard...',
-            duration: 4000,
+            description: 'Your Supplier account has been created. Please sign in to continue.',
+            duration: 5000,
           });
 
-          navigate('/dashboard/supplier');
+          navigate(`/login?role=supplier&registered=true&email=${encodeURIComponent(accountOwnerData.email || '')}`);
         }
       } catch (err: any) {
         const errorMsg =

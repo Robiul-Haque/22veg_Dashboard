@@ -19,11 +19,14 @@ export const forgotPasswordSchema = z.object({
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z.object({
-  token: z.string().min(1, { message: '6-digit verification code (OTP) is required' }),
+  token: z
+    .string()
+    .min(1, { message: '6-digit verification code (OTP) is required' })
+    .regex(/^\d{6}$/, { message: 'Verification code must be exactly 6 digits' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
-  confirmPassword: z.string().min(6, { message: 'Confirm password is required' }),
+  confirmPassword: z.string().min(6, { message: 'Confirm password must be at least 6 characters' }),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
+  message: "Passwords do not match",
   path: ['confirmPassword'],
 });
 
@@ -153,9 +156,27 @@ export const supplierSchemas = {
     bankAddress: stringRequired('Bank address is required'),
   }),
   step5: z.object({
-    minOrderValue: stringRequired('Minimum order value is required'),
+    minOrderValue: z
+      .string()
+      .min(1, { message: 'Minimum order value is required' })
+      .refine(
+        (val) => {
+          const cleaned = val.replace(/[^0-9.]/g, '');
+          return cleaned.length > 0 && !isNaN(Number(cleaned)) && Number(cleaned) >= 0;
+        },
+        { message: 'Please enter a valid amount (e.g. 50.00)' }
+      ),
     dontAcceptBelowMin: z.boolean().optional().default(false),
-    deliveryFee: stringRequired('Delivery fee is required'),
+    deliveryFee: z
+      .string()
+      .min(1, { message: 'Delivery fee is required' })
+      .refine(
+        (val) => {
+          const cleaned = val.replace(/[^0-9.]/g, '');
+          return cleaned.length > 0 && !isNaN(Number(cleaned)) && Number(cleaned) >= 0;
+        },
+        { message: 'Please enter a valid amount (e.g. 10.00)' }
+      ),
     deliveryDays: z.array(z.string()).min(1, { message: 'Select at least one delivery day' }),
     deliveryAreas: z.array(z.string()).min(1, { message: 'Select at least one delivery area' }),
     deliveryWindows: z.array(z.string()).min(1, { message: 'Select at least one delivery time window' }),

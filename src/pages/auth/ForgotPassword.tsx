@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, AlertCircle, Mail, ArrowLeft, CheckCircle2, KeyRound } from "lucide-react";
+import { Loader2, AlertCircle, Mail, ArrowLeft, KeyRound, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { forgotPasswordSchema, type ForgotPasswordFormData } from "../../redux/features/auth/authSchemas";
@@ -234,10 +234,6 @@ export default function ForgotPassword() {
               variants={childVariants}
               className="w-full flex flex-col items-center space-y-5"
             >
-              <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-forest-green mb-1">
-                <CheckCircle2 size={32} className="text-forest-green" />
-              </div>
-
               <div className="p-4 rounded-xl bg-bg-light border border-border-light text-center w-full">
                 <p className="text-xs uppercase tracking-wider text-neutral-gray font-semibold font-sans mb-1">
                   Recipient
@@ -245,8 +241,9 @@ export default function ForgotPassword() {
                 <p className="text-base font-bold text-neutral-dark font-sans">
                   {submittedEmail}
                 </p>
-                <p className="text-xs text-neutral-gray mt-1 font-sans">
-                  Code expires in 60 minutes
+                <p className="text-xs text-neutral-gray mt-1.5 font-sans flex items-center justify-center gap-1.5">
+                  <Clock size={13} className="text-emerald-700 shrink-0" />
+                  <span>Code expires in 10 minutes</span>
                 </p>
               </div>
 

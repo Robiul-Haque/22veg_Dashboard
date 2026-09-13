@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { loginSchema, type LoginFormData } from "../../redux/features/auth/authSchemas";
@@ -23,6 +23,8 @@ export default function Login() {
 
   // Role detection: query param > redux role > fallback to 'venue'
   const roleQuery = searchParams.get('role');
+  const emailQuery = searchParams.get('email') || '';
+  const isRegistered = searchParams.get('registered') === 'true';
   const reduxRole = useAppSelector((state) => state.auth?.role);
   const role = (roleQuery === 'supplier' || roleQuery === 'venue') ? roleQuery : (reduxRole === 'supplier' ? 'supplier' : 'venue');
 
@@ -46,11 +48,17 @@ export default function Login() {
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
+      email: emailQuery,
       password: "",
     },
     mode: "onTouched",
   });
+
+  useEffect(() => {
+    if (emailQuery) {
+      form.setValue('email', emailQuery);
+    }
+  }, [emailQuery, form]);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
 
@@ -159,6 +167,18 @@ export default function Login() {
               {content.description}
             </p>
           </motion.div>
+
+          {/* Registration Success Banner */}
+          {isRegistered && !authError && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full flex items-center gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-sans"
+            >
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+              <span>Registration successful! Please enter your password to sign in.</span>
+            </motion.div>
+          )}
 
           {/* Error Alert */}
           {authError && (

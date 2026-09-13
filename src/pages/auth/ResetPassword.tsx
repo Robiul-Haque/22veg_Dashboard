@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowRight, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowRight, ShieldCheck, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { resetPasswordSchema, type ResetPasswordFormData } from "../../redux/features/auth/authSchemas";
@@ -36,6 +36,7 @@ export default function ResetPassword() {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = form;
 
@@ -133,8 +134,8 @@ export default function ResetPassword() {
               {isSuccess
                 ? "Your password has been changed successfully. You can now log in to your account."
                 : queryEmail
-                ? `Enter the 6-digit code sent to ${queryEmail} and create your new password.`
-                : "Enter the 6-digit verification code from your email and set a new password."}
+                ? `Enter the 6-digit code sent to ${queryEmail} (valid for 10 minutes) and create your new password.`
+                : "Enter the 6-digit verification code from your email (valid for 10 minutes) and set a new password."}
             </p>
           </motion.div>
 
@@ -178,15 +179,48 @@ export default function ResetPassword() {
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   id="token"
                   type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
                   placeholder="e.g. 158277"
-                  maxLength={64}
-                  {...register("token")}
+                  maxLength={6}
+                  {...register("token", {
+                    onChange: (e) => {
+                      const numericOnly = e.target.value.replace(/\D/g, "").slice(0, 6);
+                      setValue("token", numericOnly, { shouldValidate: true });
+                    },
+                  })}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Backspace" ||
+                      e.key === "Delete" ||
+                      e.key === "Tab" ||
+                      e.key === "ArrowLeft" ||
+                      e.key === "ArrowRight" ||
+                      (e.ctrlKey || e.metaKey)
+                    ) {
+                      return;
+                    }
+                    if (!/^\d$/.test(e.key)) {
+                      e.preventDefault();
+                    }
+                  }}
                   className={`h-14 w-full rounded-lg border bg-white px-4 text-base tracking-widest outline-none transition-colors duration-200 font-sans font-semibold placeholder:tracking-normal placeholder:font-normal placeholder:text-[#9CA3AF] ${
                     errors.token
                       ? "border-red-400 focus:border-red-500"
                       : "border-border-light focus:border-primary-green"
                   }`}
                 />
+
+                <div className="flex items-center justify-between mt-1.5 text-xs text-neutral-gray font-sans">
+                  <span className="flex items-center gap-1 text-emerald-800 font-medium">
+                    <Clock size={12} className="text-emerald-700 shrink-0" />
+                    Code remains valid for 10 minutes
+                  </span>
+                  <span className="text-neutral-gray font-medium">
+                    {(watch("token") || "").length}/6 digits
+                  </span>
+                </div>
 
                 {errors.token && (
                   <p className="mt-1.5 text-xs text-red-500 font-sans">
@@ -211,6 +245,7 @@ export default function ResetPassword() {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="At least 6 characters"
+                    minLength={6}
                     {...register("password")}
                     className={`h-14 w-full rounded-lg border bg-white px-4 pr-12 text-base outline-none transition-colors duration-200 font-sans placeholder:text-[#9CA3AF] ${
                       errors.password
@@ -251,7 +286,8 @@ export default function ResetPassword() {
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm your new password"
+                    placeholder="Repeat new password (min. 6 characters)"
+                    minLength={6}
                     {...register("confirmPassword")}
                     className={`h-14 w-full rounded-lg border bg-white px-4 pr-12 text-base outline-none transition-colors duration-200 font-sans placeholder:text-[#9CA3AF] ${
                       errors.confirmPassword

@@ -182,17 +182,16 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
 
         if (res.data) {
           dispatch(clearAuthData());
-          dispatch(setCredentials({
-            user: res.data.user,
-            accessToken: res.data.accessToken,
-          }));
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('veneta_access_token');
+          }
 
           toast.success('Registration Complete!', {
-            description: 'Your Venue account is ready. Redirecting to your dashboard...',
-            duration: 4000,
+            description: 'Your Venue account has been created. Please sign in to continue.',
+            duration: 5000,
           });
 
-          navigate('/dashboard/venue');
+          navigate(`/login?role=venue&registered=true&email=${encodeURIComponent(accountOwnerData.email || '')}`);
         }
       } catch (err: any) {
         const errorMsg =
