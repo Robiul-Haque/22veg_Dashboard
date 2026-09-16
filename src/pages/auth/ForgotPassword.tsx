@@ -2,16 +2,17 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, AlertCircle, Mail, ArrowLeft, KeyRound, Clock } from "lucide-react";
+import { Loader2, Mail, ArrowLeft, KeyRound, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { forgotPasswordSchema, type ForgotPasswordFormData } from "../../redux/features/auth/authSchemas";
 import { useForgotPasswordMutation } from "../../redux/api/authApi";
 import { toast } from "sonner";
+import { showErrorToast } from "../../utils/toastError";
 
 export default function ForgotPassword() {
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  
   const [resendCooldown, setResendCooldown] = useState(0);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -77,7 +78,7 @@ export default function ForgotPassword() {
 
   const onSubmit = async (data: ForgotPasswordFormData) => {
     try {
-      setErrorMessage(null);
+      
       const res = await forgotPasswordMutation({ email: data.email }).unwrap();
       setSubmittedEmail(data.email);
       startCooldown();
@@ -86,22 +87,14 @@ export default function ForgotPassword() {
         duration: 4000,
       });
     } catch (err: any) {
-      const errorMsg =
-        err?.data?.message ||
-        err?.message ||
-        "No account found with this email address. Please verify your email and try again.";
-      setErrorMessage(errorMsg);
-      toast.error("Account Verification Failed", {
-        description: errorMsg,
-        duration: 4000,
-      });
+      showErrorToast(err, 'No account found with this email address. Please verify your email.');
     }
   };
 
   const handleResend = async () => {
     if (!submittedEmail || resendCooldown > 0 || isLoading) return;
     try {
-      setErrorMessage(null);
+      
       await forgotPasswordMutation({ email: submittedEmail }).unwrap();
       startCooldown();
       toast.success("Code Resent!", {
@@ -109,15 +102,7 @@ export default function ForgotPassword() {
         duration: 4000,
       });
     } catch (err: any) {
-      const errorMsg =
-        err?.data?.message ||
-        err?.message ||
-        "Failed to resend code. Please try again.";
-      setErrorMessage(errorMsg);
-      toast.error("Resend Failed", {
-        description: errorMsg,
-        duration: 4000,
-      });
+      showErrorToast(err, 'No account found with this email address. Please verify your email.');
     }
   };
 
@@ -158,17 +143,7 @@ export default function ForgotPassword() {
             </p>
           </motion.div>
 
-          {/* Error Alert */}
-          {errorMessage && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="w-full flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans"
-            >
-              <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
-              <span>{errorMessage}</span>
-            </motion.div>
-          )}
+          {/* Single error toast used */}
 
           {/* Form or Confirmation View */}
           {!submittedEmail ? (

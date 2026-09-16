@@ -2,17 +2,18 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowRight, ShieldCheck, Clock } from "lucide-react";
+import { Eye, EyeOff, Loader2, CheckCircle2, ArrowRight, ShieldCheck, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { resetPasswordSchema, type ResetPasswordFormData } from "../../redux/features/auth/authSchemas";
 import { useResetPasswordMutation } from "../../redux/api/authApi";
 import { toast } from "sonner";
+import { showErrorToast } from "../../utils/toastError";
 
 export default function ResetPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [resetError, setResetError] = useState<string | null>(null);
+  
   const [isSuccess, setIsSuccess] = useState(false);
 
   const navigate = useNavigate();
@@ -75,7 +76,7 @@ export default function ResetPassword() {
 
   const onSubmit = async (data: ResetPasswordFormData) => {
     try {
-      setResetError(null);
+      
       await resetPasswordMutation({
         token: data.token.trim(),
         password: data.password,
@@ -88,15 +89,7 @@ export default function ResetPassword() {
         duration: 4000,
       });
     } catch (err: any) {
-      const errorMsg =
-        err?.data?.message ||
-        err?.message ||
-        "Invalid or expired verification code (OTP). Please request a new one.";
-      setResetError(errorMsg);
-      toast.error("Reset Failed", {
-        description: errorMsg,
-        duration: 4000,
-      });
+      showErrorToast(err, 'Password reset failed');
     }
   };
 
@@ -140,16 +133,7 @@ export default function ResetPassword() {
           </motion.div>
 
           {/* Error Alert */}
-          {resetError && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="w-full flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans"
-            >
-              <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
-              <span>{resetError}</span>
-            </motion.div>
-          )}
+          {/* Single error toast used */}
 
           {/* Form when not yet succeeded */}
           {!isSuccess && (

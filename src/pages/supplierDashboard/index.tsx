@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { showErrorToast } from '../../utils/toastError';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
@@ -78,7 +79,7 @@ export const SupplierDashboardPage: React.FC = () => {
     );
 
     if (!target) {
-      toast.error('Order not found');
+      showErrorToast('Order not found');
       return;
     }
 
@@ -86,7 +87,7 @@ export const SupplierDashboardPage: React.FC = () => {
       await updateOrderStatus({ id: target.id, status: 'CONFIRMED' }).unwrap();
       toast.success(`Order ${target.orderNumber} confirmed successfully!`);
     } catch (err: any) {
-      toast.error(err?.data?.message || 'Failed to update order status');
+      showErrorToast(err, 'Failed to update order status');
     }
   };
 
