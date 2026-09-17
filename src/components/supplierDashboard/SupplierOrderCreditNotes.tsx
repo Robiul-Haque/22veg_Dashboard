@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Eye, Download, Printer, FileText } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import { Eye, Download, Printer, FileText, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
@@ -10,6 +10,7 @@ import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePD
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { Pagination } from "../ui/Pagination";
 import { pdfActionClass } from "../venueDashboard/orders/PdfActions";
+import { useGetSupplierCreditNotesQuery } from "../../redux/features/credit/creditApi";
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
@@ -167,9 +168,34 @@ const CreditNoteRow: React.FC<CreditNoteRowProps> = ({ creditNote, index, isLast
 const PAGE_SIZE = 5;
 
 export const SupplierOrderCreditNotes: React.FC = () => {
-  const [creditNotes] = useState<SupplierCreditNoteRecord[]>(MOCK_SUPPLIER_CREDIT_NOTES);
   const [page, setPage] = useState(1);
   const [selectedCreditNote, setSelectedCreditNote] = useState<SupplierCreditNoteRecord | null>(null);
+
+  const { data: response, isLoading } = useGetSupplierCreditNotesQuery({ limit: 100 });
+  const backendNotes = response?.data || [];
+
+  const liveCreditNotes: SupplierCreditNoteRecord[] = useMemo(() => {
+    if (!backendNotes.length) return [];
+    return backendNotes.map((cn) => ({
+      id: cn.id,
+      creditNoteNumber: cn.creditNoteNumber,
+      orderNumber: cn.orderNumber,
+      venue: {
+        name: cn.venueName || "Venue",
+        address: cn.venueAddress || "London, UK",
+      },
+      issueDate: new Date(cn.issueDate || cn.createdAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+      reason: cn.reason || "General Adjustment",
+      amount: Number(cn.amount) || 0,
+      status: (cn.status === "APPROVED" ? "Approved" : cn.status === "APPLIED" ? "Applied" : "Pending") as SupplierCreditNoteStatus,
+    }));
+  }, [backendNotes]);
+
+  const creditNotes = liveCreditNotes.length > 0 ? liveCreditNotes : MOCK_SUPPLIER_CREDIT_NOTES;
 
   const totalPages = Math.max(1, Math.ceil(creditNotes.length / PAGE_SIZE));
   const displayedNotes = creditNotes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -235,7 +261,16 @@ export const SupplierOrderCreditNotes: React.FC = () => {
 
               <tbody>
                 <AnimatePresence mode="wait">
-                  {displayedNotes.length > 0 ? (
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={8} className="py-16 text-center">
+                        <div className="flex flex-col items-center justify-center gap-2">
+                          <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
+                          <p className="font-cormorant text-sm text-[#64748B]">Loading credit notes from server...</p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : displayedNotes.length > 0 ? (
                     displayedNotes.map((cnRec, idx) => (
                       <CreditNoteRow
                         key={cnRec.id}

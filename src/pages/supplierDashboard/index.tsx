@@ -11,6 +11,8 @@ import type { Order } from '../../components/venueDashboard/OrderRow';
 import { SupplierOrderDetail } from '../../components/supplierDashboard/SupplierOrderDetail';
 import { useAppSelector } from '../../redux/hook';
 import { useGetSupplierOrdersQuery, useUpdateOrderStatusMutation } from '../../redux/features/order/orderApi';
+import { useGetReviewSummaryQuery } from '../../redux/features/review/reviewApi';
+import { useGetCreditRequestsQuery } from '../../redux/features/credit/creditApi';
 import { mapBackendOrderToDashboardOrder, mapBackendOrderToSupplierOrder } from '../../types/order';
 
 export const SupplierDashboardPage: React.FC = () => {
@@ -24,6 +26,10 @@ export const SupplierDashboardPage: React.FC = () => {
   // Live Orders from Backend
   const { data: ordersResponse, isLoading: isLoadingOrders } = useGetSupplierOrdersQuery({ limit: 50 });
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
+
+  // Live Reviews Summary and Credit Requests for dynamic metrics
+  const { data: reviewSummaryData } = useGetReviewSummaryQuery({ supplierId: user?.id });
+  const { data: creditRequestsData } = useGetCreditRequestsQuery({ limit: 100 });
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
@@ -40,13 +46,20 @@ export const SupplierDashboardPage: React.FC = () => {
     const confirmedOrDelivered = backendOrders.filter((o) => o.status === 'CONFIRMED' || o.status === 'DELIVERED');
     const totalSalesSum = confirmedOrDelivered.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
+    const liveCreditRequests = creditRequestsData?.data || [];
+    const creditRequestsTotal = liveCreditRequests.reduce((sum, cr) => sum + (Number(cr.amount) || 0), 0);
+
+    const liveRating = reviewSummaryData?.data?.overallRating && reviewSummaryData.data.overallRating > 0
+      ? reviewSummaryData.data.overallRating
+      : 4.8;
+
     return {
       pendingOrders: pendingCount,
-      creditRequests: 0,
+      creditRequests: creditRequestsTotal,
       totalSales: totalSalesSum,
-      rating: 4.8,
+      rating: liveRating,
     };
-  }, [backendOrders]);
+  }, [backendOrders, creditRequestsData, reviewSummaryData]);
 
   // Dynamic deliveries grouped by day from backend orders
   const deliveryGroups: DayGroup[] = useMemo(() => {

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, ShieldAlert } from "lucide-react";
+import { Eye, ShieldAlert, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
@@ -216,7 +216,7 @@ const EmptyState: React.FC = () => (
 // Main Component
 
 export const SupplierCreditRequests: React.FC = () => {
-  const { tabs, activeTab, setActiveTab, requests, page, setPage, totalPages } = useCreditRequests();
+  const { tabs, activeTab, setActiveTab, requests, page, setPage, totalPages, isLoading } = useCreditRequests();
   const [selectedRequest, setSelectedRequest] = useState<CreditRequest | null>(null);
   const isDisputeTab = activeTab === "dispute";
 
@@ -287,7 +287,16 @@ export const SupplierCreditRequests: React.FC = () => {
                   {/* Table body */}
                   <tbody>
                     <AnimatePresence mode="wait">
-                      {requests.length > 0 ? (
+                      {isLoading ? (
+                        <tr>
+                          <td colSpan={7} className="py-16 text-center">
+                            <div className="flex flex-col items-center justify-center gap-2">
+                              <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
+                              <p className="font-cormorant text-sm text-[#64748B]">Loading credit requests from server...</p>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : requests.length > 0 ? (
                         requests.map((request, idx) => (
                           <TableRow
                             key={request.id}

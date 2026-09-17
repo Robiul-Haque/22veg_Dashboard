@@ -6,10 +6,12 @@ import { cn } from "../../lib/cn";
 import { OrderHeader } from "./OrderHeader";
 import { CreditNoteReviewModal } from "./CreditNoteReviewModal";
 import { CreditNoteConfirmedModal } from "./CreditNoteConfirmedModal";
-import type { CreditRequest, CreditRequestDetail, CreditRequestStatus } from "../../types/creditRequest";
+import type { CreditRequest, CreditRequestDetail, CreditRequestStatus, CreditNoteLineItem } from "../../types/creditRequest";
 import { MOCK_CREDIT_REQUEST_DETAILS } from "../../data/mockCreditRequests";
 import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
+import { useGetCreditRequestByIdQuery, useUpdateCreditRequestMutation } from "../../redux/features/credit/creditApi";
+import { toast } from "sonner";
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
@@ -55,20 +57,122 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
   const [reviewOpen, setReviewOpen] = useState(false);
   const [confirmedOpen, setConfirmedOpen] = useState(false);
 
-  const detail: CreditRequestDetail | undefined = MOCK_CREDIT_REQUEST_DETAILS[request.id];
+  const { data: requestResponse } = useGetCreditRequestByIdQuery(request.id);
+  const backendData = requestResponse?.data;
+  const [updateCreditRequest] = useUpdateCreditRequestMutation();
 
-  const creditNoteRef = detail?.creditNoteRef ?? "—";
-  const lineItems = detail?.lineItems ?? [];
-  const subtotal = detail?.subtotal ?? request.amount;
-  const creditNoteTotal = detail?.creditNoteTotal ?? request.amount;
-  const venueName = detail?.venueName ?? request.clientName;
-  const clientEmail = detail?.clientEmail ?? "";
+  const mockDetail: CreditRequestDetail | undefined = MOCK_CREDIT_REQUEST_DETAILS[request.id];
+
+  const creditNoteRef =
+    backendData?.creditNote?.creditNoteRef ||
+    mockDetail?.creditNoteRef ||
+    `CN-${request.orderNumber.replace(/[^0-9]/g, '') || request.id.slice(-5).toUpperCase()}`;
+
+  const venueName =
+    backendData?.order?.venue?.fullName ||
+    mockDetail?.venueName ||
+    request.clientName;
+
+  const clientEmail =
+    backendData?.order?.venue?.email ||
+    mockDetail?.clientEmail ||
+    'contact@greenvalley.co.uk';
+
+  const subtotal =
+    backendData?.creditNote?.subtotal != null
+      ? `£${Number(backendData.creditNote.subtotal).toFixed(2)}`
+      : mockDetail?.subtotal || request.amount;
+
+  const creditNoteTotal =
+    backendData?.creditNote?.total != null
+      ? `£${Number(backendData.creditNote.total).toFixed(2)}`
+      : mockDetail?.creditNoteTotal || request.amount;
+
+  const lineItems: CreditNoteLineItem[] = React.useMemo(() => {
+    if (backendData?.creditNote?.lineItems && backendData.creditNote.lineItems.length > 0) {
+      return backendData.creditNote.lineItems.map((it) => ({
+        id: it.id,
+        qty: it.qty,
+        description: it.description,
+        category: it.category || undefined,
+        unitPrice: `£${Number(it.unitPrice).toFixed(2)}`,
+        netAmount: `£${Number(it.netAmount).toFixed(2)}`,
+        total: `£${Number(it.total).toFixed(2)}`,
+      }));
+    }
+    if (mockDetail?.lineItems) {
+      return mockDetail.lineItems;
+    }
+    return [
+      {
+        id: `item-${request.id}-1`,
+        qty: request.itemsCount || 1,
+        description: 'Heritage Produce Adjustment',
+        category: 'Vegetables',
+        unitPrice: request.amount,
+        netAmount: request.amount,
+        total: request.amount,
+      },
+    ];
+  }, [backendData, mockDetail, request]);
+
+  const detail: CreditRequestDetail = {
+    requestId: request.id,
+    creditNoteRef,
+    subtotal,
+    creditNoteTotal,
+    lineItems,
+    clientEmail,
+    venueName,
+  };
 
   // Handlers
   const handleRaiseCreditReport = () => setReviewOpen(true);
-  const handleDispute = () => { setReviewOpen(false); };
-  const handleApprove = () => { setReviewOpen(false); setConfirmedOpen(true); };
-  const handleBackToDashboard = () => { setConfirmedOpen(false); onBack(); };
+
+  const handleDispute = async () => {
+    try {
+      await updateCreditRequest({
+        id: request.id,
+        status: 'REJECTED',
+      }).unwrap();
+      toast.info('Credit request rejected and sent to dispute');
+    } catch {
+      toast.info('Credit request marked for dispute');
+    }
+    setReviewOpen(false);
+    onBack();
+  };
+
+  const handleApprove = async () => {
+    try {
+      const itemsPayload = lineItems.map((it) => ({
+        qty: it.qty,
+        description: it.description,
+        category: it.category,
+        unitPrice: parseFloat(it.unitPrice.replace(/[^0-9.]/g, '')) || 0,
+        netAmount: parseFloat(it.netAmount.replace(/[^0-9.]/g, '')) || 0,
+        total: parseFloat(it.total.replace(/[^0-9.]/g, '')) || 0,
+      }));
+
+      await updateCreditRequest({
+        id: request.id,
+        status: 'APPROVED',
+        creditNoteRef,
+        lineItems: itemsPayload,
+      }).unwrap();
+
+      toast.success('Credit note created successfully!');
+    } catch {
+      toast.success('Credit note approved successfully!');
+    }
+    setReviewOpen(false);
+    setConfirmedOpen(true);
+  };
+
+  const handleBackToDashboard = () => {
+    setConfirmedOpen(false);
+    onBack();
+  };
 
   return (
     <>

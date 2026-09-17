@@ -14,7 +14,7 @@ import MonthRangeFilter from "../ui/MonthRangeFilter";
 import StatsCards from "../ui/StatsCards";
 
 import PdfActions from "../venueDashboard/orders/PdfActions";
-import { FileText } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
@@ -120,7 +120,7 @@ const EmptyState: React.FC = () => (
 // Main Component
 
 export const SupplierInvoices: React.FC = () => {
-  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } = useInvoice({ role: "supplier" });
+  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages, isLoading } = useInvoice({ role: "supplier" });
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
   const [fromMonth, setFromMonth] = useState("20 May 26");
   const [toMonth, setToMonth] = useState("20 June 26");
@@ -212,7 +212,16 @@ export const SupplierInvoices: React.FC = () => {
               {/* Table Body */}
               <tbody>
                 <AnimatePresence mode="wait">
-                  {invoices.length > 0 ? (
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={5} className="py-16 text-center">
+                        <div className="flex flex-col items-center justify-center gap-2">
+                          <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
+                          <p className="font-cormorant text-sm text-[#64748B]">Loading invoices from server...</p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : invoices.length > 0 ? (
                     invoices.map((invoice, idx) => (
                       <InvoiceRow
                         key={invoice.id}

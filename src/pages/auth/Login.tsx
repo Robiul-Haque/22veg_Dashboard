@@ -97,8 +97,8 @@ export default function Login() {
     try {
       
       const res = await loginMutation({
-        email: data.email,
-        password: data.password,
+        email: data.email.trim(),
+        password: data.password.trim(),
       }).unwrap();
 
       if (res.data) {

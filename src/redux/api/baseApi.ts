@@ -128,6 +128,8 @@ export const baseApi = createApi({
     'ProductImports',
     'Statements',
     'Reviews',
+    'CreditRequests',
+    'CreditNotes',
   ],
   endpoints: () => ({}),
 });
