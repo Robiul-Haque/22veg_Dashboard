@@ -1,9 +1,16 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import AvatarUpload from "../../ui/AvatarUpload";
 import { Field } from "../../ui/Field";
 import Button from "../../ui/Button";
+import Loading from "../../ui/Loading";
 import { SettingsSection } from "./SettingsSection";
+import { showErrorToast } from "../../../utils/toastError";
+import {
+  useGetAccountOwnerSettingsQuery,
+  useUpdateAccountOwnerSettingsMutation,
+} from "../../../redux/features/settings/supplierSettingsApi";
 
 interface OwnerFormData {
   fullName: string;
@@ -20,21 +27,70 @@ const INITIAL: OwnerFormData = {
 };
 
 export const AccountOwner: React.FC = () => {
+  const { data: response, isLoading } = useGetAccountOwnerSettingsQuery();
+  const [updateOwner, { isLoading: saving }] = useUpdateAccountOwnerSettingsMutation();
+
   const [form, setForm] = useState<OwnerFormData>(INITIAL);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (response?.data) {
+      const u = response.data;
+      setForm({
+        fullName: u.fullName || "",
+        email: u.email || "",
+        phoneNumber: u.phoneNumber || u.phone || "",
+        position: u.position || "Owner / Director",
+      });
+    }
+  }, [response]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async () => {
-    setSaving(true);
-    // TODO: connect to API
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
+  const getFullAvatarUrl = (avatarPath?: string | null) => {
+    if (!avatarPath) return null;
+    if (avatarPath.startsWith("http")) return avatarPath;
+    const backendBase = (
+      import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api/v1"
+    ).replace(/\/api\/v1\/?$/, "");
+    return `${backendBase}${avatarPath}`;
   };
+
+  const handleSubmit = async () => {
+    try {
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append("fullName", form.fullName.trim());
+        formData.append("phoneNumber", form.phoneNumber.trim());
+        formData.append("phone", form.phoneNumber.trim());
+        formData.append("position", form.position.trim());
+        formData.append("avatar", avatarFile);
+
+        await updateOwner(formData).unwrap();
+        setAvatarFile(null);
+      } else {
+        await updateOwner({
+          fullName: form.fullName.trim(),
+          phoneNumber: form.phoneNumber.trim(),
+          phone: form.phoneNumber.trim(),
+          position: form.position.trim(),
+        }).unwrap();
+      }
+
+      toast.success("Account owner updated successfully!");
+    } catch (error) {
+      showErrorToast(error, "Failed to update account owner details");
+    }
+  };
+
+  if (isLoading) {
+    return <Loading />;
+  }
+
+  const existingAvatarUrl = getFullAvatarUrl(response?.data?.avatar);
 
   return (
     <motion.div
@@ -57,6 +113,7 @@ export const AccountOwner: React.FC = () => {
         <div className="flex w-full flex-col gap-6">
           {/* Avatar */}
           <AvatarUpload
+            image={existingAvatarUrl}
             file={avatarFile}
             onChange={setAvatarFile}
           />
@@ -69,14 +126,14 @@ export const AccountOwner: React.FC = () => {
                 label="Full Name"
                 name="fullName"
                 value={form.fullName}
-                placeholder="type your company name"
+                placeholder="e.g. John Doe"
                 onChange={handleChange}
               />
               <Field
                 label="Phone Number"
                 name="phoneNumber"
                 value={form.phoneNumber}
-                placeholder="type your registration number"
+                placeholder="e.g. +44 7123 456789"
                 onChange={handleChange}
               />
             </div>
@@ -87,7 +144,8 @@ export const AccountOwner: React.FC = () => {
                 label="Email Address"
                 name="email"
                 value={form.email}
-                placeholder="type your trading name"
+                disabled
+                placeholder="e.g. owner@example.com"
                 onChange={handleChange}
               />
               <Field

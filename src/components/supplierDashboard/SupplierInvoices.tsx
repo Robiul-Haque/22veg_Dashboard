@@ -120,13 +120,34 @@ const EmptyState: React.FC = () => (
 // Main Component
 
 export const SupplierInvoices: React.FC = () => {
-  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages, isLoading } = useInvoice({ role: "supplier" });
-  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
   const [fromMonth, setFromMonth] = useState("20 May 26");
   const [toMonth, setToMonth] = useState("20 June 26");
+  const [appliedFilters, setAppliedFilters] = useState<{
+    fromMonth?: string;
+    toMonth?: string;
+  }>({});
+
+  const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages, isLoading } = useInvoice({
+    role: "supplier",
+    fromMonth: appliedFilters.fromMonth,
+    toMonth: appliedFilters.toMonth,
+  });
+
+  const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
 
   const handleSearch = () => {
     setPage(1);
+    setAppliedFilters({
+      fromMonth,
+      toMonth,
+    });
+  };
+
+  const handleClearFilter = () => {
+    setPage(1);
+    setFromMonth("20 May 26");
+    setToMonth("20 June 26");
+    setAppliedFilters({});
   };
 
   const handleDownloadPDF = (invRecord: InvoiceRecord) => {
@@ -159,13 +180,29 @@ export const SupplierInvoices: React.FC = () => {
       />
 
       {/* Date Range Filter */}
-      <MonthRangeFilter
-        fromMonth={fromMonth}
-        toMonth={toMonth}
-        onFromMonthChange={setFromMonth}
-        onToMonthChange={setToMonth}
-        onSearch={handleSearch}
-      />
+      <div className="space-y-2">
+        <MonthRangeFilter
+          fromMonth={fromMonth}
+          toMonth={toMonth}
+          onFromMonthChange={setFromMonth}
+          onToMonthChange={setToMonth}
+          onSearch={handleSearch}
+        />
+        {(appliedFilters.fromMonth || appliedFilters.toMonth) && (
+          <div className="flex items-center justify-between px-2 text-sm text-[#64748B] font-cormorant">
+            <span>
+              Filtering from <strong>{appliedFilters.fromMonth}</strong> to{" "}
+              <strong>{appliedFilters.toMonth}</strong>
+            </span>
+            <button
+              onClick={handleClearFilter}
+              className="text-forest-green hover:underline cursor-pointer font-medium"
+            >
+              Reset Filter
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* 3 Stat Cards */}
       <StatsCards items={stats} />

@@ -29,7 +29,7 @@ export const SupplierDashboardPage: React.FC = () => {
 
   // Live Reviews Summary and Credit Requests for dynamic metrics
   const { data: reviewSummaryData } = useGetReviewSummaryQuery({ supplierId: user?.id });
-  const { data: creditRequestsData } = useGetCreditRequestsQuery({ limit: 100 });
+  const { data: creditRequestsData, isLoading: isLoadingCreditRequests } = useGetCreditRequestsQuery({ limit: 100 });
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
@@ -51,7 +51,7 @@ export const SupplierDashboardPage: React.FC = () => {
 
     const liveRating = reviewSummaryData?.data?.overallRating && reviewSummaryData.data.overallRating > 0
       ? reviewSummaryData.data.overallRating
-      : 4.8;
+      : 9.5;
 
     return {
       pendingOrders: pendingCount,
@@ -117,7 +117,7 @@ export const SupplierDashboardPage: React.FC = () => {
   }, [selectedOrderId, backendOrders]);
 
   // Determine if we're on the index route to show dashboard overview
-  const isIndexRoute = location.pathname === '/dashboard/supplier';
+  const isIndexRoute = location.pathname === '/dashboard/supplier' || location.pathname === '/dashboard/supplier/';
 
   return (
     <DashboardLayout
@@ -181,7 +181,7 @@ export const SupplierDashboardPage: React.FC = () => {
                 <StatCard
                   icon={<ShieldCheck className="w-6 h-6" />}
                   title="Credit Requests"
-                  value={isLoadingOrders ? '...' : `£${stats.creditRequests}`}
+                  value={isLoadingCreditRequests ? '...' : `£${stats.creditRequests.toFixed(2)}`}
                   trendText="Needs action"
                 />
                 <StatCard

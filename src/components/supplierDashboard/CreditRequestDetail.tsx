@@ -56,6 +56,7 @@ interface CreditRequestDetailProps {
 export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ request, onBack }) => {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [confirmedOpen, setConfirmedOpen] = useState(false);
+  const [currentStatus, setCurrentStatus] = useState<CreditRequestStatus>(request.status);
 
   const { data: requestResponse } = useGetCreditRequestByIdQuery(request.id);
   const backendData = requestResponse?.data;
@@ -130,6 +131,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
   const handleRaiseCreditReport = () => setReviewOpen(true);
 
   const handleDispute = async () => {
+    setCurrentStatus('Credit Rejected');
     try {
       await updateCreditRequest({
         id: request.id,
@@ -144,6 +146,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
   };
 
   const handleApprove = async () => {
+    setCurrentStatus('Credit Note created');
     try {
       const itemsPayload = lineItems.map((it) => ({
         qty: it.qty,
@@ -220,7 +223,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
 
             {/* Right: status badge + download PDF button if approved */}
             <div className="flex items-center gap-3">
-              {request.status === "Credit Note created" && (
+              {currentStatus === "Credit Note created" && (
                 <button
                   type="button"
                   onClick={async () => {
@@ -246,10 +249,10 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
                 className={cn(
                   "shrink-0 inline-flex items-center whitespace-nowrap rounded-md border px-3 py-1",
                   "font-cormorant text-sm font-medium leading-5 select-none",
-                  getStatusBadgeClasses(request.status)
+                  getStatusBadgeClasses(currentStatus)
                 )}
               >
-                {request.status === "Credit Note created" ? "Approved" : request.status}
+                {currentStatus === "Credit Note created" ? "Approved" : currentStatus}
               </span>
             </div>
           </div>
@@ -377,7 +380,7 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
           </motion.div>
 
           {/* Confirmation banner */}
-          {request.status !== "Credit Note created" && (
+          {currentStatus !== "Credit Note created" && (
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}

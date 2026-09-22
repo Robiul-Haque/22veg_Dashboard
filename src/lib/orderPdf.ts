@@ -211,9 +211,9 @@ export const toStatementInvoiceMock = (record: {
       address2: "New Covent Garden",
     },
     to: {
-      name: record.venueName || "Alice Chef",
-      address1: "92-96 De Beauvoire Road",
-      address2: "London N1 4EN",
+      name: record.venueName || (record as any).venue?.company?.tradingName || (record as any).venue?.company?.companyName || (record as any).venue?.fullName || "Venue Customer",
+      address1: (record as any).venue?.company?.tradingAddress || (record as any).venue?.company?.address || "92-96 De Beauvoire Road",
+      address2: (record as any).venue?.company?.city || "London N1 4EN",
     },
     items: [],
     subtotal: numericSpent,

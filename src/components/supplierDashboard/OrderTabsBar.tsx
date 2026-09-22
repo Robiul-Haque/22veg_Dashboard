@@ -28,6 +28,13 @@ export const OrderTabsBar: React.FC<OrderTabsBarProps> = ({
 }) => {
   const [isSortOpen, setIsSortOpen] = useState(false);
 
+  const sortLabels: Record<OrderTabsBarProps['sortBy'], string> = {
+    newest: 'Newest First',
+    oldest: 'Oldest First',
+    price_high: 'Price: High to Low',
+    price_low: 'Price: Low to High',
+  };
+
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 font-cormorant text-left">
       {/* Left Side: Filter Tabs Pills Container (Horizontally Scrollable on Mobile) */}
@@ -66,14 +73,14 @@ export const OrderTabsBar: React.FC<OrderTabsBarProps> = ({
           </div>
 
           {/* Sort Dropdown */}
-          <div className="relative shrink-0 min-w-32 sm:min-w-36">
+          <div className="relative shrink-0 min-w-36 sm:min-w-40">
             <button
               type="button"
               onClick={() => setIsSortOpen(!isSortOpen)}
               className="flex items-center justify-between gap-2 w-full h-10.5 bg-[#FAFAFA] hover:bg-gray-100 border border-[#E5E7EB] rounded-xl px-3.5 font-cormorant text-sm text-[#374151] transition cursor-pointer select-none"
             >
-              <span>Sort By</span>
-              <ChevronDown className={cn("w-4 h-4 text-gray-500 transition-transform duration-200", isSortOpen && "rotate-180")} />
+              <span className="truncate">{sortLabels[sortBy] || 'Sort By'}</span>
+              <ChevronDown className={cn("w-4 h-4 text-gray-500 shrink-0 transition-transform duration-200", isSortOpen && "rotate-180")} />
             </button>
 
             <AnimatePresence>

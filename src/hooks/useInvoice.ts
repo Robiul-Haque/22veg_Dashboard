@@ -53,8 +53,32 @@ function formatInvoiceDate(dateStr: string): string {
   }
 }
 
+function parseDateStrToTimestamp(str: string): number {
+  if (!str) return 0;
+  const cleaned = str.replace(',', '').trim();
+  const direct = Date.parse(cleaned);
+  if (!isNaN(direct)) return direct;
+
+  const parts = cleaned.split(/\s+/);
+  if (parts.length === 3) {
+    const day = parseInt(parts[0], 10);
+    const monthStr = parts[1];
+    let year = parseInt(parts[2], 10);
+    if (year < 100) year += 2000;
+    const months: Record<string, number> = {
+      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+      jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+    };
+    const m = months[monthStr.toLowerCase().slice(0, 3)];
+    if (!isNaN(day) && m !== undefined && !isNaN(year)) {
+      return new Date(year, m, day).getTime();
+    }
+  }
+  return 0;
+}
+
 export default function useInvoice(options: UseInvoiceOptions = {}) {
-  const { role = "supplier", initialTab } = options;
+  const { role = "supplier", initialTab, fromMonth, toMonth } = options;
 
   const tabs = role === "venue" ? VENUE_TABS : SUPPLIER_TABS;
   const defaultTab = initialTab || (role === "venue" ? "subscription" : "all");
@@ -91,40 +115,65 @@ export default function useInvoice(options: UseInvoiceOptions = {}) {
   // Use live data if available; fallback smoothly to mock data
   const baseInvoices: InvoiceRecord[] = liveInvoices.length > 0 ? liveInvoices : mockInvoices;
 
+  // Apply date range filter if provided
+  const dateFilteredInvoices = useMemo(() => {
+    let list = baseInvoices;
+    if (fromMonth) {
+      const fromTime = parseDateStrToTimestamp(fromMonth);
+      if (fromTime > 0) {
+        list = list.filter((inv) => {
+          const invTime = parseDateStrToTimestamp(inv.date);
+          return invTime === 0 || invTime >= fromTime;
+        });
+      }
+    }
+    if (toMonth) {
+      const toTime = parseDateStrToTimestamp(toMonth);
+      if (toTime > 0) {
+        const endOfDay = toTime + 24 * 60 * 60 * 1000 - 1;
+        list = list.filter((inv) => {
+          const invTime = parseDateStrToTimestamp(inv.date);
+          return invTime === 0 || invTime <= endOfDay;
+        });
+      }
+    }
+    return list;
+  }, [baseInvoices, fromMonth, toMonth]);
+
   // Compute live dynamic statistics
   const stats: InvoiceStat[] = useMemo(() => {
     let subSum = 0;
     let commSum = 0;
 
-    baseInvoices.forEach((inv) => {
+    dateFilteredInvoices.forEach((inv) => {
       const rawNum = parseFloat(inv.amount.replace(/[^0-9.]/g, "")) || 0;
       if (inv.type === "Subscription") subSum += rawNum;
       if (inv.type === "Commission") commSum += rawNum;
     });
 
     return [
-      { title: "Total Invoice", value: baseInvoices.length },
+      { title: "Total Invoice", value: dateFilteredInvoices.length },
       { title: "Subscription Charges", value: `£${subSum.toFixed(2)}` },
       { title: "Commission Charges", value: `£${commSum.toFixed(2)}` },
     ];
-  }, [baseInvoices]);
+  }, [dateFilteredInvoices]);
 
   // Filter invoices by tab
   const filteredInvoices = useMemo(() => {
     switch (activeTab) {
       case "subscription":
-        return baseInvoices.filter((item) => item.type === "Subscription");
+        return dateFilteredInvoices.filter((item) => item.type === "Subscription");
       case "commission":
-        return baseInvoices.filter((item) => item.type === "Commission");
+        return dateFilteredInvoices.filter((item) => item.type === "Commission");
       case "credit_account":
-        return baseInvoices.filter((item) => item.type === "Credit Account");
+        return dateFilteredInvoices.filter((item) => item.type === "Credit Account");
       case "credit_notes":
-        return baseInvoices.filter((item) => item.type === "Credit Notes");
+        return dateFilteredInvoices.filter((item) => item.type === "Credit Notes");
       case "all":
       default:
-        return baseInvoices;
+        return dateFilteredInvoices;
     }
-  }, [activeTab, baseInvoices]);
+  }, [activeTab, dateFilteredInvoices]);
 
   const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / PER_PAGE));
 

@@ -1,15 +1,22 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, Info } from "lucide-react";
+import { toast } from "sonner";
 import Button from "../../ui/Button";
+import Loading from "../../ui/Loading";
 import { SettingsSection } from "./SettingsSection";
 import { cn } from "../../../lib/cn";
-
-type DeliveryDay = | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" | "Bank Holidays";
-
-type DeliveryArea = | "London – All" | "Zone 1 & 2" | "Zone 3 & 4" | "Zone 5 & 6" | "Zone 7 & 8" | "Outside London";
-
-type DeliveryWindow = | "ASAP (May incur additional fee)" | "00:00–05:00" | "05:00–07:00" | "07:00–10:00" | "10:00–13:00" | "13:00–15:00" | "15:00–18:00" | "18:00–20:00" | "20:00–24:00";
+import { showErrorToast } from "../../../utils/toastError";
+import {
+  useGetDeliverySettingsQuery,
+  useUpdateDeliverySettingsMutation,
+} from "../../../redux/features/settings/supplierSettingsApi";
+import type {
+  DeliveryDay,
+  DeliveryArea,
+  DeliveryWindow,
+  DeliverySettings,
+} from "../../../types/supplierSettings";
 
 interface DeliveryFormData {
   minOrderForFreeDelivery: number;
@@ -20,11 +27,37 @@ interface DeliveryFormData {
   deliveryWindow: DeliveryWindow;
 }
 
-const DELIVERY_DAYS: DeliveryDay[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Bank Holidays"];
+const DELIVERY_DAYS: DeliveryDay[] = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+  "Bank Holidays",
+];
 
-const DELIVERY_AREAS: DeliveryArea[] = ["London – All", "Zone 1 & 2", "Zone 3 & 4", "Zone 5 & 6", "Zone 7 & 8", "Outside London"];
+const DELIVERY_AREAS: DeliveryArea[] = [
+  "London – All",
+  "Zone 1 & 2",
+  "Zone 3 & 4",
+  "Zone 5 & 6",
+  "Zone 7 & 8",
+  "Outside London",
+];
 
-const DELIVERY_WINDOWS: DeliveryWindow[] = ["ASAP (May incur additional fee)", "00:00–05:00", "05:00–07:00", "07:00–10:00", "10:00–13:00", "13:00–15:00", "15:00–18:00", "18:00–20:00", "20:00–24:00"];
+const DELIVERY_WINDOWS: DeliveryWindow[] = [
+  "ASAP (May incur additional fee)",
+  "00:00–05:00",
+  "05:00–07:00",
+  "07:00–10:00",
+  "10:00–13:00",
+  "13:00–15:00",
+  "15:00–18:00",
+  "18:00–20:00",
+  "20:00–24:00",
+];
 
 const INITIAL: DeliveryFormData = {
   minOrderForFreeDelivery: 50,
@@ -35,7 +68,11 @@ const INITIAL: DeliveryFormData = {
   deliveryWindow: "ASAP (May incur additional fee)",
 };
 
-const CurrencyInput: React.FC<{ value: number; onChange: (v: number) => void; id?: string }> = ({ value, onChange, id }) => (
+const CurrencyInput: React.FC<{
+  value: number;
+  onChange: (v: number) => void;
+  id?: string;
+}> = ({ value, onChange, id }) => (
   <div className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2.5 outline-1 outline-offset-1 outline-zinc-100 focus-within:outline-[#013220] transition-all">
     <span className="font-cormorant text-sm text-[#9CA3AF] select-none">£</span>
     <input
@@ -84,7 +121,12 @@ const RadioCircle: React.FC<{
   </label>
 );
 
-const CheckCircle: React.FC<{ checked: boolean; onChange: () => void; label: string; id: string; }> = ({ checked, onChange, label, id }) => (
+const CheckCircle: React.FC<{
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+  id: string;
+}> = ({ checked, onChange, label, id }) => (
   <label
     htmlFor={id}
     className="flex cursor-pointer items-center gap-2 select-none whitespace-nowrap"
@@ -97,7 +139,9 @@ const CheckCircle: React.FC<{ checked: boolean; onChange: () => void; label: str
       onClick={onChange}
       className={cn(
         "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-150",
-        checked ? "border-[#013220] bg-[#013220]" : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
+        checked
+          ? "border-[#013220] bg-[#013220]"
+          : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
       )}
     >
       {checked && <span className="block h-1.5 w-1.5 rounded-full bg-white" />}
@@ -115,11 +159,28 @@ const RowLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </p>
 );
 
-// Main Component
-
 export const DeliveryDetails: React.FC = () => {
+  const { data: response, isLoading } = useGetDeliverySettingsQuery();
+  const [updateDelivery, { isLoading: saving }] = useUpdateDeliverySettingsMutation();
+
   const [form, setForm] = useState<DeliveryFormData>(INITIAL);
-  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (response?.data) {
+      const d = response.data;
+      setForm({
+        minOrderForFreeDelivery: Number(d.minOrderForFreeDelivery ?? (d as any).minOrderValue ?? 50),
+        dontAcceptBelowMinimum: Boolean(d.dontAcceptBelowMinimum ?? (d as any).dontAcceptBelowMin),
+        deliveryFee: Number(d.deliveryFee ?? 10),
+        deliveryDays: (d.deliveryDays as DeliveryDay[]) || [],
+        deliveryArea: (d.deliveryArea as DeliveryArea) || (d.deliveryAreas?.[0] as DeliveryArea) || "London – All",
+        deliveryWindow:
+          (d.deliveryWindow as DeliveryWindow) ||
+          (d.deliveryWindows?.[0] as DeliveryWindow) ||
+          "ASAP (May incur additional fee)",
+      });
+    }
+  }, [response]);
 
   const exampleCustomerOrder = Math.max(0, form.minOrderForFreeDelivery - 10);
   const exampleTotal = exampleCustomerOrder + form.deliveryFee;
@@ -134,11 +195,28 @@ export const DeliveryDetails: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    setSaving(true);
-    // TODO: connect to API
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
+    try {
+      const payload: Partial<DeliverySettings> = {
+        minOrderForFreeDelivery: Number(form.minOrderForFreeDelivery) || 0,
+        dontAcceptBelowMinimum: Boolean(form.dontAcceptBelowMinimum),
+        deliveryFee: Number(form.deliveryFee) || 0,
+        deliveryDays: form.deliveryDays,
+        deliveryArea: form.deliveryArea,
+        deliveryAreas: [form.deliveryArea],
+        deliveryWindow: form.deliveryWindow,
+        deliveryWindows: [form.deliveryWindow],
+      };
+
+      await updateDelivery(payload).unwrap();
+      toast.success("Delivery settings updated successfully!");
+    } catch (error) {
+      showErrorToast(error, "Failed to update delivery settings");
+    }
   };
+
+  if (isLoading) {
+    return <Loading />;
+  }
 
   return (
     <motion.div
