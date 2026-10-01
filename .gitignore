@@ -26,5 +26,8 @@ dist-ssr
 .vercel
 .env*
 
-# Local info and notes
+# Local info and credentials
 git-info.txt
+login-info.txt
+login-credentials.txt
+*.local.txt
