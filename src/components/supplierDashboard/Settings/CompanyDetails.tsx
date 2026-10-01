@@ -44,13 +44,7 @@ export const CompanyDetails: React.FC = () => {
   const [form, setForm] = useState<CompanyFormData>(INITIAL);
 
   // Delivery Addresses (Hubs/Locations)
-  const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddressItem[]>([
-    {
-      id: "1",
-      title: "Main Warehouse / Dispatch Depot",
-      address: "Unit 12 Industrial Estate, Commercial Street, London, E1 6LY",
-    },
-  ]);
+  const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddressItem[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [addressForm, setAddressForm] = useState({ title: "", address: "" });
@@ -58,6 +52,7 @@ export const CompanyDetails: React.FC = () => {
   useEffect(() => {
     if (response?.data) {
       const c = response.data;
+      const primaryDeliveryAddr = c.deliveryAddress || (c as any).businessAddress || "";
       setForm({
         companyName: c.companyName || "",
         tradingName: c.tradingName || "",
@@ -66,11 +61,19 @@ export const CompanyDetails: React.FC = () => {
         vatNumber: c.vatNumber || "",
         tradingAddress: c.tradingAddress || "",
         registrationAddress: c.registrationAddress || "",
-        deliveryAddress: c.deliveryAddress || (c as any).businessAddress || "",
+        deliveryAddress: primaryDeliveryAddr,
       });
 
       if (c.deliveryAddresses && Array.isArray(c.deliveryAddresses) && c.deliveryAddresses.length > 0) {
         setDeliveryAddresses(c.deliveryAddresses);
+      } else if (primaryDeliveryAddr || c.tradingAddress || c.registrationAddress) {
+        setDeliveryAddresses([
+          {
+            id: "1",
+            title: "Primary Warehouse / Dispatch Depot",
+            address: primaryDeliveryAddr || c.tradingAddress || c.registrationAddress,
+          },
+        ]);
       }
     }
   }, [response]);
@@ -98,21 +101,29 @@ export const CompanyDetails: React.FC = () => {
       return;
     }
 
+    const title = addressForm.title.trim();
+    const address = addressForm.address.trim();
+
     if (isAddingNew) {
-      setDeliveryAddresses((prev) => [
-        ...prev,
-        { id: String(Date.now()), title: addressForm.title.trim(), address: addressForm.address.trim() },
-      ]);
+      const newAddresses = [
+        ...deliveryAddresses,
+        { id: String(Date.now()), title, address },
+      ];
+      setDeliveryAddresses(newAddresses);
+      if (!form.deliveryAddress.trim()) {
+        setForm((prev) => ({ ...prev, deliveryAddress: address }));
+      }
       setIsAddingNew(false);
       setAddressForm({ title: "", address: "" });
     } else if (editingId) {
       setDeliveryAddresses((prev) =>
         prev.map((item) =>
-          item.id === editingId
-            ? { ...item, title: addressForm.title.trim(), address: addressForm.address.trim() }
-            : item
+          item.id === editingId ? { ...item, title, address } : item
         )
       );
+      if (editingId === deliveryAddresses[0]?.id && !form.deliveryAddress.trim()) {
+        setForm((prev) => ({ ...prev, deliveryAddress: address }));
+      }
       setEditingId(null);
       setAddressForm({ title: "", address: "" });
     }
@@ -123,6 +134,11 @@ export const CompanyDetails: React.FC = () => {
   };
 
   const handleSubmit = async () => {
+    if (!form.companyName.trim()) {
+      toast.error("Company Name is required.");
+      return;
+    }
+
     try {
       await updateCompany({
         companyName: form.companyName.trim(),
@@ -132,7 +148,7 @@ export const CompanyDetails: React.FC = () => {
         vatNumber: form.vatNumber.trim(),
         tradingAddress: form.tradingAddress.trim(),
         registrationAddress: form.registrationAddress.trim(),
-        deliveryAddress: form.deliveryAddress.trim(),
+        deliveryAddress: form.deliveryAddress.trim() || deliveryAddresses[0]?.address || "",
         deliveryAddresses,
       }).unwrap();
 
@@ -331,6 +347,12 @@ export const CompanyDetails: React.FC = () => {
                 )}
               </div>
             ))}
+
+            {deliveryAddresses.length === 0 && !isAddingNew && (
+              <p className="font-cormorant text-sm text-[#9CA3AF] py-3 text-center sm:text-left">
+                No delivery hub addresses registered yet. Click &quot;Add Address&quot; above to add dispatch locations.
+              </p>
+            )}
 
             {/* Add New Inline Form */}
             {isAddingNew && (

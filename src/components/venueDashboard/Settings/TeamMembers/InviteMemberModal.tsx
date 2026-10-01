@@ -114,7 +114,10 @@ export default function InviteMemberModal({ open, onClose }: InviteMemberModalPr
 
           <Button
             loading={saving}
-            onClick={handleSubmit}
+            onClick={async () => {
+              const success = await handleSubmit();
+              if (success) onClose();
+            }}
             className="w-full sm:w-auto"
           >
             Send Invitation

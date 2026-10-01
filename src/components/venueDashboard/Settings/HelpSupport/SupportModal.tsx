@@ -5,7 +5,7 @@ import { X, Plus } from "lucide-react";
 interface Props {
   open: boolean;
   onClose: () => void;
-  onSubmit: (title: string, description: string) => void;
+  onSubmit: (title: string, description: string) => Promise<boolean | void> | void;
 }
 
 const inputCls = "w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none transition-colors focus:border-[#013220]/50 focus:shadow-[0_0_0_3px_rgba(1,50,32,0.06)]";
@@ -17,15 +17,19 @@ export default function SupportModal({ open, onClose, onSubmit }: Props) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || submitting) return;
 
-    setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 600));
-    onSubmit(title.trim(), description.trim());
-    setSubmitting(false);
-    setTitle("");
-    setDescription("");
-    onClose();
+    try {
+      setSubmitting(true);
+      await onSubmit(title.trim(), description.trim());
+      setTitle("");
+      setDescription("");
+      onClose();
+    } catch {
+      // Keep form open on error
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleClose = () => {

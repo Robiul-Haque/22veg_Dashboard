@@ -3,7 +3,6 @@ import { Star, Loader2, Building2, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Transition } from 'framer-motion';
 import { OrderHeader } from './OrderHeader';
-import { MOCK_SUPPLIER_REVIEWS } from '../../data/mockSupplierReviews';
 import type { SupplierReview } from '../../types/supplierReview';
 import { cn } from '../../lib/cn';
 import { useGetSupplierReviewsQuery } from '../../redux/features/review/reviewApi';
@@ -186,15 +185,10 @@ export const SupplierReviews: React.FC = () => {
   const backendReviews = response?.data?.reviews;
   const summary = response?.data?.summary;
 
-  // Use live data if available; fallback gracefully to mock items if DB has 0 reviews yet
-  const hasLiveReviews = Array.isArray(backendReviews) && backendReviews.length > 0;
-  const reviewsList: SupplierReview[] = hasLiveReviews ? backendReviews : MOCK_SUPPLIER_REVIEWS;
+  const reviewsList: SupplierReview[] = Array.isArray(backendReviews) ? backendReviews : [];
 
   const totalReviews = summary?.totalReviews ?? reviewsList.length;
-  const overallRating =
-    summary?.overallRating && summary.overallRating > 0
-      ? summary.overallRating
-      : 9.5;
+  const overallRating = summary?.overallRating ?? 0;
 
   return (
     <motion.div
@@ -274,9 +268,15 @@ export const SupplierReviews: React.FC = () => {
 
       {/* Reviews list */}
       <div className="flex flex-col gap-4 sm:gap-5">
-        {reviewsList.map((review, index) => (
-          <ReviewCard key={review.id} review={review} index={index + 1} />
-        ))}
+        {reviewsList.length > 0 ? (
+          reviewsList.map((review, index) => (
+            <ReviewCard key={review.id} review={review} index={index + 1} />
+          ))
+        ) : !isLoading ? (
+          <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center text-neutral-500 font-cormorant">
+            No reviews received yet.
+          </div>
+        ) : null}
       </div>
     </motion.div>
   );

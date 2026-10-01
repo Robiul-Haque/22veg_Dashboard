@@ -57,20 +57,23 @@ export default function SupportTicketCard({ ticket, active, onClick, index }: Pr
       transition={{ duration: 0.18, delay: index * 0.04 }}
       whileHover={{ y: active ? 0 : -1 }}
       className={cn(
-        "w-full rounded-2xl border p-4 text-left transition-all duration-200 focus:outline-none",
+        "w-full overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 focus:outline-none cursor-pointer",
         active
           ? "border-[#013220]/25 bg-[#F0F7F3] shadow-sm"
           : "border-[#F0F0F0] bg-white hover:border-[#013220]/20 hover:shadow-xs"
       )}
     >
       {/* Top row: ID + status badge */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-cormorant text-xs font-semibold text-[#9CA3AF]">
-          #{ticket.id}
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <span
+          className="font-cormorant text-xs font-semibold text-[#9CA3AF] truncate min-w-0 shrink"
+          title={`#${ticket.id}`}
+        >
+          #{ticket.id.length > 12 ? ticket.id.slice(-8).toUpperCase() : ticket.id}
         </span>
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-cormorant text-[11px] font-semibold leading-4 whitespace-nowrap",
+            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-cormorant text-[11px] font-semibold leading-4 whitespace-nowrap shrink-0",
             cfg.bg, cfg.text, cfg.border
           )}
         >

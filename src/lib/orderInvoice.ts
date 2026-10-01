@@ -1,4 +1,4 @@
-import type { OrderInvoiceRecord } from "../data/mockSupplierOrderInvoices";
+import type { OrderInvoiceRecord } from "../types/invoice";
 import { MOCK_SUPPLIER_ORDERS } from "../data/mockSupplierOrders";
 import type { InvoiceMock, InvoiceLineItem } from "../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../data/mockHelpSupport";
@@ -66,7 +66,7 @@ export const toInvoiceMock = (record: OrderInvoiceRecord): InvoiceMock => {
       address2: "",
     },
     items,
-    subtotal: round2(subtotal),
+    subtotal,
     delivery,
     vatRate,
     bankDetails: `${supplierCompany} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,

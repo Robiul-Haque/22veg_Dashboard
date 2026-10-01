@@ -5,35 +5,20 @@ import { Field } from "../../../ui/Field";
 import Loading from "../../../ui/Loading";
 import { TextAreaField } from "../../../ui/TextAreaField";
 import { Edit2, Plus, X, Building2 } from "lucide-react";
-
-interface DeliveryAddressItem {
-  id: string;
-  title: string;
-  address: string;
-}
+import type { DeliveryAddressItem } from "../../../../types/supplierSettings";
 
 export default function CompanyDetails() {
   const {
     loading,
     saving,
     companyDetails,
+    deliveryAddresses,
+    setDeliveryAddresses,
     handleChange,
     handleSubmit,
   } = useCompanyDetails();
 
-  // Delivery Addresses State
-  const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddressItem[]>([
-    {
-      id: "1",
-      title: "Main Warehouse",
-      address: "123 Commercial Street, Suite 4B, London, E1 6LY",
-    },
-    {
-      id: "2",
-      title: "Restaurant Kitchen",
-      address: "45 Oxford Road, London, W1D 1BS",
-    },
-  ]);
+  // Local editing form state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [addressForm, setAddressForm] = useState({ title: "", address: "" });
@@ -301,7 +286,7 @@ export default function CompanyDetails() {
 
         {/* Save Changes Button */}
         <div className="flex justify-end">
-          <Button onClick={handleSubmit} disabled={saving}>
+          <Button onClick={() => handleSubmit(deliveryAddresses)} disabled={saving}>
             <span className="text-sm font-bold leading-5 text-white">
               {saving ? "Saving..." : "Save Changes"}
             </span>

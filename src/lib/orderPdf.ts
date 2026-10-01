@@ -1,7 +1,7 @@
 import type { Order } from "../types/order";
 import type { SupplierOrder } from "../types/supplierOrder";
 import type { InvoiceMock, InvoiceLineItem, StatementLineRow } from "../data/mockHelpSupport";
-import type { InvoiceRecord } from "../data/mockInvoices";
+import type { InvoiceRecord } from "../types/invoice";
 import { MOCK_INVOICE } from "../data/mockHelpSupport";
 import { round2, extractUnit } from "./orderInvoice";
 import { formatDate, getStatusLabel } from "../utils/orderHelpers";
@@ -78,7 +78,7 @@ export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): Invoic
       address2: "London N1 4EN",
     },
     items,
-    subtotal: round2(subtotal),
+    subtotal,
     delivery,
     discount,
     vatRate,

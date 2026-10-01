@@ -3,8 +3,7 @@ import { Eye, Download, Printer, FileText, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
-import { MOCK_SUPPLIER_CREDIT_NOTES } from "../../data/mockSupplierCreditNotes";
-import type { SupplierCreditNoteRecord, SupplierCreditNoteStatus } from "../../data/mockSupplierCreditNotes";
+import type { SupplierCreditNoteRecord, SupplierCreditNoteStatus } from "../../types/creditRequest";
 import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
 import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
@@ -172,7 +171,7 @@ export const SupplierOrderCreditNotes: React.FC = () => {
   const [selectedCreditNote, setSelectedCreditNote] = useState<SupplierCreditNoteRecord | null>(null);
 
   const { data: response, isLoading } = useGetSupplierCreditNotesQuery({ limit: 100 });
-  const backendNotes = response?.data || [];
+  const backendNotes = useMemo(() => response?.data || [], [response?.data]);
 
   const liveCreditNotes: SupplierCreditNoteRecord[] = useMemo(() => {
     if (!backendNotes.length) return [];
@@ -195,7 +194,7 @@ export const SupplierOrderCreditNotes: React.FC = () => {
     }));
   }, [backendNotes]);
 
-  const creditNotes = liveCreditNotes.length > 0 ? liveCreditNotes : MOCK_SUPPLIER_CREDIT_NOTES;
+  const creditNotes = liveCreditNotes;
 
   const totalPages = Math.max(1, Math.ceil(creditNotes.length / PAGE_SIZE));
   const displayedNotes = creditNotes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
