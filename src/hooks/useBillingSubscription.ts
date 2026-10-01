@@ -27,9 +27,9 @@ export default function useBillingSubscription() {
   ];
   const invoices: BillingInvoiceItem[] = billingData?.invoices || [];
 
-  const handleUpgrade = async (planName: string): Promise<boolean> => {
+  const handleUpgrade = async (planName: string, price = 0): Promise<boolean> => {
     try {
-      await upgradePlanMutation({ planName }).unwrap();
+      await upgradePlanMutation({ planName, price }).unwrap();
       toast.success("Subscription plan upgraded successfully!");
       return true;
     } catch (error) {

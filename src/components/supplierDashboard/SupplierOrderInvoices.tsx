@@ -3,8 +3,7 @@ import { Eye, Download, Printer, FileText, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
-import { MOCK_ORDER_INVOICES } from "../../data/mockSupplierOrderInvoices";
-import type { OrderInvoiceRecord, OrderInvoiceStatus } from "../../data/mockSupplierOrderInvoices";
+import type { OrderInvoiceRecord, OrderInvoiceStatus } from "../../types/invoice";
 import { toInvoiceMock } from "../../lib/orderInvoice";
 import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
@@ -202,7 +201,7 @@ export const SupplierOrderInvoices: React.FC = () => {
     useState<OrderInvoiceRecord | null>(null);
 
   const { data: response, isLoading } = useGetOrderInvoicesQuery({ limit: 100 });
-  const backendOrderInvoices = response?.data || [];
+  const backendOrderInvoices = useMemo(() => response?.data || [], [response?.data]);
 
   const liveOrderInvoices: OrderInvoiceRecord[] = useMemo(() => {
     if (!backendOrderInvoices.length) return [];
@@ -231,7 +230,7 @@ export const SupplierOrderInvoices: React.FC = () => {
     }));
   }, [backendOrderInvoices]);
 
-  const allInvoices = liveOrderInvoices.length > 0 ? liveOrderInvoices : MOCK_ORDER_INVOICES;
+  const allInvoices = liveOrderInvoices;
 
   const PER_PAGE = 6;
   const totalPages = Math.max(

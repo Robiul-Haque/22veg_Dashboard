@@ -40,3 +40,19 @@ export interface CreditRequestDetail {
   /** Client/venue name shown in Modal 2 confirmation banner */
   venueName?: string;
 }
+
+export type SupplierCreditNoteStatus = "Approved" | "Pending" | "Applied";
+
+export interface SupplierCreditNoteRecord {
+  id: string;
+  creditNoteNumber: string;
+  orderNumber: string;
+  venue: {
+    name: string;
+    address: string;
+  };
+  issueDate: string;
+  reason: string;
+  amount: number;
+  status: SupplierCreditNoteStatus;
+}

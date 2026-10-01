@@ -89,6 +89,7 @@ export interface TeamMemberItem {
   id: string;
   fullName: string;
   email: string;
+  role?: string;
   position?: string;
   phone?: string | null;
   permissions?: Record<string, boolean>;

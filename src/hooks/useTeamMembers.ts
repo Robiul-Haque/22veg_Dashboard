@@ -3,14 +3,14 @@ import { toast } from "sonner";
 import { showErrorToast } from "../utils/toastError";
 import {
   useGetTeamMembersQuery,
-  useUpdateTeamMemberPermissionsMutation,
+  useUpdateTeamMemberMutation,
   useDeleteTeamMemberMutation,
 } from "../redux/features/settings/supplierSettingsApi";
 import type { TeamMemberItem } from "../types/supplierSettings";
 
 export default function useTeamMembers() {
   const { data: response, isLoading: loading, refetch: fetchTeamMembers } = useGetTeamMembersQuery();
-  const [updatePermissionsMutation, { isLoading: updating }] = useUpdateTeamMemberPermissionsMutation();
+  const [updateMemberMutation, { isLoading: updating }] = useUpdateTeamMemberMutation();
   const [deleteMemberMutation, { isLoading: deleting }] = useDeleteTeamMemberMutation();
 
   const [localPermissions, setLocalPermissions] = useState<Record<string, Record<string, boolean>>>({});
@@ -24,7 +24,7 @@ export default function useTeamMembers() {
   const rawMembers = response?.data || [];
   const teamMembers = rawMembers.map((member) => ({
     ...member,
-    role: member.position || (member as any).role || "Staff",
+    role: member.position || member.role || "Staff",
     permissions: {
       orders: true,
       companyDetails: true,
@@ -63,9 +63,9 @@ export default function useTeamMembers() {
 
       await Promise.all(
         memberIds.map((memberId) =>
-          updatePermissionsMutation({
-            memberId,
-            permissions: localPermissions[memberId],
+          updateMemberMutation({
+            id: memberId,
+            data: { permissions: localPermissions[memberId] },
           }).unwrap()
         )
       );

@@ -4,7 +4,7 @@ import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { OrderHeader } from "./OrderHeader";
 import useInvoice from "../../hooks/useInvoice";
-import type { InvoiceRecord } from "../../data/mockInvoices";
+import type { InvoiceRecord } from "../../types/invoice";
 import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toSupplier22VegInvoiceMock } from "../../lib/orderPdf";
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";

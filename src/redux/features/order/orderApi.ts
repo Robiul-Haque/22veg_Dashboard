@@ -33,6 +33,32 @@ export const orderApi = baseApi.injectEndpoints({
           : [{ type: 'Orders', id: 'LIST' }],
     }),
 
+    // Get all orders for the authenticated venue
+    getVenueOrders: builder.query<ApiResponse<BackendOrder[]>, SupplierOrdersQueryParams | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params) {
+          if (params.page) queryParams.append('page', params.page.toString());
+          if (params.limit) queryParams.append('limit', params.limit.toString());
+          if (params.status) queryParams.append('status', params.status);
+          if (params.search) queryParams.append('search', params.search);
+        }
+
+        const qs = queryParams.toString();
+        return {
+          url: `/orders/venue${qs ? `?${qs}` : ''}`,
+          method: 'GET',
+        };
+      },
+      providesTags: (result) =>
+        result?.data
+          ? [
+              ...result.data.map(({ id }) => ({ type: 'Orders' as const, id })),
+              { type: 'Orders', id: 'VENUE_LIST' },
+            ]
+          : [{ type: 'Orders', id: 'VENUE_LIST' }],
+    }),
+
     // Get a single order by ID
     getOrderById: builder.query<ApiResponse<BackendOrder>, string>({
       query: (id) => ({
@@ -52,6 +78,7 @@ export const orderApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, { id }) => [
         { type: 'Orders', id },
         { type: 'Orders', id: 'LIST' },
+        { type: 'Orders', id: 'VENUE_LIST' },
       ],
     }),
   }),
@@ -60,6 +87,8 @@ export const orderApi = baseApi.injectEndpoints({
 export const {
   useGetSupplierOrdersQuery,
   useLazyGetSupplierOrdersQuery,
+  useGetVenueOrdersQuery,
+  useLazyGetVenueOrdersQuery,
   useGetOrderByIdQuery,
   useLazyGetOrderByIdQuery,
   useUpdateOrderStatusMutation,

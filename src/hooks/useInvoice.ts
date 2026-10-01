@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import mockInvoices, { type InvoiceRecord } from "../data/mockInvoices";
+import mockInvoices from "../data/mockInvoices";
 import { useGetInvoicesQuery } from "../redux/features/invoice/invoiceApi";
-import type { BackendInvoice } from "../types/invoice";
+import type { BackendInvoice, InvoiceRecord } from "../types/invoice";
 
 export interface InvoiceStat {
   title: string;
@@ -88,7 +88,7 @@ export default function useInvoice(options: UseInvoiceOptions = {}) {
 
   // Fetch real invoices from backend
   const { data: response, isLoading, isFetching, refetch } = useGetInvoicesQuery({ limit: 100 });
-  const backendInvoices: BackendInvoice[] = response?.data || [];
+  const backendInvoices: BackendInvoice[] = useMemo(() => response?.data || [], [response?.data]);
 
   // Map backend invoices to standard InvoiceRecord
   const liveInvoices: InvoiceRecord[] = useMemo(() => {
@@ -112,8 +112,8 @@ export default function useInvoice(options: UseInvoiceOptions = {}) {
     });
   }, [backendInvoices]);
 
-  // Use live data if available; fallback smoothly to mock data
-  const baseInvoices: InvoiceRecord[] = liveInvoices.length > 0 ? liveInvoices : mockInvoices;
+  const baseInvoices: InvoiceRecord[] =
+    role === "venue" && liveInvoices.length === 0 ? mockInvoices : liveInvoices;
 
   // Apply date range filter if provided
   const dateFilteredInvoices = useMemo(() => {
