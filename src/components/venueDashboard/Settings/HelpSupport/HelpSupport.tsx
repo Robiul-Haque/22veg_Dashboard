@@ -48,7 +48,7 @@ export default function HelpSupport() {
         <div className="my-5 h-px bg-[#F4F4F4]" />
 
         {/* ── Two-column layout ── */}
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[300px_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[310px_1fr] xl:grid-cols-[330px_1fr]">
           {/* ── Left: search + ticket list ── */}
           <div className="flex flex-col gap-3">
             <SearchSupport search={search} setSearch={setSearch} />

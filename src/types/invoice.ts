@@ -39,3 +39,31 @@ export interface InvoicesQueryParams {
   fromMonth?: string;
   toMonth?: string;
 }
+
+export interface InvoiceRecord {
+  id: string | number;
+  invoiceId: string;
+  invoiceNumber?: string;
+  orderNumber?: string;
+  refInvoice?: string;
+  type: string;
+  date: string;
+  amount: string;
+}
+
+export type OrderInvoiceStatus = "Paid" | "OnAccount";
+
+export interface OrderInvoiceRecord {
+  id: string;
+  invoiceNumber: string;
+  orderNumber: string;
+  venue: {
+    name: string;
+    address: string;
+  };
+  deliveryDate: string;
+  invoiceDate: string;
+  amount: number;
+  status: OrderInvoiceStatus;
+}
+

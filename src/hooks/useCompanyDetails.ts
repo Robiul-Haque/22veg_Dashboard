@@ -1,82 +1,118 @@
-import { useCallback, useEffect, useState } from "react";
-import mockCompanyDetails from "../data/mockCompanyDetails";
+import { useState } from "react";
+import { toast } from "sonner";
+import { showErrorToast } from "../utils/toastError";
+import {
+  useGetCompanySettingsQuery,
+  useUpdateCompanySettingsMutation,
+} from "../redux/features/settings/supplierSettingsApi";
+import type { CompanySettings, DeliveryAddressItem } from "../types/supplierSettings";
 
 export default function useCompanyDetails() {
-    const [companyDetails, setCompanyDetails] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
+  const { data: response, isLoading: loading, refetch: fetchCompanyDetails } = useGetCompanySettingsQuery();
+  const [updateCompanyMutation, { isLoading: saving }] = useUpdateCompanySettingsMutation();
 
-    const fetchCompanyDetails = useCallback(async () => {
-        try {
-            setLoading(true);
+  const [customValues, setCustomValues] = useState<Partial<CompanySettings>>({});
+  const [prevData, setPrevData] = useState<CompanySettings | null>(null);
+  const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddressItem[]>([]);
 
-            // TODO: Replace with API
-            await new Promise((resolve) => setTimeout(resolve, 500));
+  if (response?.data && response.data !== prevData) {
+    const c = response.data;
+    setPrevData(c);
+    setCustomValues({});
 
-            setCompanyDetails(mockCompanyDetails);
+    if (c.deliveryAddresses && Array.isArray(c.deliveryAddresses) && c.deliveryAddresses.length > 0) {
+      setDeliveryAddresses(c.deliveryAddresses);
+    } else if (c.deliveryAddress || c.tradingAddress || c.registrationAddress) {
+      setDeliveryAddresses([
+        {
+          id: "1",
+          title: "Primary Venue Address",
+          address: c.deliveryAddress || c.tradingAddress || c.registrationAddress,
+        },
+      ]);
+    }
+  }
 
-            // Example:
-            // const res = await getCompanyDetails();
-            // setCompanyDetails(res.data);
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+  const c = response?.data;
+  const primaryAddr = deliveryAddresses[0]?.address || c?.deliveryAddress || "";
+  const companyDetails: CompanySettings = {
+    companyName: customValues.companyName ?? c?.companyName ?? "",
+    tradingName: customValues.tradingName ?? c?.tradingName ?? "",
+    registrationNumber: customValues.registrationNumber ?? c?.registrationNumber ?? "",
+    yearsInBusiness: customValues.yearsInBusiness ?? c?.yearsInBusiness ?? "",
+    vatNumber: customValues.vatNumber ?? c?.vatNumber ?? "",
+    tradingAddress: customValues.tradingAddress ?? c?.tradingAddress ?? "",
+    registrationAddress: customValues.registrationAddress ?? c?.registrationAddress ?? "",
+    deliveryAddress: customValues.deliveryAddress ?? primaryAddr,
+    deliveryAddresses,
+  };
 
-    useEffect(() => {
-        fetchCompanyDetails();
-    }, [fetchCompanyDetails]);
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setCustomValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
-        const { name, value } = e.target;
+  const setCompanyDetails = (
+    updates:
+      | Partial<CompanySettings>
+      | ((prev: CompanySettings) => Partial<CompanySettings>)
+  ) => {
+    setCustomValues((prev) => {
+      const current = { ...companyDetails, ...prev };
+      const nextValues =
+        typeof updates === "function" ? updates(current) : updates;
+      return {
+        ...prev,
+        ...nextValues,
+      };
+    });
+  };
 
-        setCompanyDetails((prev: any) => ({
-            ...(prev ?? {}),
-            [name]: value,
-        }));
-    };
+  const handleSubmit = async (overrideAddresses?: DeliveryAddressItem[]): Promise<boolean> => {
+    if (!companyDetails) return false;
 
-    const handleSubmit = async () => {
-        if (!companyDetails) return;
+    try {
+      const addresses = overrideAddresses || deliveryAddresses;
+      const primaryDelivery =
+        addresses[0]?.address ||
+        companyDetails.deliveryAddress ||
+        companyDetails.tradingAddress ||
+        "";
 
-        try {
-            setSaving(true);
+      await updateCompanyMutation({
+        companyName: (companyDetails.companyName || "").trim(),
+        tradingName: (companyDetails.tradingName || "").trim(),
+        registrationNumber: (companyDetails.registrationNumber || "").trim(),
+        vatNumber: (companyDetails.vatNumber || "").trim(),
+        yearsInBusiness: (companyDetails.yearsInBusiness || "").trim(),
+        registrationAddress: (companyDetails.registrationAddress || "").trim(),
+        tradingAddress: (companyDetails.tradingAddress || "").trim(),
+        deliveryAddress: primaryDelivery.trim(),
+        deliveryAddresses: addresses,
+      }).unwrap();
 
-            const formData = new FormData();
+      toast.success("Company settings updated successfully!");
+      return true;
+    } catch (error) {
+      showErrorToast(error, "Failed to update company settings");
+      return false;
+    }
+  };
 
-            Object.entries(companyDetails).forEach(([key, value]) => {
-                if (value instanceof File) {
-                    formData.append(key, value);
-                } else {
-                    formData.append(key, value?.toString() ?? "");
-                }
-            });
-
-            console.log([...formData.entries()]);
-            for (const [key, value] of formData.entries()) {
-                console.log(key, value);
-            }
-
-            // await updateCompanyDetails(formData);
-            // await fetchCompanyDetails();
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    return {
-        loading,
-        saving,
-        companyDetails,
-        setCompanyDetails,
-        handleChange,
-        handleSubmit,
-        fetchCompanyDetails,
-    };
+  return {
+    loading,
+    saving,
+    companyDetails,
+    setCompanyDetails,
+    deliveryAddresses,
+    setDeliveryAddresses,
+    handleChange,
+    handleSubmit,
+    fetchCompanyDetails,
+  };
 }

@@ -1,147 +1,84 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Pencil, Copy, Trash2, X, Check } from "lucide-react";
+import { Plus, Copy, Trash2, X, Check } from "lucide-react";
+import { toast } from "sonner";
+import Loading from "../../ui/Loading";
 import { SettingsSection } from "./SettingsSection";
 import { cn } from "../../../lib/cn";
+import { showErrorToast } from "../../../utils/toastError";
+import {
+  useGetTeamMembersQuery,
+  useInviteTeamMemberMutation,
+  useUpdateTeamMemberMutation,
+  useDeleteTeamMemberMutation,
+} from "../../../redux/features/settings/supplierSettingsApi";
+import type { TeamMemberItem } from "../../../types/supplierSettings";
 
-type PermissionKey = | "orders" | "companyDetails" | "documents" | "teamMembers" | "priceLists";
+type PermissionKey = "orders" | "companyDetails" | "documents" | "teamMembers" | "priceLists";
 
-interface TeamMember {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  avatar: string;
-  permissions: Record<PermissionKey, boolean>;
-}
+type InviteRole =
+  | "Managing Director"
+  | "Operations Manager"
+  | "Sales Representative"
+  | "Warehouse Supervisor"
+  | "Accountant"
+  | "Driver / Dispatch"
+  | "Logistics Coordinator";
 
-type InviteRole = | "Accountant" | "Director" | "Manager" | "Chef" | "Front of House Staff" | "Kitchen Staff" | "Sales Representative" | "Warehouse Staff";
+const INVITE_ROLES: InviteRole[] = [
+  "Managing Director",
+  "Operations Manager",
+  "Sales Representative",
+  "Warehouse Supervisor",
+  "Accountant",
+  "Driver / Dispatch",
+  "Logistics Coordinator",
+];
 
-interface InvitePermissions {
-  orders: boolean;
-  companyDetails: boolean;
-  documents: boolean;
-  teamMembers: boolean;
-  priceLists: boolean;
-}
-
-const PERMISSION_COLUMNS: { key: PermissionKey; label: string; description: string; }[] = [
+const PERMISSION_COLUMNS: { key: PermissionKey; label: string; description: string }[] = [
   {
     key: "orders",
     label: "Orders",
-    description: "Create, edit, place and view orders.",
+    description: "Create, edit, dispatch, and review orders.",
   },
   {
     key: "companyDetails",
     label: "Company Details",
-    description:
-      "Company information, delivery addresses, contacts and notification settings, etc",
+    description: "Company information, delivery addresses, and contacts.",
   },
   {
     key: "documents",
     label: "Documents",
-    description:
-      "View and download orders, invoices, credit notes and statements.",
+    description: "View and download invoices, credit notes, and statements.",
   },
   {
     key: "teamMembers",
     label: "Team Members",
-    description:
-      "Invite, remove and manage team members and their permissions.",
+    description: "Invite, manage, and remove team members.",
   },
   {
     key: "priceLists",
     label: "Price Lists",
-    description: "Upload, edit and manage price lists.",
+    description: "Upload, edit, and publish wholesale price catalogs.",
   },
 ];
-
-const MOCK_MEMBERS: TeamMember[] = [
-  {
-    id: "1",
-    name: "Michael Johnson",
-    email: "michael@example.com",
-    role: "Accountant",
-    avatar: "https://i.pravatar.cc/40?img=12",
-    permissions: {
-      orders: true,
-      companyDetails: true,
-      documents: true,
-      teamMembers: true,
-      priceLists: true,
-    },
-  },
-  {
-    id: "2",
-    name: "Sarah Smith",
-    email: "sarah@example.com",
-    role: "Operations Manager",
-    avatar: "https://i.pravatar.cc/40?img=47",
-    permissions: {
-      orders: true,
-      companyDetails: false,
-      documents: true,
-      teamMembers: false,
-      priceLists: true,
-    },
-  },
-  {
-    id: "3",
-    name: "Emma Davis",
-    email: "emma@example.com",
-    role: "Director",
-    avatar: "https://i.pravatar.cc/40?img=5",
-    permissions: {
-      orders: true,
-      companyDetails: true,
-      documents: true,
-      teamMembers: true,
-      priceLists: true,
-    },
-  },
-  {
-    id: "4",
-    name: "Alex Turner",
-    email: "alex@example.com",
-    role: "Sales Representative",
-    avatar: "https://i.pravatar.cc/40?img=60",
-    permissions: {
-      orders: true,
-      companyDetails: false,
-      documents: true,
-      teamMembers: false,
-      priceLists: false,
-    },
-  },
-  {
-    id: "5",
-    name: "David Miller",
-    email: "david@example.com",
-    role: "Warehouse Staff",
-    avatar: "https://i.pravatar.cc/40?img=33",
-    permissions: {
-      orders: true,
-      companyDetails: false,
-      documents: false,
-      teamMembers: false,
-      priceLists: false,
-    },
-  },
-];
-
-const INVITE_ROLES: InviteRole[] = ["Accountant", "Director", "Manager", "Chef", "Front of House Staff", "Kitchen Staff", "Sales Representative", "Warehouse Staff"];
 
 // Toggle Switch
-
-const Toggle: React.FC<{ checked: boolean; onChange: () => void; ariaLabel?: string; }> = ({ checked, onChange, ariaLabel }) => (
+const Toggle: React.FC<{
+  checked: boolean;
+  onChange: () => void;
+  ariaLabel?: string;
+  disabled?: boolean;
+}> = ({ checked, onChange, ariaLabel, disabled }) => (
   <button
     type="button"
     role="switch"
     aria-checked={checked}
     aria-label={ariaLabel}
+    disabled={disabled}
     onClick={onChange}
     className={cn(
-      "relative inline-flex h-5.5 w-10.5 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200",
+      "relative inline-flex h-5.5 w-10.5 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 disabled:opacity-50",
       checked ? "bg-[#013220]" : "bg-[#D1D5DB]"
     )}
   >
@@ -157,49 +94,61 @@ const Toggle: React.FC<{ checked: boolean; onChange: () => void; ariaLabel?: str
 );
 
 // Invite Modal
-
 interface InviteModalProps {
   open: boolean;
   onClose: () => void;
-  onInvite: (member: Omit<TeamMember, "id">) => void;
+  onInvite: (payload: {
+    fullName: string;
+    email: string;
+    position: string;
+    permissions: Record<string, boolean>;
+  }) => Promise<void>;
+  isLoading: boolean;
 }
 
-const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) => {
+const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite, isLoading }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<InviteRole | "">("");
-  const [perms, setPerms] = useState<InvitePermissions>({
+  const [role, setRole] = useState<string>("");
+  const [perms, setPerms] = useState<Record<PermissionKey, boolean>>({
     orders: true,
-    companyDetails: true,
+    companyDetails: false,
     documents: true,
     teamMembers: false,
     priceLists: true,
   });
 
-  const togglePerm = (key: keyof InvitePermissions) =>
+  const togglePerm = (key: PermissionKey) =>
     setPerms((p) => ({ ...p, [key]: !p[key] }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !role) return;
-    onInvite({
-      name: name.trim(),
-      email: email.trim(),
-      role,
-      avatar: `https://i.pravatar.cc/40?u=${Date.now()}`,
-      permissions: { ...perms },
-    });
-    setName("");
-    setEmail("");
-    setRole("");
-    setPerms({
-      orders: true,
-      companyDetails: true,
-      documents: true,
-      teamMembers: false,
-      priceLists: true,
-    });
-    onClose();
+    if (!name.trim() || !email.trim() || !role) {
+      toast.error("Please complete all required fields");
+      return;
+    }
+
+    try {
+      await onInvite({
+        fullName: name.trim(),
+        email: email.trim().toLowerCase(),
+        position: role,
+        permissions: { ...perms },
+      });
+      setName("");
+      setEmail("");
+      setRole("");
+      setPerms({
+        orders: true,
+        companyDetails: false,
+        documents: true,
+        teamMembers: false,
+        priceLists: true,
+      });
+      onClose();
+    } catch {
+      // Handled in parent
+    }
   };
 
   const inputCls =
@@ -209,7 +158,6 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop */}
           <motion.div
             key="backdrop"
             initial={{ opacity: 0 }}
@@ -219,7 +167,6 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
             className="fixed inset-0 z-40 bg-black/50"
           />
 
-          {/* Dialog */}
           <motion.div
             key="dialog"
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -229,28 +176,25 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-[#E5E7EB] overflow-hidden">
-              {/* Header */}
               <div className="flex items-start justify-between px-6 pt-6 pb-0">
                 <div>
                   <h3 className="font-cormorant text-xl font-bold text-[#111827]">
-                    Invite staff member
+                    Invite Staff Member
                   </h3>
                   <p className="mt-1 font-cormorant text-sm text-[#6B7280]">
-                    They'll receive an email invitation to join your supplier account.
+                    They will receive access to manage supplier dashboard features.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="ml-4 mt-0.5 text-[#9CA3AF] hover:text-[#374151] transition"
+                  className="ml-4 mt-0.5 text-[#9CA3AF] hover:text-[#374151] transition cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              {/* Form */}
               <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4 max-h-[80vh] overflow-y-auto">
-                {/* Full Name */}
                 <div className="flex flex-col gap-1.5">
                   <label className="font-cormorant text-sm font-semibold text-[#111827]">
                     Full Name
@@ -258,13 +202,12 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Johnson"
+                    placeholder="e.g. Alex Johnson"
                     className={inputCls}
                     required
                   />
                 </div>
 
-                {/* Email Address */}
                 <div className="flex flex-col gap-1.5">
                   <label className="font-cormorant text-sm font-semibold text-[#111827]">
                     Email Address
@@ -273,21 +216,20 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="alex@acme.co.uk"
+                    placeholder="e.g. alex@supplier.co.uk"
                     className={inputCls}
                     required
                   />
                 </div>
 
-                {/* Role dropdown */}
                 <div className="flex flex-col gap-1.5">
                   <label className="font-cormorant text-sm font-semibold text-[#111827]">
-                    Role
+                    Role / Position
                   </label>
                   <div className="relative">
                     <select
                       value={role}
-                      onChange={(e) => setRole(e.target.value as InviteRole)}
+                      onChange={(e) => setRole(e.target.value)}
                       className={cn(inputCls, "appearance-none pr-9 cursor-pointer")}
                       required
                     >
@@ -304,7 +246,6 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
                   </div>
                 </div>
 
-                {/* Permissions List */}
                 <div className="flex flex-col gap-3 pt-1">
                   <p className="font-cormorant text-sm font-bold text-[#111827]">
                     Permissions
@@ -317,15 +258,15 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
                       >
                         <button
                           type="button"
-                          onClick={() => togglePerm(key as keyof InvitePermissions)}
+                          onClick={() => togglePerm(key)}
                           className={cn(
                             "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all",
-                            perms[key as keyof InvitePermissions]
+                            perms[key]
                               ? "border-[#013220] bg-[#013220]"
                               : "border-[#D1D5DB] bg-white group-hover:border-gray-400"
                           )}
                         >
-                          {perms[key as keyof InvitePermissions] && (
+                          {perms[key] && (
                             <Check className="h-3 w-3 text-white stroke-3" />
                           )}
                         </button>
@@ -342,21 +283,21 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
                   </div>
                 </div>
 
-                {/* Footer buttons */}
                 <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
                   <button
                     type="button"
                     onClick={onClose}
-                    className="font-cormorant text-sm font-medium text-[#374151] px-5 py-2.5 rounded-lg border border-[#E5E7EB] hover:bg-[#F9FAFB] transition"
+                    className="font-cormorant text-sm font-medium text-[#374151] px-5 py-2.5 rounded-lg border border-[#E5E7EB] hover:bg-[#F9FAFB] transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 font-cormorant text-sm font-semibold text-white bg-[#013220] px-5 py-2.5 rounded-lg hover:bg-[#002214] transition"
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-2 font-cormorant text-sm font-semibold text-white bg-[#013220] hover:bg-[#002214] px-5 py-2.5 rounded-lg transition disabled:opacity-50 cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
-                    Send invitation
+                    {isLoading ? "Sending..." : "Send Invitation"}
                   </button>
                 </div>
               </form>
@@ -368,32 +309,69 @@ const InviteModal: React.FC<InviteModalProps> = ({ open, onClose, onInvite }) =>
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
 export const TeamMembers: React.FC = () => {
-  const [members, setMembers] = useState<TeamMember[]>(MOCK_MEMBERS);
+  const { data: response, isLoading } = useGetTeamMembersQuery();
+  const [inviteMember, { isLoading: inviting }] = useInviteTeamMemberMutation();
+  const [updateMember] = useUpdateTeamMemberMutation();
+  const [deleteMember] = useDeleteTeamMemberMutation();
+
   const [showInvite, setShowInvite] = useState(false);
 
-  const handleToggle = (memberId: string, key: PermissionKey) => {
-    setMembers((prev) =>
-      prev.map((m) =>
-        m.id === memberId
-          ? {
-            ...m,
-            permissions: { ...m.permissions, [key]: !m.permissions[key] },
-          }
-          : m
-      )
-    );
+  const members: TeamMemberItem[] = response?.data || [];
+
+  const handleToggle = async (member: TeamMemberItem, key: PermissionKey) => {
+    const currentPerms = (member.permissions as Record<string, boolean>) || {};
+    const updatedPerms = {
+      ...currentPerms,
+      [key]: !currentPerms[key],
+    };
+
+    try {
+      await updateMember({
+        id: member.id,
+        data: { permissions: updatedPerms },
+      }).unwrap();
+      toast.success(`Updated permissions for ${member.fullName}`);
+    } catch (error) {
+      showErrorToast(error, "Failed to update permission");
+    }
   };
 
-  const handleRemove = (id: string) => {
-    setMembers((prev) => prev.filter((m) => m.id !== id));
+  const handleRemove = async (member: TeamMemberItem) => {
+    if (!confirm(`Are you sure you want to remove ${member.fullName}?`)) return;
+
+    try {
+      await deleteMember(member.id).unwrap();
+      toast.success("Team member removed successfully");
+    } catch (error) {
+      showErrorToast(error, "Failed to remove team member");
+    }
   };
 
-  const handleInvite = (member: Omit<TeamMember, "id">) => {
-    setMembers((prev) => [...prev, { ...member, id: Date.now().toString() }]);
+  const handleInviteSubmit = async (payload: {
+    fullName: string;
+    email: string;
+    position: string;
+    permissions: Record<string, boolean>;
+  }) => {
+    try {
+      await inviteMember(payload).unwrap();
+      toast.success(`Invitation sent to ${payload.email}`);
+    } catch (error) {
+      showErrorToast(error, "Failed to invite team member");
+      throw error;
+    }
   };
+
+  const handleCopy = (member: TeamMemberItem) => {
+    const text = `${member.fullName} (${member.email}) - ${member.position || "Staff"}`;
+    navigator.clipboard.writeText(text);
+    toast.success("Member details copied to clipboard!");
+  };
+
+  if (isLoading) {
+    return <Loading />;
+  }
 
   return (
     <>
@@ -401,13 +379,12 @@ export const TeamMembers: React.FC = () => {
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="flex flex-col gap-0"
+        className="flex flex-col gap-0 text-left font-cormorant"
       >
-        {/* Header row */}
         <div className="flex items-start justify-between gap-4">
           <SettingsSection
             title="Team Members"
-            subtitle="Manage staff access and permissions."
+            subtitle="Manage staff access, permissions, and roles."
           />
           <motion.button
             whileHover={{ scale: 1.02, y: -1 }}
@@ -417,24 +394,22 @@ export const TeamMembers: React.FC = () => {
             className="shrink-0 inline-flex items-center gap-2 bg-[#013220] hover:bg-[#002214] text-white font-cormorant text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
           >
             <Plus className="h-4 w-4" />
-            Invite staff member
+            Invite Staff Member
           </motion.button>
         </div>
 
-        {/* Table */}
         <div className="mt-6 overflow-x-auto -mx-1">
           <table className="table-fixed w-full min-w-225 border-collapse">
             <colgroup>
               <col className="w-[20%]" />
-              <col className="w-[12%]" />
+              <col className="w-[14%]" />
               <col className="w-[10%]" />
               <col className="w-[14%]" />
               <col className="w-[11%]" />
               <col className="w-[12%]" />
               <col className="w-[11%]" />
-              <col className="w-[10%]" />
+              <col className="w-[8%]" />
             </colgroup>
-            {/* Table Head */}
             <thead>
               <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
                 <th className="px-4 py-3 text-left font-cormorant text-sm font-semibold text-[#374151] whitespace-nowrap">
@@ -449,9 +424,7 @@ export const TeamMembers: React.FC = () => {
                     title={col.description}
                     className="px-4 py-3 text-center font-cormorant text-sm font-semibold text-[#374151] whitespace-nowrap"
                   >
-                    <div className="flex flex-col items-center">
-                      <span>{col.label}</span>
-                    </div>
+                    <span>{col.label}</span>
                   </th>
                 ))}
                 <th className="px-4 py-3 text-center font-cormorant text-sm font-semibold text-[#374151] whitespace-nowrap">
@@ -460,103 +433,93 @@ export const TeamMembers: React.FC = () => {
               </tr>
             </thead>
 
-            {/* Table Body */}
             <tbody>
               <AnimatePresence>
                 {members.length > 0 ? (
-                  members.map((member, i) => (
-                    <motion.tr
-                      key={member.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: -10 }}
-                      transition={{ duration: 0.15, delay: i * 0.03 }}
-                      layout
-                      className="border-b border-[#F4F4F4] hover:bg-[#FAFAFA] transition-colors"
-                    >
-                      {/* Member name + avatar */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3 min-w-50">
-                          <img
-                            src={member.avatar}
-                            alt={member.name}
-                            className="h-9 w-9 rounded-full object-cover shrink-0"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                                member.name
-                              )}&background=013220&color=fff&size=40`;
-                            }}
-                          />
-                          <div className="min-w-0">
-                            <p className="font-cormorant text-sm font-semibold text-[#111827] truncate">
-                              {member.name}
-                            </p>
-                            <p className="font-cormorant text-xs text-[#9CA3AF] truncate">
-                              {member.email}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Role */}
-                      <td className="px-4 py-3">
-                        <span className="font-cormorant text-sm text-[#6B7280] whitespace-nowrap">
-                          {member.role}
-                        </span>
-                      </td>
-
-                      {/* Permission toggles */}
-                      {PERMISSION_COLUMNS.map((col) => (
-                        <td key={col.key} className="px-4 py-3 text-center">
-                          <div className="flex justify-center">
-                            <Toggle
-                              checked={member.permissions[col.key]}
-                              onChange={() => handleToggle(member.id, col.key)}
-                              ariaLabel={`${member.name} — ${col.label}`}
+                  members.map((member, i) => {
+                    const perms = (member.permissions as Record<string, boolean>) || {};
+                    return (
+                      <motion.tr
+                        key={member.id}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.15, delay: i * 0.03 }}
+                        layout
+                        className="border-b border-[#F4F4F4] hover:bg-[#FAFAFA] transition-colors"
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3 min-w-50">
+                            <img
+                              src={
+                                member.avatar ||
+                                `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                                  member.fullName
+                                )}&background=013220&color=fff&size=40`
+                              }
+                              alt={member.fullName}
+                              className="h-9 w-9 rounded-full object-cover shrink-0"
                             />
+                            <div className="min-w-0">
+                              <p className="font-cormorant text-sm font-semibold text-[#111827] truncate">
+                                {member.fullName}
+                              </p>
+                              <p className="font-cormorant text-xs text-[#9CA3AF] truncate">
+                                {member.email}
+                              </p>
+                            </div>
                           </div>
                         </td>
-                      ))}
 
-                      {/* Actions */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            type="button"
-                            title="Edit Member"
-                            aria-label="Edit Member"
-                            className="btn-table-action"
-                          >
-                            <Pencil className="h-4.5 w-4.5 shrink-0" />
-                          </button>
+                        <td className="px-4 py-3">
+                          <span className="font-cormorant text-sm text-[#6B7280] whitespace-nowrap">
+                            {member.position || "Staff"}
+                          </span>
+                        </td>
 
-                          <button
-                            type="button"
-                            title="Copy Details"
-                            aria-label="Copy Details"
-                            className="btn-table-action"
-                          >
-                            <Copy className="h-4.5 w-4.5 shrink-0" />
-                          </button>
+                        {PERMISSION_COLUMNS.map((col) => (
+                          <td key={col.key} className="px-4 py-3 text-center">
+                            <div className="flex justify-center">
+                              <Toggle
+                                checked={Boolean(perms[col.key])}
+                                onChange={() => handleToggle(member, col.key)}
+                                ariaLabel={`${member.fullName} — ${col.label}`}
+                              />
+                            </div>
+                          </td>
+                        ))}
 
-                          <button
-                            type="button"
-                            onClick={() => handleRemove(member.id)}
-                            title="Delete Member"
-                            aria-label="Delete Member"
-                            className="btn-table-action text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200"
-                          >
-                            <Trash2 className="h-4.5 w-4.5 shrink-0" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))
+                        <td className="px-4 py-3">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(member)}
+                              title="Copy Details"
+                              aria-label="Copy Details"
+                              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#013220] transition cursor-pointer"
+                            >
+                              <Copy className="h-4 w-4" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleRemove(member)}
+                              title="Delete Member"
+                              aria-label="Delete Member"
+                              className="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </motion.tr>
+                    );
+                  })
                 ) : (
                   <tr>
                     <td colSpan={8} className="px-4 py-16 text-center">
                       <p className="font-cormorant text-base text-[#9CA3AF]">
-                        No team members yet. Invite your first staff member.
+                        No team members invited yet. Click "Invite Staff Member" to add one.
                       </p>
                     </td>
                   </tr>
@@ -570,7 +533,8 @@ export const TeamMembers: React.FC = () => {
       <InviteModal
         open={showInvite}
         onClose={() => setShowInvite(false)}
-        onInvite={handleInvite}
+        onInvite={handleInviteSubmit}
+        isLoading={inviting}
       />
     </>
   );

@@ -54,8 +54,8 @@ export interface DeliverySettings {
   deliveryDays: DeliveryDay[];
   deliveryArea: DeliveryArea;
   deliveryAreas?: string[];
-  deliveryWindow: DeliveryWindow;
-  deliveryWindows?: string[];
+  deliveryWindow?: DeliveryWindow;
+  deliveryWindows?: DeliveryWindow[];
 }
 
 export interface AccountOwnerSettings {
@@ -75,4 +75,58 @@ export interface PaymentSettings {
   bankName: string;
   sortCode: string;
   bankAddress: string;
+}
+
+export interface NotificationSettingItem {
+  id: string;
+  title: string;
+  description: string;
+  enabled: boolean;
+  userId?: string;
+}
+
+export interface TeamMemberItem {
+  id: string;
+  fullName: string;
+  email: string;
+  role?: string;
+  position?: string;
+  phone?: string | null;
+  permissions?: Record<string, boolean>;
+  avatar?: string;
+  invitedAt?: string;
+  ownerId?: string;
+}
+
+export interface InviteTeamMemberPayload {
+  fullName: string;
+  email: string;
+  position: string;
+  phone?: string;
+  permissions: Record<string, boolean>;
+}
+
+export interface BillingPlanInfo {
+  name: string;
+  price: number;
+  status: string;
+}
+
+export interface BillingInfoCard {
+  id: number;
+  label: string;
+  value: string;
+}
+
+export interface BillingInvoiceItem {
+  id: string;
+  date: string;
+  amount: string;
+  status: "Paid" | "Failed" | "Pending" | "On Account";
+}
+
+export interface BillingSubscriptionData {
+  plan: BillingPlanInfo;
+  infoCards: BillingInfoCard[];
+  invoices: BillingInvoiceItem[];
 }

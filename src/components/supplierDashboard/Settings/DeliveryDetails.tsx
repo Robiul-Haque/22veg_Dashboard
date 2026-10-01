@@ -24,7 +24,7 @@ interface DeliveryFormData {
   deliveryFee: number;
   deliveryDays: DeliveryDay[];
   deliveryArea: DeliveryArea;
-  deliveryWindow: DeliveryWindow;
+  deliveryWindows: DeliveryWindow[];
 }
 
 const DELIVERY_DAYS: DeliveryDay[] = [
@@ -65,7 +65,7 @@ const INITIAL: DeliveryFormData = {
   deliveryFee: 10,
   deliveryDays: [],
   deliveryArea: "London – All",
-  deliveryWindow: "ASAP (May incur additional fee)",
+  deliveryWindows: ["ASAP (May incur additional fee)"],
 };
 
 const CurrencyInput: React.FC<{
@@ -96,25 +96,28 @@ const RadioCircle: React.FC<{
 }> = ({ checked, onChange, label, id }) => (
   <label
     htmlFor={id}
-    className="flex cursor-pointer items-center gap-2 select-none whitespace-nowrap"
+    className="group flex cursor-pointer items-center gap-2 select-none whitespace-nowrap"
   >
-    <button
-      type="button"
+    <input
+      type="radio"
       id={id}
-      role="radio"
-      aria-checked={checked}
-      onClick={onChange}
+      name="deliveryArea"
+      checked={checked}
+      onChange={onChange}
+      className="sr-only"
+    />
+    <div
       className={cn(
         "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-150",
         checked
           ? "border-[#013220] bg-[#013220]"
-          : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
+          : "border-[#D1D5DB] bg-white group-hover:border-[#013220]/50"
       )}
     >
       {checked && (
         <span className="block h-1.5 w-1.5 rounded-full bg-white" />
       )}
-    </button>
+    </div>
     <span className="font-cormorant text-sm text-[#374151] leading-tight">
       {label}
     </span>
@@ -129,23 +132,25 @@ const CheckCircle: React.FC<{
 }> = ({ checked, onChange, label, id }) => (
   <label
     htmlFor={id}
-    className="flex cursor-pointer items-center gap-2 select-none whitespace-nowrap"
+    className="group flex cursor-pointer items-center gap-2 select-none whitespace-nowrap"
   >
-    <button
-      type="button"
+    <input
+      type="checkbox"
       id={id}
-      role="checkbox"
-      aria-checked={checked}
-      onClick={onChange}
+      checked={checked}
+      onChange={onChange}
+      className="sr-only"
+    />
+    <div
       className={cn(
         "h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-150",
         checked
           ? "border-[#013220] bg-[#013220]"
-          : "border-[#D1D5DB] bg-white hover:border-[#013220]/50"
+          : "border-[#D1D5DB] bg-white group-hover:border-[#013220]/50"
       )}
     >
       {checked && <span className="block h-1.5 w-1.5 rounded-full bg-white" />}
-    </button>
+    </div>
     <span className="font-cormorant text-sm text-[#374151] leading-tight">
       {label}
     </span>
@@ -168,16 +173,20 @@ export const DeliveryDetails: React.FC = () => {
   useEffect(() => {
     if (response?.data) {
       const d = response.data;
+      const parsedWindows: DeliveryWindow[] =
+        Array.isArray(d.deliveryWindows) && d.deliveryWindows.length > 0
+          ? (d.deliveryWindows as DeliveryWindow[])
+          : d.deliveryWindow
+          ? [d.deliveryWindow as DeliveryWindow]
+          : ["ASAP (May incur additional fee)"];
+
       setForm({
         minOrderForFreeDelivery: Number(d.minOrderForFreeDelivery ?? (d as any).minOrderValue ?? 50),
         dontAcceptBelowMinimum: Boolean(d.dontAcceptBelowMinimum ?? (d as any).dontAcceptBelowMin),
         deliveryFee: Number(d.deliveryFee ?? 10),
         deliveryDays: (d.deliveryDays as DeliveryDay[]) || [],
         deliveryArea: (d.deliveryArea as DeliveryArea) || (d.deliveryAreas?.[0] as DeliveryArea) || "London – All",
-        deliveryWindow:
-          (d.deliveryWindow as DeliveryWindow) ||
-          (d.deliveryWindows?.[0] as DeliveryWindow) ||
-          "ASAP (May incur additional fee)",
+        deliveryWindows: parsedWindows,
       });
     }
   }, [response]);
@@ -194,7 +203,25 @@ export const DeliveryDetails: React.FC = () => {
     }));
   };
 
+  const toggleWindow = (win: DeliveryWindow) => {
+    setForm((prev) => {
+      const exists = prev.deliveryWindows.includes(win);
+      const updated = exists
+        ? prev.deliveryWindows.filter((w) => w !== win)
+        : [...prev.deliveryWindows, win];
+      return {
+        ...prev,
+        deliveryWindows: updated,
+      };
+    });
+  };
+
   const handleSubmit = async () => {
+    if (form.deliveryWindows.length === 0) {
+      toast.error("Please select at least one delivery time window");
+      return;
+    }
+
     try {
       const payload: Partial<DeliverySettings> = {
         minOrderForFreeDelivery: Number(form.minOrderForFreeDelivery) || 0,
@@ -203,8 +230,8 @@ export const DeliveryDetails: React.FC = () => {
         deliveryDays: form.deliveryDays,
         deliveryArea: form.deliveryArea,
         deliveryAreas: [form.deliveryArea],
-        deliveryWindow: form.deliveryWindow,
-        deliveryWindows: [form.deliveryWindow],
+        deliveryWindow: form.deliveryWindows[0],
+        deliveryWindows: form.deliveryWindows,
       };
 
       await updateDelivery(payload).unwrap();
@@ -403,16 +430,19 @@ export const DeliveryDetails: React.FC = () => {
 
         {/* ── Row 4: Delivery Time Windows ── */}
         <div className="rounded-2xl border border-[#F0F0F0] bg-white p-5 flex flex-col gap-4">
-          <RowLabel>Delivery Time Windows</RowLabel>
+          <div className="flex items-center justify-between">
+            <RowLabel>Delivery Time Windows</RowLabel>
+            <span className="font-cormorant text-xs text-[#9CA3AF]">
+              (Select multiple)
+            </span>
+          </div>
           <div className="flex flex-wrap items-center gap-x-6 sm:gap-x-8 md:gap-x-10 gap-y-3.5">
             {DELIVERY_WINDOWS.map((window) => (
-              <RadioCircle
+              <CheckCircle
                 key={window}
                 id={`window-${window}`}
-                checked={form.deliveryWindow === window}
-                onChange={() =>
-                  setForm((prev) => ({ ...prev, deliveryWindow: window }))
-                }
+                checked={form.deliveryWindows.includes(window)}
+                onChange={() => toggleWindow(window)}
                 label={window}
               />
             ))}

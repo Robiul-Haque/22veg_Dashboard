@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { extractUnit, round2, toInvoiceMock } from "./orderInvoice";
 import { MOCK_ORDER_INVOICES } from "../data/mockSupplierOrderInvoices";
-import type { OrderInvoiceRecord } from "../data/mockSupplierOrderInvoices";
+import type { OrderInvoiceRecord } from "../types/invoice";
 import { MOCK_SUPPLIER_ORDERS } from "../data/mockSupplierOrders";
 import type { InvoiceMock } from "../data/mockHelpSupport";
 import { MOCK_INVOICE } from "../data/mockHelpSupport";
