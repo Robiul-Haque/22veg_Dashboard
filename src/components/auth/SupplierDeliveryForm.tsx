@@ -70,6 +70,8 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 <input
                   id="minOrderValue"
                   type="text"
+                  inputMode="decimal"
+                  pattern="[0-9.]*"
                   placeholder="50.00"
                   {...register('minOrderValue')}
                   className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-7 pr-4 py-2.5 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"
@@ -96,7 +98,7 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 dontAcceptBelowMin ? 'bg-primary-green border-primary-green text-white' : 'border-[#CBD5E1] bg-white'
               }`}
             >
-              {dontAcceptBelowMin && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+              {dontAcceptBelowMin && <Check className="w-3.5 h-3.5 stroke-3" />}
             </div>
             <span className="text-sm font-semibold text-[#047857]">
               Don't Accept Orders Below Minimum.
@@ -123,6 +125,8 @@ export const SupplierDeliveryForm: React.FC<SupplierDeliveryFormProps> = ({ regi
                 <input
                   id="deliveryFee"
                   type="text"
+                  inputMode="decimal"
+                  pattern="[0-9.]*"
                   placeholder="10.00"
                   {...register('deliveryFee')}
                   className="block w-full rounded-lg border border-[#F4F4F4] bg-white pl-7 pr-4 py-2.5 text-sm shadow-sm focus:border-primary-green focus:outline-none focus:ring-1 focus:ring-primary-green transition-colors placeholder:text-gray-400 placeholder:italic"

@@ -1,11 +1,19 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Truck, Plus, Edit2, X, Building2, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 import { Field } from "../../ui/Field";
 import { TextAreaField } from "../../ui/TextAreaField";
 import Button from "../../ui/Button";
+import Loading from "../../ui/Loading";
 import { SettingsSection } from "./SettingsSection";
+import { showErrorToast } from "../../../utils/toastError";
+import {
+  useGetCompanySettingsQuery,
+  useUpdateCompanySettingsMutation,
+} from "../../../redux/features/settings/supplierSettingsApi";
+import type { DeliveryAddressItem } from "../../../types/supplierSettings";
 
 interface CompanyFormData {
   companyName: string;
@@ -18,28 +26,24 @@ interface CompanyFormData {
   deliveryAddress: string;
 }
 
-interface DeliveryAddressItem {
-  id: string;
-  title: string;
-  address: string;
-}
-
 const INITIAL: CompanyFormData = {
   companyName: "",
   tradingName: "",
   registrationNumber: "",
   yearsInBusiness: "",
-  vatNumber: "GB123456789",
-  tradingAddress: "YourCompany@gmail.com",
-  registrationAddress: "YourCompany@gmail.com",
-  deliveryAddress: "Unit 12 Industrial Estate, Commercial Street, London, E1 6LY",
+  vatNumber: "",
+  tradingAddress: "",
+  registrationAddress: "",
+  deliveryAddress: "",
 };
 
 export const CompanyDetails: React.FC = () => {
-  const [form, setForm] = useState<CompanyFormData>(INITIAL);
-  const [saving, setSaving] = useState(false);
+  const { data: response, isLoading } = useGetCompanySettingsQuery();
+  const [updateCompany, { isLoading: saving }] = useUpdateCompanySettingsMutation();
 
-  // Delivery Addresses State
+  const [form, setForm] = useState<CompanyFormData>(INITIAL);
+
+  // Delivery Addresses (Hubs/Locations)
   const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddressItem[]>([
     {
       id: "1",
@@ -51,7 +55,27 @@ export const CompanyDetails: React.FC = () => {
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [addressForm, setAddressForm] = useState({ title: "", address: "" });
 
-  const handleChange = ( e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  useEffect(() => {
+    if (response?.data) {
+      const c = response.data;
+      setForm({
+        companyName: c.companyName || "",
+        tradingName: c.tradingName || "",
+        registrationNumber: c.registrationNumber || "",
+        yearsInBusiness: c.yearsInBusiness || "",
+        vatNumber: c.vatNumber || "",
+        tradingAddress: c.tradingAddress || "",
+        registrationAddress: c.registrationAddress || "",
+        deliveryAddress: c.deliveryAddress || (c as any).businessAddress || "",
+      });
+
+      if (c.deliveryAddresses && Array.isArray(c.deliveryAddresses) && c.deliveryAddresses.length > 0) {
+        setDeliveryAddresses(c.deliveryAddresses);
+      }
+    }
+  }, [response]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
@@ -69,19 +93,28 @@ export const CompanyDetails: React.FC = () => {
   };
 
   const handleSaveDeliveryAddress = () => {
-    if (!addressForm.title || !addressForm.address) return;
+    if (!addressForm.title.trim() || !addressForm.address.trim()) {
+      toast.error("Please provide both title and address");
+      return;
+    }
 
     if (isAddingNew) {
       setDeliveryAddresses((prev) => [
         ...prev,
-        { id: String(Date.now()), ...addressForm },
+        { id: String(Date.now()), title: addressForm.title.trim(), address: addressForm.address.trim() },
       ]);
       setIsAddingNew(false);
+      setAddressForm({ title: "", address: "" });
     } else if (editingId) {
       setDeliveryAddresses((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...addressForm } : item))
+        prev.map((item) =>
+          item.id === editingId
+            ? { ...item, title: addressForm.title.trim(), address: addressForm.address.trim() }
+            : item
+        )
       );
       setEditingId(null);
+      setAddressForm({ title: "", address: "" });
     }
   };
 
@@ -90,11 +123,28 @@ export const CompanyDetails: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    setSaving(true);
-    // TODO: connect to API
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
+    try {
+      await updateCompany({
+        companyName: form.companyName.trim(),
+        tradingName: form.tradingName.trim(),
+        registrationNumber: form.registrationNumber.trim(),
+        yearsInBusiness: form.yearsInBusiness.trim(),
+        vatNumber: form.vatNumber.trim(),
+        tradingAddress: form.tradingAddress.trim(),
+        registrationAddress: form.registrationAddress.trim(),
+        deliveryAddress: form.deliveryAddress.trim(),
+        deliveryAddresses,
+      }).unwrap();
+
+      toast.success("Company settings updated successfully!");
+    } catch (error) {
+      showErrorToast(error, "Failed to update company details");
+    }
   };
+
+  if (isLoading) {
+    return <Loading />;
+  }
 
   return (
     <motion.div
@@ -121,28 +171,28 @@ export const CompanyDetails: React.FC = () => {
               label="Company Name"
               name="companyName"
               value={form.companyName}
-              placeholder="type your company name"
+              placeholder="e.g. Fresh Produce UK Ltd"
               onChange={handleChange}
             />
             <Field
               label="Registration Number"
               name="registrationNumber"
               value={form.registrationNumber}
-              placeholder="type your registration number"
+              placeholder="e.g. 12345678"
               onChange={handleChange}
             />
             <Field
               label="VAT Number"
               name="vatNumber"
               value={form.vatNumber}
-              placeholder="GB123456789"
+              placeholder="e.g. GB123456789"
               onChange={handleChange}
             />
             <TextAreaField
               label="Registration Address"
               name="registrationAddress"
               value={form.registrationAddress}
-              placeholder="YourCompany@gmail.com"
+              placeholder="e.g. 123 High Street, Suite 4B, London, EC1A 1BB"
               onChange={handleChange}
             />
           </div>
@@ -153,28 +203,28 @@ export const CompanyDetails: React.FC = () => {
               label="Trading Name"
               name="tradingName"
               value={form.tradingName}
-              placeholder="type your trading name"
+              placeholder="e.g. Fresh Veg Direct"
               onChange={handleChange}
             />
             <Field
               label="Years in business"
               name="yearsInBusiness"
               value={form.yearsInBusiness}
-              placeholder="type your registration number (ABN/VAT/TIN)"
+              placeholder="e.g. 5"
               onChange={handleChange}
             />
             <TextAreaField
               label="Trading Address"
               name="tradingAddress"
               value={form.tradingAddress}
-              placeholder="YourCompany@gmail.com"
+              placeholder="e.g. Unit 4 Market Road, London, N1 9AL"
               onChange={handleChange}
             />
             <TextAreaField
               label="Primary Delivery Address"
               name="deliveryAddress"
               value={form.deliveryAddress}
-              placeholder="Enter primary delivery address..."
+              placeholder="e.g. Unit 12 Industrial Estate, Commercial Street, London, E1 6LY"
               onChange={handleChange}
             />
           </div>

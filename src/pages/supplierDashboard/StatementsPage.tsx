@@ -32,7 +32,7 @@ export default function SupplierStatementsPage() {
   const stats = response?.data?.stats || [
     { title: "Total Invoice", value: 0 },
     { title: "Credit Notes", value: 0 },
-    { title: "Total Transactions", value: "£0.00" },
+    { title: "Total Transactions", value: "Â£0.00" },
   ];
   const totalPages = response?.meta?.totalPages || 1;
 
@@ -123,7 +123,7 @@ export default function SupplierStatementsPage() {
 
       {selectedRecord && (
         <InvoicePreviewModal
-          title={`Statement Preview — ${selectedRecord.venueName || selectedRecord.supplierName} (${selectedRecord.statementMonth})`}
+          title={`Statement Preview Â— ${selectedRecord.venueName || selectedRecord.supplierName} (${selectedRecord.statementMonth})`}
           invoice={toStatementInvoiceMock(selectedRecord)}
           onDownload={() => handlePdf(selectedRecord)}
           onPrint={() => handlePrintPdf(selectedRecord)}

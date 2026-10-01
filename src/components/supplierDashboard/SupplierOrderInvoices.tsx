@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Eye, Download, Printer, FileText } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import { Eye, Download, Printer, FileText, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { cn } from "../../lib/cn";
@@ -10,6 +10,7 @@ import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePD
 import { InvoicePreviewModal } from "../ui/InvoicePreviewModal";
 import { Pagination } from "../ui/Pagination";
 import { pdfActionClass } from "../venueDashboard/orders/PdfActions";
+import { useGetOrderInvoicesQuery } from "../../redux/features/invoice/invoiceApi";
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
@@ -200,12 +201,44 @@ export const SupplierOrderInvoices: React.FC = () => {
   const [selectedInvoice, setSelectedInvoice] =
     useState<OrderInvoiceRecord | null>(null);
 
+  const { data: response, isLoading } = useGetOrderInvoicesQuery({ limit: 100 });
+  const backendOrderInvoices = response?.data || [];
+
+  const liveOrderInvoices: OrderInvoiceRecord[] = useMemo(() => {
+    if (!backendOrderInvoices.length) return [];
+    return backendOrderInvoices.map((inv) => ({
+      id: inv.id,
+      invoiceNumber: inv.invoiceNumber,
+      orderNumber: inv.order?.orderNumber || "#ORD-UNKNOWN",
+      venue: {
+        name: inv.order?.venue?.company?.companyName || inv.order?.venue?.fullName || "Venue",
+        address: inv.order?.venue?.company?.tradingAddress || "London, UK",
+      },
+      deliveryDate: inv.deliveryDate
+        ? new Date(inv.deliveryDate).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+        : "Pending",
+      invoiceDate: new Date(inv.invoiceDate || inv.createdAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+      amount: Number(inv.amount) || 0,
+      status: (inv.status === "PAID" ? "Paid" : "OnAccount") as OrderInvoiceStatus,
+    }));
+  }, [backendOrderInvoices]);
+
+  const allInvoices = liveOrderInvoices.length > 0 ? liveOrderInvoices : MOCK_ORDER_INVOICES;
+
   const PER_PAGE = 6;
   const totalPages = Math.max(
     1,
-    Math.ceil(MOCK_ORDER_INVOICES.length / PER_PAGE),
+    Math.ceil(allInvoices.length / PER_PAGE),
   );
-  const invoices = MOCK_ORDER_INVOICES.slice(
+  const invoices = allInvoices.slice(
     (page - 1) * PER_PAGE,
     page * PER_PAGE,
   );
@@ -255,7 +288,16 @@ export const SupplierOrderInvoices: React.FC = () => {
               {/* Table body */}
               <tbody>
                 <AnimatePresence mode="wait">
-                  {invoices.length > 0 ? (
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={8} className="py-16 text-center">
+                        <div className="flex flex-col items-center justify-center gap-2">
+                          <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
+                          <p className="font-cormorant text-sm text-[#64748B]">Loading order invoices from server...</p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : invoices.length > 0 ? (
                     invoices.map((invoice, idx) => (
                       <InvoiceRow
                         key={invoice.id}

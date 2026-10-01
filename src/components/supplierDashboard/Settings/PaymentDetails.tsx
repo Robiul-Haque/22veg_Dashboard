@@ -1,8 +1,15 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { Field } from "../../ui/Field";
 import Button from "../../ui/Button";
+import Loading from "../../ui/Loading";
 import { SettingsSection } from "./SettingsSection";
+import { showErrorToast } from "../../../utils/toastError";
+import {
+  useGetPaymentSettingsQuery,
+  useUpdatePaymentSettingsMutation,
+} from "../../../redux/features/settings/supplierSettingsApi";
 
 interface PaymentFormData {
   accountName: string;
@@ -21,8 +28,23 @@ const INITIAL: PaymentFormData = {
 };
 
 export const PaymentDetails: React.FC = () => {
+  const { data: response, isLoading } = useGetPaymentSettingsQuery();
+  const [updatePayment, { isLoading: saving }] = useUpdatePaymentSettingsMutation();
+
   const [form, setForm] = useState<PaymentFormData>(INITIAL);
-  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (response?.data) {
+      const p = response.data;
+      setForm({
+        accountName: p.accountName || "",
+        accountNumber: p.accountNumber || "",
+        bankName: p.bankName || "",
+        sortCode: p.sortCode || "",
+        bankAddress: p.bankAddress || "",
+      });
+    }
+  }, [response]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -30,11 +52,24 @@ export const PaymentDetails: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    setSaving(true);
-    // TODO: connect to API
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
+    try {
+      await updatePayment({
+        accountName: form.accountName.trim(),
+        accountNumber: form.accountNumber.trim(),
+        bankName: form.bankName.trim(),
+        sortCode: form.sortCode.trim(),
+        bankAddress: form.bankAddress.trim(),
+      }).unwrap();
+
+      toast.success("Payment details updated successfully!");
+    } catch (error) {
+      showErrorToast(error, "Failed to update payment details");
+    }
   };
+
+  if (isLoading) {
+    return <Loading />;
+  }
 
   return (
     <motion.div
@@ -61,21 +96,21 @@ export const PaymentDetails: React.FC = () => {
               label="Account Name"
               name="accountName"
               value={form.accountName}
-              placeholder="type your company name"
+              placeholder="e.g. Fresh Produce UK Ltd"
               onChange={handleChange}
             />
             <Field
               label="Bank Name"
               name="bankName"
               value={form.bankName}
-              placeholder="type your registration number"
+              placeholder="e.g. Barclays Bank UK"
               onChange={handleChange}
             />
             <Field
               label="Bank Address"
               name="bankAddress"
               value={form.bankAddress}
-              placeholder="type your registration number"
+              placeholder="e.g. 1 Churchill Place, London, E14 5HP"
               onChange={handleChange}
             />
           </div>
@@ -86,14 +121,14 @@ export const PaymentDetails: React.FC = () => {
               label="Account Number"
               name="accountNumber"
               value={form.accountNumber}
-              placeholder="type your company number"
+              placeholder="e.g. 12345678"
               onChange={handleChange}
             />
             <Field
               label="Sort Code"
               name="sortCode"
               value={form.sortCode}
-              placeholder="type your registration number"
+              placeholder="e.g. 20-00-00"
               onChange={handleChange}
             />
           </div>

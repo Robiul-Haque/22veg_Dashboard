@@ -73,7 +73,8 @@ export const SupplierOrders: React.FC = () => {
         (o) =>
           (o.orderNumber && o.orderNumber.toLowerCase().includes(q)) ||
           (o.client?.name && o.client.name.toLowerCase().includes(q)) ||
-          (o.placedDate && o.placedDate.toLowerCase().includes(q))
+          (o.placedDate && o.placedDate.toLowerCase().includes(q)) ||
+          (o.items && o.items.some((it) => it.name && it.name.toLowerCase().includes(q)))
       );
     }
 
