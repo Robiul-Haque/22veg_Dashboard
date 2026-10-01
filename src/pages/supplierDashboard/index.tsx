@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { showErrorToast } from '../../utils/toastError';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
@@ -10,6 +11,8 @@ import type { Order } from '../../components/venueDashboard/OrderRow';
 import { SupplierOrderDetail } from '../../components/supplierDashboard/SupplierOrderDetail';
 import { useAppSelector } from '../../redux/hook';
 import { useGetSupplierOrdersQuery, useUpdateOrderStatusMutation } from '../../redux/features/order/orderApi';
+import { useGetReviewSummaryQuery } from '../../redux/features/review/reviewApi';
+import { useGetCreditRequestsQuery } from '../../redux/features/credit/creditApi';
 import { mapBackendOrderToDashboardOrder, mapBackendOrderToSupplierOrder } from '../../types/order';
 
 export const SupplierDashboardPage: React.FC = () => {
@@ -23,6 +26,10 @@ export const SupplierDashboardPage: React.FC = () => {
   // Live Orders from Backend
   const { data: ordersResponse, isLoading: isLoadingOrders } = useGetSupplierOrdersQuery({ limit: 50 });
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
+
+  // Live Reviews Summary and Credit Requests for dynamic metrics
+  const { data: reviewSummaryData } = useGetReviewSummaryQuery({ supplierId: user?.id });
+  const { data: creditRequestsData, isLoading: isLoadingCreditRequests } = useGetCreditRequestsQuery({ limit: 100 });
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
@@ -39,13 +46,20 @@ export const SupplierDashboardPage: React.FC = () => {
     const confirmedOrDelivered = backendOrders.filter((o) => o.status === 'CONFIRMED' || o.status === 'DELIVERED');
     const totalSalesSum = confirmedOrDelivered.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
+    const liveCreditRequests = creditRequestsData?.data || [];
+    const creditRequestsTotal = liveCreditRequests.reduce((sum, cr) => sum + (Number(cr.amount) || 0), 0);
+
+    const liveRating = reviewSummaryData?.data?.overallRating && reviewSummaryData.data.overallRating > 0
+      ? reviewSummaryData.data.overallRating
+      : 9.5;
+
     return {
       pendingOrders: pendingCount,
-      creditRequests: 0,
+      creditRequests: creditRequestsTotal,
       totalSales: totalSalesSum,
-      rating: 4.8,
+      rating: liveRating,
     };
-  }, [backendOrders]);
+  }, [backendOrders, creditRequestsData, reviewSummaryData]);
 
   // Dynamic deliveries grouped by day from backend orders
   const deliveryGroups: DayGroup[] = useMemo(() => {
@@ -78,7 +92,7 @@ export const SupplierDashboardPage: React.FC = () => {
     );
 
     if (!target) {
-      toast.error('Order not found');
+      showErrorToast('Order not found');
       return;
     }
 
@@ -86,7 +100,7 @@ export const SupplierDashboardPage: React.FC = () => {
       await updateOrderStatus({ id: target.id, status: 'CONFIRMED' }).unwrap();
       toast.success(`Order ${target.orderNumber} confirmed successfully!`);
     } catch (err: any) {
-      toast.error(err?.data?.message || 'Failed to update order status');
+      showErrorToast(err, 'Failed to update order status');
     }
   };
 
@@ -103,7 +117,7 @@ export const SupplierDashboardPage: React.FC = () => {
   }, [selectedOrderId, backendOrders]);
 
   // Determine if we're on the index route to show dashboard overview
-  const isIndexRoute = location.pathname === '/dashboard/supplier';
+  const isIndexRoute = location.pathname === '/dashboard/supplier' || location.pathname === '/dashboard/supplier/';
 
   return (
     <DashboardLayout
@@ -167,7 +181,7 @@ export const SupplierDashboardPage: React.FC = () => {
                 <StatCard
                   icon={<ShieldCheck className="w-6 h-6" />}
                   title="Credit Requests"
-                  value={isLoadingOrders ? '...' : `£${stats.creditRequests}`}
+                  value={isLoadingCreditRequests ? '...' : `£${stats.creditRequests.toFixed(2)}`}
                   trendText="Needs action"
                 />
                 <StatCard

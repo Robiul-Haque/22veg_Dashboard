@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Loader2, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { loginSchema, type LoginFormData } from "../../redux/features/auth/authSchemas";
@@ -10,10 +10,12 @@ import { useAppDispatch, useAppSelector } from "../../redux/hook";
 import { setCredentials, clearAuthData } from "../../redux/features/auth/authSlice";
 import { useLoginMutation } from "../../redux/api/authApi";
 import { toast } from "sonner";
+import { showErrorToast } from "../../utils/toastError";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
+  // authError banner removed in favor of single clean toaster
+  
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [searchParams] = useSearchParams();
@@ -23,6 +25,8 @@ export default function Login() {
 
   // Role detection: query param > redux role > fallback to 'venue'
   const roleQuery = searchParams.get('role');
+  const emailQuery = searchParams.get('email') || '';
+  const isRegistered = searchParams.get('registered') === 'true';
   const reduxRole = useAppSelector((state) => state.auth?.role);
   const role = (roleQuery === 'supplier' || roleQuery === 'venue') ? roleQuery : (reduxRole === 'supplier' ? 'supplier' : 'venue');
 
@@ -46,11 +50,17 @@ export default function Login() {
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
+      email: emailQuery,
       password: "",
     },
     mode: "onTouched",
   });
+
+  useEffect(() => {
+    if (emailQuery) {
+      form.setValue('email', emailQuery);
+    }
+  }, [emailQuery, form]);
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
 
@@ -85,10 +95,10 @@ export default function Login() {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      setAuthError(null);
+      
       const res = await loginMutation({
-        email: data.email,
-        password: data.password,
+        email: data.email.trim(),
+        password: data.password.trim(),
       }).unwrap();
 
       if (res.data) {
@@ -115,15 +125,7 @@ export default function Login() {
         }
       }
     } catch (err: any) {
-      const errorMsg =
-        err?.data?.message ||
-        err?.message ||
-        'Invalid email or password. Please try again.';
-      setAuthError(errorMsg);
-      toast.error('Sign-in Failed', {
-        description: errorMsg,
-        duration: 4000,
-      });
+      showErrorToast(err, 'Invalid email or password. Please try again.');
     }
   };
 
@@ -160,17 +162,19 @@ export default function Login() {
             </p>
           </motion.div>
 
-          {/* Error Alert */}
-          {authError && (
+          {/* Registration Success Banner */}
+          {isRegistered && (
             <motion.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="w-full flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans"
+              className="w-full flex items-center gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-sans"
             >
-              <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
-              <span>{authError}</span>
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+              <span>Registration successful! Please enter your password to sign in.</span>
             </motion.div>
           )}
+
+          {/* Single error toast used */}
 
           {/* Form */}
           <motion.form
@@ -210,12 +214,20 @@ export default function Login() {
 
             {/* Password */}
             <div className="w-full text-left font-cormorant">
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-neutral-dark font-cormorant"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-semibold text-neutral-dark font-cormorant"
+                >
+                  Password
+                </label>
+                <Link
+                  to={`/forgot-password${roleQuery ? `?role=${roleQuery}` : ''}`}
+                  className="text-sm font-semibold text-primary-green hover:text-primary-green-hover hover:underline transition-colors duration-200 font-cormorant cursor-pointer"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
 
               <div className="relative">
                 <motion.input

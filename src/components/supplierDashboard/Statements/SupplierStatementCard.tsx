@@ -1,4 +1,3 @@
-import React from "react";
 import PdfActions from "../../venueDashboard/orders/PdfActions";
 import { formatCurrency } from "../../../utils/orderHelpers";
 import type { StatementRecord } from "../../../types/statement";
@@ -20,7 +19,7 @@ export default function SupplierStatementCard({ record, onView, onPdf }: Props) 
   const formattedSpent =
     typeof record.monthlySpent === "number"
       ? formatCurrency(record.monthlySpent)
-      : typeof record.monthlySpent === "string" && !record.monthlySpent.includes("£") && !isNaN(Number(record.monthlySpent))
+      : typeof record.monthlySpent === "string" && !record.monthlySpent.includes("Â£") && !isNaN(Number(record.monthlySpent))
       ? formatCurrency(Number(record.monthlySpent))
       : record.monthlySpent || "-";
 

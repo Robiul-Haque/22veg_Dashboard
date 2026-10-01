@@ -1,5 +1,5 @@
 export interface InvoiceRecord {
-  id: number;
+  id: number | string;
   invoiceId: string;
   invoiceNumber: string;
   orderNumber: string;

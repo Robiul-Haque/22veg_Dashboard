@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { AlertCircle } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../../redux/hook';
 import { StepLayout } from '../../../components/auth/StepLayout';
 import { AuthNavigation } from '../../../components/auth/AuthNavigation';
@@ -17,10 +15,11 @@ import { TradeReferencesForm } from '../../../components/auth/TradeReferencesFor
 import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
 import { FinishForm } from '../../../components/auth/FinishForm';
 import { venueConfig, getSchemas } from '../../../config/authConfig';
-import { updateVenueData, setCurrentStepIndex, setCredentials, clearAuthData } from '../../../redux/features/auth/authSlice';
+import { updateVenueData, setCurrentStepIndex, clearAuthData } from '../../../redux/features/auth/authSlice';
 import type { RegisterVenuePayload } from '../../../types/auth';
 import { useRegisterVenueMutation } from '../../../redux/api/authApi';
 import { toast } from 'sonner';
+import { showErrorToast } from '../../../utils/toastError';
 
 const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
@@ -42,7 +41,7 @@ interface VenueStepProps {
 const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  
 
   const [registerVenue, { isLoading: isRegistering }] = useRegisterVenueMutation();
 
@@ -84,7 +83,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   const pricingTier = useAppSelector((state) => state.auth?.pricingTier || 'venue-monthly');
 
   const onNext = form.handleSubmit(async (data) => {
-    setSubmitError(null);
+    
     dispatch(updateVenueData({ step: stepId, data: data as Record<string, unknown> }));
 
     if (isLastStep) {
@@ -182,28 +181,19 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
 
         if (res.data) {
           dispatch(clearAuthData());
-          dispatch(setCredentials({
-            user: res.data.user,
-            accessToken: res.data.accessToken,
-          }));
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('veneta_access_token');
+          }
 
           toast.success('Registration Complete!', {
-            description: 'Your Venue account is ready. Redirecting to your dashboard...',
-            duration: 4000,
+            description: 'Your Venue account has been created. Please sign in to continue.',
+            duration: 5000,
           });
 
-          navigate('/dashboard/venue');
+          navigate(`/login?role=venue&registered=true&email=${encodeURIComponent(accountOwnerData.email || '')}`);
         }
       } catch (err: any) {
-        const errorMsg =
-          err?.data?.message ||
-          err?.message ||
-          'Registration failed. Please check your information and try again.';
-        setSubmitError(errorMsg);
-        toast.error('Registration Failed', {
-          description: errorMsg,
-          duration: 4000,
-        });
+        showErrorToast(err, 'Registration failed. Please verify your details.');
       }
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
@@ -262,12 +252,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
         <title>{`Venue - ${displayTitle} | Veneta`}</title>
       </Helmet>
 
-      {submitError && (
-        <div className="mb-6 flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans">
-          <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
-          <span>{submitError}</span>
-        </div>
-      )}
+      {/* Single error toast used */}
 
       <form onSubmit={onNext} className="space-y-6">
         {isCompanyStep ? (

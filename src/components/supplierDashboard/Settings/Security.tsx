@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import Button from "../../ui/Button";
 import { SettingsSection } from "./SettingsSection";
+import { showErrorToast } from "../../../utils/toastError";
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -21,21 +22,21 @@ export const Security: React.FC = () => {
     confirmPassword: "",
   });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    setError(null);
+    
   };
 
   const handleSave = async () => {
     if (form.newPassword !== form.confirmPassword) {
-      setError("New passwords do not match.");
+      showErrorToast("New passwords do not match.");
       return;
     }
     if (form.newPassword.length > 0 && form.newPassword.length < 8) {
-      setError("Password must be at least 8 characters.");
+      showErrorToast("Password must be at least 8 characters.");
       return;
     }
     setSaving(true);
@@ -121,15 +122,7 @@ export const Security: React.FC = () => {
         </div>
 
         {/* Validation error */}
-        {error && (
-          <motion.p
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="font-cormorant text-sm text-red-500"
-          >
-            {error}
-          </motion.p>
-        )}
+        {/* Single error toast used */}
       </div>
 
       {/* Update Password — bottom right */}

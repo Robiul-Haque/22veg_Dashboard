@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { AlertCircle } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../../redux/hook';
 import { StepLayout } from '../../../components/auth/StepLayout';
 import { AuthNavigation } from '../../../components/auth/AuthNavigation';
@@ -15,10 +13,11 @@ import { SupplierDeliveryForm } from '../../../components/auth/SupplierDeliveryF
 import { InviteTeamForm } from '../../../components/auth/InviteTeamForm';
 import { FinishForm } from '../../../components/auth/FinishForm';
 import { supplierConfig, getSchemas } from '../../../config/authConfig';
-import { updateSupplierData, setCurrentStepIndex, setCredentials, clearAuthData } from '../../../redux/features/auth/authSlice';
+import { updateSupplierData, setCurrentStepIndex, clearAuthData } from '../../../redux/features/auth/authSlice';
 import type { RegisterSupplierPayload } from '../../../types/auth';
 import { useRegisterSupplierMutation } from '../../../redux/api/authApi';
 import { toast } from 'sonner';
+import { showErrorToast } from '../../../utils/toastError';
 
 const getSchemaFields = (schema: unknown): string[] => {
   if (!schema) return [];
@@ -40,7 +39,7 @@ interface SupplierStepProps {
 const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  
 
   const [registerSupplier, { isLoading: isRegistering }] = useRegisterSupplierMutation();
 
@@ -90,7 +89,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
 
     if (isLastStep) {
       try {
-        setSubmitError(null);
+        
 
         const companyData = (supplierState?.company || {}) as any;
         const accountOwnerData = (supplierState?.accountOwner || {}) as any;
@@ -135,13 +134,13 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
             sortCode: paymentData.sortCode,
             bankAddress: paymentData.bankAddress,
           } : undefined,
-          delivery: deliveryData.minOrderValue ? {
-            minOrderValue: deliveryData.minOrderValue,
-            dontAcceptBelowMin: deliveryData.dontAcceptBelowMin,
-            deliveryFee: deliveryData.deliveryFee,
-            deliveryDays: deliveryData.deliveryDays,
-            deliveryAreas: deliveryData.deliveryAreas,
-            deliveryWindows: deliveryData.deliveryWindows,
+          delivery: deliveryData ? {
+            minOrderValue: String(deliveryData.minOrderValue || '0'),
+            dontAcceptBelowMin: Boolean(deliveryData.dontAcceptBelowMin),
+            deliveryFee: String(deliveryData.deliveryFee || '0'),
+            deliveryDays: deliveryData.deliveryDays || [],
+            deliveryAreas: deliveryData.deliveryAreas || [],
+            deliveryWindows: deliveryData.deliveryWindows || [],
           } : undefined,
           teamMembers: teamMembers.length > 0 ? teamMembers : undefined,
           agreeToTerms: Boolean((data as any).agreeToTerms),
@@ -152,28 +151,19 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
 
         if (res.data) {
           dispatch(clearAuthData());
-          dispatch(setCredentials({
-            user: res.data.user,
-            accessToken: res.data.accessToken,
-          }));
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('veneta_access_token');
+          }
 
           toast.success('Registration Complete!', {
-            description: 'Your Supplier account is ready. Redirecting to your dashboard...',
-            duration: 4000,
+            description: 'Your Supplier account has been created. Please sign in to continue.',
+            duration: 5000,
           });
 
-          navigate('/dashboard/supplier');
+          navigate(`/login?role=supplier&registered=true&email=${encodeURIComponent(accountOwnerData.email || '')}`);
         }
       } catch (err: any) {
-        const errorMsg =
-          err?.data?.message ||
-          err?.message ||
-          'Registration failed. Please check your information and try again.';
-        setSubmitError(errorMsg);
-        toast.error('Registration Failed', {
-          description: errorMsg,
-          duration: 4000,
-        });
+        showErrorToast(err, 'Registration failed. Please verify your details.');
       }
     } else {
       dispatch(setCurrentStepIndex(currentStepIndex + 1));
@@ -214,12 +204,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
         <title>{`Supplier - ${displayTitle} | Veneta`}</title>
       </Helmet>
 
-      {submitError && (
-        <div className="mb-6 flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-sans">
-          <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
-          <span>{submitError}</span>
-        </div>
-      )}
+      {/* Single error toast used */}
 
       <form onSubmit={onNext} className="space-y-6">
         {isCompanyStep ? (

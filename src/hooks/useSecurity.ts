@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { showErrorToast } from "../utils/toastError";
 import { useChangePasswordMutation } from "../redux/api/authApi";
 
 export default function useSecurity() {
@@ -27,15 +28,15 @@ export default function useSecurity() {
 
   const handleSave = async () => {
     if (!formData.currentPassword) {
-      toast.error("Please enter your current password");
+      showErrorToast('Please enter your current password');
       return;
     }
     if (!formData.newPassword || formData.newPassword.length < 6) {
-      toast.error("New password must be at least 6 characters");
+      showErrorToast('New password must be at least 6 characters');
       return;
     }
     if (formData.newPassword !== formData.confirmPassword) {
-      toast.error("New passwords do not match");
+      showErrorToast('New passwords do not match');
       return;
     }
 
@@ -57,12 +58,7 @@ export default function useSecurity() {
         confirmPassword: "",
       });
     } catch (error: any) {
-      const msg =
-        error?.data?.message ||
-        error?.message ||
-        "Failed to update password. Please check your current password.";
-      toast.error(msg);
-      setStatusMessage({ type: 'error', text: msg });
+      showErrorToast(error, 'Failed to update password');
     }
   };
 

@@ -73,7 +73,7 @@ export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): Invoic
       address2: "New Covent Garden, London SW2",
     },
     to: {
-      name: record.venueName || "Alice Chef",
+      name: "Alice Chef",
       address1: "92-96 De Beauvoire Road",
       address2: "London N1 4EN",
     },
@@ -86,7 +86,7 @@ export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): Invoic
   };
 };
 
-export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNumber: string; orderNumber: string; refInvoice?: string; type: string; date: string; amount: string; }): InvoiceMock => {
+export const toVenueInvoiceRecordMock = (record: { invoiceId: string; invoiceNumber: string; orderNumber: string; refInvoice?: string; type: string; date: string; amount: string; venueName?: string; }): InvoiceMock => {
   const numericAmount = Math.abs(parseFloat(record.amount.replace(/[^0-9.]/g, "")) || 0);
   const isCredit = record.type === "Credit Notes" || record.type === "Credit Account" || record.amount.includes("-");
   const isSubscription = record.type === "Subscription";
@@ -211,9 +211,9 @@ export const toStatementInvoiceMock = (record: {
       address2: "New Covent Garden",
     },
     to: {
-      name: record.venueName || "Alice Chef",
-      address1: "92-96 De Beauvoire Road",
-      address2: "London N1 4EN",
+      name: record.venueName || (record as any).venue?.company?.tradingName || (record as any).venue?.company?.companyName || (record as any).venue?.fullName || "Venue Customer",
+      address1: (record as any).venue?.company?.tradingAddress || (record as any).venue?.company?.address || "92-96 De Beauvoire Road",
+      address2: (record as any).venue?.company?.city || "London N1 4EN",
     },
     items: [],
     subtotal: numericSpent,

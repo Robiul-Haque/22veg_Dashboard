@@ -90,11 +90,11 @@ export function mapBackendOrderToSupplierOrder(o: BackendOrder): SupplierOrder {
   const isLast24Hours = Math.abs(now.getTime() - created.getTime()) <= 24 * 60 * 60 * 1000;
 
   let status: SupplierOrderStatus = "Delivered";
-  if (o.status === "DELIVERED") {
+  if (o.status === "CREDIT_REQUESTED" || o.status === "CREDIT_NOTE_CREATED" || (typeof o.status === "string" && o.status.includes("CREDIT"))) {
+    status = "Credit Requested";
+  } else if (o.status === "DELIVERED") {
     status = "Delivered";
-  } else if (o.status === "PENDING") {
-    status = isLast24Hours ? "Placed in the last 24hrs" : "Delivered";
-  } else if (o.status === "CONFIRMED") {
+  } else if (o.status === "PENDING" || o.status === "CONFIRMED") {
     status = isLast24Hours ? "Placed in the last 24hrs" : "Delivered";
   }
 
@@ -166,12 +166,14 @@ export function mapBackendOrderToDashboardOrder(o: BackendOrder): DashboardOrder
   });
 
   let status: DashboardOrder['status'] = 'pending';
-  if (o.status === 'CONFIRMED') {
+  if (o.status === 'DELIVERED') {
     status = 'delivery_done';
-  } else if (o.status === 'DELIVERED') {
-    status = 'delivery_done';
+  } else if (o.status === 'CONFIRMED') {
+    status = 'confirmed';
   } else if (o.status === 'CANCELLED') {
     status = 'cancelled';
+  } else if (o.status === 'PENDING') {
+    status = 'awaiting_confirmation';
   } else {
     status = 'awaiting_confirmation';
   }

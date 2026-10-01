@@ -1,14 +1,14 @@
 import React from 'react';
-import { Star } from 'lucide-react';
+import { Star, Loader2, Building2, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Transition } from 'framer-motion';
 import { OrderHeader } from './OrderHeader';
 import { MOCK_SUPPLIER_REVIEWS } from '../../data/mockSupplierReviews';
 import type { SupplierReview } from '../../types/supplierReview';
 import { cn } from '../../lib/cn';
+import { useGetSupplierReviewsQuery } from '../../redux/features/review/reviewApi';
 
 const easeOut = [0.25, 0.1, 0.25, 1] as const;
-
 
 const containerVariants = {
   hidden: { opacity: 0, y: 10 },
@@ -43,7 +43,10 @@ const StarRating: React.FC<StarRatingProps> = ({ score }) => {
           return (
             <Star
               key={index}
-              className={cn('w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 shrink-0', filled ? 'fill-[#E6A817] text-[#E6A817]' : 'fill-none text-[#E8D4A8]')}
+              className={cn(
+                'w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 shrink-0',
+                filled ? 'fill-[#E6A817] text-[#E6A817]' : 'fill-none text-[#E8D4A8]'
+              )}
               strokeWidth={1.5}
             />
           );
@@ -105,6 +108,19 @@ interface ReviewCardProps {
 
 const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
   const baseDelay = index * 0.06 + 0.2;
+  const reviewerName =
+    review.author?.company?.tradingName ||
+    review.author?.company?.companyName ||
+    review.author?.fullName ||
+    'Verified Venue Customer';
+
+  const formattedDate = review.createdAt
+    ? new Date(review.createdAt).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
 
   return (
     <motion.article
@@ -114,9 +130,28 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
       animate="visible"
       className="bg-white rounded-3xl p-4 sm:p-6 md:p-7 border border-[#F4F4F4] shadow-xs font-cormorant text-left"
     >
+      {/* Reviewer Header */}
+      <div className="flex items-center justify-between pb-3.5 border-b border-[#F0F0F0] mb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-forest-green/10 text-forest-green flex items-center justify-center font-bold text-sm">
+            <Building2 className="w-4 h-4" />
+          </div>
+          <div>
+            <h4 className="font-bold text-base text-[#111827] leading-none">{reviewerName}</h4>
+            <span className="text-xs text-[#9CA3AF]">Verified Hospitality Buyer</span>
+          </div>
+        </div>
+        {formattedDate && (
+          <span className="text-xs text-[#9CA3AF] flex items-center gap-1">
+            <Calendar className="w-3.5 h-3.5" />
+            {formattedDate}
+          </span>
+        )}
+      </div>
+
       {/* Rating Rows */}
       <div className="flex flex-col divide-y divide-[#F0F0F0]">
-        <RatingRow label={review.deliveryStatus} score={review.deliveryScore} />
+        <RatingRow label={review.deliveryStatus || 'Delivery'} score={review.deliveryScore} />
         <RatingRow label="Quality" score={review.qualityScore} />
         <RatingRow label="Overall experience" score={review.experienceScore} />
       </div>
@@ -146,8 +181,20 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, index }) => {
 // Main Component
 
 export const SupplierReviews: React.FC = () => {
-  const totalReviews = MOCK_SUPPLIER_REVIEWS.length;
-  const overallRating = 9.5;
+  const { data: response, isLoading } = useGetSupplierReviewsQuery({ limit: 50 });
+
+  const backendReviews = response?.data?.reviews;
+  const summary = response?.data?.summary;
+
+  // Use live data if available; fallback gracefully to mock items if DB has 0 reviews yet
+  const hasLiveReviews = Array.isArray(backendReviews) && backendReviews.length > 0;
+  const reviewsList: SupplierReview[] = hasLiveReviews ? backendReviews : MOCK_SUPPLIER_REVIEWS;
+
+  const totalReviews = summary?.totalReviews ?? reviewsList.length;
+  const overallRating =
+    summary?.overallRating && summary.overallRating > 0
+      ? summary.overallRating
+      : 9.5;
 
   return (
     <motion.div
@@ -190,7 +237,7 @@ export const SupplierReviews: React.FC = () => {
               </h3>
             </div>
             <p className="font-cormorant text-xs sm:text-base text-[#64748B] mt-1 leading-snug">
-              Based on recent customer feedback, quality scores, and delivery accuracy.
+              Based on live customer feedback, quality scores, and verified delivery accuracy.
             </p>
           </div>
         </div>
@@ -204,12 +251,12 @@ export const SupplierReviews: React.FC = () => {
               <Star
                 key={i}
                 className={cn(
-                  "w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0",
+                  'w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0',
                   isFull
-                    ? "fill-[#E6A817] text-[#E6A817]"
+                    ? 'fill-[#E6A817] text-[#E6A817]'
                     : isHalf
-                    ? "fill-[#E6A817]/60 text-[#E6A817]"
-                    : "fill-none text-[#E8D4A8]"
+                    ? 'fill-[#E6A817]/60 text-[#E6A817]'
+                    : 'fill-none text-[#E8D4A8]'
                 )}
                 strokeWidth={1.5}
               />
@@ -218,8 +265,16 @@ export const SupplierReviews: React.FC = () => {
         </div>
       </motion.div>
 
+      {/* Loading state indicator */}
+      {isLoading && (
+        <div className="flex items-center justify-center py-10">
+          <Loader2 className="w-7 h-7 text-forest-green animate-spin" />
+        </div>
+      )}
+
+      {/* Reviews list */}
       <div className="flex flex-col gap-4 sm:gap-5">
-        {MOCK_SUPPLIER_REVIEWS.map((review, index) => (
+        {reviewsList.map((review, index) => (
           <ReviewCard key={review.id} review={review} index={index + 1} />
         ))}
       </div>

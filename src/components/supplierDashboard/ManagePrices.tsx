@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { AlertCircle, CheckCircle2, Edit2, History, PackageX, Search, Upload } from "lucide-react";
+import { AlertCircle, CheckCircle2, Edit2, History, PackageX, Plus, Search, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Pagination } from "../ui/Pagination";
@@ -9,7 +9,12 @@ import PdfCatalogUploadModal from "./PdfCatalogUploadModal";
 import ImportHistoryModal from "./ImportHistoryModal";
 import { OrderHeader } from "./OrderHeader";
 
-import { useGetSupplierProductsQuery, useBulkUpdateProductsMutation } from "../../redux/features/product/productApi";
+import {
+  useGetSupplierProductsQuery,
+  useBulkUpdateProductsMutation,
+  useCreateProductMutation,
+  useGetCategoriesQuery,
+} from "../../redux/features/product/productApi";
 import type { ProductItem } from "../../types/product";
 
 function getPriceEligibilityStatus(priceStr: string): { isEligible: boolean; label: string; badgeBg: string; badgeText: string; badgeBorder: string; priceClass: string; } {
@@ -91,6 +96,8 @@ export default function ManagePrices() {
   const { data: backendProductsData, isLoading: isLoadingProducts, isFetching: isFetchingProducts, refetch: refetchProducts } = useGetSupplierProductsQuery({ limit: 1000 });
 
   const [bulkUpdateProducts, { isLoading: isUpdatingPrices }] = useBulkUpdateProductsMutation();
+  const [createProduct] = useCreateProductMutation();
+  const { data: categoriesData } = useGetCategoriesQuery();
 
   // Synchronize backend products with local state
   useEffect(() => {
@@ -241,13 +248,34 @@ export default function ManagePrices() {
     toast("Edit cancelled", { icon: "↩️" });
   };
 
-  const handleAddProducts = (newProducts: ImportedProduct[]) => {
+  const handleAddProducts = async (newProducts: ImportedProduct[]) => {
+    const defaultCategoryId = categoriesData?.data?.[0]?.id || "";
+
+    for (const np of newProducts) {
+      const numPrice = parsePriceValue(np.price);
+      try {
+        await createProduct({
+          name: np.name,
+          unit: np.unit || "unit",
+          price: numPrice,
+          categoryId: defaultCategoryId,
+          status: np.status === "Unlisted" ? "UNLISTED" : "ACTIVE",
+        }).unwrap();
+      } catch {
+        // Continue adding remaining items even if one fails
+      }
+    }
+
     const mapped: PriceListProduct[] = newProducts.map((np, idx) => ({
       id: `temp-${Date.now()}-${idx}`,
       sku: `VEG-${Math.floor(10000 + Math.random() * 90000)}`,
       name: np.name,
-      category: np.category,
-      updated: np.updated,
+      category: np.category || "General",
+      updated: np.updated || new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
       unit: np.unit,
       price: np.price,
       status: np.status,
@@ -270,6 +298,16 @@ export default function ManagePrices() {
           subtitle="Upload Excel, CSV or PDF price lists, update product availability, and manage your live comparison catalog."
           actions={
             <div className="flex flex-wrap items-center gap-2.5">
+              {/* Add Product Button */}
+              <button
+                type="button"
+                onClick={() => setIsAddProductModalOpen(true)}
+                className="flex h-10 items-center gap-2 rounded-xl border border-[#013220] bg-white hover:bg-[#E8F5EE] px-4 font-cormorant text-sm font-semibold text-[#013220] transition shadow-xs cursor-pointer select-none"
+              >
+                <Plus size={16} strokeWidth={2.5} />
+                Add Product
+              </button>
+
               {/* Ingestion History Button */}
               <button
                 type="button"
