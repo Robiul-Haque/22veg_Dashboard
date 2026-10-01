@@ -27,7 +27,5 @@ dist-ssr
 .env*
 
 # Local info and credentials
-git-info.txt
 login-info.txt
-login-credentials.txt
 *.local.txt

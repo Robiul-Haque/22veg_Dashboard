@@ -1,59 +1,54 @@
-import { useEffect, useState } from "react";
-import mockNotifications from "../data/mockNotifications";
+import { useState } from "react";
+import { toast } from "sonner";
+import { showErrorToast } from "../utils/toastError";
+import {
+  useGetNotificationSettingsQuery,
+  useUpdateNotificationSettingsMutation,
+} from "../redux/features/settings/supplierSettingsApi";
+import type { NotificationSettingItem } from "../types/supplierSettings";
 
 export default function useNotification() {
-  const [notifications, setNotifications] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const { data: response, isLoading: loading, refetch: fetchNotifications } = useGetNotificationSettingsQuery();
+  const [updateNotificationsMutation, { isLoading: saving }] = useUpdateNotificationSettingsMutation();
 
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
+  const [localOverrides, setLocalOverrides] = useState<Record<string, boolean>>({});
+  const [prevData, setPrevData] = useState<NotificationSettingItem[] | null>(null);
 
-  const fetchNotifications = async () => {
-    try {
-      setLoading(true);
+  if (response?.data && response.data !== prevData) {
+    setPrevData(response.data);
+    setLocalOverrides({});
+  }
 
-      // TODO: Replace with API call
-      // const res = await api.get(...)
-      // setNotifications(res.data ?? []);
+  const rawNotifications = response?.data || [];
+  const notifications: NotificationSettingItem[] = rawNotifications.map((item) => ({
+    ...item,
+    enabled: localOverrides[item.id] !== undefined ? localOverrides[item.id] : item.enabled,
+  }));
 
-      setTimeout(() => {
-        setNotifications(mockNotifications ?? []);
-        setLoading(false);
-      }, 500);
-    } catch (error) {
-      console.error(error);
-      setNotifications([]);
-      setLoading(false);
-    }
+  const handleToggle = (id: string | number) => {
+    const stringId = String(id);
+    const currentItem = notifications.find((n) => String(n.id) === stringId);
+    if (!currentItem) return;
+
+    setLocalOverrides((prev) => ({
+      ...prev,
+      [stringId]: !currentItem.enabled,
+    }));
   };
 
-  const handleToggle = (id: number) => {
-    setNotifications((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              enabled: !item.enabled,
-            }
-          : item
-      )
-    );
-  };
-
-  const handleSave = async () => {
+  const handleSave = async (): Promise<boolean> => {
     try {
-      setSaving(true);
+      const payload = notifications.map((n) => ({
+        id: String(n.id),
+        enabled: Boolean(n.enabled),
+      }));
 
-      // TODO:
-      // await api.put("/notifications", notifications)
-
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      await updateNotificationsMutation(payload).unwrap();
+      toast.success("Notification preferences updated successfully!");
+      return true;
     } catch (error) {
-      console.error(error);
-    } finally {
-      setSaving(false);
+      showErrorToast(error, "Failed to update notification settings");
+      return false;
     }
   };
 
@@ -63,5 +58,6 @@ export default function useNotification() {
     saving,
     handleToggle,
     handleSave,
+    fetchNotifications,
   };
 }

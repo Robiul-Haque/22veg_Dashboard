@@ -1,10 +1,11 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { Eye, EyeOff } from "lucide-react";
 import Button from "../../ui/Button";
 import { SettingsSection } from "./SettingsSection";
 import { showErrorToast } from "../../../utils/toastError";
-
-// ─── Main Component ───────────────────────────────────────────────────────────
+import { useChangePasswordMutation } from "../../../redux/features/auth/authApi";
 
 interface SecurityForm {
   currentPassword: string;
@@ -12,46 +13,71 @@ interface SecurityForm {
   confirmPassword: string;
 }
 
-const inputCls =
-  "w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none focus:border-[#013220] transition-colors";
-
 export const Security: React.FC = () => {
   const [form, setForm] = useState<SecurityForm>({
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
-  const [saving, setSaving] = useState(false);
-  
+
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const [changePassword, { isLoading }] = useChangePasswordMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    
   };
 
-  const handleSave = async () => {
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!form.currentPassword) {
+      toast.error("Please enter your current password.");
+      return;
+    }
+    if (!form.newPassword) {
+      toast.error("Please enter your new password.");
+      return;
+    }
+    if (form.newPassword.length < 6) {
+      toast.error("New password must be at least 6 characters.");
+      return;
+    }
     if (form.newPassword !== form.confirmPassword) {
-      showErrorToast("New passwords do not match.");
+      toast.error("New passwords do not match.");
       return;
     }
-    if (form.newPassword.length > 0 && form.newPassword.length < 8) {
-      showErrorToast("Password must be at least 8 characters.");
+    if (form.currentPassword === form.newPassword) {
+      toast.error("New password cannot be the same as your current password.");
       return;
     }
-    setSaving(true);
-    // TODO: connect to API
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
-    setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+
+    try {
+      await changePassword({
+        currentPassword: form.currentPassword,
+        newPassword: form.newPassword,
+        confirmPassword: form.confirmPassword,
+      }).unwrap();
+
+      toast.success("Password changed successfully!");
+      setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    } catch (error) {
+      showErrorToast(error, "Failed to change password");
+    }
   };
+
+  const inputCls =
+    "w-full rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 pr-11 font-cormorant text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none focus:border-[#013220] transition-colors";
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="flex flex-col gap-0"
+      className="flex flex-col gap-0 text-left font-cormorant"
     >
       {/* Header */}
       <SettingsSection
@@ -62,8 +88,8 @@ export const Security: React.FC = () => {
       {/* Divider */}
       <div className="my-6 h-px bg-[#F4F4F4]" />
 
-      {/* Form — full width, matching screenshot */}
-      <div className="flex flex-col gap-5">
+      {/* Form */}
+      <form onSubmit={handleSave} className="flex flex-col gap-5">
         {/* Current Password */}
         <div className="flex flex-col gap-1.5">
           <label
@@ -72,15 +98,26 @@ export const Security: React.FC = () => {
           >
             Current Password
           </label>
-          <input
-            id="currentPassword"
-            type="password"
-            name="currentPassword"
-            value={form.currentPassword}
-            placeholder="type your current password"
-            onChange={handleChange}
-            className={inputCls}
-          />
+          <div className="relative">
+            <input
+              id="currentPassword"
+              type={showCurrent ? "text" : "password"}
+              name="currentPassword"
+              value={form.currentPassword}
+              placeholder="Type your current password"
+              onChange={handleChange}
+              className={inputCls}
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowCurrent(!showCurrent)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+              tabIndex={-1}
+            >
+              {showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
         {/* New Password */}
@@ -91,15 +128,26 @@ export const Security: React.FC = () => {
           >
             New Password
           </label>
-          <input
-            id="newPassword"
-            type="password"
-            name="newPassword"
-            value={form.newPassword}
-            placeholder="type your new password"
-            onChange={handleChange}
-            className={inputCls}
-          />
+          <div className="relative">
+            <input
+              id="newPassword"
+              type={showNew ? "text" : "password"}
+              name="newPassword"
+              value={form.newPassword}
+              placeholder="Type your new password (min. 6 characters)"
+              onChange={handleChange}
+              className={inputCls}
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowNew(!showNew)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+              tabIndex={-1}
+            >
+              {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
         {/* Confirm New Password */}
@@ -110,29 +158,37 @@ export const Security: React.FC = () => {
           >
             Confirm New Password
           </label>
-          <input
-            id="confirmPassword"
-            type="password"
-            name="confirmPassword"
-            value={form.confirmPassword}
-            placeholder="type your confirm new password"
-            onChange={handleChange}
-            className={inputCls}
-          />
+          <div className="relative">
+            <input
+              id="confirmPassword"
+              type={showConfirm ? "text" : "password"}
+              name="confirmPassword"
+              value={form.confirmPassword}
+              placeholder="Type your confirm new password"
+              onChange={handleChange}
+              className={inputCls}
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirm(!showConfirm)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+              tabIndex={-1}
+            >
+              {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
-        {/* Validation error */}
-        {/* Single error toast used */}
-      </div>
-
-      {/* Update Password — bottom right */}
-      <div className="flex justify-end pt-8">
-        <Button onClick={handleSave} disabled={saving}>
-          <span className="text-sm font-bold text-white">
-            {saving ? "Updating..." : "Update Password"}
-          </span>
-        </Button>
-      </div>
+        {/* Update Password — bottom right */}
+        <div className="flex justify-end pt-4">
+          <Button type="submit" disabled={isLoading}>
+            <span className="text-sm font-bold text-white">
+              {isLoading ? "Updating..." : "Update Password"}
+            </span>
+          </Button>
+        </div>
+      </form>
     </motion.div>
   );
 };

@@ -4,6 +4,10 @@ import type {
   DeliverySettings,
   AccountOwnerSettings,
   PaymentSettings,
+  NotificationSettingItem,
+  TeamMemberItem,
+  InviteTeamMemberPayload,
+  BillingSubscriptionData,
 } from '../../../types/supplierSettings';
 
 export const supplierSettingsApi = baseApi.injectEndpoints({
@@ -14,7 +18,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         url: '/settings/company',
         method: 'GET',
       }),
-      providesTags: ['Settings'],
+      providesTags: [{ type: 'Settings', id: 'COMPANY' }],
     }),
 
     updateCompanySettings: builder.mutation<ApiResponse<CompanySettings>, Partial<CompanySettings>>({
@@ -23,7 +27,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      invalidatesTags: ['Settings'],
+      invalidatesTags: [{ type: 'Settings', id: 'COMPANY' }],
     }),
 
     // 2. Delivery Settings (Supplier-specific)
@@ -32,7 +36,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         url: '/delivery',
         method: 'GET',
       }),
-      providesTags: ['Settings'],
+      providesTags: [{ type: 'Settings', id: 'DELIVERY' }],
     }),
 
     updateDeliverySettings: builder.mutation<ApiResponse<DeliverySettings>, Partial<DeliverySettings>>({
@@ -41,7 +45,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      invalidatesTags: ['Settings'],
+      invalidatesTags: [{ type: 'Settings', id: 'DELIVERY' }],
     }),
 
     // 3. Account Owner Settings
@@ -50,7 +54,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         url: '/settings/account-owner',
         method: 'GET',
       }),
-      providesTags: ['Settings', 'User'],
+      providesTags: [{ type: 'Settings', id: 'OWNER' }, 'User'],
     }),
 
     updateAccountOwnerSettings: builder.mutation<ApiResponse<AccountOwnerSettings>, FormData | Partial<AccountOwnerSettings>>({
@@ -59,7 +63,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      invalidatesTags: ['Settings', 'User'],
+      invalidatesTags: [{ type: 'Settings', id: 'OWNER' }, 'User'],
     }),
 
     // 4. Payment Settings
@@ -68,7 +72,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         url: '/settings/payment',
         method: 'GET',
       }),
-      providesTags: ['Settings'],
+      providesTags: [{ type: 'Settings', id: 'PAYMENT' }],
     }),
 
     updatePaymentSettings: builder.mutation<ApiResponse<PaymentSettings>, Partial<PaymentSettings>>({
@@ -77,7 +81,86 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      invalidatesTags: ['Settings'],
+      invalidatesTags: [{ type: 'Settings', id: 'PAYMENT' }],
+    }),
+
+    // 5. Notification Settings
+    getNotificationSettings: builder.query<ApiResponse<NotificationSettingItem[]>, void>({
+      query: () => ({
+        url: '/settings/notifications',
+        method: 'GET',
+      }),
+      providesTags: [{ type: 'Settings', id: 'NOTIFICATIONS' }],
+    }),
+
+    updateNotificationSettings: builder.mutation<ApiResponse<{ message: string }>, { id: string; enabled: boolean }[]>({
+      query: (body) => ({
+        url: '/settings/notifications',
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: [{ type: 'Settings', id: 'NOTIFICATIONS' }],
+    }),
+
+    // 6. Team Members
+    getTeamMembers: builder.query<ApiResponse<TeamMemberItem[]>, void>({
+      query: () => ({
+        url: '/team-members',
+        method: 'GET',
+      }),
+      providesTags: ['TeamMembers'],
+    }),
+
+    inviteTeamMember: builder.mutation<ApiResponse<TeamMemberItem>, InviteTeamMemberPayload>({
+      query: (body) => ({
+        url: '/team-members/invite',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['TeamMembers'],
+    }),
+
+    updateTeamMember: builder.mutation<ApiResponse<TeamMemberItem>, { id: string; data: Partial<InviteTeamMemberPayload> }>({
+      query: ({ id, data }) => ({
+        url: `/team-members/${id}`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: ['TeamMembers'],
+    }),
+
+    deleteTeamMember: builder.mutation<ApiResponse<{ message: string }>, string>({
+      query: (id) => ({
+        url: `/team-members/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['TeamMembers'],
+    }),
+
+    // 7. Billing & Subscription
+    getBillingSubscription: builder.query<ApiResponse<BillingSubscriptionData>, void>({
+      query: () => ({
+        url: '/billing',
+        method: 'GET',
+      }),
+      providesTags: [{ type: 'Settings', id: 'BILLING' }],
+    }),
+
+    upgradeBillingPlan: builder.mutation<ApiResponse<any>, { planName: string; price: number }>({
+      query: (body) => ({
+        url: '/billing/upgrade',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [{ type: 'Settings', id: 'BILLING' }],
+    }),
+
+    cancelBillingSubscription: builder.mutation<ApiResponse<any>, void>({
+      query: () => ({
+        url: '/billing/cancel',
+        method: 'POST',
+      }),
+      invalidatesTags: [{ type: 'Settings', id: 'BILLING' }],
     }),
   }),
 });
@@ -91,4 +174,14 @@ export const {
   useUpdateAccountOwnerSettingsMutation,
   useGetPaymentSettingsQuery,
   useUpdatePaymentSettingsMutation,
+  useGetNotificationSettingsQuery,
+  useUpdateNotificationSettingsMutation,
+  useGetTeamMembersQuery,
+  useInviteTeamMemberMutation,
+  useUpdateTeamMemberMutation,
+  useDeleteTeamMemberMutation,
+  useGetBillingSubscriptionQuery,
+  useUpgradeBillingPlanMutation,
+  useCancelBillingSubscriptionMutation,
 } = supplierSettingsApi;
+

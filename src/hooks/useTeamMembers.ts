@@ -1,79 +1,102 @@
-import { useCallback, useEffect, useState } from "react";
-import mockTeamMembers from "../data/mockTeamMembers";
+import { useState } from "react";
+import { toast } from "sonner";
+import { showErrorToast } from "../utils/toastError";
+import {
+  useGetTeamMembersQuery,
+  useUpdateTeamMemberPermissionsMutation,
+  useDeleteTeamMemberMutation,
+} from "../redux/features/settings/supplierSettingsApi";
+import type { TeamMemberItem } from "../types/supplierSettings";
 
 export default function useTeamMembers() {
-  const [teamMembers, setTeamMembers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const { data: response, isLoading: loading, refetch: fetchTeamMembers } = useGetTeamMembersQuery();
+  const [updatePermissionsMutation, { isLoading: updating }] = useUpdateTeamMemberPermissionsMutation();
+  const [deleteMemberMutation, { isLoading: deleting }] = useDeleteTeamMemberMutation();
 
-  const fetchTeamMembers = useCallback(async () => {
-    try {
-      setLoading(true);
+  const [localPermissions, setLocalPermissions] = useState<Record<string, Record<string, boolean>>>({});
+  const [prevData, setPrevData] = useState<TeamMemberItem[] | null>(null);
 
-      // TODO: Replace with API
+  if (response?.data && response.data !== prevData) {
+    setPrevData(response.data);
+    setLocalPermissions({});
+  }
 
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      setTeamMembers(mockTeamMembers);
-
-      // Example:
-      // const res = await getTeamMembers();
-      // setTeamMembers(res.data);
-
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchTeamMembers();
-  }, [fetchTeamMembers]);
+  const rawMembers = response?.data || [];
+  const teamMembers = rawMembers.map((member) => ({
+    ...member,
+    role: member.position || (member as any).role || "Staff",
+    permissions: {
+      orders: true,
+      companyDetails: true,
+      documents: true,
+      favourites: true,
+      teamMembers: false,
+      ...(member.permissions || {}),
+      ...(localPermissions[member.id] || {}),
+    },
+  }));
 
   const handlePermissionChange = (
     memberId: string,
     permission: string,
     value: boolean
   ) => {
-    setTeamMembers((prev: any[]) =>
-      prev.map((member) =>
-        member.id === memberId
-          ? {
-              ...member,
-              permissions: {
-                ...member.permissions,
-                [permission]: value,
-              },
-            }
-          : member
-      )
-    );
+    setLocalPermissions((prev) => {
+      const current = teamMembers.find((m) => m.id === memberId)?.permissions || {};
+      return {
+        ...prev,
+        [memberId]: {
+          ...current,
+          [permission]: value,
+        },
+      };
+    });
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (): Promise<boolean> => {
     try {
-      setSaving(true);
+      const memberIds = Object.keys(localPermissions);
+      if (memberIds.length === 0) {
+        toast.info("No permission changes to save");
+        return true;
+      }
 
-      console.log(teamMembers);
+      await Promise.all(
+        memberIds.map((memberId) =>
+          updatePermissionsMutation({
+            memberId,
+            permissions: localPermissions[memberId],
+          }).unwrap()
+        )
+      );
 
-      // TODO
-      // await updateTeamMembers(teamMembers);
-      // await fetchTeamMembers();
-
+      setLocalPermissions({});
+      toast.success("Team permissions updated successfully!");
+      return true;
     } catch (error) {
-      console.error(error);
-    } finally {
-      setSaving(false);
+      showErrorToast(error, "Failed to update team permissions");
+      return false;
+    }
+  };
+
+  const handleDeleteMember = async (memberId: string): Promise<boolean> => {
+    try {
+      await deleteMemberMutation(memberId).unwrap();
+      toast.success("Team member removed successfully");
+      return true;
+    } catch (error) {
+      showErrorToast(error, "Failed to remove team member");
+      return false;
     }
   };
 
   return {
     loading,
-    saving,
+    saving: updating || deleting,
     teamMembers,
     handlePermissionChange,
     handleSubmit,
+    handleDeleteMember,
     fetchTeamMembers,
   };
 }
