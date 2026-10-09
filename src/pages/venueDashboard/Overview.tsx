@@ -4,15 +4,18 @@ import OrderStepper from "../../components/ui/OrderStepper";
 import { useNavigate } from "react-router-dom";
 import DeliveryDetails from "../../components/venueDashboard/Confirm/DeliveryDetails";
 import OrderSummary from "../../components/venueDashboard/CreateOrder/Overview2/OrderSummary";
+import { useAppSelector } from "../../redux/hook";
 
 export const Overview: React.FC = () => {
     const navigate = useNavigate();
+    const user = useAppSelector((state) => state.auth.user);
+    const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
     return (
         <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
             {/* Welcome */}
             <WelcomeHeader
-                userName="Sarah"
+                userName={userFirstName}
             />
 
             {/* Page Header */}

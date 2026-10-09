@@ -87,7 +87,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
     >
   >({});
 
-  // Ensure default items if none provided
+  // Ensure real items mapped
   const normalizedItems: OrderItem[] = useMemo(() => {
     if (items && items.length > 0) {
       return items.map((item) => ({
@@ -96,12 +96,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
         image: item.image || PRODUCE_IMAGES[item.name] || DEFAULT_IMAGE,
       }));
     }
-    return [
-      { name: 'Tomatoes', qty: 10, unitPrice: 2.50, total: 25.00, unit: 'KG', image: PRODUCE_IMAGES['Tomatoes'] },
-      { name: 'Lettuce', qty: 5, unitPrice: 1.20, total: 6.00, unit: 'PCS', image: PRODUCE_IMAGES['Lettuce'] },
-      { name: 'Carrots', qty: 10, unitPrice: 2.50, total: 25.00, unit: 'PCS', image: PRODUCE_IMAGES['Carrots'] },
-      { name: 'Potatoes', qty: 8, unitPrice: 1.00, total: 8.00, unit: 'KG', image: PRODUCE_IMAGES['Potatoes'] },
-    ];
+    return [];
   }, [items]);
 
   const calculatedTotalOrderValue = useMemo(() => {

@@ -6,6 +6,8 @@ import { CalendarDays, Clock3, ShoppingCart, Edit2, Trash2, AlertTriangle } from
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import { useOrderTemplates } from "../../context/OrderTemplatesContext";
+import { useAppSelector } from "../../redux/hook";
+import { useGetOrderTemplateByIdQuery } from "../../redux/features/template/templateApi";
 
 export const TemplateDetailsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -13,36 +15,65 @@ export const TemplateDetailsPage: React.FC = () => {
   const { getTemplateById, deleteTemplate } = useOrderTemplates();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const template = id ? getTemplateById(id) : undefined;
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
-  const displayTemplate = template || {
-    id: id || "1",
-    name: "Monday Vegetables",
-    productCount: 8,
-    createdAt: "12 June 2026",
-    lastUsed: "2 Days Ago",
-    products: ["Tomatoes", "Onions", "Potatoes", "Carrots", "Lettuce", "Peppers", "Cucumbers", "Spinach"],
-    items: [
-      { id: "p1", name: "Tomatoes", unit: "KG", quantity: 10 },
-      { id: "p2", name: "Onions", unit: "KG", quantity: 5 },
-      { id: "p3", name: "Potatoes", unit: "KG", quantity: 20 },
-      { id: "p4", name: "Carrots", unit: "KG", quantity: 8 },
-      { id: "p5", name: "Lettuce", unit: "Head", quantity: 12 },
-      { id: "p6", name: "Peppers", unit: "KG", quantity: 6 },
-      { id: "p7", name: "Cucumbers", unit: "KG", quantity: 7 },
-      { id: "p8", name: "Spinach", unit: "KG", quantity: 4 },
-    ],
-  };
+  const contextTemplate = id ? getTemplateById(id) : undefined;
+  const { data: apiResponse, isLoading } = useGetOrderTemplateByIdQuery(id || '', { skip: !id || Boolean(contextTemplate) });
 
-  const handleDelete = () => {
-    if (id) deleteTemplate(id);
+  const displayTemplate = contextTemplate || (apiResponse?.data ? {
+    id: apiResponse.data.id,
+    name: apiResponse.data.name,
+    productCount: apiResponse.data.items?.length || apiResponse.data.itemsCount || 0,
+    createdAt: new Date(apiResponse.data.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+    lastUsed: "Recently",
+    products: (apiResponse.data.items || []).map((i) => i.name),
+    items: (apiResponse.data.items || []).map((it, idx) => ({
+      id: it.id || `item-${idx}`,
+      name: it.name,
+      category: it.category,
+      pack: it.pack,
+      unit: it.unit || "Kg",
+      quantity: it.quantity,
+    })),
+  } : undefined);
+
+  const handleDelete = async () => {
+    if (id) await deleteTemplate(id);
     navigate("/dashboard/venue/order-templates");
   };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-12">
+        <WelcomeHeader userName={userFirstName} />
+        <div className="rounded-3xl bg-white p-8 text-center text-gray-500">
+          Loading template details...
+        </div>
+      </div>
+    );
+  }
+
+  if (!displayTemplate) {
+    return (
+      <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-12">
+        <WelcomeHeader userName={userFirstName} />
+        <PageSectionHeader
+          title="Create New Order"
+          current="Template Not Found"
+          onBack={() => navigate("/dashboard/venue/order-templates")}
+        />
+        <div className="rounded-3xl bg-white p-8 text-center text-gray-500">
+          Template could not be found or was deleted.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-12">
       {/* Welcome Header */}
-      <WelcomeHeader userName="Sarah" />
+      <WelcomeHeader userName={userFirstName} />
 
       {/* Breadcrumb Header */}
       <PageSectionHeader

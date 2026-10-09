@@ -6,9 +6,13 @@ import Pagination from "../../components/ui/Pagination";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import MonthRangeFilter from "../../components/ui/MonthRangeFilter";
 
+import { useAppSelector } from "../../redux/hook";
 import useInvoice from "../../hooks/useInvoice";
 
 export const InvoicesPage = () => {
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
+
   const { stats, tabs, activeTab, setActiveTab, invoices, page, setPage, totalPages } = useInvoice({ role: "venue" });
   const [fromMonth, setFromMonth] = useState("20 May 26");
   const [toMonth, setToMonth] = useState("20 June 26");
@@ -20,7 +24,7 @@ export const InvoicesPage = () => {
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       <WelcomeHeader
-        userName="Sarah"
+        userName={userFirstName}
       />
 
       {/* Date Range Filter */}

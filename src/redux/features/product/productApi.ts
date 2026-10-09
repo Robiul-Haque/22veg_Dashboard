@@ -31,6 +31,36 @@ export const productApi = baseApi.injectEndpoints({
       providesTags: ['Products'],
     }),
 
+    // Get products for venue browsing
+    getVenueProducts: builder.query<ApiResponse<ProductItem[]>, ProductListQuery | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params) {
+          if (params.page) queryParams.append('page', params.page.toString());
+          if (params.limit) queryParams.append('limit', params.limit.toString());
+          if (params.search) queryParams.append('search', params.search);
+          if (params.category) queryParams.append('category', params.category);
+          if (params.status) queryParams.append('status', params.status);
+        }
+
+        const qs = queryParams.toString();
+        return {
+          url: `/products${qs ? `?${qs}` : ''}`,
+          method: 'GET',
+        };
+      },
+      providesTags: ['Products'],
+    }),
+
+    // Get single product by ID
+    getProductById: builder.query<ApiResponse<ProductItem>, string>({
+      query: (id) => ({
+        url: `/products/${id}`,
+        method: 'GET',
+      }),
+      providesTags: (_result, _error, id) => [{ type: 'Products', id }],
+    }),
+
     // Get product categories
     getCategories: builder.query<ApiResponse<ProductCategory[]>, void>({
       query: () => ({
@@ -74,6 +104,10 @@ export const productApi = baseApi.injectEndpoints({
 export const {
   useGetSupplierProductsQuery,
   useLazyGetSupplierProductsQuery,
+  useGetVenueProductsQuery,
+  useLazyGetVenueProductsQuery,
+  useGetProductByIdQuery,
+  useLazyGetProductByIdQuery,
   useGetCategoriesQuery,
   useCreateProductMutation,
   useUpdateProductMutation,

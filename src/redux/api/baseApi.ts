@@ -131,6 +131,8 @@ export const baseApi = createApi({
     'CreditRequests',
     'CreditNotes',
     'Support',
+    'OrderTemplates',
+    'Favourites',
   ],
   endpoints: () => ({}),
 });

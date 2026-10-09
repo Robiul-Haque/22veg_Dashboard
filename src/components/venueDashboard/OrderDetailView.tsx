@@ -1,16 +1,35 @@
-import { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import type { Order } from './OrderRow';
 import { RateOrderModal } from './orders/RateOrderModal';
 import { ReportIssueModal } from './orders/ReportIssueModal';
+import { toast } from 'sonner';
 
-interface OrderDetailViewProps {
-  order: Order;
-  onBack: () => void;
-  onConfirm: (id: string) => void;
+export interface OrderDetailItem {
+  name: string;
+  qty: number;
+  unitPrice: number;
+  total: number;
+  unit?: string;
 }
 
-export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack, onConfirm }) => {
+export interface OrderDetailViewProps {
+  order: {
+    id: string;
+    orderNumber?: string;
+    date: string;
+    itemsCount: number;
+    supplierName: string;
+    price: number;
+    status: 'confirm' | 'pending' | 'confirmed' | 'awaiting_confirmation' | 'cancelled' | 'delivery_done' | string;
+    raw?: any;
+    items?: OrderDetailItem[];
+  };
+  onBack: () => void;
+  onConfirm: (id: string) => void;
+  onReportIssue?: (data: { orderId: string; supplierName: string; totalCredit: number; issues: any[] }) => Promise<void> | void;
+}
+
+export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack, onConfirm, onReportIssue }) => {
   const { id, date, supplierName, price, status } = order;
   const [isRateModalOpen, setIsRateModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -21,62 +40,43 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
   const isCancelled = status === 'cancelled';
   const isDeliveryDone = status === 'delivery_done';
 
-  // Helper to generate dynamic items that sum up exactly to the order's price
-  const getItemsForOrder = () => {
-    // If it matches the screenshot exactly, return screenshot items
-    if (id === '#1200' || id === '#72648252') {
-      return [
-        { name: 'Tomatoes', qty: 10, unitPrice: 2.50, total: 25.00 },
-        { name: 'Carrots', qty: 5, unitPrice: 1.80, total: 9.00 },
-        { name: 'Lettuce', qty: 8, unitPrice: 1.20, total: 9.60 },
-        { name: 'Potatoes', qty: 15, unitPrice: 1.50, total: 22.50 },
-      ];
+  // Real items from backend order
+  const items: OrderDetailItem[] = useMemo(() => {
+    if (order.items && order.items.length > 0) {
+      return order.items;
     }
-
-    // Default generator
-    const baseItems = [
-      { name: 'Tomatoes', price: 2.50 },
-      { name: 'Carrots', price: 1.80 },
-      { name: 'Lettuce', price: 1.20 },
-      { name: 'Potatoes', price: 1.50 },
-      { name: 'Onions', price: 1.10 },
-      { name: 'Cucumbers', price: 1.60 },
+    if (order.raw?.items && order.raw.items.length > 0) {
+      return order.raw.items.map((it: any) => ({
+        name: it.name || it.product?.name || it.productName || 'Produce Item',
+        qty: Number(it.quantity || 1),
+        unitPrice: Number(it.unitPrice || 0),
+        total: Number(it.totalPrice || Number(it.unitPrice || 0) * Number(it.quantity || 1)),
+        unit: it.quantityDescription || it.product?.unit || 'Kg',
+      }));
+    }
+    return [
+      {
+        name: `${supplierName} Order Items`,
+        qty: order.itemsCount || 1,
+        unitPrice: Number((price / Math.max(1, order.itemsCount)).toFixed(2)),
+        total: price,
+        unit: 'Pack',
+      },
     ];
+  }, [order, price, supplierName]);
 
-    const items = [];
-    let remainingPrice = price;
-    const count = order.itemsCount;
-    let remainingCount = count;
-    const numTypes = Math.min(4, count);
+  const displayTotal = order.raw?.total ? Number(order.raw.total) : price;
 
-    for (let i = 0; i < numTypes && remainingCount > 0; i++) {
-      const isLast = i === numTypes - 1 || remainingCount <= numTypes - i;
-      const baseItem = baseItems[i % baseItems.length];
+  const supplierAddress =
+    order.raw?.supplier?.company?.address ||
+    (order.raw?.supplier?.company?.tradingName ? `${order.raw.supplier.company.tradingName} Hub` : null) ||
+    'Wholesale Distribution Hub';
+  const supplierCity = order.raw?.supplier?.company?.city || 'London, UK';
 
-      const itemQty = !isLast ? Math.max(1, Math.floor(remainingCount / (numTypes - i))) : remainingCount;
-
-      const calculatedPrice = Number((remainingPrice * (itemQty / remainingCount)).toFixed(2));
-      const itemPriceTotal = !isLast ? (calculatedPrice <= 0 ? 0.50 * itemQty : calculatedPrice) : Number(remainingPrice.toFixed(2));
-
-      const unitPrice = Number((itemPriceTotal / itemQty).toFixed(2));
-
-      items.push({
-        name: baseItem.name,
-        qty: itemQty,
-        unitPrice: unitPrice,
-        total: itemPriceTotal
-      });
-
-      remainingCount -= itemQty;
-      remainingPrice -= itemPriceTotal;
-    }
-
-    return items;
-  };
-
-  const items = getItemsForOrder();
-  const calculatedTotal = items.reduce((acc, curr) => acc + curr.total, 0);
-  const displayTotal = id === '#1200' ? 145.50 : calculatedTotal > 0 ? calculatedTotal : price;
+  const deliveryAddress =
+    order.raw?.deliveryAddr ||
+    order.raw?.venue?.company?.address ||
+    'Primary Venue Delivery Address';
 
   return (
     <div className="flex flex-col gap-6 text-left">
@@ -98,7 +98,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-3 flex-wrap">
               <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
-                Order {id}
+                Order {order.orderNumber || id}
               </h2>
               {/* Badge */}
               {isConfirm ? (
@@ -138,20 +138,20 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
           {/* Left Column: Items */}
           <div className="lg:col-span-2 flex flex-col gap-4">
             <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">
-              Items
+              Items ({items.length})
             </h3>
             <div className="flex flex-col gap-3">
               {items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-6 flex items-center justify-between gap-4"
+                  className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4"
                 >
                   <div className="flex flex-col gap-1">
                     <span className="font-bold text-neutral-dark text-sm sm:text-base">
                       {item.name}
                     </span>
                     <span className="text-xs text-neutral-gray font-medium">
-                      {item.qty} × £{item.unitPrice.toFixed(2)}
+                      {item.qty} × £{item.unitPrice.toFixed(2)} {item.unit ? `(${item.unit})` : ''}
                     </span>
                   </div>
                   <span className="font-bold text-neutral-dark text-sm sm:text-base">
@@ -169,13 +169,13 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">
                 Supplier
               </h3>
-              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-6 flex flex-col gap-2">
+              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-5 flex flex-col gap-1.5">
                 <span className="font-bold text-neutral-dark text-sm sm:text-base">
                   {supplierName}
                 </span>
                 <span className="text-xs text-neutral-gray font-medium leading-relaxed">
-                  Flat 3 Capital Mill Apartments,<br />
-                  Whiston Road
+                  {supplierAddress}<br />
+                  {supplierCity}
                 </span>
               </div>
             </div>
@@ -185,13 +185,13 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
               <h3 className="text-xl font-bold text-neutral-dark font-cormorant tracking-tight border-b border-gray-50 pb-2">
                 Delivery
               </h3>
-              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-6 flex flex-col gap-4">
+              <div className="bg-[#F9FAFB] border border-[#F4F4F4] rounded-xl p-5 flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="text-xs text-neutral-gray font-semibold uppercase tracking-wider">
                     Date & Time
                   </span>
                   <span className="font-bold text-neutral-dark text-sm">
-                    {date}
+                    {date} {order.raw?.deliveryTime ? `— ${order.raw.deliveryTime}` : ''}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -199,13 +199,35 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
                     Address
                   </span>
                   <span className="font-bold text-neutral-dark text-sm">
-                    Not specified
+                    {deliveryAddress}
                   </span>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Cost Summary Section */}
+        {order.raw && (
+          <div className="border-t border-gray-100 pt-4 flex flex-col gap-2 max-w-sm ml-auto text-sm text-neutral-dark font-medium">
+            <div className="flex justify-between">
+              <span className="text-[#64748B]">Subtotal</span>
+              <span>£{Number(order.raw.subtotal || price).toFixed(2)}</span>
+            </div>
+            {Number(order.raw.deliveryFee || 0) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-[#64748B]">Delivery Fee</span>
+                <span>£{Number(order.raw.deliveryFee).toFixed(2)}</span>
+              </div>
+            )}
+            {Number(order.raw.vat || 0) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-[#64748B]">VAT</span>
+                <span>£{Number(order.raw.vat).toFixed(2)}</span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Total Section */}
         <div className="border-t border-gray-100 pt-6 flex items-center justify-between">
@@ -264,9 +286,13 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
           totalPrice={displayTotal}
           items={items}
           onClose={() => setIsReportModalOpen(false)}
-          onSubmit={(data) => {
+          onSubmit={async (data) => {
             setIsReportModalOpen(false);
-            alert(`Credit Request submitted for Order ${data.orderId} to ${data.supplierName}. Total estimated credit: £${data.totalCredit.toFixed(2)}`);
+            if (onReportIssue) {
+              await onReportIssue(data);
+            } else {
+              toast.success(`Credit request submitted for Order ${data.orderId}`);
+            }
           }}
         />
       </div>

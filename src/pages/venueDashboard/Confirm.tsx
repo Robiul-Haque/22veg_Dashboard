@@ -6,75 +6,69 @@ import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader"
 import OrderStepper from "../../components/ui/OrderStepper";
 import DeliveryDetails from "../../components/venueDashboard/Confirm/DeliveryDetails";
 import OrderSummary from "../../components/venueDashboard/Confirm/OrderSummary";
+import { useAppSelector } from "../../redux/hook";
+import { useCreateVenueOrderMutation } from "../../redux/features/order/orderApi";
+import { useGetFavouritesQuery } from "../../redux/features/favourite/favouriteApi";
+import { toast } from "sonner";
+import { showErrorToast } from "../../utils/toastError";
 
 export const Confirm: React.FC = () => {
 
     const navigate = useNavigate();
+    const [createVenueOrder] = useCreateVenueOrderMutation();
+    const { data: favsResponse } = useGetFavouritesQuery();
+    const defaultSupplierId = favsResponse?.data?.[0]?.supplierId;
 
 
-    const [items, setItems] = useState<any[]>([
-        {
-            id: "1",
-            product: "Beetroot (Cooked)",
-            unit: "1 Kg",
-            quantity: 4,
-            unitPrice: 3.50,
-        },
-        {
-            id: "2",
-            product: "Parsnips",
-            unit: "1 Kg",
-            quantity: 4,
-            unitPrice: 3.50,
-        },
-        {
-            id: "3",
-            product: "Parsnips",
-            unit: "2 Boxes",
-            quantity: 4,
-            unitPrice: 3.50,
-        },
-        {
-            id: "4",
-            product: "Beetroot (Cooked)",
-            unit: "1 Kg",
-            quantity: 4,
-            unitPrice: 3.50,
-        },
-    ]);
-
-
+    const [items, setItems] = useState<any[]>(() => {
+        try {
+            const saved = sessionStorage.getItem("venue_active_cart");
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    return parsed.map((item: any, idx: number) => ({
+                        id: item.product?.id || item.id || String(idx + 1),
+                        product: item.product?.name || item.name || "Produce Item",
+                        unit: item.product?.unit || item.unit || "1 Box",
+                        quantity: item.quantity || 1,
+                        unitPrice: Number(item.product?.price || item.unitPrice || 3.50),
+                    }));
+                }
+            }
+        } catch (_) {}
+        return [];
+    });
 
     const increaseQuantity = (id: string) => {
-
-        setItems(prev =>
-            prev.map(item =>
+        setItems(prev => {
+            const next = prev.map(item =>
                 item.id === id
                     ? {
                         ...item,
                         quantity: item.quantity + 1
                     }
                     : item
-            )
-        );
-
+            );
+            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(next)); } catch (_) {}
+            return next;
+        });
     };
 
-
-
     const decreaseQuantity = (id: string) => {
-
-        setItems(prev =>
-            prev.map(item =>
-                item.id === id && item.quantity > 0
-                    ? {
-                        ...item,
-                        quantity: item.quantity - 1
-                    }
-                    : item
-            )
-        );
-
+        setItems(prev => {
+            const next = prev
+                .map(item =>
+                    item.id === id
+                        ? {
+                            ...item,
+                            quantity: item.quantity - 1
+                        }
+                        : item
+                )
+                .filter(item => item.quantity > 0);
+            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(next)); } catch (_) {}
+            return next;
+        });
     };
 
 
@@ -94,11 +88,45 @@ export const Confirm: React.FC = () => {
 
 
 
+    const user = useAppSelector((state) => state.auth.user);
+    const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
+
+    const handlePlaceOrder = async () => {
+        try {
+            if (items.length === 0) {
+                toast.error("Please add at least one item before placing the order.");
+                return;
+            }
+            if (!defaultSupplierId) {
+                toast.error("Supplier information is required. Please check your favourites.");
+                return;
+            }
+
+            await createVenueOrder({
+                supplierId: defaultSupplierId,
+                items: items.map((it) => ({
+                    name: it.product,
+                    quantity: it.quantity,
+                    unitPrice: it.unitPrice,
+                })),
+                deliveryDate: new Date(Date.now() + 86400000).toISOString(),
+                deliveryTime: "Morning (08:00 - 12:00)",
+                deliveryNotes: "Standard delivery entrance",
+            }).unwrap();
+
+            try { sessionStorage.removeItem("venue_active_cart"); } catch (_) {}
+            toast.success("Order placed successfully!");
+            navigate("/dashboard/venue/orders");
+        } catch (err: any) {
+            showErrorToast(err, "Failed to place order");
+        }
+    };
+
     return (
         <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
 
             <WelcomeHeader
-                userName="Sarah"
+                userName={userFirstName}
             />
 
             <PageSectionHeader
@@ -137,14 +165,10 @@ export const Confirm: React.FC = () => {
                         }}
 
 
-                        onPayAccount={() => {
-                            navigate("/dashboard/venue/orders");
-                        }}
+                        onPayAccount={handlePlaceOrder}
 
 
-                        onPayCard={() => {
-                            navigate("/dashboard/venue/orders");
-                        }}
+                        onPayCard={handlePlaceOrder}
 
 
                         onBack={() => {

@@ -7,8 +7,12 @@ import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader"
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import { useOrderTemplates } from "../../context/OrderTemplatesContext";
 import type { OrderTemplate } from "../../types/orderTemplates";
+import { useAppSelector } from "../../redux/hook";
 
 export const OrderTemplatesOverviewPage: React.FC = () => {
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
+
   const navigate = useNavigate();
   const { templates, deleteTemplate } = useOrderTemplates();
   const [search, setSearch] = useState("");
@@ -33,7 +37,7 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       {/* Welcome */}
-      <WelcomeHeader userName="Sarah" />
+      <WelcomeHeader userName={userFirstName} />
 
       {/* Breadcrumb Header */}
       <PageSectionHeader
@@ -106,7 +110,20 @@ export const OrderTemplatesOverviewPage: React.FC = () => {
                   navigate(`/dashboard/venue/order-templates/${template.id}`);
                 }}
                 onOrderNow={() => {
-                  navigate("/dashboard/venue/compare-supplier");
+                  try {
+                    const cartItems = (template.items || []).map((it, idx) => ({
+                      id: it.id || String(idx + 1),
+                      product: {
+                        id: it.id || String(idx + 1),
+                        name: it.name,
+                        unit: it.pack || it.unit || "1 Box",
+                        price: 4.5,
+                      },
+                      quantity: it.quantity || 1,
+                    }));
+                    sessionStorage.setItem("venue_active_cart", JSON.stringify(cartItems));
+                  } catch (_) {}
+                  navigate("/dashboard/venue/confirm");
                 }}
               />
             ))}

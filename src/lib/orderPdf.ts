@@ -6,83 +6,78 @@ import { MOCK_INVOICE } from "../data/mockHelpSupport";
 import { round2, extractUnit } from "./orderInvoice";
 import { formatDate, getStatusLabel } from "../utils/orderHelpers";
 
-const PRODUCE_CATALOG = [
-  { name: "Cherry Tomatoes", unit: "kg", basePrice: 2.50 },
-  { name: "Potatoes (Maris Piper)", unit: "10kg", basePrice: 1.50 },
-  { name: "Carrots (Washed)", unit: "kg", basePrice: 1.80 },
-  { name: "Baby Spinach", unit: "500g", basePrice: 2.20 },
-  { name: "Brown Onions", unit: "kg", basePrice: 1.10 },
-  { name: "Cucumbers", unit: "box", basePrice: 1.60 },
-];
 
 export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): InvoiceMock => {
-  const isCredit = Boolean(isCreditNote || (order.status as string) === "Credit Note created" || (order.status as string)?.toLowerCase().includes("credit"));
+  const raw = order.raw;
+  const isCredit = Boolean(
+    isCreditNote ||
+    (order.status as string) === "Credit Note created" ||
+    (order.status as string)?.toLowerCase().includes("credit") ||
+    raw?.creditStatus
+  );
   const invoiceNumber = isCredit ? `CN-${order.orderNumber.replace(/^#/, "")}` : `INV-${order.orderNumber.replace(/^#/, "")}`;
   const orderDate = formatDate(order.createdAt);
-  const supplierName = order.supplier || "T&J Wholesale";
+  const supplierName = order.supplier || raw?.supplier?.company?.companyName || "Supplier";
 
-  const delivery = isCredit ? 0 : Math.min(MOCK_INVOICE.delivery > 50 ? MOCK_INVOICE.delivery / 100 : MOCK_INVOICE.delivery, Math.max(0, order.total));
-  const discount = 0;
-  const vatRate = isCredit ? 0 : MOCK_INVOICE.vatRate;
-  const subtotal = Math.max(0, (order.total - delivery) / (1 + vatRate) + discount);
+  const subtotal = Number(raw?.subtotal || order.total);
+  const delivery = Number(raw?.deliveryFee || 0);
+  const vatAmount = Number(raw?.vat || 0);
+  const discount = Number(raw?.discount || 0);
+  const vatRate = subtotal > 0 && vatAmount > 0 ? Number((vatAmount / subtotal).toFixed(2)) : 0.2;
 
-  // Generate realistic produce items summing up to subtotal
-  const items: InvoiceLineItem[] = [];
-  const count = Math.max(1, order.items || 3);
-  const numTypes = Math.min(4, count);
-  let remainingSubtotal = subtotal;
+  // Real items from backend order
+  const rawItems = raw?.items || [];
+  const items: InvoiceLineItem[] = rawItems.length > 0
+    ? rawItems.map((it: any) => ({
+        product: isCredit ? `${it.name || it.product?.name || "Item"} (Credit adjustment)` : (it.name || it.product?.name || "Produce Item"),
+        unit: it.quantityDescription || it.product?.unit || "Unit",
+        price: Number(it.unitPrice || 0),
+        qty: Number(it.quantity || 1),
+        amount: Number(it.totalPrice || Number(it.unitPrice || 0) * Number(it.quantity || 1)),
+        isCredit,
+        date: orderDate,
+      }))
+    : [{
+        product: isCredit ? "Order Items (Credit adjustment)" : "Order Items",
+        unit: "Order",
+        price: subtotal,
+        qty: 1,
+        amount: subtotal,
+        isCredit,
+        date: orderDate,
+      }];
 
-  for (let i = 0; i < numTypes; i++) {
-    const isLast = i === numTypes - 1;
-    const produce = PRODUCE_CATALOG[i % PRODUCE_CATALOG.length];
-    const itemQty = isLast ? Math.max(1, count - (numTypes - 1)) : 1;
+  const venueName = raw?.venue?.company?.companyName || raw?.venue?.fullName || "Venue";
+  const venueAddr1 = raw?.deliveryAddr || raw?.venue?.company?.address || "Main Kitchen";
+  const venueAddr2 = raw?.venue?.company?.city || "London, UK";
 
-    let itemAmount: number;
-    if (isLast) {
-      itemAmount = round2(remainingSubtotal);
-    } else {
-      const share = 1 / numTypes;
-      itemAmount = round2(subtotal * share);
-      remainingSubtotal -= itemAmount;
-    }
-
-    const itemPrice = round2(itemAmount / itemQty);
-
-    items.push({
-      product: isCredit ? `${produce.name} (Credit adjustment)` : produce.name,
-      unit: produce.unit,
-      price: itemPrice > 0 ? itemPrice : produce.basePrice,
-      qty: itemQty,
-      amount: itemAmount > 0 ? itemAmount : round2(produce.basePrice * itemQty),
-      isCredit,
-      date: orderDate,
-    });
-  }
+  const supplierAddr1 = raw?.supplier?.company?.address || "Wholesale Market";
+  const supplierAddr2 = raw?.supplier?.company?.city || "London, UK";
 
   return {
     invoiceNumber,
     orderNumber: order.orderNumber,
     date: orderDate,
-    deliveryDate: orderDate,
+    deliveryDate: raw?.deliveryDate ? formatDate(raw.deliveryDate) : orderDate,
     status: isCredit ? "Approved Credit Note" : getStatusLabel(order.status),
     isCreditNote: isCredit,
     documentTitle: isCredit ? "CREDIT NOTE" : "INVOICE",
     from: {
       company: supplierName,
-      address1: "Unit 8",
-      address2: "New Covent Garden, London SW2",
+      address1: supplierAddr1,
+      address2: supplierAddr2,
     },
     to: {
-      name: "Alice Chef",
-      address1: "92-96 De Beauvoire Road",
-      address2: "London N1 4EN",
+      name: venueName,
+      address1: venueAddr1,
+      address2: venueAddr2,
     },
     items,
     subtotal,
     delivery,
     discount,
     vatRate,
-    bankDetails: `${supplierName} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
+    bankDetails: `${supplierName} Commercial Account`,
   };
 };
 

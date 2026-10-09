@@ -81,6 +81,61 @@ export const orderApi = baseApi.injectEndpoints({
         { type: 'Orders', id: 'VENUE_LIST' },
       ],
     }),
+    // Create a new order by venue
+    createVenueOrder: builder.mutation<ApiResponse<BackendOrder>, import('../../../types/order').CreateVenueOrderPayload>({
+      query: (payload) => ({
+        url: '/orders/venue',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: [
+        { type: 'Orders', id: 'LIST' },
+        { type: 'Orders', id: 'VENUE_LIST' },
+      ],
+    }),
+
+    // Confirm an order by venue
+    confirmVenueOrder: builder.mutation<ApiResponse<BackendOrder>, string>({
+      query: (orderId) => ({
+        url: `/orders/${orderId}/confirm`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: (_result, _error, orderId) => [
+        { type: 'Orders', id: orderId },
+        { type: 'Orders', id: 'LIST' },
+        { type: 'Orders', id: 'VENUE_LIST' },
+      ],
+    }),
+
+    // Cancel order
+    cancelOrder: builder.mutation<ApiResponse<BackendOrder>, string>({
+      query: (orderId) => ({
+        url: `/orders/${orderId}/cancel`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: (_result, _error, orderId) => [
+        { type: 'Orders', id: orderId },
+        { type: 'Orders', id: 'LIST' },
+        { type: 'Orders', id: 'VENUE_LIST' },
+      ],
+    }),
+
+    // Create credit request for an order
+    createOrderCreditRequest: builder.mutation<
+      ApiResponse<any>,
+      { orderId: string; itemsCount: number; amount: number; lineItems?: any[] }
+    >({
+      query: ({ orderId, ...body }) => ({
+        url: `/orders/${orderId}/credit-request`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (_result, _error, { orderId }) => [
+        { type: 'Orders', id: orderId },
+        { type: 'Orders', id: 'VENUE_LIST' },
+        'CreditRequests',
+      ],
+    }),
   }),
 });
 
@@ -92,6 +147,10 @@ export const {
   useGetOrderByIdQuery,
   useLazyGetOrderByIdQuery,
   useUpdateOrderStatusMutation,
+  useCreateVenueOrderMutation,
+  useConfirmVenueOrderMutation,
+  useCancelOrderMutation,
+  useCreateOrderCreditRequestMutation,
 } = orderApi;
 
 export default orderApi;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
@@ -8,22 +8,42 @@ import OrderStepper from "../../components/ui/OrderStepper";
 import ProductSection from "../../components/venueDashboard/CreateOrder/SearchProduct/ProductSection";
 import CurrentOrder from "../../components/venueDashboard/CreateOrder/SearchProduct/CurrentOrder";
 
-import { mockDataProducts } from "../../data/mockDataProducts";
-import { mockCurrentOrder } from "../../data/mockCurrentOrder";
+import { useAppSelector } from "../../redux/hook";
+import { useGetVenueProductsQuery } from "../../redux/features/product/productApi";
 
 export const StartSearch: React.FC = () => {
     const navigate = useNavigate();
 
-    const [products, setProducts] = useState<any[]>([]);
+    const user = useAppSelector((state) => state.auth.user);
+    const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
+
+    const { data: productsResponse } = useGetVenueProductsQuery();
     const [search, setSearch] = useState("");
 
     // ---------------- Current Order ----------------
-    const [currentOrder, setCurrentOrder] = useState<any[]>([]);
+    const [currentOrder, setCurrentOrder] = useState<any[]>(() => {
+        try {
+            const saved = sessionStorage.getItem("venue_active_cart");
+            if (saved) return JSON.parse(saved);
+        } catch (_) {}
+        return [];
+    });
+    const [favouriteIds, setFavouriteIds] = useState<Set<string>>(new Set());
 
-    useEffect(() => {
-        setProducts(mockDataProducts);
-        setCurrentOrder(mockCurrentOrder);
-    }, []);
+    const products = useMemo(() => {
+        const raw = productsResponse?.data || [];
+        return raw.map((p) => ({
+            id: p.id,
+            name: p.name,
+            category: p.category?.label || "General",
+            type: "Produce",
+            pack: p.pack || "1 Box",
+            unit: p.unit || "Kg",
+            price: Number(p.price || 0),
+            favourite: favouriteIds.has(p.id) || Boolean(p.favourite),
+            status: p.status || "ACTIVE",
+        }));
+    }, [productsResponse, favouriteIds]);
 
     // Map of product ID / name to current quantity in cart
     const orderQuantities = useMemo(() => {
@@ -132,23 +152,25 @@ export const StartSearch: React.FC = () => {
     };
 
     const handleFavourite = (productId: string) => {
-        setProducts((prev) =>
-            prev.map((p) =>
-                String(p.id) === String(productId)
-                    ? { ...p, favourite: !p.favourite }
-                    : p
-            )
-        );
+        setFavouriteIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(productId)) next.delete(productId);
+            else next.add(productId);
+            return next;
+        });
     };
 
     const handleCompare = () => {
+        try {
+            sessionStorage.setItem("venue_active_cart", JSON.stringify(currentOrder));
+        } catch (_) {}
         navigate("/dashboard/venue/compare-supplier");
     };
 
     return (
         <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
             <WelcomeHeader
-                userName="Sarah"
+                userName={userFirstName}
             />
 
             <PageSectionHeader

@@ -12,6 +12,7 @@ export interface Order {
   total: number;
   currency: "GBP";
   status: OrderStatus;
+  raw?: BackendOrder;
 }
 
 export interface BackendOrderItem {
@@ -58,8 +59,11 @@ export interface BackendOrder {
   deliveryFee: number;
   vat: number;
   total: number;
+  discount?: number;
   currency: string;
   deliveryDate?: string | null;
+  deliveryTime?: string | null;
+  deliveryAddr?: string | null;
   deliveryNotes?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -73,6 +77,8 @@ export interface BackendOrder {
     company?: {
       companyName?: string;
       tradingName?: string;
+      address?: string;
+      city?: string;
     };
   };
   creditStatus?: string;
@@ -89,6 +95,24 @@ export interface SupplierOrdersQueryParams {
 export interface UpdateOrderStatusPayload {
   id: string;
   status: 'PENDING' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
+}
+
+export interface CreateVenueOrderItem {
+  productId?: string;
+  name: string;
+  category?: string;
+  quantityDescription?: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface CreateVenueOrderPayload {
+  supplierId: string;
+  items: CreateVenueOrderItem[];
+  deliveryDate?: string;
+  deliveryTime?: string;
+  deliveryAddr?: string;
+  deliveryNotes?: string;
 }
 
 /**
@@ -206,8 +230,13 @@ export function mapBackendOrderToVenueOrder(o: BackendOrder): Order {
   if (o.status === "DELIVERED") status = "Delivered";
   else if (o.status === "CONFIRMED") status = "Confirmation_Needed";
   else if (o.status === "PAID") status = "Paid";
+  else if (o.status === "ON_ACCOUNT") status = "On Account";
 
-  const supplierName = o.supplier?.company?.companyName || o.supplier?.fullName || "Supplier";
+  const supplierName =
+    o.supplier?.company?.tradingName ||
+    o.supplier?.company?.companyName ||
+    o.supplier?.fullName ||
+    "Supplier";
 
   return {
     id: o.id,
@@ -218,5 +247,6 @@ export function mapBackendOrderToVenueOrder(o: BackendOrder): Order {
     total: Number(o.total || 0),
     currency: "GBP",
     status,
+    raw: o,
   };
 }

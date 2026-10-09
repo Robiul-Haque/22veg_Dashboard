@@ -141,7 +141,20 @@ export default function FavouriteTemplateCard({ template }: Props) {
                 transition={{ type: "spring", stiffness: 450, damping: 18 }}
                 onClick={(e) => {
                     e.stopPropagation();
-                    navigate("/dashboard/venue/compare-supplier");
+                    try {
+                        const itemsToOrder = (template.items || []).map((it: any, idx: number) => ({
+                            id: it.id || String(idx + 1),
+                            product: {
+                                id: it.id || String(idx + 1),
+                                name: it.name,
+                                unit: it.pack || it.unit || "1 Box",
+                                price: 4.5,
+                            },
+                            quantity: it.quantity || 1,
+                        }));
+                        sessionStorage.setItem("venue_active_cart", JSON.stringify(itemsToOrder));
+                    } catch (_) {}
+                    navigate("/dashboard/venue/confirm");
                 }}
                 className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#013220] font-cormorant text-sm font-semibold text-white shadow-xs hover:bg-[#002214] transition cursor-pointer"
             >

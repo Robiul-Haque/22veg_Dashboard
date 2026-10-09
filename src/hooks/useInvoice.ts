@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import mockInvoices from "../data/mockInvoices";
 import { useGetInvoicesQuery } from "../redux/features/invoice/invoiceApi";
 import type { BackendInvoice, InvoiceRecord } from "../types/invoice";
 
@@ -112,8 +111,7 @@ export default function useInvoice(options: UseInvoiceOptions = {}) {
     });
   }, [backendInvoices]);
 
-  const baseInvoices: InvoiceRecord[] =
-    role === "venue" && liveInvoices.length === 0 ? mockInvoices : liveInvoices;
+  const baseInvoices: InvoiceRecord[] = liveInvoices;
 
   // Apply date range filter if provided
   const dateFilteredInvoices = useMemo(() => {

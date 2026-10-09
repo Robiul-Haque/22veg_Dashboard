@@ -49,32 +49,40 @@ const SummaryTable = ({
         </thead>
 
         <tbody>
-          {items.map((item) => (
-            <tr
-              key={item.id}
-              className="border-t border-[#ECECEC]"
-            >
-              <td className="px-5 py-4 text-sm font-medium text-[#363B54]">
-                {item.product}
-              </td>
-
-              <td className="px-5 py-4 text-center text-sm text-[#64748B]">
-                {item.unit}
-              </td>
-
-              <td className="px-5 py-4">
-                <QuantityControl
-                  value={item.quantity}
-                  onIncrease={() => onIncrease(item.id)}
-                  onDecrease={() => onDecrease(item.id)}
-                />
-              </td>
-
-              <td className="px-5 py-4 text-right text-sm font-semibold text-[#363B54]">
-                £{item.unitPrice.toFixed(2)}
+          {items.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="px-5 py-8 text-center text-sm text-[#94A3B8]">
+                No products in order. Please add products from catalogue.
               </td>
             </tr>
-          ))}
+          ) : (
+            items.map((item) => (
+              <tr
+                key={item.id}
+                className="border-t border-[#ECECEC]"
+              >
+                <td className="px-5 py-4 text-sm font-medium text-[#363B54]">
+                  {item.product}
+                </td>
+
+                <td className="px-5 py-4 text-center text-sm text-[#64748B]">
+                  {item.unit}
+                </td>
+
+                <td className="px-5 py-4">
+                  <QuantityControl
+                    value={item.quantity}
+                    onIncrease={() => onIncrease(item.id)}
+                    onDecrease={() => onDecrease(item.id)}
+                  />
+                </td>
+
+                <td className="px-5 py-4 text-right text-sm font-semibold text-[#363B54]">
+                  £{item.unitPrice.toFixed(2)}
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>

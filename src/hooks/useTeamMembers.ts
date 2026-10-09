@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { showErrorToast } from "../utils/toastError";
-import mockTeamMembers from "../data/mockTeamMembers";
 import {
   useGetTeamMembersQuery,
   useUpdateTeamMemberMutation,
@@ -22,10 +21,7 @@ export default function useTeamMembers() {
     setLocalPermissions({});
   }
 
-  const rawMembers =
-    response?.data && response.data.length > 0
-      ? response.data
-      : (mockTeamMembers as unknown as TeamMemberItem[]);
+  const rawMembers = response?.data || [];
   const teamMembers = rawMembers.map((member) => ({
     ...member,
     role: member.position || member.role || "Staff",
