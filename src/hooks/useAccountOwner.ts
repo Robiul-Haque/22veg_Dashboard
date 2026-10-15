@@ -9,11 +9,12 @@ import type { AccountOwnerSettings } from "../types/supplierSettings";
 
 function getFullAvatarUrl(avatarPath?: string | null) {
   if (!avatarPath) return null;
-  if (avatarPath.startsWith("http")) return avatarPath;
+  if (avatarPath.startsWith("http://") || avatarPath.startsWith("https://")) return avatarPath;
   const backendBase = (
     import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api/v1"
   ).replace(/\/api\/v1\/?$/, "");
-  return `${backendBase}${avatarPath}`;
+  const cleanPath = avatarPath.startsWith("/") ? avatarPath : `/${avatarPath}`;
+  return `${backendBase}${cleanPath}`;
 }
 
 export default function useAccountOwner() {
