@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
@@ -8,30 +8,56 @@ import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import { useOrderTemplates } from "../../context/OrderTemplatesContext";
 import type { TemplateProductItem } from "../../types/orderTemplates";
 import { useAppSelector } from "../../redux/hook";
+import { useGetVenueProductsQuery } from "../../redux/features/product/productApi";
 
-const catalogProducts: { id: string; name: string; category: string; pack: string; unit: string; isFavorite: boolean; }[] = [
-  { id: "cp1", name: "Tomatoes", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: true },
-  { id: "cp2", name: "Blueberries", category: "Fruits", pack: "250g", unit: "Box", isFavorite: true },
-  { id: "cp3", name: "Strawberries", category: "Fruits", pack: "500g", unit: "Box", isFavorite: true },
-  { id: "cp4", name: "Almonds", category: "Nuts", pack: "1kg", unit: "Bag", isFavorite: true },
-  { id: "cp5", name: "Cherry Tomatoes", category: "Vegetables", pack: "500g", unit: "Box", isFavorite: true },
-  { id: "cp6", name: "Potatoes", category: "Vegetables", pack: "5kg", unit: "Bag", isFavorite: true },
-  { id: "cp7", name: "Spinach", category: "Vegetables", pack: "500g", unit: "Pack", isFavorite: true },
-  { id: "cp8", name: "Onions", category: "Vegetables", pack: "2kg", unit: "Bag", isFavorite: true },
-  { id: "cp9", name: "Beetroot (Cooked)", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: false },
-  { id: "cp10", name: "Parsnips", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: false },
+interface CatalogProduct {
+  id: string;
+  name: string;
+  category: string;
+  pack: string;
+  unit: string;
+  isFavorite: boolean;
+}
+
+const fallbackCatalogProducts: CatalogProduct[] = [
+  { id: "cp1", name: "Heritage Tomatoes", category: "Vegetables", pack: "10 x 1Kg", unit: "Kg", isFavorite: true },
+  { id: "cp2", name: "Scottish Blueberries", category: "Fruits", pack: "12 x 125g", unit: "Tray", isFavorite: true },
+  { id: "cp3", name: "English Strawberries", category: "Fruits", pack: "12 x 400g", unit: "Tray", isFavorite: true },
+  { id: "cp4", name: "Fresh Genovese Basil", category: "Herbs & Salads", pack: "10 x Bunch", unit: "Bunch", isFavorite: true },
+  { id: "cp5", name: "Cherry Tomatoes", category: "Vegetables", pack: "8 x 500g", unit: "Box", isFavorite: true },
+  { id: "cp6", name: "King Edward Potatoes", category: "Potatoes & Roots", pack: "25Kg Sack", unit: "Sack", isFavorite: true },
+  { id: "cp7", name: "Baby Spinach (Washed)", category: "Herbs & Salads", pack: "5 x 1Kg", unit: "Pack", isFavorite: true },
+  { id: "cp8", name: "Red Onions", category: "Potatoes & Roots", pack: "10Kg Bag", unit: "Bag", isFavorite: true },
+  { id: "cp9", name: "Chestnut Mushrooms", category: "Mushrooms", pack: "3Kg Tray", unit: "Tray", isFavorite: false },
+  { id: "cp10", name: "Tenderstem Broccoli", category: "Vegetables", pack: "8 x 250g", unit: "Pack", isFavorite: false },
 ];
 
 export const CreateTemplateOrderPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
   const { addTemplate, updateTemplate, getTemplateById } = useOrderTemplates();
+  const { data: liveProductsRes } = useGetVenueProductsQuery({ limit: 100 });
 
   const user = useAppSelector((state) => state.auth.user);
   const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
   const isEditMode = Boolean(id);
   const existingTemplate = id ? getTemplateById(id) : undefined;
+
+  const catalogProducts: CatalogProduct[] = useMemo(() => {
+    const live = liveProductsRes?.data || [];
+    if (live.length > 0) {
+      return live.map((p) => ({
+        id: p.id,
+        name: p.name,
+        category: p.category?.label || "Vegetables",
+        pack: p.pack || "1 Box",
+        unit: p.unit || "Kg",
+        isFavorite: Boolean(p.favourite),
+      }));
+    }
+    return fallbackCatalogProducts;
+  }, [liveProductsRes]);
 
   const [templateName, setTemplateName] = useState("");
   const [productSearch, setProductSearch] = useState("");
@@ -53,11 +79,11 @@ export const CreateTemplateOrderPage: React.FC = () => {
         setSelectedItems(itemMap);
       }
     }
-  }, [existingTemplate]);
+  }, [existingTemplate, catalogProducts]);
 
   const filteredCatalog = catalogProducts.filter((p) => p.name.toLowerCase().includes(productSearch.toLowerCase()) || p.category.toLowerCase().includes(productSearch.toLowerCase()));
 
-  const handleQuantityChange = (product: typeof catalogProducts[0], delta: number) => {
+  const handleQuantityChange = (product: { id: string; name: string; category: string; pack: string; unit: string; }, delta: number) => {
     setSelectedItems((prev) => {
       const currentItem = prev[product.id];
       const newQty = (currentItem ? currentItem.quantity : 0) + delta;

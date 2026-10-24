@@ -242,7 +242,13 @@ export default function SupplierCard({ supplier }: any) {
 
       <Button
         className="w-full"
-        onClick={() => { navigate("/dashboard/venue/confirm") }}
+        onClick={() => {
+          try {
+            sessionStorage.setItem("venue_selected_supplier_id", supplier.id);
+            sessionStorage.setItem("venue_selected_supplier_name", supplier.name);
+          } catch (_) {}
+          navigate("/dashboard/venue/confirm");
+        }}
       >
         Select Supplier
       </Button>

@@ -19,6 +19,15 @@ export const Confirm: React.FC = () => {
     const { data: favsResponse } = useGetFavouritesQuery();
     const defaultSupplierId = favsResponse?.data?.[0]?.supplierId;
 
+    const targetSupplierId =
+        (typeof window !== "undefined" ? sessionStorage.getItem("venue_selected_supplier_id") : null) ||
+        defaultSupplierId;
+    const targetSupplierName =
+        (typeof window !== "undefined" ? sessionStorage.getItem("venue_selected_supplier_name") : null) ||
+        favsResponse?.data?.find((f) => f.supplierId === targetSupplierId)?.name ||
+        favsResponse?.data?.[0]?.name ||
+        "Kent Veg Box Ltd";
+
 
     const [items, setItems] = useState<any[]>(() => {
         try {
@@ -71,8 +80,6 @@ export const Confirm: React.FC = () => {
         });
     };
 
-
-
     const subtotal =
         items.reduce(
             (acc, item) =>
@@ -80,13 +87,8 @@ export const Confirm: React.FC = () => {
             0
         );
 
-
-    const delivery = 69.23;
-
-
+    const delivery = items.length > 0 ? 5.00 : 0;
     const total = subtotal + delivery;
-
-
 
     const user = useAppSelector((state) => state.auth.user);
     const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
@@ -97,13 +99,13 @@ export const Confirm: React.FC = () => {
                 toast.error("Please add at least one item before placing the order.");
                 return;
             }
-            if (!defaultSupplierId) {
+            if (!targetSupplierId) {
                 toast.error("Supplier information is required. Please check your favourites.");
                 return;
             }
 
             await createVenueOrder({
-                supplierId: defaultSupplierId,
+                supplierId: targetSupplierId,
                 items: items.map((it) => ({
                     name: it.product,
                     quantity: it.quantity,
@@ -114,7 +116,11 @@ export const Confirm: React.FC = () => {
                 deliveryNotes: "Standard delivery entrance",
             }).unwrap();
 
-            try { sessionStorage.removeItem("venue_active_cart"); } catch (_) {}
+            try {
+                sessionStorage.removeItem("venue_active_cart");
+                sessionStorage.removeItem("venue_selected_supplier_id");
+                sessionStorage.removeItem("venue_selected_supplier_name");
+            } catch (_) {}
             toast.success("Order placed successfully!");
             navigate("/dashboard/venue/orders");
         } catch (err: any) {
@@ -146,35 +152,21 @@ export const Confirm: React.FC = () => {
                 <div className="xl:sticky xl:top-6">
 
                     <OrderSummary
-
                         items={items}
-
+                        supplierName={targetSupplierName}
                         onIncrease={increaseQuantity}
-
                         onDecrease={decreaseQuantity}
-
                         subtotal={subtotal}
-
                         delivery={delivery}
-
                         total={total}
-
-
                         onAddProduct={() => {
                             navigate("/dashboard/venue/start-search")
                         }}
-
-
                         onPayAccount={handlePlaceOrder}
-
-
                         onPayCard={handlePlaceOrder}
-
-
                         onBack={() => {
                             navigate(-1)
                         }}
-
                     />
 
                 </div>

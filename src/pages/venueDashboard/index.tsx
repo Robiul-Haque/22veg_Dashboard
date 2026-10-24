@@ -116,7 +116,11 @@ export const VenueDashboardPage: React.FC = () => {
   const selectedOrder = displayOrders.find((o) => o.id === selectedOrderId);
 
   // Determine if we're on the index route to show dashboard overview
-  const isIndexRoute = location.pathname === '/dashboard/venue' || location.pathname === '/dashboard/venue/';
+  const isIndexRoute =
+    location.pathname === '/dashboard/venue' ||
+    location.pathname === '/dashboard/venue/' ||
+    location.pathname === '/dashboard/venue/overview' ||
+    location.pathname === '/dashboard/venue/overview/';
 
   return (
     <OrderTemplatesProvider>

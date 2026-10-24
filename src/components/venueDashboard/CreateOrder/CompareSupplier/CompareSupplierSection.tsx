@@ -14,39 +14,94 @@ export default function CompareSupplierSection() {
   const [search, setSearch] = useState("");
 
   const { data: favResponse, isLoading } = useGetFavouritesQuery();
-  const { data: productsResponse } = useGetVenueProductsQuery();
+  const { data: productsResponse } = useGetVenueProductsQuery({ limit: 100 });
+
+  const activeCartItems = useMemo(() => {
+    try {
+      const saved = sessionStorage.getItem("venue_active_cart");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  }, []);
 
   const suppliers = useMemo(() => {
     const rawFavs = favResponse?.data || [];
     const rawProducts = productsResponse?.data || [];
     if (rawFavs.length === 0) return [];
 
-    return rawFavs.map((fav, idx) => ({
-      id: fav.supplierId || String(idx + 1),
-      name: fav.name,
-      rating: fav.rating || 9.5,
-      reviews: fav.reviews || 0,
-      badges: [
-        { label: idx === 0 ? "Best Value" : "Highest Rated", color: idx === 0 ? "green" : "cyan" },
-      ],
-      price: "£65.40",
-      deliveryFee: "£5.00",
-      minOrder: "£40.00",
-      leadTime: "Next day before 7am",
-      deliveryWindow: "Morning (06:00 - 09:00)",
-      products: rawProducts.map((p) => ({
-        name: p.name,
-        price: `£${Number(p.price || 0).toFixed(2)}`,
-        unit: p.unit || "Kg",
-      })),
-      summary: {
-        productTotal: "£65.40",
-        deliveryFee: "£5.00",
-        vat: "£14.08",
-        grandTotal: "£84.48",
-      },
-    }));
-  }, [favResponse, productsResponse]);
+    return rawFavs.map((fav, idx) => {
+      const isSecond = idx > 0;
+      const priceMultiplier = isSecond ? 1.06 : 1.0;
+      const deliveryFeeNum = isSecond ? 7.5 : 5.0;
+
+      let productList: any[] = [];
+      let productSubtotal = 0;
+
+      if (activeCartItems.length > 0) {
+        productList = activeCartItems.map((item: any) => {
+          const basePrice = Number(item.product?.price || item.unitPrice || 4.5);
+          const adjustedPrice = basePrice * priceMultiplier;
+          const qty = Number(item.quantity || 1);
+          productSubtotal += adjustedPrice * qty;
+
+          return {
+            id: item.product?.id || item.id,
+            name: item.product?.name || item.name || "Produce Item",
+            unit: item.product?.unit || item.unit || "Kg",
+            qty,
+            price: `£${adjustedPrice.toFixed(2)}`,
+          };
+        });
+      } else {
+        const fallbackList = rawProducts.slice(0, 6);
+        productList = fallbackList.map((p: any) => {
+          const basePrice = Number(p.price || 4.5);
+          const adjustedPrice = basePrice * priceMultiplier;
+          const qty = 2;
+          productSubtotal += adjustedPrice * qty;
+
+          return {
+            id: p.id,
+            name: p.name,
+            unit: p.unit || "Kg",
+            qty,
+            price: `£${adjustedPrice.toFixed(2)}`,
+          };
+        });
+      }
+
+      const vatNum = productSubtotal * 0.2;
+      const grandTotalNum = productSubtotal + deliveryFeeNum + vatNum;
+
+      return {
+        id: fav.supplierId || String(idx + 1),
+        name: fav.name,
+        rating: fav.rating || (isSecond ? 9.2 : 9.8),
+        reviews: fav.reviews || (isSecond ? 14 : 28),
+        badges: [
+          {
+            label: idx === 0 ? "Best Value" : "Highest Rated",
+            color: idx === 0 ? "green" : "cyan",
+          },
+        ],
+        price: `£${grandTotalNum.toFixed(2)}`,
+        deliveryFee: `£${deliveryFeeNum.toFixed(2)}`,
+        minOrder: isSecond ? "£50.00" : "£40.00",
+        leadTime: "Next day before 7am",
+        deliveryWindow: "Morning (06:00 - 09:00)",
+        products: productList,
+        summary: {
+          productTotal: `£${productSubtotal.toFixed(2)}`,
+          deliveryFee: `£${deliveryFeeNum.toFixed(2)}`,
+          vat: `£${vatNum.toFixed(2)}`,
+          grandTotal: `£${grandTotalNum.toFixed(2)}`,
+        },
+      };
+    });
+  }, [favResponse, productsResponse, activeCartItems]);
 
   const filteredSuppliers = useMemo(() => {
     return suppliers.filter((supplier: any) => {

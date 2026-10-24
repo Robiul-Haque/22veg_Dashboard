@@ -43,6 +43,8 @@ export const PreviousOrder: React.FC = () => {
 
             return {
                 id: o.orderNumber || o.id,
+                orderId: o.id,
+                supplierId: o.supplierId || o.supplier?.id,
                 date: formattedDate,
                 supplier: supplierName,
                 items: o.items?.length || 0,
@@ -76,6 +78,12 @@ export const PreviousOrder: React.FC = () => {
                 quantity: it.quantity || 1,
             }));
             sessionStorage.setItem("venue_active_cart", JSON.stringify(cartItems));
+            if (order.supplierId) {
+                sessionStorage.setItem("venue_selected_supplier_id", order.supplierId);
+            }
+            if (order.supplier) {
+                sessionStorage.setItem("venue_selected_supplier_name", order.supplier);
+            }
         } catch (_) {}
         navigate("/dashboard/venue/confirm");
     };

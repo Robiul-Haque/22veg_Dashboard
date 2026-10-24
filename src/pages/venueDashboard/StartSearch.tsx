@@ -9,7 +9,7 @@ import ProductSection from "../../components/venueDashboard/CreateOrder/SearchPr
 import CurrentOrder from "../../components/venueDashboard/CreateOrder/SearchProduct/CurrentOrder";
 
 import { useAppSelector } from "../../redux/hook";
-import { useGetVenueProductsQuery } from "../../redux/features/product/productApi";
+import { useGetVenueProductsQuery, useGetCategoriesQuery } from "../../redux/features/product/productApi";
 
 export const StartSearch: React.FC = () => {
     const navigate = useNavigate();
@@ -17,8 +17,10 @@ export const StartSearch: React.FC = () => {
     const user = useAppSelector((state) => state.auth.user);
     const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
-    const { data: productsResponse } = useGetVenueProductsQuery();
+    const { data: productsResponse, isLoading: isLoadingProducts } = useGetVenueProductsQuery({ limit: 100 });
+    const { data: categoriesResponse } = useGetCategoriesQuery();
     const [search, setSearch] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("All");
 
     // ---------------- Current Order ----------------
     const [currentOrder, setCurrentOrder] = useState<any[]>(() => {
@@ -29,6 +31,12 @@ export const StartSearch: React.FC = () => {
         return [];
     });
     const [favouriteIds, setFavouriteIds] = useState<Set<string>>(new Set());
+
+    const categoryTabs = useMemo(() => {
+        const raw = categoriesResponse?.data || [];
+        const labels = raw.map((c: any) => c.label);
+        return ["All", ...(labels.length > 0 ? labels : ["Vegetables", "Fruits", "Herbs & Salads", "Potatoes & Roots", "Mushrooms"])];
+    }, [categoriesResponse]);
 
     const products = useMemo(() => {
         const raw = productsResponse?.data || [];
@@ -62,9 +70,12 @@ export const StartSearch: React.FC = () => {
     const filteredProducts = useMemo(() => {
         return products.filter((product: any) => {
             const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-            return matchesSearch;
+            const matchesCategory =
+                selectedCategory === "All" ||
+                product.category.toLowerCase() === selectedCategory.toLowerCase();
+            return matchesSearch && matchesCategory;
         });
-    }, [products, search]);
+    }, [products, search, selectedCategory]);
 
     // Handle increasing from left-side product cards
     const handleProductIncrease = (product: any) => {
@@ -184,14 +195,18 @@ export const StartSearch: React.FC = () => {
             <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(340px,3fr)] gap-6 items-start">
                 <div className="min-w-0">
                     <ProductSection
+                        loading={isLoadingProducts}
                         products={filteredProducts}
+                        categories={categoryTabs}
+                        category={selectedCategory}
+                        onCategoryChange={setSelectedCategory}
                         search={search}
                         onSearchChange={setSearch}
                         orderQuantities={orderQuantities}
                         onIncrease={handleProductIncrease}
                         onDecrease={handleProductDecrease}
                         onFavourite={handleFavourite}
-                        showCategories={false}
+                        showCategories={true}
                     />
                 </div>
 
