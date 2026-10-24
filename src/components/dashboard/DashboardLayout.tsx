@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu } from "lucide-react";
 
 import Sidebar from "./Sidebar";
+import ErrorBoundary from "../ui/ErrorBoundary";
 
 interface DashboardLayoutProps {
   role: "venue" | "supplier";
@@ -94,7 +95,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col gap-6 min-w-0">
-        {children}
+        <ErrorBoundary>
+          {children}
+        </ErrorBoundary>
       </main>
     </div>
   );

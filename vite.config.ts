@@ -22,6 +22,12 @@ export default defineConfig({
           if (id.includes('node_modules/framer-motion/')) {
             return 'motion';
           }
+          if (id.includes('node_modules/jspdf') || id.includes('node_modules/html2canvas-pro') || id.includes('node_modules/canvg') || id.includes('node_modules/fast-png')) {
+            return 'pdf-generator';
+          }
+          if (id.includes('node_modules/@headlessui/')) {
+            return 'headlessui';
+          }
         },
       },
     },

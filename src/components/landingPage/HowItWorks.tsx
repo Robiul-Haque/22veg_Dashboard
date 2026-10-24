@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion, type Variants } from 'framer-motion';
 import { ClipboardList, Files, ShoppingCart, Truck, Check } from 'lucide-react';
-import howitworksection from '../../../public/Icon/howitworksection.png'
 interface StepItem {
   id: number;
   title: string;
@@ -182,7 +181,7 @@ const HowItWorks: React.FC = () => {
                     {/* Connecting Dotted Line & Arrow between steps for Large Screens */}
                     {!isLast && (
                       <div className="hidden lg:flex absolute -right-3.5 xl:-right-4 top-[50%] -translate-y-1/2 w-10 xl:w-20 items-center justify-center z-10 pointer-events-none">
-                        <img src={howitworksection} alt="" />
+                        <img src="/Icon/howitworksection.png" alt="" />
                       </div>
                     )}
                   </div>

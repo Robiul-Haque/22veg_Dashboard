@@ -172,7 +172,22 @@ export const TemplateDetailsPage: React.FC = () => {
         <div className="pt-6 border-t border-gray-100 flex flex-wrap items-center justify-end gap-3 font-cormorant">
           <button
             type="button"
-            onClick={() => navigate("/dashboard/venue/compare-supplier")}
+            onClick={() => {
+              try {
+                const cartItems = (displayTemplate.items || []).map((it, idx) => ({
+                  id: it.id || String(idx + 1),
+                  product: {
+                    id: it.id || String(idx + 1),
+                    name: it.name,
+                    unit: it.pack || it.unit || "1 Box",
+                    price: 4.5,
+                  },
+                  quantity: it.quantity || 1,
+                }));
+                sessionStorage.setItem("venue_active_cart", JSON.stringify(cartItems));
+              } catch (_) {}
+              navigate("/dashboard/venue/compare-supplier");
+            }}
             className="flex h-11 items-center gap-2 rounded-xl bg-[#013220] px-6 font-cormorant text-base font-semibold text-white shadow-xs hover:bg-[#002214] transition-colors cursor-pointer"
           >
             <ShoppingCart size={16} />

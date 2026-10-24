@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
@@ -8,6 +8,7 @@ import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import { useOrderTemplates } from "../../context/OrderTemplatesContext";
 import type { TemplateProductItem } from "../../types/orderTemplates";
 import { useAppSelector } from "../../redux/hook";
+import { useGetVenueProductsQuery } from "../../redux/features/product/productApi";
 
 const catalogProducts: { id: string; name: string; category: string; pack: string; unit: string; isFavorite: boolean; }[] = [
   { id: "cp1", name: "Tomatoes", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: true },
@@ -30,6 +31,21 @@ export const CreateTemplateOrderPage: React.FC = () => {
   const user = useAppSelector((state) => state.auth.user);
   const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
+  const { data: venueProductsRes } = useGetVenueProductsQuery();
+
+  const availableProducts = useMemo(() => {
+    const raw = venueProductsRes?.data || [];
+    if (raw.length === 0) return catalogProducts;
+    return raw.map((p) => ({
+      id: p.id,
+      name: p.name,
+      category: p.category?.label || "Vegetables",
+      pack: p.pack || "1 Box",
+      unit: p.unit || "Kg",
+      isFavorite: true,
+    }));
+  }, [venueProductsRes]);
+
   const isEditMode = Boolean(id);
   const existingTemplate = id ? getTemplateById(id) : undefined;
 
@@ -40,7 +56,7 @@ export const CreateTemplateOrderPage: React.FC = () => {
 
   useEffect(() => {
     const initialFavs: Record<string, boolean> = {};
-    catalogProducts.forEach((p) => {
+    availableProducts.forEach((p) => {
       initialFavs[p.id] = p.isFavorite;
     });
     setFavorites(initialFavs);
@@ -53,11 +69,11 @@ export const CreateTemplateOrderPage: React.FC = () => {
         setSelectedItems(itemMap);
       }
     }
-  }, [existingTemplate]);
+  }, [existingTemplate, availableProducts]);
 
-  const filteredCatalog = catalogProducts.filter((p) => p.name.toLowerCase().includes(productSearch.toLowerCase()) || p.category.toLowerCase().includes(productSearch.toLowerCase()));
+  const filteredCatalog = availableProducts.filter((p) => p.name.toLowerCase().includes(productSearch.toLowerCase()) || p.category.toLowerCase().includes(productSearch.toLowerCase()));
 
-  const handleQuantityChange = (product: typeof catalogProducts[0], delta: number) => {
+  const handleQuantityChange = (product: { id: string; name: string; category: string; pack: string; unit: string }, delta: number) => {
     setSelectedItems((prev) => {
       const currentItem = prev[product.id];
       const newQty = (currentItem ? currentItem.quantity : 0) + delta;

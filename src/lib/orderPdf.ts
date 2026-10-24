@@ -19,11 +19,16 @@ export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): Invoic
   const orderDate = formatDate(order.createdAt);
   const supplierName = order.supplier || raw?.supplier?.company?.companyName || "Supplier";
 
-  const subtotal = Number(raw?.subtotal || order.total);
-  const delivery = Number(raw?.deliveryFee || 0);
-  const vatAmount = Number(raw?.vat || 0);
+  const delivery = raw
+    ? Number(raw.deliveryFee || 0)
+    : (isCredit ? 0 : Math.min(MOCK_INVOICE.delivery > 50 ? MOCK_INVOICE.delivery / 100 : MOCK_INVOICE.delivery, Math.max(0, order.total)));
   const discount = Number(raw?.discount || 0);
-  const vatRate = subtotal > 0 && vatAmount > 0 ? Number((vatAmount / subtotal).toFixed(2)) : 0.2;
+  const vatRate = raw
+    ? (raw.subtotal && raw.vat ? Number((Number(raw.vat) / Number(raw.subtotal)).toFixed(2)) : 0.2)
+    : (isCredit ? 0 : MOCK_INVOICE.vatRate);
+  const subtotal = raw?.subtotal !== undefined
+    ? Number(raw.subtotal)
+    : Math.max(0, (order.total - delivery) / (1 + vatRate) + discount);
 
   // Real items from backend order
   const rawItems = raw?.items || [];
@@ -77,7 +82,7 @@ export const toOrderInvoiceMock = (order: Order, isCreditNote?: boolean): Invoic
     delivery,
     discount,
     vatRate,
-    bankDetails: `${supplierName} Commercial Account`,
+    bankDetails: `${supplierName} Ltd Bank Account 1234 5678 Sort Code 20 20 20`,
   };
 };
 

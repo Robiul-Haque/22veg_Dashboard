@@ -19,8 +19,10 @@ export interface BackendOrderItem {
   id: string;
   orderId?: string;
   productId?: string;
+  name?: string;
   productName?: string;
   quantity: number;
+  quantityDescription?: string;
   unitPrice: number;
   totalPrice: number;
   product?: {

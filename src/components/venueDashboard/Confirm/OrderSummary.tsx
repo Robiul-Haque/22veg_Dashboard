@@ -26,6 +26,8 @@ interface Props {
     onPayCard?: () => void;
 
     onBack?: () => void;
+
+    supplierName?: string;
 }
 
 
@@ -40,6 +42,7 @@ const OrderSummary = ({
     onPayAccount,
     onPayCard,
     onBack,
+    supplierName,
 }: Props) => {
     return (
         <div className="rounded-3xl bg-white p-6">
@@ -53,7 +56,7 @@ const OrderSummary = ({
                     </h2>
 
                     <p className="font-cormorant text-sm text-slate-500">
-                        {items.length} Items from Kent Veg Box
+                        {items.length} Items from {supplierName || "Kent Veg Box"}
                     </p>
                 </div>
 

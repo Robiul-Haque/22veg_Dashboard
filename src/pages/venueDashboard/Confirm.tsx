@@ -19,6 +19,17 @@ export const Confirm: React.FC = () => {
     const { data: favsResponse } = useGetFavouritesQuery();
     const defaultSupplierId = favsResponse?.data?.[0]?.supplierId;
 
+    const [selectedSupplier] = useState<any>(() => {
+        try {
+            const saved = sessionStorage.getItem("venue_selected_supplier");
+            if (saved) return JSON.parse(saved);
+        } catch (_) {}
+        return null;
+    });
+
+    const activeSupplierId = selectedSupplier?.id || selectedSupplier?.supplierId || defaultSupplierId;
+    const activeSupplierName = selectedSupplier?.name || favsResponse?.data?.[0]?.name || "Kent Veg Box Ltd";
+
 
     const [items, setItems] = useState<any[]>(() => {
         try {
@@ -97,13 +108,13 @@ export const Confirm: React.FC = () => {
                 toast.error("Please add at least one item before placing the order.");
                 return;
             }
-            if (!defaultSupplierId) {
-                toast.error("Supplier information is required. Please check your favourites.");
+            if (!activeSupplierId) {
+                toast.error("Supplier information is required. Please select a supplier.");
                 return;
             }
 
             await createVenueOrder({
-                supplierId: defaultSupplierId,
+                supplierId: activeSupplierId,
                 items: items.map((it) => ({
                     name: it.product,
                     quantity: it.quantity,
@@ -114,7 +125,10 @@ export const Confirm: React.FC = () => {
                 deliveryNotes: "Standard delivery entrance",
             }).unwrap();
 
-            try { sessionStorage.removeItem("venue_active_cart"); } catch (_) {}
+            try {
+                sessionStorage.removeItem("venue_active_cart");
+                sessionStorage.removeItem("venue_selected_supplier");
+            } catch (_) {}
             toast.success("Order placed successfully!");
             navigate("/dashboard/venue/orders");
         } catch (err: any) {
@@ -159,6 +173,7 @@ export const Confirm: React.FC = () => {
 
                         total={total}
 
+                        supplierName={activeSupplierName}
 
                         onAddProduct={() => {
                             navigate("/dashboard/venue/start-search")
