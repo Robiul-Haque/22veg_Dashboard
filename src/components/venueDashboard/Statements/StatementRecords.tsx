@@ -14,7 +14,7 @@ const columns = [
   { label: "Total Invoices (For The Month)", width: "w-48", align: "text-center" },
   { label: "Monthly Total Spent", width: "w-40", align: "text-center" },
   { label: "Credit Notes", width: "w-32", align: "text-center" },
-  { label: "Action", width: "w-36", align: "text-center" },
+  { label: "Action", width: "w-36", align: "text-right pr-6 sm:pr-8" },
 ];
 
 export default function StatementRecords({ records, onView, onPdf, pagination }: Props) {
@@ -30,12 +30,12 @@ export default function StatementRecords({ records, onView, onPdf, pagination }:
         <div className="overflow-x-auto scrollbar-none">
           <table className="table-fixed w-full min-w-195 border-separate border-spacing-0 font-cormorant text-left">
             <colgroup>
-              <col className="w-[22%]" />
+              <col className="w-[21%]" />
               <col className="w-[14%]" />
               <col className="w-[18%]" />
               <col className="w-[16%]" />
-              <col className="w-[12%]" />
-              <col className="w-[18%]" />
+              <col className="w-[11%]" />
+              <col className="w-[20%]" />
             </colgroup>
             <thead>
               <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">

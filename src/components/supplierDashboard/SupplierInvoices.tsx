@@ -84,11 +84,13 @@ const InvoiceRow: React.FC<InvoiceRowProps> = ({ invoice, index, isLast, onView,
     </td>
 
     {/* Actions */}
-    <td className="px-4 sm:px-6 py-4 sm:py-5" onClick={(e) => e.stopPropagation()}>
-      <PdfActions
-        onView={() => onView(invoice)}
-        onDownload={() => onDownload(invoice)}
-      />
+    <td className="px-4 sm:px-6 pr-6 sm:pr-8 py-4 sm:py-5 text-right" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-end">
+        <PdfActions
+          onView={() => onView(invoice)}
+          onDownload={() => onDownload(invoice)}
+        />
+      </div>
     </td>
   </motion.tr>
 );
@@ -221,13 +223,13 @@ export const SupplierInvoices: React.FC = () => {
         {/* Table Container */}
         <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
           <div className="overflow-x-auto scrollbar-none">
-            <table className="table-fixed w-full min-w-175 border-separate border-spacing-0 font-cormorant text-left">
+            <table className="table-fixed w-full min-w-[820px] border-separate border-spacing-0 font-cormorant text-left">
               <colgroup>
                 <col className="w-[22%]" />
                 <col className="w-[18%]" />
-                <col className="w-[22%]" />
                 <col className="w-[20%]" />
                 <col className="w-[18%]" />
+                <col className="w-[22%]" />
               </colgroup>
               {/* Table Header */}
               <thead>
@@ -240,7 +242,7 @@ export const SupplierInvoices: React.FC = () => {
                       {col}
                     </th>
                   ))}
-                  <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">
+                  <th className="px-4 sm:px-6 pr-6 sm:pr-8 py-3.5 text-right font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">
                     Action
                   </th>
                 </tr>

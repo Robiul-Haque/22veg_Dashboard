@@ -43,13 +43,13 @@ export default function InvoiceRecords({ data }: Props) {
     <>
       <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
         <div className="overflow-x-auto scrollbar-none">
-            <table className="table-fixed w-full min-w-175 border-separate border-spacing-0 text-left">
+            <table className="table-fixed w-full min-w-[820px] border-separate border-spacing-0 text-left">
               <colgroup>
-                <col className="w-[25%]" />
-                <col className="w-[25%]" />
-                <col className="w-[25%]" />
-                <col className="w-[15%]" />
-                <col className="w-[10%]" />
+                <col className="w-[22%]" />
+                <col className="w-[20%]" />
+                <col className="w-[20%]" />
+                <col className="w-[18%]" />
+                <col className="w-[20%]" />
               </colgroup>
               <thead>
                 <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
@@ -62,7 +62,7 @@ export default function InvoiceRecords({ data }: Props) {
                     </th>
                   ))}
 
-                  <th className="px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-center">
+                  <th className="px-4 sm:px-6 pr-6 sm:pr-8 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-right">
                     Action
                   </th>
                 </tr>
@@ -86,11 +86,13 @@ export default function InvoiceRecords({ data }: Props) {
                     <td className="px-6 py-4 sm:py-5 text-sm sm:text-base text-[#363B54] font-normal tabular-nums whitespace-nowrap">
                       {invoice.amount}
                     </td>
-                    <td className="px-6 py-4 sm:py-5" onClick={(e) => e.stopPropagation()}>
-                      <PdfActions
-                        onView={() => setSelectedInvoice(invoice)}
-                        onDownload={() => handleDownloadPDF(invoice)}
-                      />
+                    <td className="px-4 sm:px-6 pr-6 sm:pr-8 py-4 sm:py-5 text-right" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end">
+                        <PdfActions
+                          onView={() => setSelectedInvoice(invoice)}
+                          onDownload={() => handleDownloadPDF(invoice)}
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}

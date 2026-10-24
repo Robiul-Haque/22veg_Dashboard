@@ -29,11 +29,13 @@ export default function StatementRecordsCard({ record, onView, onPdf }: Props) {
         {record?.creditNotes ?? "-"}
       </td>
 
-      <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle">
-        <PdfActions
-          onView={() => onView?.(record)}
-          onDownload={() => onPdf?.(record)}
-        />
+      <td className="px-4 sm:px-6 pr-6 sm:pr-8 py-3.5 sm:py-4 text-right align-middle">
+        <div className="flex items-center justify-end">
+          <PdfActions
+            onView={() => onView?.(record)}
+            onDownload={() => onPdf?.(record)}
+          />
+        </div>
       </td>
     </tr>
   );

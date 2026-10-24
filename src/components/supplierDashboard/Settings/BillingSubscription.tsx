@@ -263,7 +263,7 @@ export const BillingSubscription: React.FC = () => {
                   <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Date</th>
                   <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Amount</th>
                   <th className="px-4 sm:px-6 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Status</th>
-                  <th className="px-4 sm:px-6 py-3.5 text-right font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Action</th>
+                  <th className="px-4 sm:px-6 pr-6 sm:pr-8 py-3.5 text-right font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -297,7 +297,7 @@ export const BillingSubscription: React.FC = () => {
                       <td className="px-5 py-4 text-center">
                         <StatusDot status={inv.status} />
                       </td>
-                      <td className="px-5 py-4 text-right">
+                      <td className="px-5 pr-6 sm:pr-8 py-4 text-right">
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <motion.button
                             whileHover={{ scale: 1.1 }}

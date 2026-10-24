@@ -101,8 +101,8 @@ const CreditRequestStatusBadge: React.FC<{ status: CreditRequestStatus }> = ({ s
 
 // Table header cell
 
-const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center"; className?: string }> = ({ children, align = "left", className }) => (
-  <th className={cn("px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap", align === "center" ? "text-center" : "text-left", className)}>
+const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" | "right"; className?: string }> = ({ children, align = "left", className }) => (
+  <th className={cn("px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap", align === "center" ? "text-center" : align === "right" ? "text-right" : "text-left", className)}>
     {children}
   </th>
 );
@@ -165,8 +165,8 @@ const TableRow: React.FC<{ request: CreditRequest; index: number; isLast: boolea
       </td>
 
       {/* Action */}
-      <td className="px-3.5 sm:px-5 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-center">
+      <td className="px-3.5 sm:px-5 pr-6 sm:pr-8 py-4 text-right" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-end">
           {isApproved ? (
             <PdfActions
               onView={() => onView(request)}
@@ -267,8 +267,8 @@ export const SupplierCreditRequests: React.FC = () => {
                     <col className="w-[18%]" />
                     <col className="w-[14%]" />
                     <col className="w-[10%]" />
-                    <col className="w-[18%]" />
-                    <col className="w-[14%]" />
+                    <col className="w-[17%]" />
+                    <col className="w-[15%]" />
                   </colgroup>
                   <thead>
                     <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
@@ -280,7 +280,7 @@ export const SupplierCreditRequests: React.FC = () => {
                       <TH align="center">
                         {isDisputeTab ? "Dispute Status" : "Status"}
                       </TH>
-                      <TH align="center">Action</TH>
+                      <TH align="right" className="pr-6 sm:pr-8">Action</TH>
                     </tr>
                   </thead>
 

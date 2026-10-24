@@ -30,7 +30,7 @@ export default function TeamMemberRecords({ members, onPermissionChange }: Props
                 {columns.map((column, index) => (
                   <th
                     key={index}
-                    className="px-3 sm:px-4 py-3.5 text-center font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap"
+                    className={`px-3 sm:px-4 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap ${index === 0 ? "text-left pl-4 sm:pl-6" : index === columns.length - 1 ? "text-right pr-5 sm:pr-7" : "text-center"}`}
                   >
                     {column}
                   </th>

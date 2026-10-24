@@ -78,7 +78,7 @@ export default function TeamMemberRecordCard({ member, onPermissionChange }: Pro
         />
       </td>
 
-      <td className="px-3 sm:px-4 text-center">
+      <td className="px-3 sm:px-4 pr-5 sm:pr-7 text-right">
         <TeamMemberActions member={member} />
       </td>
     </tr>
