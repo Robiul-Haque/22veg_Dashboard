@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import MOCK_CREDIT_REQUESTS from "../data/mockCreditRequests";
 import type { CreditRequest, CreditRequestStatus, DisputeStatus } from "../types/creditRequest";
 import { useGetCreditRequestsQuery } from "../redux/features/credit/creditApi";
 import type { BackendCreditRequest } from "../redux/features/credit/creditApi";
@@ -47,14 +46,14 @@ export default function useCreditRequests() {
   const [page, setPage] = useState(1);
 
   const { data: response, isLoading, isFetching } = useGetCreditRequestsQuery({ limit: 100 });
-  const backendRequests = response?.data || [];
+  const backendRequests = useMemo(() => response?.data || [], [response?.data]);
 
   const liveRequests: CreditRequest[] = useMemo(() => {
     if (!backendRequests.length) return [];
     return backendRequests.map(mapBackendCreditRequest);
   }, [backendRequests]);
 
-  const allRequests: CreditRequest[] = liveRequests.length > 0 ? liveRequests : MOCK_CREDIT_REQUESTS;
+  const allRequests: CreditRequest[] = liveRequests;
 
   const filtered: CreditRequest[] = useMemo(() => {
     if (activeTab === "dispute") {

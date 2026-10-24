@@ -1,13 +1,17 @@
 import { Outlet } from "react-router-dom";
 import SettingsSidebar from "../../components/venueDashboard/Settings/SettingsSidebar";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
+import { useAppSelector } from "../../redux/hook";
 
 export const SettingsPage = () => {
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
+
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       {/* Header */}
       <WelcomeHeader
-        userName="Sarah"
+        userName={userFirstName}
       />
 
       {/* Body */}

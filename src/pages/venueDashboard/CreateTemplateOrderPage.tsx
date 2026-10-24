@@ -7,6 +7,7 @@ import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader"
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import { useOrderTemplates } from "../../context/OrderTemplatesContext";
 import type { TemplateProductItem } from "../../types/orderTemplates";
+import { useAppSelector } from "../../redux/hook";
 
 const catalogProducts: { id: string; name: string; category: string; pack: string; unit: string; isFavorite: boolean; }[] = [
   { id: "cp1", name: "Tomatoes", category: "Vegetables", pack: "1kg", unit: "Kg", isFavorite: true },
@@ -25,6 +26,9 @@ export const CreateTemplateOrderPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
   const { addTemplate, updateTemplate, getTemplateById } = useOrderTemplates();
+
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
   const isEditMode = Boolean(id);
   const existingTemplate = id ? getTemplateById(id) : undefined;
@@ -88,22 +92,26 @@ export const CreateTemplateOrderPage: React.FC = () => {
   const selectedItemList = Object.values(selectedItems);
   const totalItemsCount = selectedItemList.reduce((acc, curr) => acc + curr.quantity, 0);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!templateName.trim()) return;
 
     if (isEditMode && id) {
-      updateTemplate(id, templateName.trim(), selectedItemList);
+      await updateTemplate(id, templateName.trim(), selectedItemList);
       navigate(`/dashboard/venue/order-templates/${id}`);
     } else {
-      const created = addTemplate(templateName.trim(), selectedItemList);
-      navigate(`/dashboard/venue/order-templates/${created.id}`);
+      const created = await addTemplate(templateName.trim(), selectedItemList);
+      if (created) {
+        navigate(`/dashboard/venue/order-templates/${created.id}`);
+      } else {
+        navigate("/dashboard/venue/order-templates");
+      }
     }
   };
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-12">
       {/* Welcome Header */}
-      <WelcomeHeader userName="Sarah" />
+      <WelcomeHeader userName={userFirstName} />
 
       {/* Breadcrumb Header */}
       <PageSectionHeader

@@ -86,7 +86,7 @@ const supplierSidebarItems: SidebarItem[] = [
   },
   {
     id: "manage-prices",
-    label: "Manage prices",
+    label: "Manage Prices",
     icon: Tag,
     path: "/dashboard/supplier/manage-price",
   },
@@ -210,21 +210,21 @@ function Sidebar({ role, onClose }: SidebarProps) {
                 end={item.id === "dashboard"}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                  `flex items-center gap-3.5 rounded-xl border px-4 py-3 text-[15px] font-medium transition-all duration-200 ${
                     isActive
-                      ? "bg-forest-green text-white border-forest-green shadow-sm shadow-forest-green/20 font-semibold"
-                      : "border-[#F4F4F4] bg-white text-[#4B5563] hover:border-gray-200 hover:bg-gray-50/50"
+                      ? "bg-[#013220] text-white border-[#013220] shadow-sm shadow-[#013220]/20 font-semibold"
+                      : "border-[#F4F4F4] bg-white text-[#4B5563] hover:text-[#0A0A0A] hover:border-gray-200 hover:bg-gray-50/70"
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
                     <Icon
-                      className={`h-5 w-5 shrink-0 ${
+                      className={`h-5 w-5 shrink-0 transition-colors ${
                         isActive ? "text-white" : "text-[#6B7280]"
                       }`}
                     />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate font-cormorant text-[15px]">{item.label}</span>
                   </>
                 )}
               </NavLink>

@@ -1,95 +1,55 @@
-import { useEffect, useMemo, useState } from "react";
-import { mockStatement } from "../data/mockStatement";
-import { mockStats } from "../data/mockStats";
+import { useState } from "react";
+import { useGetStatementsQuery } from "../redux/api/statementApi";
+import type { StatementRecord } from "../types/statement";
 
 export const useStatements = () => {
-  const [fromMonth, setFromMonth] = useState("May 2026");
-  const [toMonth, setToMonth] = useState("June 2026");
-
-  const [stats, setStats] = useState<any[]>([]);
-  const [allRecords, setAllRecords] = useState<any[]>([]);
+  const [fromMonth, setFromMonth] = useState("20 May 26");
+  const [toMonth, setToMonth] = useState("20 June 26");
+  const [appliedFilters, setAppliedFilters] = useState<{
+    fromMonth?: string;
+    toMonth?: string;
+  }>({});
 
   const [page, setPage] = useState(1);
+  const limit = 10;
 
-  const PER_PAGE = 10;
+  const { data: response, isLoading: loading, isFetching, refetch } = useGetStatementsQuery({
+    page,
+    limit,
+    fromMonth: appliedFilters.fromMonth,
+    toMonth: appliedFilters.toMonth,
+  });
 
-  const [loading, setLoading] = useState(false);
-
-  const fetchStats = async () => {
-    try {
-      setLoading(true);
-
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      setStats(mockStats);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchStatements = async () => {
-    try {
-      setLoading(true);
-
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      // API হলে এখানে পুরো data আসবে
-      setAllRecords(mockStatement);
-
-      // API example
-      // setAllRecords(res.data.records);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(allRecords.length / PER_PAGE)
-  );
-
-  const records = useMemo(() => {
-    return allRecords.slice(
-      (page - 1) * PER_PAGE,
-      page * PER_PAGE
-    );
-  }, [allRecords, page]);
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  useEffect(() => {
-    fetchStatements();
-  }, []);
+  const records: StatementRecord[] = response?.data?.records || [];
+  const stats = response?.data?.stats || [
+    { title: "Total Invoice", value: 0 },
+    { title: "Credit Notes", value: 0 },
+    { title: "Total Transactions", value: "£0.00" },
+  ];
+  const totalPages = response?.meta?.totalPages || 1;
 
   const handleSearch = () => {
     setPage(1);
-
-    fetchStats();
-    fetchStatements();
+    setAppliedFilters({
+      fromMonth,
+      toMonth,
+    });
   };
 
   return {
-    loading,
-
+    loading: loading || isFetching,
     stats,
     records,
-
     page,
     setPage,
     totalPages,
-
     fromMonth,
     toMonth,
-
     setFromMonth,
     setToMonth,
-
     handleSearch,
+    refetch,
   };
 };
+
+export default useStatements;

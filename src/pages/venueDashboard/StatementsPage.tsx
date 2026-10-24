@@ -10,8 +10,12 @@ import { useStatements } from "../../hooks/useStatements";
 import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toStatementInvoiceMock } from "../../lib/orderPdf";
 import InvoicePreviewModal from "../../components/ui/InvoicePreviewModal";
+import { useAppSelector } from "../../redux/hook";
 
 export default function StatementsPage() {
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
+
   const location = useLocation();
   const isSupplier = location.pathname.includes("/supplier");
 
@@ -61,7 +65,7 @@ export default function StatementsPage() {
         />
       ) : (
         <WelcomeHeader
-          userName="Sarah"
+          userName={userFirstName}
         />
       )}
 

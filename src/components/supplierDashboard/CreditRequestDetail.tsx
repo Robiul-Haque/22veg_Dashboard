@@ -7,7 +7,6 @@ import { OrderHeader } from "./OrderHeader";
 import { CreditNoteReviewModal } from "./CreditNoteReviewModal";
 import { CreditNoteConfirmedModal } from "./CreditNoteConfirmedModal";
 import type { CreditRequest, CreditRequestDetail, CreditRequestStatus, CreditNoteLineItem } from "../../types/creditRequest";
-import { MOCK_CREDIT_REQUEST_DETAILS } from "../../data/mockCreditRequests";
 import { generateInvoicePDF } from "../../lib/generateInvoicePDF";
 import { toCreditNoteInvoiceMock } from "../../lib/orderInvoice";
 import { useGetCreditRequestByIdQuery, useUpdateCreditRequestMutation } from "../../redux/features/credit/creditApi";
@@ -62,32 +61,28 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
   const backendData = requestResponse?.data;
   const [updateCreditRequest] = useUpdateCreditRequestMutation();
 
-  const mockDetail: CreditRequestDetail | undefined = MOCK_CREDIT_REQUEST_DETAILS[request.id];
-
   const creditNoteRef =
     backendData?.creditNote?.creditNoteRef ||
-    mockDetail?.creditNoteRef ||
     `CN-${request.orderNumber.replace(/[^0-9]/g, '') || request.id.slice(-5).toUpperCase()}`;
 
   const venueName =
+    backendData?.order?.venue?.company?.companyName ||
     backendData?.order?.venue?.fullName ||
-    mockDetail?.venueName ||
     request.clientName;
 
   const clientEmail =
     backendData?.order?.venue?.email ||
-    mockDetail?.clientEmail ||
-    'contact@greenvalley.co.uk';
+    'contact@venue.co.uk';
 
   const subtotal =
     backendData?.creditNote?.subtotal != null
       ? `£${Number(backendData.creditNote.subtotal).toFixed(2)}`
-      : mockDetail?.subtotal || request.amount;
+      : request.amount;
 
   const creditNoteTotal =
     backendData?.creditNote?.total != null
       ? `£${Number(backendData.creditNote.total).toFixed(2)}`
-      : mockDetail?.creditNoteTotal || request.amount;
+      : request.amount;
 
   const lineItems: CreditNoteLineItem[] = React.useMemo(() => {
     if (backendData?.creditNote?.lineItems && backendData.creditNote.lineItems.length > 0) {
@@ -101,21 +96,17 @@ export const CreditRequestDetailView: React.FC<CreditRequestDetailProps> = ({ re
         total: `£${Number(it.total).toFixed(2)}`,
       }));
     }
-    if (mockDetail?.lineItems) {
-      return mockDetail.lineItems;
-    }
     return [
       {
         id: `item-${request.id}-1`,
         qty: request.itemsCount || 1,
-        description: 'Heritage Produce Adjustment',
-        category: 'Vegetables',
+        description: `Order ${request.orderNumber} items adjustment`,
         unitPrice: request.amount,
         netAmount: request.amount,
         total: request.amount,
       },
     ];
-  }, [backendData, mockDetail, request]);
+  }, [backendData, request]);
 
   const detail: CreditRequestDetail = {
     requestId: request.id,

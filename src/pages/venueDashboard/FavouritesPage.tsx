@@ -13,7 +13,12 @@ import FavouriteTemplates from "../../components/venueDashboard/CreateOrder/Favo
 import { useFavourites } from "../../hooks/useFavourites";
 import Tabs from "../../components/ui/Tabs";
 
+import { useAppSelector } from "../../redux/hook";
+
 export const FavouritesPage = () => {
+  const user = useAppSelector((state) => state.auth.user);
+  const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
+
   const navigate = useNavigate();
 
   const {
@@ -39,7 +44,7 @@ export const FavouritesPage = () => {
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
       <WelcomeHeader
-        userName="Sarah"
+        userName={userFirstName}
       />
 
       <PageSectionHeader

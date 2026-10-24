@@ -5,15 +5,18 @@ import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import OrderStepper from "../../components/ui/OrderStepper";
 
 import CompareSupplierSection from "../../components/venueDashboard/CreateOrder/CompareSupplier/CompareSupplierSection";
+import { useAppSelector } from "../../redux/hook";
 
-export default function () {
+export default function CompareSupplier() {
     const navigate = useNavigate();
+    const user = useAppSelector((state) => state.auth.user);
+    const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
     return (
         <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
             {/* Welcome */}
             <WelcomeHeader
-                userName="Sarah"
+                userName={userFirstName}
             />
 
             {/* Header */}

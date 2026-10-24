@@ -15,6 +15,14 @@ interface Props {
 }
 
 const SummaryTable = ({ items, onIncrease, onDecrease }: Props) => {
+  if (items.length === 0) {
+    return (
+      <div className="rounded-2xl border border-[#ECECEC] p-8 text-center text-[#64748B] font-cormorant text-base">
+        No products added to order yet.
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-2xl border border-[#ECECEC]">
       <table className="table-fixed min-w-50 w-full border-collapse">

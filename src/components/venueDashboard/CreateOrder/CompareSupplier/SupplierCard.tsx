@@ -191,7 +191,6 @@ export default function SupplierCard({ supplier }: any) {
       </div>
 
       {/* Summary */}
-
       <div className="mt-6 border-t border-[#E5E7EB] pt-4">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -200,7 +199,7 @@ export default function SupplierCard({ supplier }: any) {
             </span>
 
             <span className="text-sm text-[#6B7280]">
-              {supplier.summary.productTotal}
+              {supplier.summary?.productTotal || supplier.price || "£0.00"}
             </span>
           </div>
 
@@ -210,7 +209,7 @@ export default function SupplierCard({ supplier }: any) {
             </span>
 
             <span className="text-sm text-[#6B7280]">
-              {supplier.summary.deliveryFee}
+              {supplier.summary?.deliveryFee || supplier.deliveryFee || "£0.00"}
             </span>
           </div>
 
@@ -220,7 +219,7 @@ export default function SupplierCard({ supplier }: any) {
             </span>
 
             <span className="text-sm text-[#6B7280]">
-              {supplier.summary.vat}
+              {supplier.summary?.vat || "£0.00"}
             </span>
           </div>
         </div>
@@ -233,7 +232,7 @@ export default function SupplierCard({ supplier }: any) {
           </span>
 
           <span className="font-cormorant text-[28px] font-semibold text-[#0A0A0A]">
-            {supplier.summary.grandTotal}
+            {supplier.summary?.grandTotal || supplier.price || "£0.00"}
           </span>
         </div>
       </div>

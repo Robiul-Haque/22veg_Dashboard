@@ -12,6 +12,7 @@ export interface Order {
   total: number;
   currency: "GBP";
   status: OrderStatus;
+  raw?: BackendOrder;
 }
 
 export interface BackendOrderItem {
@@ -58,14 +59,29 @@ export interface BackendOrder {
   deliveryFee: number;
   vat: number;
   total: number;
+  discount?: number;
   currency: string;
   deliveryDate?: string | null;
+  deliveryTime?: string | null;
+  deliveryAddr?: string | null;
   deliveryNotes?: string | null;
   createdAt: string;
   updatedAt: string;
   venueId?: string;
   supplierId?: string;
   venue?: BackendOrderVenue;
+  supplier?: {
+    id?: string;
+    fullName?: string;
+    email?: string;
+    company?: {
+      companyName?: string;
+      tradingName?: string;
+      address?: string;
+      city?: string;
+    };
+  };
+  creditStatus?: string;
   items: BackendOrderItem[];
 }
 
@@ -79,6 +95,24 @@ export interface SupplierOrdersQueryParams {
 export interface UpdateOrderStatusPayload {
   id: string;
   status: 'PENDING' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
+}
+
+export interface CreateVenueOrderItem {
+  productId?: string;
+  name: string;
+  category?: string;
+  quantityDescription?: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface CreateVenueOrderPayload {
+  supplierId: string;
+  items: CreateVenueOrderItem[];
+  deliveryDate?: string;
+  deliveryTime?: string;
+  deliveryAddr?: string;
+  deliveryNotes?: string;
 }
 
 /**
@@ -165,15 +199,13 @@ export function mapBackendOrderToDashboardOrder(o: BackendOrder): DashboardOrder
     year: "numeric",
   });
 
-  let status: DashboardOrder['status'] = 'pending';
+  let status: DashboardOrder['status'];
   if (o.status === 'DELIVERED') {
     status = 'delivery_done';
   } else if (o.status === 'CONFIRMED') {
     status = 'confirmed';
   } else if (o.status === 'CANCELLED') {
     status = 'cancelled';
-  } else if (o.status === 'PENDING') {
-    status = 'awaiting_confirmation';
   } else {
     status = 'awaiting_confirmation';
   }
@@ -187,5 +219,34 @@ export function mapBackendOrderToDashboardOrder(o: BackendOrder): DashboardOrder
     supplierName: venueName,
     price: Number(o.total || 0),
     status,
+  };
+}
+
+/**
+ * Adapter: Convert BackendOrder to Venue Order (used in /dashboard/venue/orders)
+ */
+export function mapBackendOrderToVenueOrder(o: BackendOrder): Order {
+  let status: OrderStatus = "Pending";
+  if (o.status === "DELIVERED") status = "Delivered";
+  else if (o.status === "CONFIRMED") status = "Confirmation_Needed";
+  else if (o.status === "PAID") status = "Paid";
+  else if (o.status === "ON_ACCOUNT") status = "On Account";
+
+  const supplierName =
+    o.supplier?.company?.tradingName ||
+    o.supplier?.company?.companyName ||
+    o.supplier?.fullName ||
+    "Supplier";
+
+  return {
+    id: o.id,
+    orderNumber: o.orderNumber,
+    supplier: supplierName,
+    createdAt: o.createdAt,
+    items: o.items?.length || 0,
+    total: Number(o.total || 0),
+    currency: "GBP",
+    status,
+    raw: o,
   };
 }

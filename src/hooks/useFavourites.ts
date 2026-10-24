@@ -1,97 +1,101 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-
-import { mockDataProducts } from "../data/mockDataProducts";
-import { mockCurrentOrder } from "../data/mockCurrentOrder";
-import mockFavouriteSuppliers from "../data/mockFavouriteSuppliers";
-import mockFavouriteTemplates from "../data/mockFavouriteTemplates";
+import { useGetFavouritesQuery, useRemoveFavouriteMutation } from "../redux/features/favourite/favouriteApi";
+import { useGetVenueProductsQuery } from "../redux/features/product/productApi";
+import { useGetOrderTemplatesQuery } from "../redux/features/template/templateApi";
+import { showErrorToast } from "../utils/toastError";
 
 export const useFavourites = () => {
   const [activeTab, setActiveTab] = useState("products");
-
-  // Products
-  const [products, setProducts] = useState<any[]>([]);
-  const [productsLoading, setProductsLoading] = useState(false);
-
-  // Favourite Suppliers
-  const [suppliers, setSuppliers] = useState<any[]>([]);
-
-  // Favourite Templates
-  const [templates, setTemplates] = useState<any[]>([]);
-
-  // Current Order
-  const [currentOrder, setCurrentOrder] = useState<any[]>([]);
-
-  // Filters
   const [search, setSearch] = useState("");
+
+  // Live queries
+  const { data: favSuppliersResponse, isLoading: isLoadingSuppliers } = useGetFavouritesQuery();
+  const [removeFavouriteMutation] = useRemoveFavouriteMutation();
+
+  const { data: productsResponse, isLoading: isLoadingProducts } = useGetVenueProductsQuery();
+  const { data: templatesResponse } = useGetOrderTemplatesQuery();
+
+  // Current Order in cart
+  const [currentOrder, setCurrentOrder] = useState<any[]>(() => {
+    try {
+      const saved = sessionStorage.getItem("venue_active_cart");
+      if (saved) return JSON.parse(saved);
+    } catch (_) {}
+    return [];
+  });
+
   const tabs = [
-    {
-      id: "products",
-      label: "Products",
-    },
-    {
-      id: "suppliers",
-      label: "Suppliers",
-    },
-    {
-      id: "templates",
-      label: "Templates",
-    },
+    { id: "products", label: "Products" },
+    { id: "suppliers", label: "Suppliers" },
+    { id: "templates", label: "Templates" },
   ];
-  useEffect(() => {
-    const fetchFavouriteData = async () => {
-      try {
-        setProductsLoading(true);
 
-        await new Promise((resolve) =>
-          setTimeout(resolve, 300)
-        );
+  // Map live products
+  const products = useMemo(() => {
+    const raw = productsResponse?.data || [];
+    return raw.map((p) => ({
+      id: p.id,
+      name: p.name,
+      category: p.category?.label || "General",
+      type: "Produce",
+      pack: p.pack || "1 Box",
+      unit: p.unit || "Kg",
+      price: Number(p.price || 0),
+      favourite: true,
+      status: p.status || "ACTIVE",
+    }));
+  }, [productsResponse]);
 
-        setProducts(
-          mockDataProducts.filter(
-            (item: any) => item.favourite
-          )
-        );
+  // Map live favourite suppliers
+  const suppliers = useMemo(() => {
+    const raw = favSuppliersResponse?.data || [];
+    return raw.map((s) => ({
+      id: s.supplierId,
+      name: s.name,
+      rating: s.rating || 9.5,
+      reviews: s.reviews || 0,
+    }));
+  }, [favSuppliersResponse]);
 
-        setSuppliers(mockFavouriteSuppliers);
-
-        setTemplates(mockFavouriteTemplates);
-
-        setCurrentOrder(mockCurrentOrder);
-      } catch (error) {
-        console.error(error);
-
-        setProducts([]);
-        setSuppliers([]);
-        setTemplates([]);
-        setCurrentOrder([]);
-      } finally {
-        setProductsLoading(false);
-      }
-    };
-
-    fetchFavouriteData();
-  }, []);
+  // Map live templates
+  const templates = useMemo(() => {
+    const raw = templatesResponse?.data || [];
+    return raw.map((t) => ({
+      id: t.id,
+      name: t.name,
+      productCount: t.items?.length || t.itemsCount || 0,
+      createdAt: new Date(t.createdAt).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      lastUsed: "Recently",
+      products: (t.items || []).map(
+        (i) => `${i.name} - ${i.pack || i.unit || "Unit"} - ${i.quantity}`
+      ),
+    }));
+  }, [templatesResponse]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product: any) =>
-      product.name
-        .toLowerCase()
-        .includes(search.toLowerCase())
+      product.name.toLowerCase().includes(search.toLowerCase())
     );
   }, [products, search]);
 
   const filteredSuppliers = useMemo(() => {
     return suppliers.filter((supplier: any) =>
-      supplier.name
-        .toLowerCase()
-        .includes(search.toLowerCase())
+      supplier.name.toLowerCase().includes(search.toLowerCase())
     );
   }, [suppliers, search]);
 
-  const handleRemoveSupplier = (id: number | string) => {
-    setSuppliers((prev) => prev.filter((s) => s.id !== id));
-    toast.success("Supplier removed from favourites!");
+  const handleRemoveSupplier = async (id: number | string) => {
+    try {
+      await removeFavouriteMutation(String(id)).unwrap();
+      toast.success("Supplier removed from favourites!");
+    } catch (err: any) {
+      showErrorToast(err, "Failed to remove supplier from favourites");
+    }
   };
 
   const orderQuantities = useMemo(() => {
@@ -194,37 +198,24 @@ export const useFavourites = () => {
     );
   };
 
-  const handleFavourite = (productId: string) => {
-    setProducts((prev) =>
-      prev.map((p) =>
-        String(p.id) === String(productId)
-          ? { ...p, favourite: !p.favourite }
-          : p
-      )
-    );
+  const handleFavourite = (_productId: string) => {
+    // Local toggle indicator
   };
 
   return {
     tabs,
     activeTab,
     setActiveTab,
-
-    productsLoading,
-
+    productsLoading: isLoadingProducts || isLoadingSuppliers,
     suppliers: filteredSuppliers,
     allSuppliers: suppliers,
     handleRemoveSupplier,
-
     templates,
-
     currentOrder,
     orderQuantities,
-
     search,
     setSearch,
-
     filteredProducts,
-
     handleIncrease,
     handleDecrease,
     handleProductIncrease,
@@ -232,3 +223,5 @@ export const useFavourites = () => {
     handleFavourite,
   };
 };
+
+export default useFavourites;

@@ -1,84 +1,86 @@
-import { useEffect, useState } from "react";
-import { mockInviteMember } from "../data/mockInviteMember";
+import { useState } from "react";
+import { toast } from "sonner";
+import { showErrorToast } from "../utils/toastError";
+import { useInviteTeamMemberMutation } from "../redux/features/settings/supplierSettingsApi";
 
-export default function useInviteMember() {
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+export interface InviteFormData {
+  fullName: string;
+  email: string;
+  role: string;
+  permissions: string[];
+}
 
-  const [formData, setFormData] = useState<any>({
-    fullName: "",
-    email: "",
-    role: "",
-    permissions: [],
-  });
+const INITIAL_FORM: InviteFormData = {
+  fullName: "",
+  email: "",
+  role: "",
+  permissions: ["orders", "companyDetails", "documents", "favourites"],
+};
 
-  useEffect(() => {
-    fetchInviteMember();
-  }, []);
-
-  const fetchInviteMember = async () => {
-    try {
-      setLoading(true);
-
-      // TODO: Replace with API
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      setFormData(mockInviteMember);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+export default function useInviteMember(onSuccess?: () => void) {
+  const [inviteMemberMutation, { isLoading: saving }] = useInviteTeamMemberMutation();
+  const [formData, setFormData] = useState<InviteFormData>(INITIAL_FORM);
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
-
-    setFormData((prev: any) => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
   const handlePermissionChange = (permission: string) => {
-    setFormData((prev: any) => {
+    setFormData((prev) => {
       const exists = prev.permissions.includes(permission);
-
       return {
         ...prev,
         permissions: exists
-          ? prev.permissions.filter(
-              (item: string) => item !== permission
-            )
+          ? prev.permissions.filter((item) => item !== permission)
           : [...prev.permissions, permission],
       };
     });
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (): Promise<boolean> => {
+    if (!formData.fullName.trim()) {
+      showErrorToast("Please enter member full name");
+      return false;
+    }
+    if (!formData.email.trim()) {
+      showErrorToast("Please enter member email address");
+      return false;
+    }
+
     try {
-      setSaving(true);
+      const permissionsMap: Record<string, boolean> = {};
+      formData.permissions.forEach((perm) => {
+        permissionsMap[perm] = true;
+      });
 
-      // TODO: Replace with API
+      await inviteMemberMutation({
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
+        position: formData.role || "Staff",
+        permissions: permissionsMap,
+      }).unwrap();
 
-      console.log(formData);
+      toast.success("Invitation sent successfully!");
+      setFormData(INITIAL_FORM);
+      onSuccess?.();
+      return true;
     } catch (error) {
-      console.error(error);
-    } finally {
-      setSaving(false);
+      showErrorToast(error, "Failed to send invitation");
+      return false;
     }
   };
 
   return {
-    loading,
+    loading: false,
     saving,
-
     formData,
-
+    setFormData,
     handleChange,
     handlePermissionChange,
     handleSubmit,

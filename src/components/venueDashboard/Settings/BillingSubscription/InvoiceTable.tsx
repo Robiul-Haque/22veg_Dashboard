@@ -1,9 +1,8 @@
-import type { InvoiceRecord } from "../../../../data/mockBillingSubscription";
+import type { BillingInvoiceItem } from "../../../../types/supplierSettings";
 import InvoiceStatusBadge from "../../../ui/InvoiceStatusBadge";
 
-
 interface InvoiceTableProps {
-  invoices: InvoiceRecord[];
+  invoices: BillingInvoiceItem[];
 }
 
 export default function InvoiceTable({ invoices }: InvoiceTableProps) {

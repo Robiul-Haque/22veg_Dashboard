@@ -4,15 +4,36 @@ import { Plus } from "lucide-react";
 import SummaryTable from "./SummaryTable";
 
 import { useNavigate } from "react-router-dom";
-import { mockOrderSummary } from "../../../../data/mockOrderSummary";
 import Button from "../../../ui/Button";
 import Card from "../../../ui/Card";
 
 const DELIVERY_CHARGE = 6.99;
 
-const OrderSummary = () => {
-  const [items, setItems] = useState(mockOrderSummary);
-  const navigate = useNavigate()
+interface OrderSummaryProps {
+  initialItems?: any[];
+}
+
+const OrderSummary: React.FC<OrderSummaryProps> = ({ initialItems = [] }) => {
+  const [items, setItems] = useState<any[]>(() => {
+    if (initialItems && initialItems.length > 0) return initialItems;
+    try {
+      const saved = sessionStorage.getItem("venue_active_cart");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((item: any) => ({
+            id: item.product?.id || item.id,
+            name: item.product?.name || item.name || "Produce Item",
+            unit: item.product?.unit || item.unit || "1 Box",
+            price: Number(item.product?.price || item.price || 3.50),
+            quantity: item.quantity || 1,
+          }));
+        }
+      }
+    } catch (_) {}
+    return [];
+  });
+  const navigate = useNavigate();
 
   const increase = (id: string) => {
     setItems((prev) =>
@@ -72,6 +93,7 @@ const OrderSummary = () => {
           <Button
             variant="secondary"
             className="gap-2"
+            onClick={() => navigate("/dashboard/venue/start-search")}
           >
             <Plus size={16} />
 

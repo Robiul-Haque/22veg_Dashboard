@@ -56,10 +56,13 @@ import SupplierPaymentDetails from '../components/supplierDashboard/Settings/Pay
 import SupplierSecurity from '../components/supplierDashboard/Settings/Security';
 import SupplierTeamMembers from '../components/supplierDashboard/Settings/TeamMembers';
 
+// landing page
+import LandingPage from '../pages/landingPage';
+
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate to="/login" replace />,
+    element: <LandingPage />,
   },
   // Public/Guest-only Auth Routes (redirects to dashboard if already authenticated)
   {

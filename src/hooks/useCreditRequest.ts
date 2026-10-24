@@ -1,12 +1,55 @@
 import { useState } from "react";
-import mockCreditRequest from "../data/mockCreditRequest";
+import { toast } from "sonner";
+
+const INITIAL_FORM_DATA = {
+  businessInformation: {
+    registeredBusinessName: "",
+    tradingName: "",
+    companyRegistrationNumber: "",
+    yearsInBusiness: "",
+    vatNumber: "",
+    registeredBusinessAddress: "",
+    tradingAddress: "",
+  },
+  director: {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    dateOfBirth: "",
+    homeAddress: "",
+  },
+  bankingDetails: {
+    accountName: "",
+    bankName: "",
+    accountNumber: "",
+    sortCode: "",
+    bankAddress: "",
+  },
+  tradeReferences: {
+    reference1: {
+      companyName: "",
+      email: "",
+      address: "",
+      phone: "",
+      years: "",
+    },
+    reference2: {
+      companyName: "",
+      email: "",
+      address: "",
+      phone: "",
+      years: "",
+    },
+  },
+};
 
 export default function useCreditRequest() {
   const [loading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [step, setStep] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formData, setFormData] = useState<any>(mockCreditRequest);
+  const [formData, setFormData] = useState<any>(INITIAL_FORM_DATA);
 
   const handleChange = (
     section: string,
@@ -64,22 +107,22 @@ export default function useCreditRequest() {
   };
 
   const handleSubmit = async () => {
+    setSaving(true);
     try {
-      setSaving(true);
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      console.log("Submitted credit request application:", formData);
+      await new Promise((resolve) => setTimeout(resolve, 500));
       setIsSubmitted(true);
-    } catch (error) {
-      console.error(error);
+      toast.success("Credit account application submitted successfully!");
+    } catch {
+      toast.error("Failed to submit credit account application");
     } finally {
       setSaving(false);
     }
   };
 
   const resetForm = () => {
-    setFormData(mockCreditRequest);
     setStep(1);
     setIsSubmitted(false);
+    setFormData(INITIAL_FORM_DATA);
   };
 
   return {
@@ -88,7 +131,6 @@ export default function useCreditRequest() {
     step,
     isSubmitted,
     formData,
-    setStep,
     goToStep,
     handleChange,
     handleTradeReferenceChange,
@@ -97,4 +139,4 @@ export default function useCreditRequest() {
     handleSubmit,
     resetForm,
   };
-}
+}

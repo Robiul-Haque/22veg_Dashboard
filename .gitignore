@@ -25,3 +25,7 @@ dist-ssr
 
 .vercel
 .env*
+
+# Local info and credentials
+login-info.txt
+*.local.txt

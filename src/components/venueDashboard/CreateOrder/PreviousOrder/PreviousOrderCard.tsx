@@ -10,6 +10,7 @@ interface Props {
 
 export default function PreviousOrderCard({
   order,
+  onReorder,
 }: Props) {
   const [showBreakdown, setShowBreakdown] = useState(false);
   const navigate = useNavigate()
@@ -20,9 +21,14 @@ export default function PreviousOrderCard({
 
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <span className="px-3.5 py-2 rounded-lg border border-gray-200 text-sm text-gray-500">
-            {order.date}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-neutral-700 bg-neutral-50">
+              {order.id}
+            </span>
+            <span className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500">
+              {order.date}
+            </span>
+          </div>
 
           <div className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center">
             <RotateCcw size={18} className="text-primary" />
@@ -121,8 +127,27 @@ export default function PreviousOrderCard({
 
       {/* Button */}
       <Button
-        onClick={() => navigate("/dashboard/venue/start-search")}
-        className="w-full rounded-md py-3 flex items-center justify-center gap-2 font-semibold transition"
+        onClick={() => {
+          if (onReorder) {
+            onReorder(order);
+          } else {
+            try {
+              const cartItems = (order.breakdown || []).map((it: any, idx: number) => ({
+                id: String(idx + 1),
+                product: {
+                  id: String(idx + 1),
+                  name: it.name,
+                  unit: "1 Box",
+                  price: parseFloat(it.unitPrice.replace(/[^0-9.]/g, "")) || 3.5,
+                },
+                quantity: it.quantity || 1,
+              }));
+              sessionStorage.setItem("venue_active_cart", JSON.stringify(cartItems));
+            } catch (_) {}
+            navigate("/dashboard/venue/confirm");
+          }
+        }}
+        className="w-full rounded-md py-3 flex items-center justify-center gap-2 font-semibold transition cursor-pointer"
       >
         <RotateCcw size={18} />
         Reorder Again

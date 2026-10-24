@@ -13,9 +13,10 @@ interface Props {
   onDownloadPdf?: (order: Order) => void;
   showPdfActions?: boolean;
   pagination?: React.ReactNode;
+  isLoading?: boolean;
 }
 
-const OrdersTable = ({ orders, onConfirm, onClick, onViewPdf, onDownloadPdf, showPdfActions = true, pagination }: Props) => {
+const OrdersTable = ({ orders, onConfirm, onClick, onViewPdf, onDownloadPdf, showPdfActions = true, pagination, isLoading = false }: Props) => {
   return (
     <div className="rounded-3xl border border-[#F4F4F4] bg-white p-4 sm:p-6 shadow-xs font-cormorant text-left flex flex-col gap-6">
       <div className="overflow-hidden rounded-2xl border border-[#F4F4F4] bg-white shadow-xs">
@@ -57,7 +58,16 @@ const OrdersTable = ({ orders, onConfirm, onClick, onViewPdf, onDownloadPdf, sho
             </thead>
 
             <tbody>
-              {orders.length ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={7} className="px-6 py-20 text-center text-sm text-[#64748B]">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <div className="w-6 h-6 border-2 border-forest-green border-t-transparent rounded-full animate-spin" />
+                      <span>Loading orders...</span>
+                    </div>
+                  </td>
+                </tr>
+              ) : orders.length ? (
                 orders.map((order, idx) => (
                   <OrderRow
                     key={`${order.id}-${idx}`}

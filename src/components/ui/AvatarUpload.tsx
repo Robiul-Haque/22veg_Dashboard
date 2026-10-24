@@ -1,4 +1,4 @@
-import { Camera } from "lucide-react";
+import { Camera, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 interface Props {
@@ -10,8 +10,10 @@ interface Props {
 export default function AvatarUpload({ image, file, onChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState("");
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
+    setHasError(false);
     if (file) {
       const objectUrl = URL.createObjectURL(file);
       setPreview(objectUrl);
@@ -33,11 +35,19 @@ export default function AvatarUpload({ image, file, onChange }: Props) {
 
   return (
     <div className="relative h-20 w-20">
-      <img
-        src={preview || "https://placehold.co/80x80"}
-        alt="Avatar"
-        className="h-full w-full rounded-full object-cover"
-      />
+      {preview && !hasError ? (
+        <img
+          src={preview}
+          alt="Avatar"
+          crossOrigin="anonymous"
+          className="h-full w-full rounded-full object-cover"
+          onError={() => setHasError(true)}
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-400">
+          <User className="h-8 w-8 text-slate-400" />
+        </div>
+      )}
 
       <button
         type="button"
