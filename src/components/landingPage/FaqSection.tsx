@@ -25,7 +25,7 @@ const faqList: FaqItem[] = [
     id: 3,
     question: 'How do I contact customer support?',
     answer:
-      'Our dedicated customer support team is available via in-app live chat, email at support@22veg.com, or through the Help & Support tab in your account dashboard. We respond swiftly during standard business hours.',
+      'Our dedicated customer support team is available via in-app live chat, email at support@22veg.co.uk, or through the Help & Support tab in your account dashboard. We respond swiftly during standard business hours.',
   },
   {
     id: 4,

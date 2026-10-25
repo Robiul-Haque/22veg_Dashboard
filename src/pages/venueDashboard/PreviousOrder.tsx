@@ -75,6 +75,8 @@ export const PreviousOrder: React.FC = () => {
                     unit: "1 Box",
                     price: parseFloat(it.unitPrice.replace(/[^0-9.]/g, "")) || 3.5,
                 },
+                name: it.name,
+                unit: "1 Box",
                 quantity: it.quantity || 1,
             }));
             sessionStorage.setItem("venue_active_cart", JSON.stringify(cartItems));

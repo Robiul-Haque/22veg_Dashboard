@@ -31,19 +31,68 @@ export const Confirm: React.FC = () => {
     const activeSupplierName = selectedSupplier?.name || favsResponse?.data?.[0]?.name || "Kent Veg Box Ltd";
 
 
+    const toStorageCart = (list: any[]) => {
+        return list.map(item => ({
+            id: item.id,
+            product: {
+                id: item.id,
+                name: typeof item.product === 'object' ? item.product.name : item.product,
+                unit: item.unit,
+                price: item.unitPrice,
+            },
+            name: typeof item.product === 'object' ? item.product.name : item.product,
+            unit: item.unit,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+        }));
+    };
+
     const [items, setItems] = useState<any[]>(() => {
         try {
             const saved = sessionStorage.getItem("venue_active_cart");
             if (saved) {
                 const parsed = JSON.parse(saved);
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                    return parsed.map((item: any, idx: number) => ({
-                        id: item.product?.id || item.id || String(idx + 1),
-                        product: item.product?.name || item.name || "Produce Item",
-                        unit: item.product?.unit || item.unit || "1 Box",
-                        quantity: item.quantity || 1,
-                        unitPrice: Number(item.product?.price || item.unitPrice || 3.50),
-                    }));
+                    return parsed
+                        .filter((item: any) => {
+                            if (!item) return false;
+                            const name =
+                                (typeof item.product === "object" && item.product?.name) ||
+                                (typeof item.product === "string" && item.product.trim()) ||
+                                item.name;
+                            return Boolean(name) && Number(item.quantity) > 0;
+                        })
+                        .map((item: any, idx: number) => {
+                            const name =
+                                (typeof item.product === "object" && item.product?.name) ||
+                                (typeof item.product === "string" ? item.product : "") ||
+                                item.name ||
+                                "Produce Item";
+                            const unit =
+                                (typeof item.product === "object" && (item.product?.unit || item.product?.pack)) ||
+                                item.unit ||
+                                item.pack ||
+                                "1 Box";
+                            const id = String(
+                                (typeof item.product === "object" && item.product?.id) ||
+                                item.id ||
+                                idx + 1
+                            );
+                            const price = Number(
+                                (typeof item.product === "object" && item.product?.price) ||
+                                item.unitPrice ||
+                                item.price ||
+                                3.50
+                            );
+
+                            return {
+                                id,
+                                product: name,
+                                unit,
+                                quantity: Number(item.quantity || 1),
+                                unitPrice: price,
+                            };
+                        });
                 }
             }
         } catch (_) {}
@@ -60,7 +109,7 @@ export const Confirm: React.FC = () => {
                     }
                     : item
             );
-            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(next)); } catch (_) {}
+            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(toStorageCart(next))); } catch (_) {}
             return next;
         });
     };
@@ -77,7 +126,7 @@ export const Confirm: React.FC = () => {
                         : item
                 )
                 .filter(item => item.quantity > 0);
-            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(next)); } catch (_) {}
+            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(toStorageCart(next))); } catch (_) {}
             return next;
         });
     };
@@ -116,7 +165,7 @@ export const Confirm: React.FC = () => {
             await createVenueOrder({
                 supplierId: activeSupplierId,
                 items: items.map((it) => ({
-                    name: it.product,
+                    name: typeof it.product === 'object' && it.product?.name ? it.product.name : (typeof it.product === 'string' ? it.product : (it.name || "Produce Item")),
                     quantity: it.quantity,
                     unitPrice: it.unitPrice,
                 })),

@@ -14,7 +14,10 @@ export default function ChatMessage({ message, index }: Props) {
   const isMe = message.sender === "me";
 
   const handleDownload = () => {
-    // TODO: Replace MOCK_INVOICE with API-fetched invoice when available
+    if (message.file?.fileUrl) {
+      window.open(message.file.fileUrl, "_blank");
+      return;
+    }
     generateInvoicePDF(MOCK_INVOICE);
   };
 

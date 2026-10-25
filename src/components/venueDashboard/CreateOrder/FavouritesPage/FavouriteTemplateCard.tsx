@@ -150,6 +150,8 @@ export default function FavouriteTemplateCard({ template }: Props) {
                                 unit: it.pack || it.unit || "1 Box",
                                 price: 4.5,
                             },
+                            name: it.name,
+                            unit: it.pack || it.unit || "1 Box",
                             quantity: it.quantity || 1,
                         }));
                         sessionStorage.setItem("venue_active_cart", JSON.stringify(itemsToOrder));

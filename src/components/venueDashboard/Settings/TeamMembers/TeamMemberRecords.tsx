@@ -3,11 +3,12 @@ import TeamMemberRecordCard from "./TeamMemberRecordCard";
 interface Props {
   members: any;
   onPermissionChange?: (memberId: string, permission: string, value: boolean) => void;
+  onDelete?: (memberId: string) => void;
 }
 
 const columns = ["Staff Member", "Role", "Orders", "Company Details", "Documents", "Favourites", "Team Members", ""];
 
-export default function TeamMemberRecords({ members, onPermissionChange }: Props) {
+export default function TeamMemberRecords({ members, onPermissionChange, onDelete }: Props) {
   if (!members) return (<div className="rounded-3xl bg-white p-10 text-center text-neutral-500">No records found.</div>);
   if (!Array.isArray(members) || members.length === 0) return (<div className="rounded-3xl bg-white p-10 text-center text-neutral-500">No team members available.</div>);
 
@@ -44,6 +45,7 @@ export default function TeamMemberRecords({ members, onPermissionChange }: Props
                   key={member?.id ?? index}
                   member={member}
                   onPermissionChange={onPermissionChange}
+                  onDelete={onDelete}
                 />
               ))}
             </tbody>

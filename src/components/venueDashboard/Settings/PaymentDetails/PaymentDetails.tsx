@@ -130,7 +130,7 @@ export default function PaymentDetails() {
                 )}
               </div>
               <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">
-                Enjoy 30-day net payment terms with up to £15,000 credit limit across approved suppliers.
+                Enjoy 30-day payment terms with up to £5,000 credit limit across approved suppliers.
               </p>
             </div>
           </div>
@@ -148,10 +148,10 @@ export default function PaymentDetails() {
             </span>
           </div>
           <h4 className="text-xl font-bold text-[#0A0A0A]">
-            30-Day Pay Later Terms • £15,000 Limit
+            30-Day Pay Later Terms • £5,000 Limit
           </h4>
           <p className="text-xs sm:text-sm text-gray-600">
-            You can pay monthly invoices consolidated across all supplier deliveries.
+            Pay all invoices via a single monthly statement per supplier.
           </p>
         </div>
 

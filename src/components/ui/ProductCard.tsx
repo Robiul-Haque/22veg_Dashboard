@@ -34,14 +34,15 @@ export default function ProductCard({
         type="button"
         onClick={onFavourite}
         className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F5F580] hover:bg-gray-100 transition cursor-pointer"
-        aria-label="Toggle favourite"
+        title={product.favourite ? "Remove from favourites" : "Add to favourites"}
+        aria-label={product.favourite ? "Remove from favourites" : "Add to favourites"}
       >
         <Heart
           size={18}
           className={
             product.favourite
               ? "fill-primary text-primary"
-              : "text-gray-500"
+              : "text-gray-400 hover:text-gray-600"
           }
         />
       </button>

@@ -31,6 +31,19 @@ export default function ProductGrid({
     );
   };
 
+  if (products.length === 0) {
+    return (
+      <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 p-8 text-center font-cormorant">
+        <h3 className="font-cormorant text-xl font-semibold text-neutral-800">
+          No products found
+        </h3>
+        <p className="mt-1 font-cormorant text-base text-neutral-500">
+          No products match your current view. Click the heart icon on any product in Search Products to add it to favourites.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
       {products.map((product: any) => (

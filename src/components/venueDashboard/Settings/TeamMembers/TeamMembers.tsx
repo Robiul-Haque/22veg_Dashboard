@@ -6,7 +6,7 @@ import TeamMemberRecords from "./TeamMemberRecords";
 import InviteMemberModal from "./InviteMemberModal";
 
 export default function TeamMembers() {
-  const { loading, saving, teamMembers, handlePermissionChange, handleSubmit } = useTeamMembers();
+  const { loading, saving, teamMembers, handlePermissionChange, handleSubmit, handleDeleteMember } = useTeamMembers();
   const [openInviteModal, setOpenInviteModal] = useState(false);
 
   if (loading) return <Loading />;
@@ -49,6 +49,7 @@ export default function TeamMembers() {
         <TeamMemberRecords
           members={teamMembers}
           onPermissionChange={handlePermissionChange}
+          onDelete={handleDeleteMember}
         />
 
         <div className="mt-6 sm:mt-8 flex justify-end">

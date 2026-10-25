@@ -108,10 +108,10 @@ const ContactSection: React.FC = () => {
                       Email Support
                     </span>
                     <a
-                      href="mailto:support@ourfamilydocs.com"
+                      href="mailto:support@22veg.co.uk"
                       className="text-[#0E5652] hover:text-[#013220] text-base sm:text-lg font-normal font-['Cormorant_Garamond'] leading-relaxed transition-colors duration-200 mt-0.5"
                     >
-                      support@ourfamilydocs.com
+                      support@22veg.co.uk
                     </a>
                   </div>
                 </motion.div>

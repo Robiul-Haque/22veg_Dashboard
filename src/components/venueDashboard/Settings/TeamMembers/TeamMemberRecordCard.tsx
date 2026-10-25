@@ -4,15 +4,20 @@ import TeamMemberActions from "./TeamMemberActions";
 interface Props {
   member: any;
   onPermissionChange?: (memberId: string, permission: string, value: boolean) => void;
+  onDelete?: (memberId: string) => void;
 }
 
-export default function TeamMemberRecordCard({ member, onPermissionChange }: Props) {
+export default function TeamMemberRecordCard({ member, onPermissionChange, onDelete }: Props) {
+  const avatarSrc =
+    member?.avatar ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(member?.fullName || "Staff")}&background=013220&color=fff`;
+
   return (
     <tr className="group border-b border-[#F0F0F0] hover:bg-[#FAFAFA] transition-colors duration-150 last:border-b-0">
       <td className="px-4 sm:px-6 py-3.5 sm:py-4 text-left">
         <div className="flex items-center gap-3 min-w-0">
           <img
-            src={member?.avatar}
+            src={avatarSrc}
             alt={member?.fullName ?? "Avatar"}
             className="h-10 w-10 shrink-0 rounded-full object-cover"
           />
@@ -79,7 +84,10 @@ export default function TeamMemberRecordCard({ member, onPermissionChange }: Pro
       </td>
 
       <td className="px-3 sm:px-4 pr-5 sm:pr-7 text-right">
-        <TeamMemberActions member={member} />
+        <TeamMemberActions
+          member={member}
+          onDelete={() => member?.id && onDelete?.(member.id)}
+        />
       </td>
     </tr>
   );

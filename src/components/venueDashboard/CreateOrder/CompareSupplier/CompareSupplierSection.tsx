@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import SupplierGrid from "./SupplierGrid";
 import Tabs from "../../../ui/Tabs";
 
-import { useGetFavouritesQuery } from "../../../../redux/features/favourite/favouriteApi";
+import { useGetAllSuppliersQuery, useGetFavouritesQuery } from "../../../../redux/features/favourite/favouriteApi";
 import { useGetVenueProductsQuery } from "../../../../redux/features/product/productApi";
 
 const SUPPLIER_TABS = ["All", "Best Value", "Second Best Value", "Best Reviews"];
@@ -13,40 +13,113 @@ export default function CompareSupplierSection() {
   const [activeTab, setActiveTab] = useState("All");
   const [search, setSearch] = useState("");
 
-  const { data: favResponse, isLoading } = useGetFavouritesQuery();
+  const { data: allSuppliersRes, isLoading: isLoadingAll } = useGetAllSuppliersQuery();
+  const { data: favResponse, isLoading: isLoadingFavs } = useGetFavouritesQuery();
   const { data: productsResponse } = useGetVenueProductsQuery();
 
-  const suppliers = useMemo(() => {
-    const rawFavs = favResponse?.data || [];
-    const rawProducts = productsResponse?.data || [];
-    if (rawFavs.length === 0) return [];
+  // Active cart items to compare
+  const cartItems = useMemo(() => {
+    try {
+      const saved = sessionStorage.getItem("venue_active_cart");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((it: any) => {
+            const name =
+              (typeof it.product === "object" && it.product?.name) ||
+              (typeof it.product === "string" && it.product.trim()) ||
+              it.name;
+            return Boolean(name) && Number(it.quantity) > 0;
+          });
+        }
+      }
+    } catch (_) {}
+    return [];
+  }, []);
 
-    return rawFavs.map((fav, idx) => ({
-      id: fav.supplierId || String(idx + 1),
-      name: fav.name,
-      rating: fav.rating || 9.5,
-      reviews: fav.reviews || 0,
-      badges: [
-        { label: idx === 0 ? "Best Value" : "Highest Rated", color: idx === 0 ? "green" : "cyan" },
-      ],
-      price: "£65.40",
-      deliveryFee: "£5.00",
-      minOrder: "£40.00",
-      leadTime: "Next day before 7am",
-      deliveryWindow: "Morning (06:00 - 09:00)",
-      products: rawProducts.map((p) => ({
-        name: p.name,
-        price: `£${Number(p.price || 0).toFixed(2)}`,
-        unit: p.unit || "Kg",
-      })),
-      summary: {
-        productTotal: "£65.40",
-        deliveryFee: "£5.00",
-        vat: "£14.08",
-        grandTotal: "£84.48",
-      },
-    }));
-  }, [favResponse, productsResponse]);
+  const suppliers = useMemo(() => {
+    const rawSuppliers = allSuppliersRes?.data || favResponse?.data || [];
+    const rawProducts = productsResponse?.data || [];
+    if (rawSuppliers.length === 0) return [];
+
+    return rawSuppliers.map((sup: any, idx: number) => {
+      // Build product breakdown based on actual cart items
+      let totalAmount = 0;
+      const breakdownProducts = cartItems.length > 0
+        ? cartItems.map((cItem: any, pIdx: number) => {
+            const pName =
+              (typeof cItem.product === "object" && cItem.product?.name) ||
+              (typeof cItem.product === "string" ? cItem.product : "") ||
+              cItem.name ||
+              "Produce Item";
+            const pUnit =
+              (typeof cItem.product === "object" && (cItem.product?.unit || cItem.product?.pack)) ||
+              cItem.unit ||
+              cItem.pack ||
+              "1 Box";
+            const matchedCatalog = rawProducts.find(
+              (p: any) => p.name.toLowerCase() === pName.toLowerCase()
+            );
+            const unitPriceNum = Number(
+              matchedCatalog?.price ||
+                (typeof cItem.product === "object" && cItem.product?.price) ||
+                cItem.unitPrice ||
+                cItem.price ||
+                4.5
+            );
+            const qty = Number(cItem.quantity || 1);
+            totalAmount += unitPriceNum * qty;
+
+            return {
+              id: String(cItem.id || pIdx + 1),
+              name: pName,
+              unit: pUnit,
+              qty,
+              price: `£${unitPriceNum.toFixed(2)}`,
+            };
+          })
+        : rawProducts.slice(0, 5).map((p: any) => {
+            const pPrice = Number(p.price || 0);
+            totalAmount += pPrice;
+            return {
+              id: String(p.id),
+              name: p.name,
+              unit: p.unit || "Kg",
+              qty: 1,
+              price: `£${pPrice.toFixed(2)}`,
+            };
+          });
+
+      const deliveryNum = 5.0;
+      const vatNum = totalAmount * 0.2;
+      const grandTotalNum = totalAmount + deliveryNum + vatNum;
+
+      return {
+        id: sup.supplierId || String(idx + 1),
+        name: sup.name,
+        rating: sup.rating || 9.5,
+        reviews: sup.reviews || 0,
+        badges: [
+          {
+            label: idx === 0 ? "Best Value" : idx === 1 ? "Second Best Value" : "Highest Rated",
+            color: idx === 0 ? "green" : idx === 1 ? "cyan" : "pink",
+          },
+        ],
+        price: `£${totalAmount.toFixed(2)}`,
+        deliveryFee: `£${deliveryNum.toFixed(2)}`,
+        minOrder: "£40.00",
+        leadTime: "Next day before 7am",
+        deliveryWindow: "Morning (06:00 - 09:00)",
+        products: breakdownProducts,
+        summary: {
+          productTotal: `£${totalAmount.toFixed(2)}`,
+          deliveryFee: `£${deliveryNum.toFixed(2)}`,
+          vat: `£${vatNum.toFixed(2)}`,
+          grandTotal: `£${grandTotalNum.toFixed(2)}`,
+        },
+      };
+    });
+  }, [allSuppliersRes, favResponse, productsResponse, cartItems]);
 
   const filteredSuppliers = useMemo(() => {
     return suppliers.filter((supplier: any) => {
@@ -106,7 +179,7 @@ export default function CompareSupplierSection() {
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoadingAll && isLoadingFavs ? (
         <div className="py-20 text-center text-gray-500 font-cormorant text-base">
           Loading suppliers...
         </div>
