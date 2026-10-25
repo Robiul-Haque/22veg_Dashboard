@@ -50,8 +50,8 @@ const StatusBadge: React.FC<{ status: SupplierCreditNoteStatus }> = ({ status })
   );
 };
 
-const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" }> = ({ children, align = "left" }) => (
-  <th className={cn("px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap", align === "center" ? "text-center" : "text-left")}>
+const TH: React.FC<{ children: React.ReactNode; align?: "left" | "center" | "right"; className?: string }> = ({ children, align = "left", className }) => (
+  <th className={cn("px-4 sm:px-6 py-3.5 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] whitespace-nowrap", align === "center" ? "text-center" : align === "right" ? "text-right" : "text-left", className)}>
     {children}
   </th>
 );
@@ -128,8 +128,8 @@ const CreditNoteRow: React.FC<CreditNoteRowProps> = ({ creditNote, index, isLast
     </td>
 
     {/* Actions */}
-    <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
-      <div className="flex items-center justify-center gap-2">
+    <td className="px-5 pr-6 sm:pr-8 py-4 text-right" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={() => onView(creditNote)}
@@ -240,10 +240,10 @@ export const SupplierOrderCreditNotes: React.FC = () => {
                 <col className="w-[13%]" />
                 <col className="w-[15%]" />
                 <col className="w-[11%]" />
-                <col className="w-[13%]" />
-                <col className="w-[9%]" />
-                <col className="w-[14%]" />
                 <col className="w-[12%]" />
+                <col className="w-[9%]" />
+                <col className="w-[12%]" />
+                <col className="w-[15%]" />
               </colgroup>
               <thead>
                 <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
@@ -254,7 +254,7 @@ export const SupplierOrderCreditNotes: React.FC = () => {
                   <TH>Reason</TH>
                   <TH>Amount</TH>
                   <TH align="center">Status</TH>
-                  <TH align="center">Action</TH>
+                  <TH align="right" className="pr-6 sm:pr-8">Action</TH>
                 </tr>
               </thead>
 

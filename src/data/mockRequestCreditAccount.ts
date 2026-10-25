@@ -46,7 +46,7 @@ const mockRequestCreditAccount = {
     creditAccount: {
         status: "Approved",
         title: "Credit Account",
-        description: "30-day items for 15,000 limit",
+        description: "30-day items for 5,000 limit",
         paymentSettingsTitle: "Payment Settings",
         paymentSettingsDescription:
             "Manage your payment method and credit account.",

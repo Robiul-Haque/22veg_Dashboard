@@ -35,33 +35,52 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({ initialItems = [] }) => {
   });
   const navigate = useNavigate();
 
+  const toStorageCart = (list: any[]) => {
+    return list.map((item) => ({
+      id: item.id,
+      product: {
+        id: item.id,
+        name: item.name,
+        unit: item.unit,
+        price: item.price,
+      },
+      name: item.name,
+      unit: item.unit,
+      quantity: item.quantity,
+      unitPrice: item.price,
+    }));
+  };
+
   const increase = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
+    setItems((prev) => {
+      const next = prev.map((item) =>
         item.id === id
           ? {
             ...item,
             quantity: item.quantity + 1,
           }
           : item
-      )
-    );
+      );
+      try { sessionStorage.setItem("venue_active_cart", JSON.stringify(toStorageCart(next))); } catch (_) {}
+      return next;
+    });
   };
 
   const decrease = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-            ...item,
-            quantity: Math.max(
-              0,
-              item.quantity - 1
-            ),
-          }
-          : item
-      )
-    );
+    setItems((prev) => {
+      const next = prev
+        .map((item) =>
+          item.id === id
+            ? {
+              ...item,
+              quantity: item.quantity - 1,
+            }
+            : item
+        )
+        .filter((item) => item.quantity > 0);
+      try { sessionStorage.setItem("venue_active_cart", JSON.stringify(toStorageCart(next))); } catch (_) {}
+      return next;
+    });
   };
 
   const subtotal = useMemo(() => {

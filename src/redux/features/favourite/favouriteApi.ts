@@ -17,6 +17,14 @@ export const favouriteApi = baseApi.injectEndpoints({
       providesTags: ['Favourites'],
     }),
 
+    getAllSuppliers: builder.query<ApiResponse<FavouriteSupplier[]>, void>({
+      query: () => ({
+        url: '/favourites/suppliers',
+        method: 'GET',
+      }),
+      providesTags: ['Favourites'],
+    }),
+
     addFavourite: builder.mutation<ApiResponse<any>, string>({
       query: (supplierId) => ({
         url: `/favourites/${supplierId}`,
@@ -38,6 +46,8 @@ export const favouriteApi = baseApi.injectEndpoints({
 export const {
   useGetFavouritesQuery,
   useLazyGetFavouritesQuery,
+  useGetAllSuppliersQuery,
+  useLazyGetAllSuppliersQuery,
   useAddFavouriteMutation,
   useRemoveFavouriteMutation,
 } = favouriteApi;

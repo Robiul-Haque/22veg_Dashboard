@@ -67,6 +67,7 @@ function mapBackendMessageToUI(m: BackendSupportMessage, index: number): Support
         ? {
             name: m.fileName,
             size: m.fileSize || "1.2 MB",
+            fileUrl: m.fileUrl ?? undefined,
           }
         : undefined,
   };

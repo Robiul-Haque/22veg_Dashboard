@@ -402,13 +402,13 @@ export const TeamMembers: React.FC = () => {
           <table className="table-fixed w-full min-w-225 border-collapse">
             <colgroup>
               <col className="w-[20%]" />
-              <col className="w-[14%]" />
+              <col className="w-[13%]" />
               <col className="w-[10%]" />
-              <col className="w-[14%]" />
+              <col className="w-[13%]" />
               <col className="w-[11%]" />
-              <col className="w-[12%]" />
               <col className="w-[11%]" />
-              <col className="w-[8%]" />
+              <col className="w-[11%]" />
+              <col className="w-[11%]" />
             </colgroup>
             <thead>
               <tr className="bg-[#F9FAFB] border-b border-[#F0F0F0]">
@@ -427,7 +427,7 @@ export const TeamMembers: React.FC = () => {
                     <span>{col.label}</span>
                   </th>
                 ))}
-                <th className="px-4 py-3 text-center font-cormorant text-sm font-semibold text-[#374151] whitespace-nowrap">
+                <th className="px-4 pr-6 sm:pr-8 py-3 text-right font-cormorant text-sm font-semibold text-[#374151] whitespace-nowrap">
                   Actions
                 </th>
               </tr>
@@ -489,8 +489,8 @@ export const TeamMembers: React.FC = () => {
                           </td>
                         ))}
 
-                        <td className="px-4 py-3">
-                          <div className="flex items-center justify-center gap-1.5">
+                        <td className="px-4 pr-6 sm:pr-8 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
                               type="button"
                               onClick={() => handleCopy(member)}

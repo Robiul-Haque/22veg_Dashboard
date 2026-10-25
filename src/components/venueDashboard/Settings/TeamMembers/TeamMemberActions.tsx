@@ -8,7 +8,7 @@ type Props = {
 
 export default function TeamMemberActions({member,onView,onEdit,onDelete}: Props) {
     return (
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 w-full whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 w-full whitespace-nowrap">
             <button
                 type="button"
                 onClick={() => onView?.(member)}

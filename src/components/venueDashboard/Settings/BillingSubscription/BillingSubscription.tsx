@@ -6,23 +6,18 @@ import InvoiceTable from "./InvoiceTable";
 import { UpgradePlanModal } from "../../../ui/UpgradePlanModal";
 
 export default function BillingSubscription() {
-  const {loading,saving,plan,infoCards,invoices,handleCancel} = useBillingSubscription();
-
-  const [currentPlan, setCurrentPlan] = useState<{ name: string; price: number } | null>(null);
+  const { loading, saving, plan, infoCards, invoices, handleUpgrade, handleCancel } = useBillingSubscription();
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
   if (loading) return <Loading />;
 
   if (!plan) return (<div className="rounded-2xl bg-white p-6 text-center text-gray-500">Billing information not found.</div>);
 
-  const activePlan = {
-    ...plan,
-    name: currentPlan?.name || plan.name,
-    price: currentPlan?.price ?? plan.price,
-  };
-
-  const handleConfirmUpgrade = (newName: string, newPrice: number) => {
-    setCurrentPlan({ name: newName, price: newPrice });
+  const handleConfirmUpgrade = async (newName: string, newPrice: number) => {
+    const success = await handleUpgrade(newName, newPrice);
+    if (success) {
+      setIsUpgradeModalOpen(false);
+    }
   };
 
   return (
@@ -43,7 +38,7 @@ export default function BillingSubscription() {
 
       {/* Current Plan */}
       <CurrentPlanCard
-        plan={activePlan}
+        plan={plan}
         saving={saving}
         infoCards={infoCards}
         onUpgrade={() => setIsUpgradeModalOpen(true)}
@@ -61,7 +56,7 @@ export default function BillingSubscription() {
       <UpgradePlanModal
         isOpen={isUpgradeModalOpen}
         onClose={() => setIsUpgradeModalOpen(false)}
-        currentPlanName={activePlan.name}
+        currentPlanName={plan.name}
         onConfirmUpgrade={handleConfirmUpgrade}
         isSupplier={false}
       />

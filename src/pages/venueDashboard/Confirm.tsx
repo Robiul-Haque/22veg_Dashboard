@@ -19,15 +19,33 @@ export const Confirm: React.FC = () => {
     const { data: favsResponse } = useGetFavouritesQuery();
     const defaultSupplierId = favsResponse?.data?.[0]?.supplierId;
 
-    const targetSupplierId =
-        (typeof window !== "undefined" ? sessionStorage.getItem("venue_selected_supplier_id") : null) ||
-        defaultSupplierId;
-    const targetSupplierName =
-        (typeof window !== "undefined" ? sessionStorage.getItem("venue_selected_supplier_name") : null) ||
-        favsResponse?.data?.find((f) => f.supplierId === targetSupplierId)?.name ||
-        favsResponse?.data?.[0]?.name ||
-        "Kent Veg Box Ltd";
+    const [selectedSupplier] = useState<any>(() => {
+        try {
+            const saved = sessionStorage.getItem("venue_selected_supplier");
+            if (saved) return JSON.parse(saved);
+        } catch (_) {}
+        return null;
+    });
 
+    const activeSupplierId = selectedSupplier?.id || selectedSupplier?.supplierId || defaultSupplierId;
+    const activeSupplierName = selectedSupplier?.name || favsResponse?.data?.[0]?.name || "Kent Veg Box Ltd";
+
+
+    const toStorageCart = (list: any[]) => {
+        return list.map(item => ({
+            id: item.id,
+            product: {
+                id: item.id,
+                name: typeof item.product === 'object' ? item.product.name : item.product,
+                unit: item.unit,
+                price: item.unitPrice,
+            },
+            name: typeof item.product === 'object' ? item.product.name : item.product,
+            unit: item.unit,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+        }));
+    };
 
     const [items, setItems] = useState<any[]>(() => {
         try {
@@ -35,13 +53,46 @@ export const Confirm: React.FC = () => {
             if (saved) {
                 const parsed = JSON.parse(saved);
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                    return parsed.map((item: any, idx: number) => ({
-                        id: item.product?.id || item.id || String(idx + 1),
-                        product: item.product?.name || item.name || "Produce Item",
-                        unit: item.product?.unit || item.unit || "1 Box",
-                        quantity: item.quantity || 1,
-                        unitPrice: Number(item.product?.price || item.unitPrice || 3.50),
-                    }));
+                    return parsed
+                        .filter((item: any) => {
+                            if (!item) return false;
+                            const name =
+                                (typeof item.product === "object" && item.product?.name) ||
+                                (typeof item.product === "string" && item.product.trim()) ||
+                                item.name;
+                            return Boolean(name) && Number(item.quantity) > 0;
+                        })
+                        .map((item: any, idx: number) => {
+                            const name =
+                                (typeof item.product === "object" && item.product?.name) ||
+                                (typeof item.product === "string" ? item.product : "") ||
+                                item.name ||
+                                "Produce Item";
+                            const unit =
+                                (typeof item.product === "object" && (item.product?.unit || item.product?.pack)) ||
+                                item.unit ||
+                                item.pack ||
+                                "1 Box";
+                            const id = String(
+                                (typeof item.product === "object" && item.product?.id) ||
+                                item.id ||
+                                idx + 1
+                            );
+                            const price = Number(
+                                (typeof item.product === "object" && item.product?.price) ||
+                                item.unitPrice ||
+                                item.price ||
+                                3.50
+                            );
+
+                            return {
+                                id,
+                                product: name,
+                                unit,
+                                quantity: Number(item.quantity || 1),
+                                unitPrice: price,
+                            };
+                        });
                 }
             }
         } catch (_) {}
@@ -58,7 +109,7 @@ export const Confirm: React.FC = () => {
                     }
                     : item
             );
-            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(next)); } catch (_) {}
+            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(toStorageCart(next))); } catch (_) {}
             return next;
         });
     };
@@ -75,10 +126,12 @@ export const Confirm: React.FC = () => {
                         : item
                 )
                 .filter(item => item.quantity > 0);
-            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(next)); } catch (_) {}
+            try { sessionStorage.setItem("venue_active_cart", JSON.stringify(toStorageCart(next))); } catch (_) {}
             return next;
         });
     };
+
+
 
     const subtotal =
         items.reduce(
@@ -87,8 +140,13 @@ export const Confirm: React.FC = () => {
             0
         );
 
-    const delivery = items.length > 0 ? 5.00 : 0;
+
+    const delivery = 69.23;
+
+
     const total = subtotal + delivery;
+
+
 
     const user = useAppSelector((state) => state.auth.user);
     const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
@@ -99,15 +157,15 @@ export const Confirm: React.FC = () => {
                 toast.error("Please add at least one item before placing the order.");
                 return;
             }
-            if (!targetSupplierId) {
-                toast.error("Supplier information is required. Please check your favourites.");
+            if (!activeSupplierId) {
+                toast.error("Supplier information is required. Please select a supplier.");
                 return;
             }
 
             await createVenueOrder({
-                supplierId: targetSupplierId,
+                supplierId: activeSupplierId,
                 items: items.map((it) => ({
-                    name: it.product,
+                    name: typeof it.product === 'object' && it.product?.name ? it.product.name : (typeof it.product === 'string' ? it.product : (it.name || "Produce Item")),
                     quantity: it.quantity,
                     unitPrice: it.unitPrice,
                 })),
@@ -118,8 +176,7 @@ export const Confirm: React.FC = () => {
 
             try {
                 sessionStorage.removeItem("venue_active_cart");
-                sessionStorage.removeItem("venue_selected_supplier_id");
-                sessionStorage.removeItem("venue_selected_supplier_name");
+                sessionStorage.removeItem("venue_selected_supplier");
             } catch (_) {}
             toast.success("Order placed successfully!");
             navigate("/dashboard/venue/orders");
@@ -152,21 +209,36 @@ export const Confirm: React.FC = () => {
                 <div className="xl:sticky xl:top-6">
 
                     <OrderSummary
+
                         items={items}
-                        supplierName={targetSupplierName}
+
                         onIncrease={increaseQuantity}
+
                         onDecrease={decreaseQuantity}
+
                         subtotal={subtotal}
+
                         delivery={delivery}
+
                         total={total}
+
+                        supplierName={activeSupplierName}
+
                         onAddProduct={() => {
                             navigate("/dashboard/venue/start-search")
                         }}
+
+
                         onPayAccount={handlePlaceOrder}
+
+
                         onPayCard={handlePlaceOrder}
+
+
                         onBack={() => {
                             navigate(-1)
                         }}
+
                     />
 
                 </div>

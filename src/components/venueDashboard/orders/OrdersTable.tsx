@@ -51,7 +51,7 @@ const OrdersTable = ({ orders, onConfirm, onClick, onViewPdf, onDownloadPdf, sho
                 <th className={cn(ui.tableHeader, "px-4 sm:px-6 py-3.5 text-center")}>
                   Status
                 </th>
-                <th className={cn(ui.tableHeader, "px-4 sm:px-6 py-3.5 text-center")}>
+                <th className={cn(ui.tableHeader, "px-4 sm:px-6 pr-6 sm:pr-8 py-3.5 text-right")}>
                   Action
                 </th>
               </tr>

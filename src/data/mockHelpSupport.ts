@@ -30,6 +30,7 @@ export interface SupportMessage {
     name: string;
     size: string;
     invoiceId?: string; // present when file is a downloadable invoice
+    fileUrl?: string | null;
   };
 }
 

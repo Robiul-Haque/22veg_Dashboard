@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import SupplierGrid from "./SupplierGrid";
 import Tabs from "../../../ui/Tabs";
 
-import { useGetFavouritesQuery } from "../../../../redux/features/favourite/favouriteApi";
+import { useGetAllSuppliersQuery, useGetFavouritesQuery } from "../../../../redux/features/favourite/favouriteApi";
 import { useGetVenueProductsQuery } from "../../../../redux/features/product/productApi";
 
 const SUPPLIER_TABS = ["All", "Best Value", "Second Best Value", "Best Reviews"];
@@ -13,95 +13,113 @@ export default function CompareSupplierSection() {
   const [activeTab, setActiveTab] = useState("All");
   const [search, setSearch] = useState("");
 
-  const { data: favResponse, isLoading } = useGetFavouritesQuery();
-  const { data: productsResponse } = useGetVenueProductsQuery({ limit: 100 });
+  const { data: allSuppliersRes, isLoading: isLoadingAll } = useGetAllSuppliersQuery();
+  const { data: favResponse, isLoading: isLoadingFavs } = useGetFavouritesQuery();
+  const { data: productsResponse } = useGetVenueProductsQuery();
 
-  const activeCartItems = useMemo(() => {
+  // Active cart items to compare
+  const cartItems = useMemo(() => {
     try {
       const saved = sessionStorage.getItem("venue_active_cart");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.filter((it: any) => {
+            const name =
+              (typeof it.product === "object" && it.product?.name) ||
+              (typeof it.product === "string" && it.product.trim()) ||
+              it.name;
+            return Boolean(name) && Number(it.quantity) > 0;
+          });
+        }
       }
     } catch (_) {}
     return [];
   }, []);
 
   const suppliers = useMemo(() => {
-    const rawFavs = favResponse?.data || [];
+    const rawSuppliers = allSuppliersRes?.data || favResponse?.data || [];
     const rawProducts = productsResponse?.data || [];
-    if (rawFavs.length === 0) return [];
+    if (rawSuppliers.length === 0) return [];
 
-    return rawFavs.map((fav, idx) => {
-      const isSecond = idx > 0;
-      const priceMultiplier = isSecond ? 1.06 : 1.0;
-      const deliveryFeeNum = isSecond ? 7.5 : 5.0;
+    return rawSuppliers.map((sup: any, idx: number) => {
+      // Build product breakdown based on actual cart items
+      let totalAmount = 0;
+      const breakdownProducts = cartItems.length > 0
+        ? cartItems.map((cItem: any, pIdx: number) => {
+            const pName =
+              (typeof cItem.product === "object" && cItem.product?.name) ||
+              (typeof cItem.product === "string" ? cItem.product : "") ||
+              cItem.name ||
+              "Produce Item";
+            const pUnit =
+              (typeof cItem.product === "object" && (cItem.product?.unit || cItem.product?.pack)) ||
+              cItem.unit ||
+              cItem.pack ||
+              "1 Box";
+            const matchedCatalog = rawProducts.find(
+              (p: any) => p.name.toLowerCase() === pName.toLowerCase()
+            );
+            const unitPriceNum = Number(
+              matchedCatalog?.price ||
+                (typeof cItem.product === "object" && cItem.product?.price) ||
+                cItem.unitPrice ||
+                cItem.price ||
+                4.5
+            );
+            const qty = Number(cItem.quantity || 1);
+            totalAmount += unitPriceNum * qty;
 
-      let productList: any[] = [];
-      let productSubtotal = 0;
+            return {
+              id: String(cItem.id || pIdx + 1),
+              name: pName,
+              unit: pUnit,
+              qty,
+              price: `£${unitPriceNum.toFixed(2)}`,
+            };
+          })
+        : rawProducts.slice(0, 5).map((p: any) => {
+            const pPrice = Number(p.price || 0);
+            totalAmount += pPrice;
+            return {
+              id: String(p.id),
+              name: p.name,
+              unit: p.unit || "Kg",
+              qty: 1,
+              price: `£${pPrice.toFixed(2)}`,
+            };
+          });
 
-      if (activeCartItems.length > 0) {
-        productList = activeCartItems.map((item: any) => {
-          const basePrice = Number(item.product?.price || item.unitPrice || 4.5);
-          const adjustedPrice = basePrice * priceMultiplier;
-          const qty = Number(item.quantity || 1);
-          productSubtotal += adjustedPrice * qty;
-
-          return {
-            id: item.product?.id || item.id,
-            name: item.product?.name || item.name || "Produce Item",
-            unit: item.product?.unit || item.unit || "Kg",
-            qty,
-            price: `£${adjustedPrice.toFixed(2)}`,
-          };
-        });
-      } else {
-        const fallbackList = rawProducts.slice(0, 6);
-        productList = fallbackList.map((p: any) => {
-          const basePrice = Number(p.price || 4.5);
-          const adjustedPrice = basePrice * priceMultiplier;
-          const qty = 2;
-          productSubtotal += adjustedPrice * qty;
-
-          return {
-            id: p.id,
-            name: p.name,
-            unit: p.unit || "Kg",
-            qty,
-            price: `£${adjustedPrice.toFixed(2)}`,
-          };
-        });
-      }
-
-      const vatNum = productSubtotal * 0.2;
-      const grandTotalNum = productSubtotal + deliveryFeeNum + vatNum;
+      const deliveryNum = 5.0;
+      const vatNum = totalAmount * 0.2;
+      const grandTotalNum = totalAmount + deliveryNum + vatNum;
 
       return {
-        id: fav.supplierId || String(idx + 1),
-        name: fav.name,
-        rating: fav.rating || (isSecond ? 9.2 : 9.8),
-        reviews: fav.reviews || (isSecond ? 14 : 28),
+        id: sup.supplierId || String(idx + 1),
+        name: sup.name,
+        rating: sup.rating || 9.5,
+        reviews: sup.reviews || 0,
         badges: [
           {
-            label: idx === 0 ? "Best Value" : "Highest Rated",
-            color: idx === 0 ? "green" : "cyan",
+            label: idx === 0 ? "Best Value" : idx === 1 ? "Second Best Value" : "Highest Rated",
+            color: idx === 0 ? "green" : idx === 1 ? "cyan" : "pink",
           },
         ],
-        price: `£${grandTotalNum.toFixed(2)}`,
-        deliveryFee: `£${deliveryFeeNum.toFixed(2)}`,
-        minOrder: isSecond ? "£50.00" : "£40.00",
+        price: `£${totalAmount.toFixed(2)}`,
+        deliveryFee: `£${deliveryNum.toFixed(2)}`,
+        minOrder: "£40.00",
         leadTime: "Next day before 7am",
         deliveryWindow: "Morning (06:00 - 09:00)",
-        products: productList,
+        products: breakdownProducts,
         summary: {
-          productTotal: `£${productSubtotal.toFixed(2)}`,
-          deliveryFee: `£${deliveryFeeNum.toFixed(2)}`,
+          productTotal: `£${totalAmount.toFixed(2)}`,
+          deliveryFee: `£${deliveryNum.toFixed(2)}`,
           vat: `£${vatNum.toFixed(2)}`,
           grandTotal: `£${grandTotalNum.toFixed(2)}`,
         },
       };
     });
-  }, [favResponse, productsResponse, activeCartItems]);
+  }, [allSuppliersRes, favResponse, productsResponse, cartItems]);
 
   const filteredSuppliers = useMemo(() => {
     return suppliers.filter((supplier: any) => {
@@ -161,7 +179,7 @@ export default function CompareSupplierSection() {
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoadingAll && isLoadingFavs ? (
         <div className="py-20 text-center text-gray-500 font-cormorant text-base">
           Loading suppliers...
         </div>

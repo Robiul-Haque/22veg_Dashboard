@@ -43,17 +43,17 @@ const AudienceSection: React.FC = () => {
   const navigate = useNavigate();
 
   const venueFeatures = [
-    'Wide range of quality products',
-    'Transparent Pricing',
-    'Reliable on-time delivery',
-    'Easy reorder & tracking',
+    'Wide range of fresh produce',
+    'Compare supplier prices',
+    'Reliable delivery',
+    'Easy reordering',
   ];
 
   const supplierFeatures = [
-    'Verified venue network',
-    'Fair and transparent platform',
-    'Faster order management',
-    'Grow your business',
+    'Verified venues',
+    'Compete for more orders',
+    'Simplified order management',
+    'Quality and service recognised',
   ];
 
   return (

@@ -22,8 +22,8 @@ export const SupplierOrdersTable: React.FC<SupplierOrdersTableProps> = ({ orders
             <col className="w-[18%]" />
             <col className="w-[8%]" />
             <col className="w-[10%]" />
-            <col className="w-[20%]" />
-            <col className="w-[17%]" />
+            <col className="w-[18%]" />
+            <col className="w-[19%]" />
           </colgroup>
           <thead>
             <tr className="bg-[#F8F9FA] border-b border-[#F0F0F0]">
@@ -45,7 +45,7 @@ export const SupplierOrdersTable: React.FC<SupplierOrdersTableProps> = ({ orders
               <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-center">
                 Status
               </th>
-              <th className="px-3.5 sm:px-5 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-center">
+              <th className="px-3.5 sm:px-5 pr-5 sm:pr-7 py-3 font-cormorant text-xs sm:text-sm font-bold text-[#363B54] text-right">
                 Action
               </th>
             </tr>
@@ -83,9 +83,9 @@ export const SupplierOrdersTable: React.FC<SupplierOrdersTableProps> = ({ orders
                     <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-center align-middle">
                       <StatusBadge status={order.status} />
                     </td>
-                    <td className="px-3.5 sm:px-5 py-3 sm:py-3.5 text-center align-middle">
+                    <td className="px-3.5 sm:px-5 pr-5 sm:pr-7 py-3 sm:py-3.5 text-right align-middle">
                       <div
-                        className="flex items-center justify-center gap-2"
+                        className="flex items-center justify-end gap-2"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <PdfActions

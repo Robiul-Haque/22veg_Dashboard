@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
@@ -9,7 +10,8 @@ import ProductSection from "../../components/venueDashboard/CreateOrder/SearchPr
 import CurrentOrder from "../../components/venueDashboard/CreateOrder/SearchProduct/CurrentOrder";
 
 import { useAppSelector } from "../../redux/hook";
-import { useGetVenueProductsQuery, useGetCategoriesQuery } from "../../redux/features/product/productApi";
+import { useGetVenueProductsQuery, useToggleProductFavouriteMutation } from "../../redux/features/product/productApi";
+import { showErrorToast } from "../../utils/toastError";
 
 export const StartSearch: React.FC = () => {
     const navigate = useNavigate();
@@ -17,26 +19,72 @@ export const StartSearch: React.FC = () => {
     const user = useAppSelector((state) => state.auth.user);
     const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
-    const { data: productsResponse, isLoading: isLoadingProducts } = useGetVenueProductsQuery({ limit: 100 });
-    const { data: categoriesResponse } = useGetCategoriesQuery();
+    const { data: productsResponse } = useGetVenueProductsQuery();
+    const [toggleProductFavouriteMutation] = useToggleProductFavouriteMutation();
     const [search, setSearch] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState("All");
 
-    // ---------------- Current Order ----------------
+    const saveCartToStorage = (updated: any[]) => {
+        try {
+            sessionStorage.setItem("venue_active_cart", JSON.stringify(updated));
+        } catch (_) {}
+    };
+
+    // ---------------- Current Order (sanitized) ----------------
     const [currentOrder, setCurrentOrder] = useState<any[]>(() => {
         try {
             const saved = sessionStorage.getItem("venue_active_cart");
-            if (saved) return JSON.parse(saved);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed)) {
+                    return parsed
+                        .filter((it: any) => {
+                            if (!it || typeof it !== "object") return false;
+                            const hasName =
+                                (typeof it.product === "object" && it.product?.name) ||
+                                (typeof it.product === "string" && it.product.trim()) ||
+                                it.name;
+                            return Boolean(hasName) && Number(it.quantity) > 0;
+                        })
+                        .map((it: any, idx: number) => {
+                            const name =
+                                (typeof it.product === "object" && it.product?.name) ||
+                                (typeof it.product === "string" ? it.product : "") ||
+                                it.name ||
+                                "Produce Item";
+                            const unit =
+                                (typeof it.product === "object" && (it.product?.unit || it.product?.pack)) ||
+                                it.unit ||
+                                it.pack ||
+                                "1 Box";
+                            const price = Number(
+                                (typeof it.product === "object" && it.product?.price) ||
+                                    it.price ||
+                                    it.unitPrice ||
+                                    4.5
+                            );
+                            const id = String(it.product?.id || it.id || idx);
+
+                            return {
+                                id,
+                                product: {
+                                    id,
+                                    name,
+                                    category: it.product?.category || it.category || "General",
+                                    type: "Produce",
+                                    pack: it.product?.pack || it.pack || "1 Box",
+                                    unit,
+                                    price,
+                                    favourite: Boolean(it.product?.favourite),
+                                    status: "ACTIVE",
+                                },
+                                quantity: Number(it.quantity || 1),
+                            };
+                        });
+                }
+            }
         } catch (_) {}
         return [];
     });
-    const [favouriteIds, setFavouriteIds] = useState<Set<string>>(new Set());
-
-    const categoryTabs = useMemo(() => {
-        const raw = categoriesResponse?.data || [];
-        const labels = raw.map((c: any) => c.label);
-        return ["All", ...(labels.length > 0 ? labels : ["Vegetables", "Fruits", "Herbs & Salads", "Potatoes & Roots", "Mushrooms"])];
-    }, [categoriesResponse]);
 
     const products = useMemo(() => {
         const raw = productsResponse?.data || [];
@@ -48,10 +96,10 @@ export const StartSearch: React.FC = () => {
             pack: p.pack || "1 Box",
             unit: p.unit || "Kg",
             price: Number(p.price || 0),
-            favourite: favouriteIds.has(p.id) || Boolean(p.favourite),
+            favourite: Boolean(p.favourite),
             status: p.status || "ACTIVE",
         }));
-    }, [productsResponse, favouriteIds]);
+    }, [productsResponse]);
 
     // Map of product ID / name to current quantity in cart
     const orderQuantities = useMemo(() => {
@@ -70,32 +118,31 @@ export const StartSearch: React.FC = () => {
     const filteredProducts = useMemo(() => {
         return products.filter((product: any) => {
             const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-            const matchesCategory =
-                selectedCategory === "All" ||
-                product.category.toLowerCase() === selectedCategory.toLowerCase();
-            return matchesSearch && matchesCategory;
+            return matchesSearch;
         });
-    }, [products, search, selectedCategory]);
+    }, [products, search]);
 
     // Handle increasing from left-side product cards
     const handleProductIncrease = (product: any) => {
         setCurrentOrder((prev: any[]) => {
             const existingIndex = prev.findIndex(
                 (item) =>
-                    String(item.product?.id) === String(product.id) ||
+                    String(item.product?.id || item.id) === String(product.id) ||
                     item.product?.name?.toLowerCase() === product.name?.toLowerCase()
             );
 
+            let next: any[];
             if (existingIndex > -1) {
-                return prev.map((item, idx) =>
+                next = prev.map((item, idx) =>
                     idx === existingIndex
                         ? { ...item, quantity: item.quantity + 1 }
                         : item
                 );
             } else {
-                return [
+                next = [
                     ...prev,
                     {
+                        id: String(product.id),
                         product: {
                             id: String(product.id),
                             name: product.name,
@@ -111,6 +158,8 @@ export const StartSearch: React.FC = () => {
                     },
                 ];
             }
+            saveCartToStorage(next);
+            return next;
         });
     };
 
@@ -119,62 +168,75 @@ export const StartSearch: React.FC = () => {
         setCurrentOrder((prev: any[]) => {
             const existingIndex = prev.findIndex(
                 (item) =>
-                    String(item.product?.id) === String(product.id) ||
+                    String(item.product?.id || item.id) === String(product.id) ||
                     item.product?.name?.toLowerCase() === product.name?.toLowerCase()
             );
 
             if (existingIndex === -1) return prev;
 
             const currentQty = prev[existingIndex].quantity;
+            let next: any[];
             if (currentQty <= 1) {
-                return prev.filter((_, idx) => idx !== existingIndex);
+                next = prev.filter((_, idx) => idx !== existingIndex);
+            } else {
+                next = prev.map((item, idx) =>
+                    idx === existingIndex
+                        ? { ...item, quantity: item.quantity - 1 }
+                        : item
+                );
             }
-
-            return prev.map((item, idx) =>
-                idx === existingIndex
-                    ? { ...item, quantity: item.quantity - 1 }
-                    : item
-            );
+            saveCartToStorage(next);
+            return next;
         });
     };
 
     // Handle increasing from right-side Current Order list
     const handleIncrease = (id: string) => {
-        setCurrentOrder((prev: any[]) =>
-            prev.map((item) =>
-                String(item.product?.id) === String(id)
+        setCurrentOrder((prev: any[]) => {
+            const next = prev.map((item) =>
+                String(item.product?.id || item.id) === String(id)
                     ? { ...item, quantity: item.quantity + 1 }
                     : item
-            )
-        );
-    };
-
-    // Handle decreasing from right-side Current Order list
-    const handleDecrease = (id: string) => {
-        setCurrentOrder((prev: any[]) =>
-            prev
-                .map((item) =>
-                    String(item.product?.id) === String(id)
-                        ? { ...item, quantity: item.quantity - 1 }
-                        : item
-                )
-                .filter((item) => item.quantity > 0)
-        );
-    };
-
-    const handleFavourite = (productId: string) => {
-        setFavouriteIds((prev) => {
-            const next = new Set(prev);
-            if (next.has(productId)) next.delete(productId);
-            else next.add(productId);
+            );
+            saveCartToStorage(next);
             return next;
         });
     };
 
-    const handleCompare = () => {
+    // Handle decreasing from right-side Current Order list
+    const handleDecrease = (id: string) => {
+        setCurrentOrder((prev: any[]) => {
+            const next = prev
+                .map((item) =>
+                    String(item.product?.id || item.id) === String(id)
+                        ? { ...item, quantity: item.quantity - 1 }
+                        : item
+                )
+                .filter((item) => item.quantity > 0);
+            saveCartToStorage(next);
+            return next;
+        });
+    };
+
+    const handleClearCart = () => {
+        setCurrentOrder([]);
         try {
-            sessionStorage.setItem("venue_active_cart", JSON.stringify(currentOrder));
+            sessionStorage.removeItem("venue_active_cart");
         } catch (_) {}
+        toast.success("Cart cleared");
+    };
+
+    const handleFavourite = async (productId: string) => {
+        try {
+            const res = await toggleProductFavouriteMutation(productId).unwrap();
+            toast.success(res.message || "Favourites updated");
+        } catch (err: any) {
+            showErrorToast(err, "Failed to update favourite");
+        }
+    };
+
+    const handleCompare = () => {
+        saveCartToStorage(currentOrder);
         navigate("/dashboard/venue/compare-supplier");
     };
 
@@ -195,18 +257,14 @@ export const StartSearch: React.FC = () => {
             <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(340px,3fr)] gap-6 items-start">
                 <div className="min-w-0">
                     <ProductSection
-                        loading={isLoadingProducts}
                         products={filteredProducts}
-                        categories={categoryTabs}
-                        category={selectedCategory}
-                        onCategoryChange={setSelectedCategory}
                         search={search}
                         onSearchChange={setSearch}
                         orderQuantities={orderQuantities}
                         onIncrease={handleProductIncrease}
                         onDecrease={handleProductDecrease}
                         onFavourite={handleFavourite}
-                        showCategories={true}
+                        showCategories={false}
                     />
                 </div>
 
@@ -215,6 +273,7 @@ export const StartSearch: React.FC = () => {
                         items={currentOrder}
                         onIncrease={handleIncrease}
                         onDecrease={handleDecrease}
+                        onClear={handleClearCart}
                         onCompare={handleCompare}
                     />
                 </div>

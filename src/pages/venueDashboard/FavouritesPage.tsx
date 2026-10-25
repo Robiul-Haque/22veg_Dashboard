@@ -38,6 +38,7 @@ export const FavouritesPage = () => {
     handleDecrease,
     handleProductIncrease,
     handleProductDecrease,
+    handleClearCart,
     handleFavourite,
   } = useFavourites();
 
@@ -84,6 +85,7 @@ export const FavouritesPage = () => {
                 items={currentOrder}
                 onIncrease={handleIncrease}
                 onDecrease={handleDecrease}
+                onClear={handleClearCart}
                 onCompare={() =>
                   navigate(
                     "/dashboard/venue/compare-supplier"

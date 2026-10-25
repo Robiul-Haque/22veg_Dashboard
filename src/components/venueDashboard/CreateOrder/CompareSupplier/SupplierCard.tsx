@@ -1,14 +1,44 @@
 import { useState } from "react";
 import Card from "../../../ui/Card";
 import { getBadgeIcon } from "../../../ui/getBadgeIcon";
-import { ChevronDown, Star } from "lucide-react";
+import { ChevronDown, Star, Heart } from "lucide-react";
 import Button from "../../../ui/Button";
 import { useNavigate } from "react-router-dom";
 import { isPriceEligible } from "../../../../utils/priceHelpers";
+import {
+  useAddFavouriteMutation,
+  useRemoveFavouriteMutation,
+  useGetFavouritesQuery,
+} from "../../../../redux/features/favourite/favouriteApi";
+import { toast } from "sonner";
+import { showErrorToast } from "../../../../utils/toastError";
 
 export default function SupplierCard({ supplier }: any) {
   const [showBreakdown, setShowBreakdown] = useState(false);
   const navigate = useNavigate();
+
+  const { data: favsRes } = useGetFavouritesQuery();
+  const [addFavouriteMutation] = useAddFavouriteMutation();
+  const [removeFavouriteMutation] = useRemoveFavouriteMutation();
+
+  const isFav =
+    favsRes?.data?.some((f: any) => String(f.supplierId) === String(supplier.id)) ||
+    Boolean(supplier.isFavourite);
+
+  const handleToggleFav = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      if (isFav) {
+        await removeFavouriteMutation(String(supplier.id)).unwrap();
+        toast.success(`${supplier.name} removed from favourites`);
+      } else {
+        await addFavouriteMutation(String(supplier.id)).unwrap();
+        toast.success(`${supplier.name} added to favourites!`);
+      }
+    } catch (err: any) {
+      showErrorToast(err, "Failed to update favourite supplier");
+    }
+  };
 
   // Exclude £0.00 / unpriced products from Compare Prices
   const eligibleProducts = (supplier.products || []).filter((item: any) => isPriceEligible(item.price));
@@ -52,26 +82,39 @@ export default function SupplierCard({ supplier }: any) {
   return (
     <Card className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
       {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-cormorant text-[28px] font-medium text-[#0A0A0A]">
+            {supplier.name}
+          </h3>
 
-      <div>
-        <h3 className="font-cormorant text-[28px] font-medium text-[#0A0A0A]">
-          {supplier.name}
-        </h3>
+          <div className="mt-2 flex items-center gap-1">
+            <Star
+              size={16}
+              className="fill-[#FACC15] text-[#FACC15]"
+            />
 
-        <div className="mt-2 flex items-center gap-1">
-          <Star
-            size={16}
-            className="fill-[#FACC15] text-[#FACC15]"
-          />
+            <span className="text-base text-[#4B5563]">
+              {supplier.rating}
+            </span>
 
-          <span className="text-base text-[#4B5563]">
-            {supplier.rating}
-          </span>
-
-          <span className="text-base text-[#9CA3AF]">
-            ({supplier.reviews} Reviews)
-          </span>
+            <span className="text-base text-[#9CA3AF]">
+              ({supplier.reviews} Reviews)
+            </span>
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={handleToggleFav}
+          title={isFav ? "Remove from favourites" : "Add to favourites"}
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-50 hover:bg-gray-100 transition cursor-pointer shrink-0"
+        >
+          <Heart
+            size={18}
+            className={isFav ? "fill-primary text-primary" : "text-gray-400"}
+          />
+        </button>
       </div>
 
       {/* Badges */}
@@ -244,8 +287,13 @@ export default function SupplierCard({ supplier }: any) {
         className="w-full"
         onClick={() => {
           try {
-            sessionStorage.setItem("venue_selected_supplier_id", supplier.id);
-            sessionStorage.setItem("venue_selected_supplier_name", supplier.name);
+            sessionStorage.setItem("venue_selected_supplier", JSON.stringify({
+              id: supplier.id,
+              supplierId: supplier.id,
+              name: supplier.name,
+              deliveryFee: supplier.deliveryFee || supplier.summary?.deliveryFee || "£5.00",
+              rating: supplier.rating,
+            }));
           } catch (_) {}
           navigate("/dashboard/venue/confirm");
         }}

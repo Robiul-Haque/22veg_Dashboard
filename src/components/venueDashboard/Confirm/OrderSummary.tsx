@@ -42,7 +42,7 @@ const OrderSummary = ({
     onPayAccount,
     onPayCard,
     onBack,
-    supplierName = "Kent Veg Box",
+    supplierName,
 }: Props) => {
     return (
         <div className="rounded-3xl bg-white p-6">
@@ -56,7 +56,7 @@ const OrderSummary = ({
                     </h2>
 
                     <p className="font-cormorant text-sm text-slate-500">
-                        {items.length} Items from {supplierName}
+                        {items.length} Items from {supplierName || "Kent Veg Box"}
                     </p>
                 </div>
 

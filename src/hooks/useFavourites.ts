@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useGetFavouritesQuery, useRemoveFavouriteMutation } from "../redux/features/favourite/favouriteApi";
-import { useGetVenueProductsQuery } from "../redux/features/product/productApi";
+import { useGetVenueProductsQuery, useToggleProductFavouriteMutation } from "../redux/features/product/productApi";
 import { useGetOrderTemplatesQuery } from "../redux/features/template/templateApi";
 import { showErrorToast } from "../utils/toastError";
 
@@ -12,15 +12,71 @@ export const useFavourites = () => {
   // Live queries
   const { data: favSuppliersResponse, isLoading: isLoadingSuppliers } = useGetFavouritesQuery();
   const [removeFavouriteMutation] = useRemoveFavouriteMutation();
+  const [toggleProductFavouriteMutation] = useToggleProductFavouriteMutation();
 
   const { data: productsResponse, isLoading: isLoadingProducts } = useGetVenueProductsQuery();
   const { data: templatesResponse } = useGetOrderTemplatesQuery();
 
-  // Current Order in cart
+  // Helper to persist cart state
+  const saveCartToStorage = (updated: any[]) => {
+    try {
+      sessionStorage.setItem("venue_active_cart", JSON.stringify(updated));
+    } catch (_) {}
+  };
+
+  // Current Order in cart - sanitized
   const [currentOrder, setCurrentOrder] = useState<any[]>(() => {
     try {
       const saved = sessionStorage.getItem("venue_active_cart");
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .filter((it: any) => {
+              if (!it || typeof it !== "object") return false;
+              const hasName =
+                (typeof it.product === "object" && it.product?.name) ||
+                (typeof it.product === "string" && it.product.trim()) ||
+                it.name;
+              return Boolean(hasName) && Number(it.quantity) > 0;
+            })
+            .map((it: any, idx: number) => {
+              const name =
+                (typeof it.product === "object" && it.product?.name) ||
+                (typeof it.product === "string" ? it.product : "") ||
+                it.name ||
+                "Produce Item";
+              const unit =
+                (typeof it.product === "object" && (it.product?.unit || it.product?.pack)) ||
+                it.unit ||
+                it.pack ||
+                "1 Box";
+              const price = Number(
+                (typeof it.product === "object" && it.product?.price) ||
+                  it.price ||
+                  it.unitPrice ||
+                  4.5
+              );
+              const id = String(it.product?.id || it.id || idx);
+
+              return {
+                id,
+                product: {
+                  id,
+                  name,
+                  category: it.product?.category || it.category || "General",
+                  type: "Produce",
+                  pack: it.product?.pack || it.pack || "1 Box",
+                  unit,
+                  price,
+                  favourite: true,
+                  status: "ACTIVE",
+                },
+                quantity: Number(it.quantity || 1),
+              };
+            });
+        }
+      }
     } catch (_) {}
     return [];
   });
@@ -31,20 +87,22 @@ export const useFavourites = () => {
     { id: "templates", label: "Templates" },
   ];
 
-  // Map live products
+  // Map live products - strictly only favourited products
   const products = useMemo(() => {
     const raw = productsResponse?.data || [];
-    return raw.map((p) => ({
-      id: p.id,
-      name: p.name,
-      category: p.category?.label || "General",
-      type: "Produce",
-      pack: p.pack || "1 Box",
-      unit: p.unit || "Kg",
-      price: Number(p.price || 0),
-      favourite: true,
-      status: p.status || "ACTIVE",
-    }));
+    return raw
+      .filter((p) => Boolean(p.favourite))
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        category: p.category?.label || "General",
+        type: "Produce",
+        pack: p.pack || "1 Box",
+        unit: p.unit || "Kg",
+        price: Number(p.price || 0),
+        favourite: true,
+        status: p.status || "ACTIVE",
+      }));
   }, [productsResponse]);
 
   // Map live favourite suppliers
@@ -74,6 +132,14 @@ export const useFavourites = () => {
       products: (t.items || []).map(
         (i) => `${i.name} - ${i.pack || i.unit || "Unit"} - ${i.quantity}`
       ),
+      items: (t.items || []).map((it: any, idx: number) => ({
+        id: it.id || `item-${idx}`,
+        name: it.name,
+        category: it.category,
+        pack: it.pack,
+        unit: it.unit || "Unit",
+        quantity: it.quantity,
+      })),
     }));
   }, [templatesResponse]);
 
@@ -119,16 +185,18 @@ export const useFavourites = () => {
           item.product?.name?.toLowerCase() === product.name?.toLowerCase()
       );
 
+      let next: any[];
       if (existingIndex > -1) {
-        return prev.map((item: any, idx: number) =>
+        next = prev.map((item: any, idx: number) =>
           idx === existingIndex
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
       } else {
-        return [
+        next = [
           ...prev,
           {
+            id: String(product.id),
             product: {
               id: String(product.id),
               name: product.name,
@@ -144,6 +212,8 @@ export const useFavourites = () => {
           },
         ];
       }
+      saveCartToStorage(next);
+      return next;
     });
   };
 
@@ -158,48 +228,68 @@ export const useFavourites = () => {
       if (existingIndex === -1) return prev;
 
       const currentQty = prev[existingIndex].quantity;
+      let next: any[];
       if (currentQty <= 1) {
-        return prev.filter((_, idx) => idx !== existingIndex);
+        next = prev.filter((_, idx) => idx !== existingIndex);
+      } else {
+        next = prev.map((item: any, idx: number) =>
+          idx === existingIndex
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        );
       }
-
-      return prev.map((item: any, idx: number) =>
-        idx === existingIndex
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
-      );
+      saveCartToStorage(next);
+      return next;
     });
   };
 
   const handleIncrease = (id: string) => {
-    setCurrentOrder((prev: any[]) =>
-      prev.map((item: any) =>
-        String(item.product?.id) === String(id)
+    setCurrentOrder((prev: any[]) => {
+      const next = prev.map((item: any) =>
+        String(item.product?.id || item.id) === String(id)
           ? {
               ...item,
               quantity: item.quantity + 1,
             }
           : item
-      )
-    );
+      );
+      saveCartToStorage(next);
+      return next;
+    });
   };
 
   const handleDecrease = (id: string) => {
-    setCurrentOrder((prev: any[]) =>
-      prev
+    setCurrentOrder((prev: any[]) => {
+      const next = prev
         .map((item: any) =>
-          String(item.product?.id) === String(id)
+          String(item.product?.id || item.id) === String(id)
             ? {
                 ...item,
                 quantity: item.quantity - 1,
               }
             : item
         )
-        .filter((item: any) => item.quantity > 0)
-    );
+        .filter((item: any) => item.quantity > 0);
+      saveCartToStorage(next);
+      return next;
+    });
   };
 
-  const handleFavourite = (_productId: string) => {
-    // Local toggle indicator
+  const handleClearCart = () => {
+    setCurrentOrder([]);
+    try {
+      sessionStorage.removeItem("venue_active_cart");
+    } catch (_) {}
+    toast.success("Cart cleared");
+  };
+
+  const handleFavourite = async (productId: string) => {
+    try {
+      const res = await toggleProductFavouriteMutation(productId).unwrap();
+      toast.success(res.message || "Favourites updated");
+    } catch (err: any) {
+      showErrorToast(err, "Failed to update favourite");
+    }
   };
 
   return {
@@ -220,6 +310,7 @@ export const useFavourites = () => {
     handleDecrease,
     handleProductIncrease,
     handleProductDecrease,
+    handleClearCart,
     handleFavourite,
   };
 };

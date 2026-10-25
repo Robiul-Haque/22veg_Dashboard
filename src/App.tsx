@@ -5,13 +5,16 @@ import { HelmetProvider } from 'react-helmet-async';
 import { store, persistor } from './redux/store';
 import { router } from './router';
 import { Toaster } from './components/ui/Toaster';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
 function App() {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <HelmetProvider>
-          <RouterProvider router={router} />
+          <ErrorBoundary>
+            <RouterProvider router={router} />
+          </ErrorBoundary>
           <Toaster />
         </HelmetProvider>
       </PersistGate>

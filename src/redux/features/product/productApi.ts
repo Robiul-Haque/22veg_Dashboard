@@ -98,6 +98,20 @@ export const productApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Products'],
     }),
+
+    // Toggle product favourite
+    toggleProductFavourite: builder.mutation<ApiResponse<ProductItem>, { id: string; favourite?: boolean } | string>({
+      query: (arg) => {
+        const id = typeof arg === 'string' ? arg : arg.id;
+        const body = typeof arg === 'object' && arg.favourite !== undefined ? { favourite: arg.favourite } : {};
+        return {
+          url: `/products/${id}/favourite`,
+          method: 'PATCH',
+          body,
+        };
+      },
+      invalidatesTags: ['Products'],
+    }),
   }),
 });
 
@@ -112,6 +126,7 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useBulkUpdateProductsMutation,
+  useToggleProductFavouriteMutation,
 } = productApi;
 
 export default productApi;

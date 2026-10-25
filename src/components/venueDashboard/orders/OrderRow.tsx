@@ -47,10 +47,10 @@ const OrderRow = ({ order, onConfirm, onClick, onViewPdf, onDownloadPdf, showPdf
         <StatusBadge status={order.status} onConfirm={handleRowClick}/>
       </td>
       <td
-        className="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle"
+        className="px-4 sm:px-6 pr-6 sm:pr-8 py-3.5 sm:py-4 text-right align-middle"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-center gap-2 w-full flex-nowrap">
+        <div className="flex items-center justify-end gap-2 w-full flex-nowrap">
           {order.status === "Confirmation_Needed" && (
             <button
               type="button"
