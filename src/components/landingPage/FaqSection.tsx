@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import React, { useState } from "react";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 
 interface FaqItem {
   id: number;
@@ -11,27 +11,27 @@ interface FaqItem {
 const faqList: FaqItem[] = [
   {
     id: 1,
-    question: 'Is my company data secure?',
+    question: "Is my company data secure?",
     answer:
-      'Yes, we take security very seriously. All sensitive company and billing information is encrypted end-to-end with enterprise-grade SSL and stored securely in accordance with strict data protection compliance protocols.',
+      "Yes, we take security very seriously. All sensitive company and billing information is encrypted end-to-end with enterprise-grade SSL and stored securely in accordance with strict data protection compliance protocols.",
   },
   {
     id: 2,
-    question: 'How can I change my delivery address?',
+    question: "How can I change my delivery address?",
     answer:
-      'You can easily update your primary and secondary delivery addresses anytime by navigating to Settings > Company Details or by selecting an alternate delivery location directly at checkout before placing an order.',
+      "You can easily update your primary and secondary delivery addresses anytime by navigating to Settings > Company Details or by selecting an alternate delivery location directly at checkout before placing an order.",
   },
   {
     id: 3,
-    question: 'How do I contact customer support?',
+    question: "How do I contact customer support?",
     answer:
-      'Our dedicated customer support team is available via in-app live chat, email at support@22veg.co.uk, or through the Help & Support tab in your account dashboard. We respond swiftly during standard business hours.',
+      "Our dedicated customer support team is available via in-app live chat, email at support@22veg.co.uk, or through the Help & Support tab in your account dashboard. We respond swiftly during standard business hours.",
   },
   {
     id: 4,
-    question: 'Can I schedule my deliveries in advance?',
+    question: "Can I schedule my deliveries in advance?",
     answer:
-      'Yes, you can schedule recurring orders or specify precise future delivery dates and time windows during order creation to help plan kitchen operations with confidence.',
+      "Yes, you can schedule recurring orders or specify precise future delivery dates and time windows during order creation to help plan kitchen operations with confidence.",
   },
 ];
 
@@ -58,10 +58,16 @@ const itemVariants: Variants = {
   },
 };
 
+/**
+ * FaqSection Component
+ * Accordion-based FAQ viewer. Supports single-item expansion with
+ * smooth AnimatePresence height transitions and accessible aria attributes.
+ */
 const FaqSection: React.FC = () => {
   // Single open accordion state (only one item open at a time; auto-closes others)
   const [openId, setOpenId] = useState<number | null>(null);
 
+  // Toggle open/close state for a specific question by ID
   const toggleFaq = (id: number) => {
     setOpenId((prev) => (prev === id ? null : id));
   };
@@ -76,7 +82,7 @@ const FaqSection: React.FC = () => {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: "-60px" }}
           className="flex flex-col items-center gap-12 sm:gap-14 md:gap-16 w-full"
         >
           {/* Section Heading */}
@@ -113,7 +119,7 @@ const FaqSection: React.FC = () => {
                     {/* Chevron Icon with 180deg animated flip */}
                     <motion.div
                       animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: 0.3, ease: 'easeInOut' }}
+                      transition={{ duration: 0.3, ease: "easeInOut" }}
                       className="shrink-0 flex items-center justify-center text-[#0E5652]"
                     >
                       <ChevronDown className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.75]" />
@@ -127,7 +133,7 @@ const FaqSection: React.FC = () => {
                         key="content"
                         initial={{ height: 0, opacity: 0 }}
                         animate={{
-                          height: 'auto',
+                          height: "auto",
                           opacity: 1,
                           transition: {
                             height: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
@@ -138,7 +144,7 @@ const FaqSection: React.FC = () => {
                           height: 0,
                           opacity: 0,
                           transition: {
-                            height: { duration: 0.25, ease: 'easeInOut' },
+                            height: { duration: 0.25, ease: "easeInOut" },
                             opacity: { duration: 0.15 },
                           },
                         }}

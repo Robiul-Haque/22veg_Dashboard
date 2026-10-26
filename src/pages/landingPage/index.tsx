@@ -1,17 +1,22 @@
-import React, { useEffect } from 'react';
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
-import Navbar from '../../components/landingPage/Navbar';
-import HeroSection from '../../components/landingPage/HeroSection';
-import AudienceSection from '../../components/landingPage/AudienceSection';
-import OfferBanner from '../../components/landingPage/OfferBanner';
-import HowItWorks from '../../components/landingPage/HowItWorks';
-import FeaturesSection from '../../components/landingPage/FeaturesSection';
-import FaqSection from '../../components/landingPage/FaqSection';
-import ContactSection from '../../components/landingPage/ContactSection';
-import Footer from '../../components/landingPage/Footer';
-import ScrollToTop from '../../components/landingPage/ScrollToTop';
+import React, { useEffect } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import Navbar from "../../components/landingPage/Navbar";
+import HeroSection from "../../components/landingPage/HeroSection";
+import AudienceSection from "../../components/landingPage/AudienceSection";
+import OfferBanner from "../../components/landingPage/OfferBanner";
+import HowItWorks from "../../components/landingPage/HowItWorks";
+import FeaturesSection from "../../components/landingPage/FeaturesSection";
+import FaqSection from "../../components/landingPage/FaqSection";
+import ContactSection from "../../components/landingPage/ContactSection";
+import Footer from "../../components/landingPage/Footer";
+import ScrollToTop from "../../components/landingPage/ScrollToTop";
 
+/**
+ * LandingPage Page Component
+ * Main public marketing landing page for 22Veg.
+ * Coordinates smooth momentum inertia scrolling with Lenis and lazy section rendering.
+ */
 const LandingPage: React.FC = () => {
   useEffect(() => {
     // Ultra-smooth momentum inertia scrolling

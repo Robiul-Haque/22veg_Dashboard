@@ -1,23 +1,36 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
+/**
+ * HeroSection Component
+ * Displays the primary brand hero headline, role-based login CTAs,
+ * and high-performance AVIF visual banner with subtle float motion.
+ */
 const HeroSection: React.FC = () => {
   const navigate = useNavigate();
 
+  // Navigation handlers
+  const handleNavigateVenueLogin = () => navigate("/login?role=venue");
+  const handleNavigateSupplierLogin = () => navigate("/login?role=supplier");
+
   return (
-    <section id="home" className="relative w-full overflow-hidden bg-[#F6F7F4] lg:min-h-[780px] flex items-center lg:items-end">
+    <section
+      id="home"
+      className="relative w-full overflow-hidden bg-[#F6F7F4] lg:min-h-[780px] flex items-center lg:items-end"
+    >
       <div className="max-w-[1920px] mx-auto w-full mt-8 md:mt-0 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-32 2xl:px-[150px] sm:pt-12 lg:pt-10 pb-0">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center lg:items-end">
-
-          {/* Left Content Column */}
+          {/* ─────────────────────────────────────────────────────────────
+              LEFT: Hero Copy & Role-based Login Buttons
+             ───────────────────────────────────────────────────────────── */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 xl:col-span-6 flex flex-col items-start gap-8 lg:gap-10 z-10 py-4 lg:py-16"
           >
-            {/* 22Veg Pill Badge matching Figma Node #552:696 */}
+            {/* 22Veg Live Badge */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -33,7 +46,7 @@ const HeroSection: React.FC = () => {
               </span>
             </motion.div>
 
-            {/* Typography Heading & Subtext matching Figma Node #552:703 */}
+            {/* Typography Heading & Subtext */}
             <div className="flex flex-col gap-5 sm:gap-6 max-w-[770px]">
               <h1 className="font-['Cormorant_Garamond'] tracking-tight leading-[1.05] sm:leading-[1.08] lg:leading-[1.02]">
                 <span className="block text-[#0F172B] text-4xl sm:text-5xl md:text-6xl xl:text-7xl 2xl:text-[84px] font-normal">
@@ -45,11 +58,12 @@ const HeroSection: React.FC = () => {
               </h1>
 
               <p className="text-[#515151] text-lg sm:text-xl md:text-2xl font-normal font-['Cormorant_Garamond'] leading-relaxed md:leading-[1.64em] max-w-[720px]">
-                22Veg connects venues and suppliers on one seamless platform for fresh produce, better prices and stronger relationships.
+                22Veg connects venues and suppliers on one seamless platform for
+                fresh produce, better prices and stronger relationships.
               </p>
             </div>
 
-            {/* Action Buttons matching Figma Node #552:706 */}
+            {/* Role Login CTA Buttons */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -59,10 +73,14 @@ const HeroSection: React.FC = () => {
               {/* Venue Log In Button */}
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.02, translateY: -2 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => navigate('/login?role=venue')}
-                className="h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] bg-[#013220] hover:bg-[#002214] text-white text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center shadow-lg shadow-[#013220]/15 transition-all duration-200 cursor-pointer min-w-[210px] flex items-center justify-center"
+                whileHover={{
+                  y: -2.5,
+                  boxShadow: "0 14px 28px -6px rgba(1, 50, 32, 0.28)",
+                }}
+                whileTap={{ y: 0, scale: 0.99 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                onClick={handleNavigateVenueLogin}
+                className="crisp-btn select-none h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] bg-[#013220] hover:bg-[#002214] text-white text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center shadow-lg shadow-[#013220]/15 transition-colors duration-200 cursor-pointer min-w-[210px] flex items-center justify-center"
               >
                 Venue Log In
               </motion.button>
@@ -70,10 +88,15 @@ const HeroSection: React.FC = () => {
               {/* Supplier Log In Button */}
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.02, translateY: -2, backgroundColor: 'rgba(1, 50, 32, 0.05)' }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => navigate('/login?role=supplier')}
-                className="h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] border border-[#013220] text-[#013220] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center transition-all duration-200 cursor-pointer min-w-[210px] bg-transparent flex items-center justify-center"
+                whileHover={{
+                  y: -2.5,
+                  backgroundColor: "rgba(1, 50, 32, 0.06)",
+                  borderColor: "#002214",
+                }}
+                whileTap={{ y: 0, scale: 0.99 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                onClick={handleNavigateSupplierLogin}
+                className="crisp-btn select-none h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] border border-[#013220] text-[#013220] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center transition-colors duration-200 cursor-pointer min-w-[210px] bg-transparent flex items-center justify-center"
               >
                 Supplier log in
               </motion.button>
@@ -96,7 +119,7 @@ const HeroSection: React.FC = () => {
                 transition={{
                   repeat: Infinity,
                   duration: 6,
-                  ease: 'easeInOut',
+                  ease: "easeInOut",
                 }}
                 className="w-full sm:w-[90%] lg:w-[125%] xl:w-[135%] 2xl:w-[145%] max-w-none lg:translate-x-6 xl:translate-x-10 block"
               >
@@ -116,7 +139,6 @@ const HeroSection: React.FC = () => {
               </motion.div>
             </motion.div>
           </div>
-
         </div>
       </div>
     </section>

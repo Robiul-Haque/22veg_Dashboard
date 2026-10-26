@@ -1,7 +1,38 @@
-import React, { useState } from 'react';
-import { motion, type Variants } from 'framer-motion';
-import { Mail, Send, CheckCircle2 } from 'lucide-react';
-import { toast } from 'sonner';
+import React, { useState } from "react";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Mail, Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+// ─────────────────────────────────────────────────────────────
+// 1. Validation Schema & Types
+// ─────────────────────────────────────────────────────────────
+
+const contactSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Please enter your name")
+    .min(2, "Name must be at least 2 characters"),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Please enter your email address")
+    .email("Please enter a valid email address"),
+  message: z
+    .string()
+    .trim()
+    .min(1, "Please enter your message")
+    .min(10, "Message must be at least 10 characters"),
+});
+
+export type ContactFormData = z.infer<typeof contactSchema>;
+
+// ─────────────────────────────────────────────────────────────
+// 2. Animation Variants (Fast & Smooth, 60fps)
+// ─────────────────────────────────────────────────────────────
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -26,30 +57,58 @@ const itemVariants: Variants = {
   },
 };
 
+const errorTransition = { duration: 0.15, ease: "easeOut" as const };
+
+// ─────────────────────────────────────────────────────────────
+// 3. Component Implementation
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * ContactSection Component
+ * Provides a responsive contact info card and a validated message form.
+ * Uses react-hook-form + Zod for performant, accessible form handling.
+ */
 const ContactSection: React.FC = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+
+  // Initialize react-hook-form with Zod schema resolver
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      message: "",
+    },
+    mode: "onTouched",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      toast.error('Please fill in all fields before sending.');
-      return;
-    }
+  /**
+   * Handle form submission
+   * Simulates an async request, provides user toast feedback, and resets the form.
+   */
+  const handleFormSubmit = async (data: ContactFormData) => {
+    try {
+      // Simulate fast network response (600ms)
+      await new Promise((resolve) => setTimeout(resolve, 600));
 
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
       setIsSubmitted(true);
-      toast.success('Your message has been sent successfully!');
-      setFormData({ name: '', email: '', message: '' });
-      setTimeout(() => setIsSubmitted(false), 4000);
-    }, 800);
+      toast.success("Your message has been sent successfully!", {
+        description: `Thank you ${data.name}, we'll get back to you soon.`,
+      });
+      reset();
+
+      // Reset success state after 4 seconds
+      setTimeout(() => {
+        setIsSubmitted(false);
+      }, 4000);
+    } catch {
+      toast.error("Failed to send message. Please try again.");
+    }
   };
 
   return (
@@ -62,7 +121,7 @@ const ContactSection: React.FC = () => {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: "-60px" }}
           className="flex flex-col items-center gap-12 sm:gap-14 md:gap-16 w-full"
         >
           {/* Header Section */}
@@ -74,13 +133,13 @@ const ContactSection: React.FC = () => {
               Get in Touch
             </h2>
             <p className="text-gray-600 text-lg sm:text-xl font-normal font-['Cormorant_Garamond'] leading-relaxed sm:leading-7 max-w-[686px]">
-              Have questions? We're here to help. Reach out and we'll get back to you as soon as possible.
+              Have questions? We're here to help. Reach out and we'll get back
+              to you as soon as possible.
             </p>
           </motion.div>
 
           {/* Two-Column Grid: Reach Us & Send Us a Message */}
           <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 xl:gap-16 items-start">
-            
             {/* ───────────────────────────────────────────────
                 LEFT COLUMN: Reach Us
             ─────────────────────────────────────────────── */}
@@ -95,11 +154,12 @@ const ContactSection: React.FC = () => {
               <div className="flex flex-col gap-4 sm:gap-5 w-full">
                 {/* Email Support Card */}
                 <motion.div
-                  whileHover={{ y: -4, borderColor: 'rgba(36, 80, 22, 0.3)' }}
-                  className="w-full p-6 sm:p-7 bg-white rounded-2xl border border-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.02)] transition-all duration-300 flex items-center gap-4 sm:gap-5 group"
+                  whileHover={{ y: -3, borderColor: "rgba(36, 80, 22, 0.35)" }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  className="crisp-btn w-full p-6 sm:p-7 bg-white rounded-2xl border border-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.02)] transition-colors duration-200 flex items-center gap-4 sm:gap-5 group"
                 >
                   {/* Icon Box */}
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-stone-100 rounded-[12px] flex items-center justify-center shrink-0 text-[#245016] group-hover:bg-[#245016] group-hover:text-white transition-colors duration-300 shadow-xs">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-stone-100 rounded-[12px] flex items-center justify-center shrink-0 text-[#245016] group-hover:bg-[#245016] group-hover:text-white transition-colors duration-200 shadow-xs">
                     <Mail className="w-6 h-6 stroke-[1.8]" />
                   </div>
 
@@ -118,7 +178,6 @@ const ContactSection: React.FC = () => {
               </div>
             </motion.div>
 
-
             {/* ───────────────────────────────────────────────
                 RIGHT COLUMN: Send Us a Message Form
             ─────────────────────────────────────────────── */}
@@ -130,9 +189,13 @@ const ContactSection: React.FC = () => {
                 Send Us a Message
               </h3>
 
-              <form onSubmit={handleSubmit} className="w-full flex flex-col gap-5 sm:gap-6">
+              <form
+                onSubmit={handleSubmit(handleFormSubmit)}
+                noValidate
+                className="w-full flex flex-col gap-5 sm:gap-6"
+              >
                 {/* Your Name */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="contact-name"
                     className="text-[#364153] text-sm sm:text-base font-medium font-['Cormorant_Garamond'] leading-5"
@@ -142,16 +205,38 @@ const ContactSection: React.FC = () => {
                   <input
                     id="contact-name"
                     type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    disabled={isSubmitting}
+                    {...register("name")}
                     placeholder="John Smith"
-                    className="w-full h-12 px-4 py-3 bg-white rounded-[10px] border border-neutral-200/80 text-[#0A0A0A] placeholder:text-neutral-400 font-['Cormorant_Garamond'] text-base focus:outline-none focus:ring-2 focus:ring-[#013220]/20 focus:border-[#013220] transition-all duration-200"
+                    aria-invalid={!!errors.name}
+                    aria-describedby={
+                      errors.name ? "contact-name-error" : undefined
+                    }
+                    className={`crisp-input w-full h-12 px-4 py-3 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${
+                      errors.name
+                        ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        : "border-neutral-200/90 hover:border-neutral-300 focus:border-[#013220] focus:ring-2 focus:ring-[#013220]/20"
+                    }`}
                   />
+                  <AnimatePresence mode="wait">
+                    {errors.name && (
+                      <motion.p
+                        id="contact-name-error"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={errorTransition}
+                        className="text-red-600 text-xs sm:text-sm font-medium font-['Cormorant_Garamond'] flex items-center gap-1.5 pt-0.5"
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{errors.name.message}</span>
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Email Address */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="contact-email"
                     className="text-[#364153] text-sm sm:text-base font-medium font-['Cormorant_Garamond'] leading-5"
@@ -161,16 +246,38 @@ const ContactSection: React.FC = () => {
                   <input
                     id="contact-email"
                     type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    disabled={isSubmitting}
+                    {...register("email")}
                     placeholder="john@example.com"
-                    className="w-full h-12 px-4 py-3 bg-white rounded-[10px] border border-neutral-200/80 text-[#0A0A0A] placeholder:text-neutral-400 font-['Cormorant_Garamond'] text-base focus:outline-none focus:ring-2 focus:ring-[#013220]/20 focus:border-[#013220] transition-all duration-200"
+                    aria-invalid={!!errors.email}
+                    aria-describedby={
+                      errors.email ? "contact-email-error" : undefined
+                    }
+                    className={`crisp-input w-full h-12 px-4 py-3 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${
+                      errors.email
+                        ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        : "border-neutral-200/90 hover:border-neutral-300 focus:border-[#013220] focus:ring-2 focus:ring-[#013220]/20"
+                    }`}
                   />
+                  <AnimatePresence mode="wait">
+                    {errors.email && (
+                      <motion.p
+                        id="contact-email-error"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={errorTransition}
+                        className="text-red-600 text-xs sm:text-sm font-medium font-['Cormorant_Garamond'] flex items-center gap-1.5 pt-0.5"
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{errors.email.message}</span>
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Message */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="contact-message"
                     className="text-[#364153] text-sm sm:text-base font-medium font-['Cormorant_Garamond'] leading-5"
@@ -180,39 +287,79 @@ const ContactSection: React.FC = () => {
                   <textarea
                     id="contact-message"
                     rows={5}
-                    required
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    disabled={isSubmitting}
+                    {...register("message")}
                     placeholder="How can we help you?"
-                    className="w-full p-4 bg-white rounded-[10px] border border-neutral-200/80 text-[#0A0A0A] placeholder:text-neutral-400 font-['Cormorant_Garamond'] text-base focus:outline-none focus:ring-2 focus:ring-[#013220]/20 focus:border-[#013220] transition-all duration-200 resize-none min-h-[140px]"
+                    aria-invalid={!!errors.message}
+                    aria-describedby={
+                      errors.message ? "contact-message-error" : undefined
+                    }
+                    className={`crisp-input w-full p-4 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none resize-none min-h-[140px] text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${
+                      errors.message
+                        ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        : "border-neutral-200/90 hover:border-neutral-300 focus:border-[#013220] focus:ring-2 focus:ring-[#013220]/20"
+                    }`}
                   />
+                  <AnimatePresence mode="wait">
+                    {errors.message && (
+                      <motion.p
+                        id="contact-message-error"
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={errorTransition}
+                        className="text-red-600 text-xs sm:text-sm font-medium font-['Cormorant_Garamond'] flex items-center gap-1.5 pt-0.5"
+                      >
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{errors.message.message}</span>
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Submit Button */}
                 <div className="pt-2">
                   <motion.button
-                    whileHover={{ scale: 1.015, translateY: -2 }}
-                    whileTap={{ scale: 0.985 }}
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 sm:py-4 px-8 bg-[#013220] hover:bg-[#002214] text-white rounded-2xl inline-flex justify-center items-center gap-3 text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] shadow-lg shadow-[#013220]/15 transition-all duration-200 cursor-pointer disabled:opacity-70"
+                    whileHover={
+                      !isSubmitting
+                        ? {
+                            y: -2,
+                            boxShadow: "0 14px 28px -6px rgba(1, 50, 32, 0.35)",
+                          }
+                        : undefined
+                    }
+                    whileTap={!isSubmitting ? { y: 0, scale: 0.99 } : undefined}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="crisp-btn group relative w-full py-3.5 sm:py-4 px-8 bg-[#013220] hover:bg-[#002214] text-white rounded-2xl inline-flex justify-center items-center gap-3 text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] shadow-lg shadow-[#013220]/15 transition-all duration-200 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed select-none"
                   >
                     {isSubmitted ? (
                       <>
-                        <CheckCircle2 className="w-6 h-6 text-emerald-400" />
-                        <span>Message Sent!</span>
+                        <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+                        <span className="font-semibold tracking-wide">
+                          Message Sent!
+                        </span>
+                      </>
+                    ) : isSubmitting ? (
+                      <>
+                        <Loader2 className="w-6 h-6 animate-spin shrink-0 text-white/90" />
+                        <span className="font-semibold tracking-wide">
+                          Sending...
+                        </span>
                       </>
                     ) : (
                       <>
-                        <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
-                        <Send className="w-5 h-5 sm:w-6 sm:h-6 -rotate-12 transition-transform duration-200" />
+                        <span className="font-semibold tracking-wide">
+                          Send Message
+                        </span>
+                        <Send className="w-5 h-5 sm:w-6 sm:h-6 -rotate-12 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" />
                       </>
                     )}
                   </motion.button>
                 </div>
               </form>
             </motion.div>
-
           </div>
         </motion.div>
       </div>
