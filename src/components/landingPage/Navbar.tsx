@@ -1,57 +1,127 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X } from "lucide-react";
 
-const navItems = [
-  { label: 'Home', href: '#home' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'Pricing', href: '#pricing' },
-];
+export interface NavItem {
+  label: string;
+  href: string;
+}
 
+const navItems: readonly NavItem[] = [
+  { label: "Home", href: "#home" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Pricing", href: "#pricing" },
+] as const;
+
+/**
+ * Navbar Component
+ * Fixed high-performance header with scroll-spy active section pill,
+ * responsive mobile navigation menu, and smooth scrolling CTAs.
+ */
 const Navbar: React.FC = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeItem, setActiveItem] = useState('Home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [activeItem, setActiveItem] = useState<string>("Home");
+  const isProgrammaticScrollRef = React.useRef<boolean>(false);
+  const scrollTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
 
-  // Active section scroll spy
+  /**
+   * Helper to scroll smoothly to elements respecting navbar offset
+   */
+  const scrollToTarget = (targetSelector: string) => {
+    const element = document.querySelector(targetSelector) as HTMLElement | null;
+    if (!element) return false;
+
+    // Account for fixed navbar height so section content is never clipped
+    const navbarHeight = 74;
+    const targetY = Math.max(
+      0,
+      element.getBoundingClientRect().top + window.scrollY - navbarHeight,
+    );
+
+    // Use global Lenis instance if active, fallback to native smooth scroll
+    const lenis = (
+      window as unknown as {
+        __lenis?: { scrollTo: (target: number, options?: object) => void };
+      }
+    ).__lenis;
+
+    if (lenis) {
+      lenis.scrollTo(targetY, { duration: 1.2 });
+    } else {
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+    return true;
+  };
+
+  // Scroll-spy observer to highlight the current section in view
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 160;
-      const pricingEl = document.querySelector('#pricing') as HTMLElement | null;
-      const howItWorksEl = document.querySelector('#how-it-works') as HTMLElement | null;
+      // Don't override active state while smooth programmatic click scrolling is in progress
+      if (isProgrammaticScrollRef.current) return;
 
-      if (pricingEl && scrollPos >= pricingEl.offsetTop) {
-        setActiveItem('Pricing');
-      } else if (howItWorksEl && scrollPos >= howItWorksEl.offsetTop) {
-        setActiveItem('How it works');
+      const scrollY = window.scrollY;
+      const navbarOffset = 130; // 130px buffer ensures timely pill transition
+
+      const howItWorksEl = document.querySelector("#how-it-works") as HTMLElement | null;
+      const pricingEl = document.querySelector("#pricing") as HTMLElement | null;
+
+      if (!howItWorksEl || !pricingEl) return;
+
+      // Calculate true document positions independent of offsetParent
+      const howTop = howItWorksEl.getBoundingClientRect().top + scrollY;
+      const pricingTop = pricingEl.getBoundingClientRect().top + scrollY;
+
+      // Bottom-to-top detection ensures accurate active section highlight
+      if (scrollY + navbarOffset >= pricingTop) {
+        setActiveItem("Pricing");
+      } else if (scrollY + navbarOffset >= howTop) {
+        setActiveItem("How it works");
       } else {
-        setActiveItem('Home');
+        setActiveItem("Home");
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll(); // Initial check on mount
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    };
   }, []);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: { label: string; href: string }) => {
+  /**
+   * Handle smooth navigation clicks
+   */
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    item: NavItem,
+  ) => {
+    e.preventDefault();
+
+    // Lock active state to clicked item immediately
     setActiveItem(item.label);
-    if (item.href.startsWith('#')) {
-      const element = document.querySelector(item.href);
-      if (element) {
-        e.preventDefault();
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+    isProgrammaticScrollRef.current = true;
+    if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    scrollTimeoutRef.current = setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+    }, 1300);
+
+    if (item.href.startsWith("#")) {
+      scrollToTarget(item.href);
     }
     setMobileMenuOpen(false);
   };
 
+  /**
+   * Handle "Contact Us" CTA click
+   */
   const handleContactClick = () => {
-    const contactElem = document.querySelector('#contact');
-    if (contactElem) {
-      contactElem.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      navigate('/contact');
+    const scrolled = scrollToTarget("#contact");
+    if (!scrolled) {
+      navigate("/contact");
     }
     setMobileMenuOpen(false);
   };
@@ -59,7 +129,6 @@ const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-[#F6F7F4]/95 backdrop-blur-md transition-all duration-300 border-b border-[#E6EBE9]/60">
       <div className="max-w-[1920px] mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 py-2.5 sm:py-3 lg:py-3.5 flex justify-between items-center">
-
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
           <motion.img
@@ -86,14 +155,14 @@ const Navbar: React.FC = () => {
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item)}
                 className={`relative px-3.5 py-1.5 text-base font-['Cormorant_Garamond'] transition-colors duration-200 rounded-full select-none ${isActive
-                    ? 'font-semibold text-neutral-900'
-                    : 'font-normal text-neutral-600 hover:text-neutral-900'
+                    ? "font-semibold text-neutral-900"
+                    : "font-normal text-neutral-600 hover:text-neutral-900"
                   }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="navbar-active-pill"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     className="absolute inset-0 bg-white rounded-full shadow-xs border border-gray-200 -z-10"
                   />
                 )}
@@ -107,10 +176,11 @@ const Navbar: React.FC = () => {
         <div className="hidden md:flex items-center">
           <motion.button
             type="button"
-            whileHover={{ scale: 1.02, backgroundColor: 'rgba(1, 50, 32, 0.04)' }}
-            whileTap={{ scale: 0.97 }}
+            whileHover={{ y: -1.5, backgroundColor: "rgba(1, 50, 32, 0.06)" }}
+            whileTap={{ y: 0, scale: 0.99 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             onClick={handleContactClick}
-            className="px-5 py-2 rounded-full border-2 border-[#013220] text-[#013220] text-base sm:text-[17px] font-bold font-['Cormorant_Garamond'] tracking-wide transition-all duration-200 cursor-pointer"
+            className="crisp-btn select-none px-5 py-2 rounded-full border-2 border-[#013220] text-[#013220] text-base sm:text-[17px] font-bold font-['Cormorant_Garamond'] tracking-wide transition-colors duration-200 cursor-pointer"
           >
             Contact Us
           </motion.button>
@@ -124,7 +194,11 @@ const Navbar: React.FC = () => {
             className="p-2 text-[#013220] rounded-lg hover:bg-neutral-100 transition-colors"
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
       </div>
@@ -134,9 +208,9 @@ const Navbar: React.FC = () => {
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
             className="md:hidden border-t border-[#E6EBE9] bg-[#F6F7F4] px-6 py-6 flex flex-col gap-4 shadow-xl"
           >
             <div className="flex flex-col gap-2">
@@ -146,8 +220,8 @@ const Navbar: React.FC = () => {
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item)}
                   className={`px-4 py-2.5 rounded-xl text-lg font-['Cormorant_Garamond'] ${activeItem === item.label
-                      ? 'bg-[#013220]/10 font-bold text-[#013220]'
-                      : 'text-neutral-600 hover:bg-black/5'
+                      ? "bg-[#013220]/10 font-bold text-[#013220]"
+                      : "text-neutral-600 hover:bg-black/5"
                     }`}
                 >
                   {item.label}

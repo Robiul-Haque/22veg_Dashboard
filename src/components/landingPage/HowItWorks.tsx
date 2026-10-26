@@ -1,6 +1,6 @@
-import React from 'react';
-import { motion, type Variants } from 'framer-motion';
-import { ClipboardList, Files, ShoppingCart, Truck, Check } from 'lucide-react';
+import React from "react";
+import { motion, type Variants } from "framer-motion";
+import { ClipboardList, Files, ShoppingCart, Truck, Check } from "lucide-react";
 interface StepItem {
   id: number;
   title: string;
@@ -11,28 +11,28 @@ interface StepItem {
 const stepsData: StepItem[] = [
   {
     id: 1,
-    title: 'Create your Order',
+    title: "Create your Order",
     description:
-      'Create your order in a few clicks using product lists, previous orders, or custom templates.',
+      "Create your order in a few clicks using product lists, previous orders, or custom templates.",
     icon: ClipboardList,
   },
   {
     id: 2,
-    title: 'Compare Suppliers',
+    title: "Compare Suppliers",
     description:
-      'Instantly compare available products and prices from trusted suppliers.',
+      "Instantly compare available products and prices from trusted suppliers.",
     icon: Files,
   },
   {
     id: 3,
-    title: 'Place Orders',
-    description: 'Choose the best supplier and place your order securely.',
+    title: "Place Orders",
+    description: "Choose the best supplier and place your order securely.",
     icon: ShoppingCart,
   },
   {
     id: 4,
-    title: 'Convenient Scheduled Deliveries',
-    description: 'Reliable deliveries, better planning',
+    title: "Convenient Scheduled Deliveries",
+    description: "Reliable deliveries, better planning",
     icon: Truck,
   },
 ];
@@ -72,6 +72,11 @@ const cardVariants: Variants = {
   },
 };
 
+/**
+ * HowItWorks Component
+ * Step-by-step interactive workflow detailing the 4-step ordering process
+ * from order creation to scheduled delivery.
+ */
 const HowItWorks: React.FC = () => {
   return (
     <section
@@ -83,7 +88,7 @@ const HowItWorks: React.FC = () => {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: "-60px" }}
           className="flex flex-col items-center gap-14 sm:gap-16 lg:gap-20"
         >
           {/* Section Header */}
@@ -112,8 +117,8 @@ const HowItWorks: React.FC = () => {
                       variants={cardVariants}
                       whileHover={{
                         y: -8,
-                        boxShadow: '0 20px 35px -10px rgba(1, 50, 32, 0.08)',
-                        borderColor: 'rgba(36, 80, 22, 0.35)',
+                        boxShadow: "0 20px 35px -10px rgba(1, 50, 32, 0.08)",
+                        borderColor: "rgba(36, 80, 22, 0.35)",
                       }}
                       className="group relative flex-1 bg-white rounded-2xl sm:rounded-3xl border border-gray-200/90 p-7 sm:p-8 flex flex-col items-center text-center transition-all duration-300 shadow-[0_4px_16px_rgba(0,0,0,0.02)] min-h-[310px] sm:min-h-[330px]"
                     >

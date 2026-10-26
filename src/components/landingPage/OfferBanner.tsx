@@ -1,7 +1,7 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion, type Variants } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, type Variants } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 
 const bannerContainerVariants: Variants = {
   hidden: { opacity: 0, scale: 0.96, y: 32 },
@@ -30,22 +30,30 @@ const childVariants: Variants = {
   },
 };
 
+/**
+ * OfferBanner Component
+ * Call-to-action banner highlighting the 60-day free subscription launch offer
+ * with ambient glow effects and trial signup navigation.
+ */
 const OfferBanner: React.FC = () => {
   const navigate = useNavigate();
 
+  // Navigate to pricing or choose-plan for the trial offer
   const handleStartTrial = () => {
-    // Navigate to pricing or choose-plan for the trial offer
-    navigate('/pricing');
+    navigate("/pricing");
   };
 
   return (
-    <section id="pricing" className="w-full relative py-12 sm:py-16 md:py-20 lg:py-24 bg-white overflow-hidden">
+    <section
+      id="pricing"
+      className="w-full relative py-12 sm:py-16 md:py-20 lg:py-24 bg-white overflow-hidden"
+    >
       <div className="max-w-[1920px] mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 2xl:px-44">
         <motion.div
           variants={bannerContainerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: "-60px" }}
           className="relative w-full bg-[#013220] rounded-[32px] sm:rounded-[44px] md:rounded-[56px] py-14 sm:py-16 md:py-20 lg:py-24 px-6 sm:px-12 md:px-16 flex flex-col items-center justify-center text-center gap-8 sm:gap-10 md:gap-12 overflow-hidden shadow-[0_25px_60px_-15px_rgba(1,50,32,0.35)] border border-emerald-900/40"
         >
           {/* Subtle Ambient Background Light & Glow Rings */}
@@ -62,7 +70,7 @@ const OfferBanner: React.FC = () => {
             transition={{
               duration: 6,
               repeat: Infinity,
-              ease: 'easeInOut',
+              ease: "easeInOut",
             }}
             className="absolute inset-0 bg-radial-[at_50%_40%] from-emerald-400/15 via-transparent to-transparent pointer-events-none"
           />
@@ -89,21 +97,21 @@ const OfferBanner: React.FC = () => {
           </div>
 
           {/* CTA Button */}
-          <motion.div
-            variants={childVariants}
-            className="relative z-10"
-          >
+          <motion.div variants={childVariants} className="relative z-10">
             <motion.button
               type="button"
               whileHover={{
-                scale: 1.05,
-                boxShadow: '0 12px 28px -4px rgba(24, 160, 17, 0.55)',
+                y: -2.5,
+                boxShadow: "0 14px 30px -4px rgba(24, 160, 17, 0.6)",
               }}
-              whileTap={{ scale: 0.97 }}
+              whileTap={{ y: 0, scale: 0.99 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
               onClick={handleStartTrial}
-              className="group inline-flex items-center justify-center gap-3 px-7 sm:px-8 md:px-9 py-3 sm:py-3.5 md:py-4 bg-[#18A011] hover:bg-[#158f0f] rounded-2xl text-white text-lg sm:text-xl md:text-2xl font-semibold font-['Cormorant_Garamond'] shadow-[0_8px_20px_rgba(24,160,17,0.4)] transition-all duration-200 cursor-pointer border border-[#18A011]/30"
+              className="crisp-btn select-none group inline-flex items-center justify-center gap-3 px-7 sm:px-8 md:px-9 py-3 sm:py-3.5 md:py-4 bg-[#18A011] hover:bg-[#158f0f] rounded-2xl text-white text-lg sm:text-xl md:text-2xl font-semibold font-['Cormorant_Garamond'] shadow-[0_8px_20px_rgba(24,160,17,0.4)] transition-colors duration-200 cursor-pointer border border-[#18A011]/30"
             >
-              <span className="leading-none tracking-wide">Start Free Trial</span>
+              <span className="leading-none tracking-wide">
+                Start Free Trial
+              </span>
               <ArrowUpRight className="w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </motion.button>
           </motion.div>

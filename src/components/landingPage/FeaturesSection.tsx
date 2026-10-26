@@ -1,6 +1,12 @@
-import React from 'react';
-import { motion, type Variants } from 'framer-motion';
-import { Clock, CalendarCheck, Truck, ShieldCheck, PoundSterling } from 'lucide-react';
+import React from "react";
+import { motion, type Variants } from "framer-motion";
+import {
+  Clock,
+  CalendarCheck,
+  Truck,
+  ShieldCheck,
+  PoundSterling,
+} from "lucide-react";
 
 interface FeatureItem {
   id: number;
@@ -13,37 +19,34 @@ interface FeatureItem {
 const featuresData: FeatureItem[] = [
   {
     id: 1,
-    title: 'Better Prices',
+    title: "Better Prices",
     description:
-      'Quickly compare supplier pricing and choose the best option for every order.',
+      "Quickly compare supplier pricing and choose the best option for every order.",
     icon: PoundSterling,
     isPound: true,
   },
   {
     id: 2,
-    title: 'Save Time',
-    description:
-      'Reduce hours spent on calls, texts and chasing suppliers.',
+    title: "Save Time",
+    description: "Reduce hours spent on calls, texts and chasing suppliers.",
     icon: Clock,
   },
   {
     id: 3,
-    title: 'Less Admin',
-    description:
-      'All your orders, documents and history in one place.',
+    title: "Less Admin",
+    description: "All your orders, documents and history in one place.",
     icon: CalendarCheck,
   },
   {
     id: 4,
-    title: 'On-Time Delivery',
-    description: 'Reliable deliveries, better planning',
+    title: "On-Time Delivery",
+    description: "Reliable deliveries, better planning",
     icon: Truck,
   },
   {
     id: 5,
-    title: 'Trusted Network',
-    description:
-      'Only verified suppliers. Reliable quality, every time',
+    title: "Trusted Network",
+    description: "Only verified suppliers. Reliable quality, every time",
     icon: ShieldCheck,
   },
 ];
@@ -83,6 +86,11 @@ const featureVariants: Variants = {
   },
 };
 
+/**
+ * FeaturesSection Component
+ * Grid showcasing core benefits for venues: better prices, time saved,
+ * reduced admin work, on-time deliveries, and verified suppliers.
+ */
 const FeaturesSection: React.FC = () => {
   return (
     <section
@@ -94,7 +102,7 @@ const FeaturesSection: React.FC = () => {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: "-60px" }}
           className="flex flex-col items-center gap-14 sm:gap-16 lg:gap-20"
         >
           {/* Section Header */}

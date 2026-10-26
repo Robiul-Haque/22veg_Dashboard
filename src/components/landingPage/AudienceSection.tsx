@@ -1,7 +1,7 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion, type Variants } from 'framer-motion';
-import { Check, ArrowRight, Building2, Truck } from 'lucide-react';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, type Variants } from "framer-motion";
+import { Check, ArrowRight, Building2, Truck } from "lucide-react";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -26,7 +26,6 @@ const itemVariants: Variants = {
   },
 };
 
-
 const floatingProduceVariants: Variants = {
   animate: {
     y: [0, -10, 0],
@@ -34,26 +33,35 @@ const floatingProduceVariants: Variants = {
     transition: {
       duration: 7,
       repeat: Infinity,
-      ease: 'easeInOut',
+      ease: "easeInOut",
     },
   },
 };
 
+/**
+ * AudienceSection Component
+ * Highlights value propositions for both Venues and Suppliers with
+ * dual interactive cards, checklists, and direct registration CTAs.
+ */
 const AudienceSection: React.FC = () => {
   const navigate = useNavigate();
 
-  const venueFeatures = [
-    'Wide range of quality products',
-    'Transparent Pricing',
-    'Reliable on-time delivery',
-    'Easy reorder & tracking',
+  // Navigation handlers
+  const handleNavigateVenueSignup = () => navigate("/signup/venue");
+  const handleNavigateSupplierSignup = () => navigate("/signup/supplier");
+
+  const venueFeatures: string[] = [
+    "Wide range of quality products",
+    "Transparent Pricing",
+    "Reliable on-time delivery",
+    "Easy reorder & tracking",
   ];
 
-  const supplierFeatures = [
-    'Verified venue network',
-    'Fair and transparent platform',
-    'Faster order management',
-    'Grow your business',
+  const supplierFeatures: string[] = [
+    "Verified venue network",
+    "Fair and transparent platform",
+    "Faster order management",
+    "Grow your business",
   ];
 
   return (
@@ -66,7 +74,7 @@ const AudienceSection: React.FC = () => {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: "-60px" }}
           className="flex flex-col items-center gap-14 sm:gap-16 lg:gap-20"
         >
           {/* Section Header */}
@@ -84,7 +92,6 @@ const AudienceSection: React.FC = () => {
 
           {/* Dual Cards Container */}
           <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-7 xl:gap-8 items-stretch">
-
             {/* CARD 1: Venue Account */}
             <motion.div
               variants={itemVariants}
@@ -128,7 +135,8 @@ const AudienceSection: React.FC = () => {
 
                 {/* Description */}
                 <p className="text-[#013220] text-base sm:text-lg font-normal font-['Cormorant_Garamond'] leading-relaxed">
-                  Source fresh vegetables faster, compare supplier prices, and place orders with confidence – all in one place.
+                  Source fresh vegetables faster, compare supplier prices, and
+                  place orders with confidence – all in one place.
                 </p>
 
                 {/* Features Checklist */}
@@ -157,17 +165,21 @@ const AudienceSection: React.FC = () => {
               <div className="relative z-10 pt-7 sm:pt-8 mt-auto">
                 <motion.button
                   type="button"
-                  whileHover={{ scale: 1.02, x: 4 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => navigate('/signup/venue')}
-                  className="inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-3 rounded-2xl border border-[#245016] text-[#245016] bg-transparent hover:bg-[#245016] hover:text-white text-lg sm:text-xl font-semibold font-['Cormorant_Garamond'] transition-all duration-300 shadow-xs cursor-pointer group/btn"
+                  whileHover={{
+                    y: -2,
+                    x: 2,
+                    boxShadow: "0 8px 20px -4px rgba(36, 80, 22, 0.25)",
+                  }}
+                  whileTap={{ y: 0, scale: 0.99 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  onClick={handleNavigateVenueSignup}
+                  className="crisp-btn select-none inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-3 rounded-2xl border border-[#245016] text-[#245016] bg-transparent hover:bg-[#245016] hover:text-white text-lg sm:text-xl font-semibold font-['Cormorant_Garamond'] transition-colors duration-200 shadow-xs cursor-pointer group/btn"
                 >
                   <span>Register as a Venue</span>
-                  <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                  <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover/btn:translate-x-1" />
                 </motion.button>
               </div>
             </motion.div>
-
 
             {/* CARD 2: Supplier Account */}
             <motion.div
@@ -185,7 +197,10 @@ const AudienceSection: React.FC = () => {
                 className="pointer-events-none select-none absolute right-[-35px] sm:right-[-20px] md:right-[-15px] lg:right-[-35px] xl:right-[-15px] bottom-[-20px] sm:bottom-[-15px] lg:bottom-[-20px] w-[270px] sm:w-[330px] md:w-[370px] lg:w-[340px] xl:w-[400px] h-auto z-0 opacity-40 sm:opacity-50 md:opacity-75 lg:opacity-85 xl:opacity-100 transition-all duration-700 group-hover:scale-105"
               >
                 <picture>
-                  <source srcSet="/Supplier_Account_card.avif" type="image/avif" />
+                  <source
+                    srcSet="/Supplier_Account_card.avif"
+                    type="image/avif"
+                  />
                   <img
                     src="/Supplier Account_card.png"
                     alt="Fresh vegetables in wooden crate box"
@@ -212,7 +227,8 @@ const AudienceSection: React.FC = () => {
 
                 {/* Description */}
                 <p className="text-[#013220] text-base sm:text-lg font-normal font-['Cormorant_Garamond'] leading-relaxed">
-                  Grow your business, reach more venues, and manage orders effortlessly.
+                  Grow your business, reach more venues, and manage orders
+                  effortlessly.
                 </p>
 
                 {/* Features Checklist */}
@@ -241,17 +257,21 @@ const AudienceSection: React.FC = () => {
               <div className="relative z-10 pt-7 sm:pt-8 mt-auto">
                 <motion.button
                   type="button"
-                  whileHover={{ scale: 1.02, x: 4 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => navigate('/signup/supplier')}
-                  className="inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-3 rounded-2xl border border-[#245016] text-[#245016] bg-transparent hover:bg-[#245016] hover:text-white text-lg sm:text-xl font-semibold font-['Cormorant_Garamond'] transition-all duration-300 shadow-xs cursor-pointer group/btn"
+                  whileHover={{
+                    y: -2,
+                    x: 2,
+                    boxShadow: "0 8px 20px -4px rgba(36, 80, 22, 0.25)",
+                  }}
+                  whileTap={{ y: 0, scale: 0.99 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  onClick={handleNavigateSupplierSignup}
+                  className="crisp-btn select-none inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-3 rounded-2xl border border-[#245016] text-[#245016] bg-transparent hover:bg-[#245016] hover:text-white text-lg sm:text-xl font-semibold font-['Cormorant_Garamond'] transition-colors duration-200 shadow-xs cursor-pointer group/btn"
                 >
                   <span>Register as a Supplier</span>
-                  <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                  <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover/btn:translate-x-1" />
                 </motion.button>
               </div>
             </motion.div>
-
           </div>
         </motion.div>
       </div>
