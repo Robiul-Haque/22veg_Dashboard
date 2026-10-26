@@ -1,0 +1,12 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /pricing
+
+# Disallow indexing of private dashboard management areas
+Disallow: /dashboard/
+Disallow: /api/
+
+# Host configuration
+Sitemap: https://veneta.com/sitemap.xml

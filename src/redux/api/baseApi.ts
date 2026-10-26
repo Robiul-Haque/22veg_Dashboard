@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import type { RootState } from '../store';
 import { setCredentials, logOut } from '../features/auth/authSlice';
+import { config } from '../../config/env';
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -18,7 +19,7 @@ export interface ApiResponse<T = any> {
 }
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api/v1',
+  baseUrl: config.apiBaseUrl,
   credentials: 'include', // Includes HTTP-only cookies for refresh tokens
   prepareHeaders: (headers, { getState }) => {
     const state = getState() as RootState;

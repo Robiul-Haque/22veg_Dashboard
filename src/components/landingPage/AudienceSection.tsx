@@ -89,14 +89,10 @@ const AudienceSection: React.FC = () => {
           {/* Dual Cards Container */}
           <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-7 xl:gap-8 items-stretch">
 
-            {/* ─────────────────────────────────────────────────────────────
-                CARD 1: Venue Account
-            ───────────────────────────────────────────────────────────── */}
+            {/* CARD 1: Venue Account */}
             <motion.div
               variants={itemVariants}
               whileHover="hover"
-              initial="initial"
-              custom={0}
               className="group relative bg-[#F6F7F4] rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 md:p-10 lg:p-9 xl:p-11 flex flex-col justify-between overflow-hidden border border-emerald-950/5 shadow-[0px_4px_24px_rgba(1,50,32,0.04)] transition-shadow duration-500 hover:shadow-[0px_20px_45px_rgba(1,50,32,0.12)] min-h-[460px] sm:min-h-[480px]"
             >
               {/* Subtle card glow on hover */}
@@ -108,12 +104,18 @@ const AudienceSection: React.FC = () => {
                 animate="animate"
                 className="pointer-events-none select-none absolute right-[-40px] sm:right-[-25px] md:right-[-20px] lg:right-[-35px] xl:right-[-20px] bottom-[-20px] sm:bottom-[-15px] lg:bottom-[-20px] w-[260px] sm:w-[320px] md:w-[360px] lg:w-[330px] xl:w-[390px] h-auto z-0 opacity-40 sm:opacity-50 md:opacity-75 lg:opacity-85 xl:opacity-100 transition-all duration-700 group-hover:scale-105"
               >
-                <img
-                  src="/Venue Account_card.png"
-                  alt="Fresh salad vegetables in bowl with basil leaves"
-                  className="w-full h-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.14)]"
-                  loading="lazy"
-                />
+                <picture>
+                  <source srcSet="/Venue_Account_card.avif" type="image/avif" />
+                  <img
+                    src="/Venue Account_card.png"
+                    alt="Fresh salad vegetables in bowl with basil leaves"
+                    width={363}
+                    height={397}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.14)]"
+                  />
+                </picture>
               </motion.div>
 
               {/* Card Content (z-10) */}
@@ -170,14 +172,10 @@ const AudienceSection: React.FC = () => {
             </motion.div>
 
 
-            {/* ─────────────────────────────────────────────────────────────
-                CARD 2: Supplier Account
-            ───────────────────────────────────────────────────────────── */}
+            {/* CARD 2: Supplier Account */}
             <motion.div
               variants={itemVariants}
               whileHover="hover"
-              initial="initial"
-              custom={1}
               className="group relative bg-[#F6F7F4] rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 md:p-10 lg:p-9 xl:p-11 flex flex-col justify-between overflow-hidden border border-emerald-950/5 shadow-[0px_4px_24px_rgba(1,50,32,0.04)] transition-shadow duration-500 hover:shadow-[0px_20px_45px_rgba(1,50,32,0.12)] min-h-[460px] sm:min-h-[480px]"
             >
               {/* Subtle card glow on hover */}
@@ -189,12 +187,18 @@ const AudienceSection: React.FC = () => {
                 animate="animate"
                 className="pointer-events-none select-none absolute right-[-35px] sm:right-[-20px] md:right-[-15px] lg:right-[-35px] xl:right-[-15px] bottom-[-20px] sm:bottom-[-15px] lg:bottom-[-20px] w-[270px] sm:w-[330px] md:w-[370px] lg:w-[340px] xl:w-[400px] h-auto z-0 opacity-40 sm:opacity-50 md:opacity-75 lg:opacity-85 xl:opacity-100 transition-all duration-700 group-hover:scale-105"
               >
-                <img
-                  src="/Supplier Account_card.png"
-                  alt="Fresh vegetables in wooden crate box"
-                  className="w-full h-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.14)]"
-                  loading="lazy"
-                />
+                <picture>
+                  <source srcSet="/Supplier_Account_card.avif" type="image/avif" />
+                  <img
+                    src="/Supplier Account_card.png"
+                    alt="Fresh vegetables in wooden crate box"
+                    width={422}
+                    height={414}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.14)]"
+                  />
+                </picture>
               </motion.div>
 
               {/* Card Content (z-10) */}

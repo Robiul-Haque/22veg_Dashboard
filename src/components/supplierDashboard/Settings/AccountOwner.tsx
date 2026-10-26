@@ -11,6 +11,7 @@ import {
   useGetAccountOwnerSettingsQuery,
   useUpdateAccountOwnerSettingsMutation,
 } from "../../../redux/features/settings/supplierSettingsApi";
+import { config } from "../../../config/env";
 
 interface OwnerFormData {
   fullName: string;
@@ -53,9 +54,7 @@ export const AccountOwner: React.FC = () => {
   const getFullAvatarUrl = (avatarPath?: string | null) => {
     if (!avatarPath) return null;
     if (avatarPath.startsWith("http://") || avatarPath.startsWith("https://")) return avatarPath;
-    const backendBase = (
-      import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api/v1"
-    ).replace(/\/api\/v1\/?$/, "");
+    const backendBase = config.apiBaseUrl.replace(/\/api\/v1\/?$/, "");
     const cleanPath = avatarPath.startsWith("/") ? avatarPath : `/${avatarPath}`;
     return `${backendBase}${cleanPath}`;
   };

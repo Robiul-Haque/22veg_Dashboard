@@ -1,0 +1,18 @@
+{
+  "name": "Veneta 22Veg",
+  "version": "1.0.0",
+  "description": "Smart Produce Procurement for Hospitality & Suppliers",
+  "url": "https://veneta.com",
+  "services": [
+    {
+      "name": "Venue Procurement",
+      "description": "Compare produce suppliers, manage orders, and track invoices",
+      "endpoint": "https://veneta.com/dashboard/venue"
+    },
+    {
+      "name": "Supplier Portal",
+      "description": "Receive orders, manage pricing, and issue credit requests",
+      "endpoint": "https://veneta.com/dashboard/supplier"
+    }
+  ]
+}

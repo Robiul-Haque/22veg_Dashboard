@@ -4,9 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
 const navItems = [
-  { label: 'Home', href: '#home', active: true },
-  { label: 'How it works', href: '#how-it-works', active: false },
-  { label: 'Pricing', href: '#pricing', active: false },
+  { label: 'Home', href: '#home' },
+  { label: 'How it works', href: '#how-it-works' },
+  { label: 'Pricing', href: '#pricing' },
 ];
 
 const Navbar: React.FC = () => {
@@ -47,6 +47,8 @@ const Navbar: React.FC = () => {
             whileTap={{ scale: 0.98 }}
             src="/logo.png"
             alt="22 Veg Logo"
+            width={171}
+            height={58}
             className="h-10 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300"
           />
         </Link>

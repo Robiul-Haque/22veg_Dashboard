@@ -1,0 +1,9 @@
+# Veneta 22Veg
+
+> Veneta 22Veg connects premium hospitality venues with vetted fresh produce suppliers for streamlined ordering, price comparisons, and transparent invoice management.
+
+## Core Features
+- [Home](https://veneta.com/): Official landing page and marketplace overview.
+- [Pricing](https://veneta.com/pricing): Subscription tiers and 60-day free trial offer.
+- [Login](https://veneta.com/login): Authentication portal for hospitality venues and produce suppliers.
+- [FAQs](https://veneta.com/#faq): Frequently asked questions about delivery, security, and onboarding.

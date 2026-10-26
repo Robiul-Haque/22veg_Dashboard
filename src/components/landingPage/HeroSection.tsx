@@ -64,7 +64,7 @@ const HeroSection: React.FC = () => {
                 whileHover={{ scale: 1.02, translateY: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/login?role=venue')}
-                className="px-25 py-1 sm:py-4 rounded-2xl bg-[#013220] hover:bg-[#002214] text-white text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center shadow-lg shadow-[#013220]/15 transition-all duration-200 cursor-pointer min-w-[190px]"
+                className="px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl bg-[#013220] hover:bg-[#002214] text-white text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center shadow-lg shadow-[#013220]/15 transition-all duration-200 cursor-pointer min-w-[190px]"
               >
                 Venue Log In
               </motion.button>
@@ -74,7 +74,7 @@ const HeroSection: React.FC = () => {
                 whileHover={{ scale: 1.02, translateY: -2, backgroundColor: 'rgba(1, 50, 32, 0.05)' }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/login?role=supplier')}
-                className="px-25 py-1 sm:py-4 rounded-2xl border-2 border-[#013220] text-[#013220] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center transition-all duration-200 cursor-pointer min-w-[190px] bg-transparent"
+                className="px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-2 border-[#013220] text-[#013220] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center transition-all duration-200 cursor-pointer min-w-[190px] bg-transparent"
               >
                 Supplier log in
               </motion.button>
@@ -94,7 +94,7 @@ const HeroSection: React.FC = () => {
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
               className="relative w-full flex justify-center lg:justify-end top-5"
             >
-              <motion.img
+              <motion.div
                 animate={{
                   y: [0, -14, 0],
                 }}
@@ -103,10 +103,22 @@ const HeroSection: React.FC = () => {
                   duration: 6,
                   ease: 'easeInOut',
                 }}
-                src="/heroBanner.png"
-                alt="Fresh produce basket with broccoli, peppers, squash and greens"
-                className="w-full sm:w-[90%] lg:w-[125%] xl:w-[135%] 2xl:w-[145%] max-w-none h-auto object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.10)] select-none pointer-events-none lg:translate-x-6 xl:translate-x-10"
-              />
+                className="w-full sm:w-[90%] lg:w-[125%] xl:w-[135%] 2xl:w-[145%] max-w-none lg:translate-x-6 xl:translate-x-10"
+              >
+                {/* Modern Next-Gen Picture Tag: AVIF (173KB) with PNG fallback (1.1MB) */}
+                <picture>
+                  <source srcSet="/heroBanner.avif" type="image/avif" />
+                  <img
+                    src="/heroBanner.png"
+                    alt="Fresh produce basket with broccoli, peppers, squash and greens"
+                    width={948}
+                    height={856}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="w-full h-auto object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.10)] select-none pointer-events-none"
+                  />
+                </picture>
+              </motion.div>
             </motion.div>
           </div>
 

@@ -2,13 +2,9 @@ import type { InputHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 import { ui } from "../../constants/ui";
 
-interface Props
-  extends InputHTMLAttributes<HTMLInputElement> { }
+interface Props extends InputHTMLAttributes<HTMLInputElement> { }
 
-const Input = ({
-  className,
-  ...props
-}: Props) => {
+const Input = ({ className, ...props }: Props) => {
   return (
     <input
       {...props}

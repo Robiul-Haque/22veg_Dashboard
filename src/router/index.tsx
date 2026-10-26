@@ -1,63 +1,69 @@
+/* eslint-disable react-refresh/only-export-components */
+import React, { lazy } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import Login from '../pages/auth/Login';
-import ForgotPassword from '../pages/auth/ForgotPassword';
-import ResetPassword from '../pages/auth/ResetPassword';
-import AccountType from '../pages/auth/AccountType';
-import { Pricing } from '../pages/auth/Pricing';
-import ChoosePlan from '../pages/auth/ChoosePlan';
-import VenueAuth from '../pages/auth/VenueAuth';
-import SupplierAuth from '../pages/auth/SupplierAuth';
-import VenueDashboardPage from '../pages/venueDashboard';
-import SupplierDashboardPage from '../pages/supplierDashboard';
+import LandingPage from '../pages/landingPage';
 import { ProtectedRoute, PublicRoute } from '../components/auth/RouteGuards';
 
-// Venue Dashboard Subpages
-import Overview from '../pages/venueDashboard/Overview';
-import { OrdersPage } from '../pages/venueDashboard/OrdersPage';
-import CreateOrderPage from '../pages/venueDashboard/CreateOrderPage';
-import CompareSupplier from '../pages/venueDashboard/CompareSupplier';
-import PreviousOrder from '../pages/venueDashboard/PreviousOrder';
-import FavouritesPage from '../pages/venueDashboard/FavouritesPage';
-import Confirm from '../pages/venueDashboard/Confirm';
-import InvoicesPage from '../pages/venueDashboard/InvoicesPage';
-import StatementsPage from '../pages/venueDashboard/StatementsPage';
-import SupplierStatementsPage from '../pages/supplierDashboard/StatementsPage';
-import { StartSearch } from '../pages/venueDashboard/StartSearch';
-import SettingsPage from '../pages/venueDashboard/SettingsPage';
-import OrderTemplatesOverviewPage from '../pages/venueDashboard/OrderTemplatesOverviewPage';
-import CreateTemplateOrderPage from '../pages/venueDashboard/CreateTemplateOrderPage';
-import TemplateDetailsPage from '../pages/venueDashboard/TemplateDetailsPage';
+// Lazy-loaded Auth Routes (downloaded on demand)
+const Login = lazy(() => import('../pages/auth/Login'));
+const ForgotPassword = lazy(() => import('../pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('../pages/auth/ResetPassword'));
+const AccountType = lazy(() => import('../pages/auth/AccountType'));
+const Pricing = lazy(() => import('../pages/auth/Pricing').then((m) => ({ default: m.Pricing })));
+const ChoosePlan = lazy(() => import('../pages/auth/ChoosePlan'));
+const VenueAuth = lazy(() => import('../pages/auth/VenueAuth'));
+const SupplierAuth = lazy(() => import('../pages/auth/SupplierAuth'));
 
-// Venue Settings Subcomponents
-import AccountOwner from '../components/venueDashboard/Settings/AccountOwner/AccountOwner';
-import BillingSubscription from '../components/venueDashboard/Settings/BillingSubscription/BillingSubscription';
-import CompanyDetails from '../components/venueDashboard/Settings/CompanyDetails/CompanyDetails';
-import HelpSupport from '../components/venueDashboard/Settings/HelpSupport/HelpSupport';
-import Notifications from '../components/venueDashboard/Settings/Notifications/Notifications';
-import PaymentDetails from '../components/venueDashboard/Settings/PaymentDetails/PaymentDetails';
-import Security from '../components/venueDashboard/Settings/Security/Security';
-import TeamMembers from '../components/venueDashboard/Settings/TeamMembers/TeamMembers';
+// Lazy-loaded Venue Dashboard
+const VenueDashboardPage = lazy(() => import('../pages/venueDashboard'));
+const Overview = lazy(() => import('../pages/venueDashboard/Overview'));
+const OrdersPage = lazy(() => import('../pages/venueDashboard/OrdersPage').then((m) => ({ default: m.OrdersPage })));
+const CreateOrderPage = lazy(() => import('../pages/venueDashboard/CreateOrderPage'));
+const CompareSupplier = lazy(() => import('../pages/venueDashboard/CompareSupplier'));
+const PreviousOrder = lazy(() => import('../pages/venueDashboard/PreviousOrder'));
+const FavouritesPage = lazy(() => import('../pages/venueDashboard/FavouritesPage'));
+const Confirm = lazy(() => import('../pages/venueDashboard/Confirm'));
+const InvoicesPage = lazy(() => import('../pages/venueDashboard/InvoicesPage'));
+const StatementsPage = lazy(() => import('../pages/venueDashboard/StatementsPage'));
+const StartSearch = lazy(() => import('../pages/venueDashboard/StartSearch').then((m) => ({ default: m.StartSearch })));
+const SettingsPage = lazy(() => import('../pages/venueDashboard/SettingsPage'));
+const OrderTemplatesOverviewPage = lazy(() => import('../pages/venueDashboard/OrderTemplatesOverviewPage'));
+const CreateTemplateOrderPage = lazy(() => import('../pages/venueDashboard/CreateTemplateOrderPage'));
+const TemplateDetailsPage = lazy(() => import('../pages/venueDashboard/TemplateDetailsPage'));
 
-// Supplier Dashboard Subpages
-import SupplierOrdersPage from '../pages/supplierDashboard/OrdersPage';
-import SupplierCreditRequestsPage from '../pages/supplierDashboard/CreditRequestsPage';
-import SupplierInvoicesPage from '../pages/supplierDashboard/InvoicesPage';
-import SupplierManagePricePage from '../pages/supplierDashboard/ManagePricePage';
-import SupplierReviewsPage from '../pages/supplierDashboard/ReviewsPage';
-import SupplierSettingsPage from '../pages/supplierDashboard/SettingsPage';
+// Venue Settings
+const AccountOwner = lazy(() => import('../components/venueDashboard/Settings/AccountOwner/AccountOwner'));
+const BillingSubscription = lazy(() => import('../components/venueDashboard/Settings/BillingSubscription/BillingSubscription'));
+const CompanyDetails = lazy(() => import('../components/venueDashboard/Settings/CompanyDetails/CompanyDetails'));
+const HelpSupport = lazy(() => import('../components/venueDashboard/Settings/HelpSupport/HelpSupport'));
+const Notifications = lazy(() => import('../components/venueDashboard/Settings/Notifications/Notifications'));
+const PaymentDetails = lazy(() => import('../components/venueDashboard/Settings/PaymentDetails/PaymentDetails'));
+const Security = lazy(() => import('../components/venueDashboard/Settings/Security/Security'));
+const TeamMembers = lazy(() => import('../components/venueDashboard/Settings/TeamMembers/TeamMembers'));
 
-// Supplier Settings Subcomponents
-import SupplierAccountOwner from '../components/supplierDashboard/Settings/AccountOwner';
-import SupplierBillingSubscription from '../components/supplierDashboard/Settings/BillingSubscription';
-import SupplierCompanyDetails from '../components/supplierDashboard/Settings/CompanyDetails';
-import SupplierDeliveryDetails from '../components/supplierDashboard/Settings/DeliveryDetails';
-import SupplierNotifications from '../components/supplierDashboard/Settings/Notifications';
-import SupplierPaymentDetails from '../components/supplierDashboard/Settings/PaymentDetails';
-import SupplierSecurity from '../components/supplierDashboard/Settings/Security';
-import SupplierTeamMembers from '../components/supplierDashboard/Settings/TeamMembers';
+// Lazy-loaded Supplier Dashboard
+const SupplierDashboardPage = lazy(() => import('../pages/supplierDashboard'));
+const SupplierOrdersPage = lazy(() => import('../pages/supplierDashboard/OrdersPage'));
+const SupplierStatementsPage = lazy(() => import('../pages/supplierDashboard/StatementsPage'));
+const SupplierCreditRequestsPage = lazy(() => import('../pages/supplierDashboard/CreditRequestsPage'));
+const SupplierInvoicesPage = lazy(() => import('../pages/supplierDashboard/InvoicesPage'));
+const SupplierManagePricePage = lazy(() => import('../pages/supplierDashboard/ManagePricePage'));
+const SupplierReviewsPage = lazy(() => import('../pages/supplierDashboard/ReviewsPage'));
+const SupplierSettingsPage = lazy(() => import('../pages/supplierDashboard/SettingsPage'));
 
-// landing page
-import LandingPage from '../pages/landingPage';
+// Supplier Settings
+const SupplierAccountOwner = lazy(() => import('../components/supplierDashboard/Settings/AccountOwner'));
+const SupplierBillingSubscription = lazy(() => import('../components/supplierDashboard/Settings/BillingSubscription'));
+const SupplierCompanyDetails = lazy(() => import('../components/supplierDashboard/Settings/CompanyDetails'));
+const SupplierDeliveryDetails = lazy(() => import('../components/supplierDashboard/Settings/DeliveryDetails'));
+const SupplierNotifications = lazy(() => import('../components/supplierDashboard/Settings/Notifications'));
+const SupplierPaymentDetails = lazy(() => import('../components/supplierDashboard/Settings/PaymentDetails'));
+const SupplierSecurity = lazy(() => import('../components/supplierDashboard/Settings/Security'));
+const SupplierTeamMembers = lazy(() => import('../components/supplierDashboard/Settings/TeamMembers'));
+
+// 404 Pages
+const NotFound = lazy(() => import('../pages/notFound'));
+const DashboardNotFound = lazy(() => import('../components/dashboard/DashboardNotFound'));
 
 export const router = createBrowserRouter([
   {
@@ -149,6 +155,7 @@ export const router = createBrowserRouter([
               { path: 'help', element: <HelpSupport /> },
             ],
           },
+          { path: '*', element: <DashboardNotFound role="VENUE" /> },
         ],
       },
     ],
@@ -184,13 +191,18 @@ export const router = createBrowserRouter([
               { path: 'help', element: <HelpSupport /> },
             ],
           },
+          { path: '*', element: <DashboardNotFound role="SUPPLIER" /> },
         ],
       },
     ],
   },
   {
     path: '*',
-    element: <Navigate to="/login" replace />,
+    element: (
+      <React.Suspense fallback={<div className="min-h-screen bg-[#FAF9F5]" />}>
+        <NotFound />
+      </React.Suspense>
+    ),
   },
 ]);
 

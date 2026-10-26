@@ -181,7 +181,14 @@ const HowItWorks: React.FC = () => {
                     {/* Connecting Dotted Line & Arrow between steps for Large Screens */}
                     {!isLast && (
                       <div className="hidden lg:flex absolute -right-3.5 xl:-right-4 top-[50%] -translate-y-1/2 w-10 xl:w-20 items-center justify-center z-10 pointer-events-none">
-                        <img src="/Icon/howitworksection.png" alt="" />
+                        <img
+                          src="/Icon/howitworksection.png"
+                          alt="Next step arrow indicator"
+                          width={92}
+                          height={15}
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </div>
                     )}
                   </div>
