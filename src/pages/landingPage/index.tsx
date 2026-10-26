@@ -21,12 +21,15 @@ const LandingPage: React.FC = () => {
   useEffect(() => {
     // Ultra-smooth momentum inertia scrolling
     const lenis = new Lenis({
-      duration: 1.6,
+      duration: 1.4,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.85,
       touchMultiplier: 1.6,
     });
+
+    // Expose lenis instance globally for smooth programmatic anchor scroll
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 
     let rafId: number;
     function raf(time: number) {
@@ -38,6 +41,7 @@ const LandingPage: React.FC = () => {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, []);
 
@@ -47,9 +51,9 @@ const LandingPage: React.FC = () => {
       <main className="flex-1 flex flex-col">
         <HeroSection />
         <AudienceSection />
-        <OfferBanner />
         <HowItWorks />
         <FeaturesSection />
+        <OfferBanner />
         <FaqSection />
         <ContactSection />
       </main>

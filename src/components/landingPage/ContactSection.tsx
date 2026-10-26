@@ -212,11 +212,10 @@ const ContactSection: React.FC = () => {
                     aria-describedby={
                       errors.name ? "contact-name-error" : undefined
                     }
-                    className={`crisp-input w-full h-12 px-4 py-3 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${
-                      errors.name
+                    className={`crisp-input w-full h-12 px-4 py-3 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${errors.name
                         ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
                         : "border-neutral-200/90 hover:border-neutral-300 focus:border-[#013220] focus:ring-2 focus:ring-[#013220]/20"
-                    }`}
+                      }`}
                   />
                   <AnimatePresence mode="wait">
                     {errors.name && (
@@ -253,11 +252,10 @@ const ContactSection: React.FC = () => {
                     aria-describedby={
                       errors.email ? "contact-email-error" : undefined
                     }
-                    className={`crisp-input w-full h-12 px-4 py-3 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${
-                      errors.email
+                    className={`crisp-input w-full h-12 px-4 py-3 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${errors.email
                         ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
                         : "border-neutral-200/90 hover:border-neutral-300 focus:border-[#013220] focus:ring-2 focus:ring-[#013220]/20"
-                    }`}
+                      }`}
                   />
                   <AnimatePresence mode="wait">
                     {errors.email && (
@@ -294,11 +292,10 @@ const ContactSection: React.FC = () => {
                     aria-describedby={
                       errors.message ? "contact-message-error" : undefined
                     }
-                    className={`crisp-input w-full p-4 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none resize-none min-h-[140px] text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${
-                      errors.message
+                    className={`crisp-input w-full p-4 bg-white rounded-[10px] border font-['Cormorant_Garamond'] text-base transition-all duration-150 outline-none resize-none min-h-[140px] text-[#0A0A0A] placeholder:text-neutral-400 disabled:bg-neutral-50 disabled:cursor-not-allowed ${errors.message
                         ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
                         : "border-neutral-200/90 hover:border-neutral-300 focus:border-[#013220] focus:ring-2 focus:ring-[#013220]/20"
-                    }`}
+                      }`}
                   />
                   <AnimatePresence mode="wait">
                     {errors.message && (
@@ -325,9 +322,9 @@ const ContactSection: React.FC = () => {
                     whileHover={
                       !isSubmitting
                         ? {
-                            y: -2,
-                            boxShadow: "0 14px 28px -6px rgba(1, 50, 32, 0.35)",
-                          }
+                          y: -2,
+                          boxShadow: "0 14px 28px -6px rgba(1, 50, 32, 0.35)",
+                        }
                         : undefined
                     }
                     whileTap={!isSubmitting ? { y: 0, scale: 0.99 } : undefined}
