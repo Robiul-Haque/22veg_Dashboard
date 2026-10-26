@@ -76,11 +76,8 @@ const HowItWorks: React.FC = () => {
   return (
     <section
       id="how-it-works"
-      className="w-full relative py-20 sm:py-24 md:py-28 lg:py-32 bg-white overflow-hidden"
+      className="w-full relative py-20 sm:py-24 md:py-28 lg:py-32 bg-[#FAFAFA] overflow-hidden"
     >
-      {/* Background Subtle Gradient Accents */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[550px] bg-stone-50/70 rounded-full blur-3xl pointer-events-none -z-10" />
-
       <div className="max-w-[1920px] mx-auto px-4 sm:px-8 md:px-14 lg:px-20 xl:px-32 2xl:px-36">
         <motion.div
           variants={containerVariants}

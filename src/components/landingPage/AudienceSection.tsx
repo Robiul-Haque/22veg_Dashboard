@@ -43,17 +43,17 @@ const AudienceSection: React.FC = () => {
   const navigate = useNavigate();
 
   const venueFeatures = [
-    'Wide range of fresh produce',
-    'Compare supplier prices',
-    'Reliable delivery',
-    'Easy reordering',
+    'Wide range of quality products',
+    'Transparent Pricing',
+    'Reliable on-time delivery',
+    'Easy reorder & tracking',
   ];
 
   const supplierFeatures = [
-    'Verified venues',
-    'Compete for more orders',
-    'Simplified order management',
-    'Quality and service recognised',
+    'Verified venue network',
+    'Fair and transparent platform',
+    'Faster order management',
+    'Grow your business',
   ];
 
   return (
@@ -61,10 +61,6 @@ const AudienceSection: React.FC = () => {
       id="audience-section"
       className="w-full relative overflow-hidden bg-white py-20 sm:py-24 md:py-28 lg:py-32"
     >
-      {/* Subtle organic ambient background gradients */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[500px] bg-emerald-50/40 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute -bottom-24 -left-20 w-[450px] h-[450px] bg-stone-100/70 rounded-full blur-3xl pointer-events-none -z-10" />
-
       <div className="max-w-[1920px] mx-auto px-4 sm:px-8 md:px-16 lg:px-20 xl:px-32 2xl:px-36">
         <motion.div
           variants={containerVariants}
@@ -93,7 +89,7 @@ const AudienceSection: React.FC = () => {
             <motion.div
               variants={itemVariants}
               whileHover="hover"
-              className="group relative bg-[#F6F7F4] rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 md:p-10 lg:p-9 xl:p-11 flex flex-col justify-between overflow-hidden border border-emerald-950/5 shadow-[0px_4px_24px_rgba(1,50,32,0.04)] transition-shadow duration-500 hover:shadow-[0px_20px_45px_rgba(1,50,32,0.12)] min-h-[460px] sm:min-h-[480px]"
+              className="group relative bg-[#F6F7F4] rounded-[24px] p-6 sm:p-8 md:p-10 lg:p-9 xl:p-11 flex flex-col justify-between overflow-hidden border border-[#E6EBE9]/70 shadow-[0px_4px_24px_rgba(1,50,32,0.03)] transition-shadow duration-500 hover:shadow-[0px_20px_45px_rgba(1,50,32,0.08)] min-h-[460px] sm:min-h-[480px]"
             >
               {/* Subtle card glow on hover */}
               <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-100/30 rounded-full blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
@@ -160,6 +156,7 @@ const AudienceSection: React.FC = () => {
               {/* Bottom CTA Button */}
               <div className="relative z-10 pt-7 sm:pt-8 mt-auto">
                 <motion.button
+                  type="button"
                   whileHover={{ scale: 1.02, x: 4 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => navigate('/signup/venue')}
@@ -176,7 +173,7 @@ const AudienceSection: React.FC = () => {
             <motion.div
               variants={itemVariants}
               whileHover="hover"
-              className="group relative bg-[#F6F7F4] rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 md:p-10 lg:p-9 xl:p-11 flex flex-col justify-between overflow-hidden border border-emerald-950/5 shadow-[0px_4px_24px_rgba(1,50,32,0.04)] transition-shadow duration-500 hover:shadow-[0px_20px_45px_rgba(1,50,32,0.12)] min-h-[460px] sm:min-h-[480px]"
+              className="group relative bg-[#F6F7F4] rounded-[24px] p-6 sm:p-8 md:p-10 lg:p-9 xl:p-11 flex flex-col justify-between overflow-hidden border border-[#E6EBE9]/70 shadow-[0px_4px_24px_rgba(1,50,32,0.03)] transition-shadow duration-500 hover:shadow-[0px_20px_45px_rgba(1,50,32,0.08)] min-h-[460px] sm:min-h-[480px]"
             >
               {/* Subtle card glow on hover */}
               <div className="absolute top-0 right-0 w-80 h-80 bg-lime-100/30 rounded-full blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
@@ -243,6 +240,7 @@ const AudienceSection: React.FC = () => {
               {/* Bottom CTA Button */}
               <div className="relative z-10 pt-7 sm:pt-8 mt-auto">
                 <motion.button
+                  type="button"
                   whileHover={{ scale: 1.02, x: 4 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => navigate('/signup/supplier')}

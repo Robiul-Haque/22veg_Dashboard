@@ -59,19 +59,17 @@ const itemVariants: Variants = {
 };
 
 const FaqSection: React.FC = () => {
-  // Allow toggling accordions
-  const [openIds, setOpenIds] = useState<number[]>([]);
+  // Single open accordion state (only one item open at a time; auto-closes others)
+  const [openId, setOpenId] = useState<number | null>(null);
 
   const toggleFaq = (id: number) => {
-    setOpenIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setOpenId((prev) => (prev === id ? null : id));
   };
 
   return (
     <section
       id="faq"
-      className="w-full relative py-20 sm:py-24 md:py-28 lg:py-32 bg-white overflow-hidden"
+      className="w-full relative py-20 sm:py-24 md:py-28 lg:py-32 bg-[#FAFAFA] overflow-hidden"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-48">
         <motion.div
@@ -94,25 +92,21 @@ const FaqSection: React.FC = () => {
             className="w-full max-w-[890px] flex flex-col gap-3.5 sm:gap-4 mx-auto"
           >
             {faqList.map((faq) => {
-              const isOpen = openIds.includes(faq.id);
+              const isOpen = openId === faq.id;
 
               return (
                 <motion.div
                   key={faq.id}
                   variants={itemVariants}
-                  className={`w-full rounded-2xl transition-all duration-300 overflow-hidden ${
-                    isOpen
-                      ? 'bg-neutral-50/70 border border-neutral-200/90 shadow-sm'
-                      : 'bg-white hover:bg-neutral-50/50 border border-neutral-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.02)]'
-                  }`}
+                  className="w-full rounded-[14px] bg-white border border-[#F4F4F4] transition-all duration-300 overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:border-[#E6EBE9]"
                 >
                   <button
                     type="button"
                     onClick={() => toggleFaq(faq.id)}
                     aria-expanded={isOpen}
-                    className="w-full px-6 sm:px-7 py-5 sm:py-6 flex items-center justify-between text-left cursor-pointer gap-4 transition-colors select-none"
+                    className="w-full min-h-[76px] px-6 sm:px-7 py-5 flex items-center justify-between text-left cursor-pointer gap-4 transition-colors select-none"
                   >
-                    <span className="text-[#101828] text-lg sm:text-xl font-normal font-['Cormorant_Garamond'] leading-7 tracking-wide">
+                    <span className="text-[#101828] text-lg sm:text-[18px] font-normal font-['Cormorant_Garamond'] leading-[1.64em] tracking-wide">
                       {faq.question}
                     </span>
 
@@ -150,7 +144,7 @@ const FaqSection: React.FC = () => {
                         }}
                         className="overflow-hidden"
                       >
-                        <div className="px-6 sm:px-7 pb-6 pt-1 text-neutral-600 text-base sm:text-lg font-normal font-['Cormorant_Garamond'] leading-relaxed border-t border-neutral-200/40">
+                        <div className="px-6 sm:px-7 pb-6 pt-1 text-[#515151] text-base sm:text-[16px] font-normal font-['Cormorant_Garamond'] leading-[1.64em] border-t border-[#F4F4F4]">
                           {faq.answer}
                         </div>
                       </motion.div>

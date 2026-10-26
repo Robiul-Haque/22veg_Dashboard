@@ -139,21 +139,21 @@ const FeaturesSection: React.FC = () => {
                         </div>
 
                         {/* Title */}
-                        <h3 className="text-[#0F172A] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] leading-tight whitespace-nowrap">
+                        <h3 className="text-[#171515] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] leading-tight whitespace-nowrap">
                           {feature.title}
                         </h3>
                       </div>
 
                       {/* Description */}
-                      <p className="text-[#0F172A]/85 text-sm sm:text-[15px] font-normal font-['Cormorant_Garamond'] leading-snug pt-1">
+                      <p className="text-[#171515] text-sm sm:text-[14px] font-normal font-['Cormorant_Garamond'] leading-[22px] pt-1">
                         {feature.description}
                       </p>
                     </motion.div>
 
-                    {/* Vertical Divider Line for Large Screens (between items) */}
+                    {/* Vertical Divider Line for Large Screens matching Figma Node #552:1171 (134px #CECECE) */}
                     {!isLast && (
                       <div className="hidden lg:flex self-center items-center justify-center shrink-0 px-1 xl:px-2">
-                        <div className="w-[1px] h-28 bg-[#CDCDCD]" />
+                        <div className="w-[1px] h-[134px] bg-[#CECECE]" />
                       </div>
                     )}
                   </React.Fragment>

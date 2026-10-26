@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
@@ -13,6 +13,26 @@ const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeItem, setActiveItem] = useState('Home');
   const navigate = useNavigate();
+
+  // Active section scroll spy
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + 160;
+      const pricingEl = document.querySelector('#pricing') as HTMLElement | null;
+      const howItWorksEl = document.querySelector('#how-it-works') as HTMLElement | null;
+
+      if (pricingEl && scrollPos >= pricingEl.offsetTop) {
+        setActiveItem('Pricing');
+      } else if (howItWorksEl && scrollPos >= howItWorksEl.offsetTop) {
+        setActiveItem('How it works');
+      } else {
+        setActiveItem('Home');
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: { label: string; href: string }) => {
     setActiveItem(item.label);
@@ -37,8 +57,8 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md transition-all duration-300 border-b border-black/[0.04]">
-      <div className="max-w-[1920px] mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 py-4 lg:py-6 flex justify-between items-center">
+    <header className="sticky top-0 z-50 w-full bg-[#F6F7F4]/95 backdrop-blur-md transition-all duration-300 border-b border-[#E6EBE9]/60">
+      <div className="max-w-[1920px] mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 py-2.5 sm:py-3 lg:py-3.5 flex justify-between items-center">
 
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
@@ -49,14 +69,14 @@ const Navbar: React.FC = () => {
             alt="22 Veg Logo"
             width={171}
             height={58}
-            className="h-10 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300"
+            className="h-8 sm:h-9 md:h-10 w-auto object-contain transition-transform duration-300"
           />
         </Link>
 
         {/* Desktop Navigation Links */}
         <nav
           aria-label="Main Navigation"
-          className="hidden md:flex items-center gap-2 p-1.5"
+          className="hidden md:flex items-center gap-2 p-1"
         >
           {navItems.map((item) => {
             const isActive = activeItem === item.label;
@@ -65,7 +85,7 @@ const Navbar: React.FC = () => {
                 key={item.label}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item)}
-                className={`relative px-4 py-2 text-base font-['Cormorant_Garamond'] transition-colors duration-200 rounded-full select-none ${isActive
+                className={`relative px-3.5 py-1.5 text-base font-['Cormorant_Garamond'] transition-colors duration-200 rounded-full select-none ${isActive
                     ? 'font-semibold text-neutral-900'
                     : 'font-normal text-neutral-600 hover:text-neutral-900'
                   }`}
@@ -86,10 +106,11 @@ const Navbar: React.FC = () => {
         {/* Right CTA - Contact Us */}
         <div className="hidden md:flex items-center">
           <motion.button
+            type="button"
             whileHover={{ scale: 1.02, backgroundColor: 'rgba(1, 50, 32, 0.04)' }}
             whileTap={{ scale: 0.97 }}
             onClick={handleContactClick}
-            className="px-6 py-2.5 rounded-full border-2 border-[#013220] text-[#013220] text-lg font-bold font-['Cormorant_Garamond'] tracking-wide transition-all duration-200 cursor-pointer"
+            className="px-5 py-2 rounded-full border-2 border-[#013220] text-[#013220] text-base sm:text-[17px] font-bold font-['Cormorant_Garamond'] tracking-wide transition-all duration-200 cursor-pointer"
           >
             Contact Us
           </motion.button>
@@ -116,7 +137,7 @@ const Navbar: React.FC = () => {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="md:hidden border-t border-neutral-100 bg-white px-6 py-6 flex flex-col gap-4 shadow-xl"
+            className="md:hidden border-t border-[#E6EBE9] bg-[#F6F7F4] px-6 py-6 flex flex-col gap-4 shadow-xl"
           >
             <div className="flex flex-col gap-2">
               {navItems.map((item) => (
@@ -125,8 +146,8 @@ const Navbar: React.FC = () => {
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item)}
                   className={`px-4 py-2.5 rounded-xl text-lg font-['Cormorant_Garamond'] ${activeItem === item.label
-                      ? 'bg-neutral-100 font-bold text-neutral-900'
-                      : 'text-neutral-600 hover:bg-neutral-50'
+                      ? 'bg-[#013220]/10 font-bold text-[#013220]'
+                      : 'text-neutral-600 hover:bg-black/5'
                     }`}
                 >
                   {item.label}
@@ -134,8 +155,9 @@ const Navbar: React.FC = () => {
               ))}
             </div>
             <button
+              type="button"
               onClick={handleContactClick}
-              className="w-full mt-2 py-3 rounded-xl border-2 border-[#013220] text-[#013220] text-center font-bold text-lg font-['Cormorant_Garamond'] hover:bg-[#013220] hover:text-white transition-colors"
+              className="w-full mt-2 py-3 rounded-xl border-2 border-[#013220] text-[#013220] text-center font-bold text-lg font-['Cormorant_Garamond'] hover:bg-[#013220] hover:text-white transition-colors cursor-pointer"
             >
               Contact Us
             </button>

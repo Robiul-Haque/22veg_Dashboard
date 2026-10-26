@@ -6,53 +6,50 @@ const HeroSection: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <section id="home" className="relative w-full overflow-hidden bg-stone-50/60 lg:min-h-[880px] flex items-center">
-      {/* Background Subtle Gradient */}
-      <div className="absolute inset-0 bg-radial-[at_20%_20%] from-emerald-50/40 via-stone-50/20 to-transparent pointer-events-none" />
-
-      <div className="max-w-[1920px] mx-auto w-full px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 py-12 lg:pt-10 lg:pb-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+    <section id="home" className="relative w-full overflow-hidden bg-[#F6F7F4] lg:min-h-[780px] flex items-center lg:items-end">
+      <div className="max-w-[1920px] mx-auto w-full mt-8 md:mt-0 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-32 2xl:px-[150px] sm:pt-12 lg:pt-10 pb-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center lg:items-end">
 
           {/* Left Content Column */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 xl:col-span-6 flex flex-col items-start gap-8 lg:gap-10 z-10"
+            className="lg:col-span-6 xl:col-span-6 flex flex-col items-start gap-8 lg:gap-10 z-10 py-4 lg:py-16"
           >
-            {/* 22Veg Pill Badge */}
+            {/* 22Veg Pill Badge matching Figma Node #552:696 */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.15, duration: 0.5 }}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/90 border border-zinc-200/80 shadow-[0px_2px_4px_0px_rgba(183,183,183,0.2)] backdrop-blur-xs"
+              className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#FAFAFA] border border-white shadow-[0px_2.5px_4px_0px_rgba(183,183,183,0.25)] select-none"
             >
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-emerald-500/20" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00BF6F] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00BF6F] ring-4 ring-[#00BF6F]/25" />
               </span>
-              <span className="text-zinc-900 text-lg sm:text-xl font-medium font-['Cormorant_Garamond'] tracking-wide">
+              <span className="text-[#1A1A1A] text-xl sm:text-2xl font-medium font-['Cormorant_Garamond'] tracking-wide">
                 22Veg
               </span>
             </motion.div>
 
-            {/* Typography Heading & Subtext */}
-            <div className="flex flex-col gap-5 sm:gap-6 max-w-[700px]">
-              <h1 className="font-['Cormorant_Garamond'] tracking-tight leading-[1.05] sm:leading-[1.08] lg:leading-[1.1]">
-                <span className="block text-[#0F172B] text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-normal">
+            {/* Typography Heading & Subtext matching Figma Node #552:703 */}
+            <div className="flex flex-col gap-5 sm:gap-6 max-w-[770px]">
+              <h1 className="font-['Cormorant_Garamond'] tracking-tight leading-[1.05] sm:leading-[1.08] lg:leading-[1.02]">
+                <span className="block text-[#0F172B] text-4xl sm:text-5xl md:text-6xl xl:text-7xl 2xl:text-[84px] font-normal">
                   The Smarter Way to
                 </span>
-                <span className="block text-[#013220] text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-bold italic font-['Cormorant_Garamond']">
+                <span className="block text-[#013220] text-4xl sm:text-5xl md:text-6xl xl:text-7xl 2xl:text-[84px] font-bold italic">
                   Source Vegetables.
                 </span>
               </h1>
 
-              <p className="text-neutral-600 text-lg sm:text-xl md:text-2xl font-normal font-['Cormorant_Garamond'] leading-relaxed md:leading-9 max-w-[640px]">
+              <p className="text-[#515151] text-lg sm:text-xl md:text-2xl font-normal font-['Cormorant_Garamond'] leading-relaxed md:leading-[1.64em] max-w-[720px]">
                 22Veg connects venues and suppliers on one seamless platform for fresh produce, better prices and stronger relationships.
               </p>
             </div>
 
-            {/* Action Buttons */}
+            {/* Action Buttons matching Figma Node #552:706 */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -61,38 +58,36 @@ const HeroSection: React.FC = () => {
             >
               {/* Venue Log In Button */}
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.02, translateY: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/login?role=venue')}
-                className="px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl bg-[#013220] hover:bg-[#002214] text-white text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center shadow-lg shadow-[#013220]/15 transition-all duration-200 cursor-pointer min-w-[190px]"
+                className="h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] bg-[#013220] hover:bg-[#002214] text-white text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center shadow-lg shadow-[#013220]/15 transition-all duration-200 cursor-pointer min-w-[210px] flex items-center justify-center"
               >
                 Venue Log In
               </motion.button>
 
               {/* Supplier Log In Button */}
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.02, translateY: -2, backgroundColor: 'rgba(1, 50, 32, 0.05)' }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/login?role=supplier')}
-                className="px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl border-2 border-[#013220] text-[#013220] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center transition-all duration-200 cursor-pointer min-w-[190px] bg-transparent"
+                className="h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] border border-[#013220] text-[#013220] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center transition-all duration-200 cursor-pointer min-w-[210px] bg-transparent flex items-center justify-center"
               >
                 Supplier log in
               </motion.button>
             </motion.div>
           </motion.div>
 
-          {/* Right Hero Image Column with Floating Animation */}
-          <div className="lg:col-span-6 xl:col-span-6 flex justify-center lg:justify-end relative lg:-mr-12 xl:-mr-20">
-
-            {/* Background Decorative Glow */}
-            <div className="absolute top-0 -right-20 w-[550px] h-[550px] bg-emerald-200/25 rounded-full blur-3xl pointer-events-none -z-10" />
-
+          {/* Right Hero Image Column with Floating Animation anchored to bottom */}
+          <div className="lg:col-span-6 xl:col-span-6 flex justify-center lg:justify-end items-end relative lg:-mr-12 xl:-mr-20 self-end -mb-[16px] sm:-mb-[20px]">
             {/* Main Floating Produce Bag */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full flex justify-center lg:justify-end top-5"
+              className="relative w-full flex justify-center lg:justify-end items-end"
             >
               <motion.div
                 animate={{
@@ -103,7 +98,7 @@ const HeroSection: React.FC = () => {
                   duration: 6,
                   ease: 'easeInOut',
                 }}
-                className="w-full sm:w-[90%] lg:w-[125%] xl:w-[135%] 2xl:w-[145%] max-w-none lg:translate-x-6 xl:translate-x-10"
+                className="w-full sm:w-[90%] lg:w-[125%] xl:w-[135%] 2xl:w-[145%] max-w-none lg:translate-x-6 xl:translate-x-10 block"
               >
                 {/* Modern Next-Gen Picture Tag: AVIF (173KB) with PNG fallback (1.1MB) */}
                 <picture>
@@ -115,7 +110,7 @@ const HeroSection: React.FC = () => {
                     height={856}
                     fetchPriority="high"
                     decoding="async"
-                    className="w-full h-auto object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.10)] select-none pointer-events-none"
+                    className="w-full h-auto object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.10)] select-none pointer-events-none block align-bottom"
                   />
                 </picture>
               </motion.div>

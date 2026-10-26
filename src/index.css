@@ -1,5 +1,43 @@
 @import "tailwindcss";
 
+/* Local High-Performance Fonts matching Figma (Eliminates FOUT on Hard Reload) */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: block;
+  src: url('/fonts/cormorant-garamond-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: block;
+  src: url('/fonts/cormorant-garamond-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: block;
+  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Fallback font metric override: Prevents large font size & heavy weight flashing on hard reload */
+@font-face {
+  font-family: 'Cormorant Fallback';
+  src: local('Georgia'), local('Times New Roman'), local('serif');
+  ascent-override: 80%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  size-adjust: 88%;
+}
+
 @theme {
   /* Production Color Tokens mapped to CSS Variables */
   --color-primary-green: var(--primary-green);
@@ -21,8 +59,19 @@
   --color-border-figma-selected: var(--border-figma-selected);
   --color-checkmark-circle-bg: var(--checkmark-circle-bg);
 
-  --font-cormorant: 'Cormorant Garamond', serif;
-  --font-plus-jakarta: 'Plus Jakarta Sans', sans-serif;
+  /* Figma Design Tokens */
+  --color-brand-gold: #AA8D00;
+  --color-medium-green: #245016;
+  --color-launch-offer: #19A112;
+  --color-launch-offer-hover: #158F0F;
+  --color-dark-heading: #0F172B;
+  --color-slate-heading: #1E293B;
+  --color-gray-text: #515151;
+  --color-border-subtle: #E6EBE9;
+  --color-card-bg: #F6F7F4;
+
+  --font-cormorant: 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif;
+  --font-plus-jakarta: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
   /* Typography size upgrades: 14px (where was 12px) and 15-16px (where was 14px) - keeping base standard at 16px */
   --text-xs: 0.875rem; /* 14px */
@@ -67,13 +116,47 @@
 html,
 body,
 #root {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif;
   font-size: 16px;
   color: #0F172A;
-  font-weight: 500;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   Global Custom Brand Green Scrollbar
+   ========================================================================== */
+html {
+  scrollbar-color: #013220 #F6F7F4;
+  scrollbar-width: thin;
+  scroll-behavior: smooth;
+}
+
+/* WebKit-based browsers (Chrome, Safari, Edge, Opera) */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F6F7F4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #013220;
+  border-radius: 9999px;
+  border: 2px solid #F6F7F4;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #19A112;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: #002214;
 }
 
 /* Step Form & Component Font Overrides */

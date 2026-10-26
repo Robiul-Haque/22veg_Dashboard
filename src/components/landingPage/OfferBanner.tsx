@@ -39,7 +39,7 @@ const OfferBanner: React.FC = () => {
   };
 
   return (
-    <section className="w-full relative py-12 sm:py-16 md:py-20 lg:py-24 bg-white overflow-hidden">
+    <section id="pricing" className="w-full relative py-12 sm:py-16 md:py-20 lg:py-24 bg-white overflow-hidden">
       <div className="max-w-[1920px] mx-auto px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 2xl:px-44">
         <motion.div
           variants={bannerContainerVariants}
@@ -94,6 +94,7 @@ const OfferBanner: React.FC = () => {
             className="relative z-10"
           >
             <motion.button
+              type="button"
               whileHover={{
                 scale: 1.05,
                 boxShadow: '0 12px 28px -4px rgba(24, 160, 17, 0.55)',
