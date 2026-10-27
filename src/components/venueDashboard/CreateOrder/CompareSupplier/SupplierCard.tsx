@@ -293,7 +293,30 @@ export default function SupplierCard({ supplier }: any) {
               name: supplier.name,
               deliveryFee: supplier.deliveryFee || supplier.summary?.deliveryFee || "£5.00",
               rating: supplier.rating,
+              products: supplier.products,
+              summary: supplier.summary,
             }));
+
+            // Synchronize active cart with this specific supplier's matched unit prices
+            if (Array.isArray(supplier.products) && supplier.products.length > 0) {
+              const updatedCart = supplier.products.map((p: any) => {
+                const numericPrice = parseFloat(String(p.price || "0").replace(/[^0-9.]/g, "")) || 0;
+                return {
+                  id: p.id,
+                  product: {
+                    id: p.id,
+                    name: p.name,
+                    unit: p.unit,
+                    price: numericPrice,
+                  },
+                  name: p.name,
+                  unit: p.unit,
+                  quantity: p.qty || 1,
+                  unitPrice: numericPrice,
+                };
+              });
+              sessionStorage.setItem("venue_active_cart", JSON.stringify(updatedCart));
+            }
           } catch (_) {}
           navigate("/dashboard/venue/confirm");
         }}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { ShoppingBag, ArrowRight } from "lucide-react";
 
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
@@ -240,8 +241,17 @@ export const StartSearch: React.FC = () => {
         navigate("/dashboard/venue/compare-supplier");
     };
 
+    const cartTotals = useMemo(() => {
+        const count = currentOrder.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
+        const total = currentOrder.reduce((acc, it) => {
+            const price = Number(it.product?.price || it.unitPrice || 0);
+            return acc + price * (Number(it.quantity) || 0);
+        }, 0);
+        return { count, total };
+    }, [currentOrder]);
+
     return (
-        <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
+        <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-24 xl:pb-0">
             <WelcomeHeader
                 userName={userFirstName}
             />
@@ -278,6 +288,34 @@ export const StartSearch: React.FC = () => {
                     />
                 </div>
             </div>
+
+            {/* Mobile Floating Basket Bar (Quick checkout for chefs late at night) */}
+            {cartTotals.count > 0 && (
+                <div className="fixed bottom-4 left-4 right-4 z-40 xl:hidden select-none">
+                    <div className="bg-[#013220] text-white rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_36px_rgba(1,50,32,0.45)] border border-emerald-800/40 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="size-10 rounded-xl bg-white/10 flex items-center justify-center text-[#19A112] shrink-0">
+                                <ShoppingBag size={20} />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="font-cormorant text-xs text-white/70 truncate">Order Basket</p>
+                                <p className="font-cormorant text-base font-bold text-white truncate">
+                                    {cartTotals.count} item{cartTotals.count > 1 ? "s" : ""} • £{cartTotals.total.toFixed(2)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleCompare}
+                            className="bg-[#19A112] hover:bg-[#158F0F] text-white px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer shrink-0"
+                        >
+                            <span>Compare</span>
+                            <ArrowRight size={16} />
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

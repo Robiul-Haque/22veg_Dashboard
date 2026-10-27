@@ -30,6 +30,7 @@ const LandingPage: React.FC = () => {
 
     // Expose lenis instance globally for smooth programmatic anchor scroll
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    window.dispatchEvent(new CustomEvent("lenis:ready", { detail: lenis }));
 
     let rafId: number;
     function raf(time: number) {

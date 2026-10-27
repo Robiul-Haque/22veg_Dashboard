@@ -11,6 +11,7 @@ import { useCreateVenueOrderMutation } from "../../redux/features/order/orderApi
 import { useGetFavouritesQuery } from "../../redux/features/favourite/favouriteApi";
 import { toast } from "sonner";
 import { showErrorToast } from "../../utils/toastError";
+import { parsePriceValue } from "../../utils/priceHelpers";
 
 export const Confirm: React.FC = () => {
 
@@ -78,12 +79,11 @@ export const Confirm: React.FC = () => {
                                 item.id ||
                                 idx + 1
                             );
-                            const price = Number(
-                                (typeof item.product === "object" && item.product?.price) ||
-                                item.unitPrice ||
-                                item.price ||
-                                3.50
-                            );
+                            const rawPrice =
+                                (typeof item.product === "object" && item.product?.price !== undefined)
+                                    ? item.product.price
+                                    : (item.unitPrice !== undefined ? item.unitPrice : item.price);
+                            const price = parsePriceValue(rawPrice);
 
                             return {
                                 id,
@@ -141,17 +141,16 @@ export const Confirm: React.FC = () => {
         );
 
 
-    const delivery = 69.23;
-
+    const delivery = selectedSupplier?.deliveryFee
+        ? parsePriceValue(selectedSupplier.deliveryFee) || 5.0
+        : 5.0;
 
     const total = subtotal + delivery;
-
-
 
     const user = useAppSelector((state) => state.auth.user);
     const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
-    const handlePlaceOrder = async () => {
+    const handlePlaceOrder = async (paymentMethod: 'credit' | 'card' = 'credit') => {
         try {
             if (items.length === 0) {
                 toast.error("Please add at least one item before placing the order.");
@@ -165,20 +164,27 @@ export const Confirm: React.FC = () => {
             await createVenueOrder({
                 supplierId: activeSupplierId,
                 items: items.map((it) => ({
+                    productId: it.id && it.id.length === 24 ? it.id : undefined,
                     name: typeof it.product === 'object' && it.product?.name ? it.product.name : (typeof it.product === 'string' ? it.product : (it.name || "Produce Item")),
-                    quantity: it.quantity,
-                    unitPrice: it.unitPrice,
+                    quantityDescription: it.unit || "1 Box",
+                    unit: it.unit || "1 Box",
+                    quantity: Number(it.quantity || 1),
+                    unitPrice: Number(it.unitPrice || 0),
                 })),
                 deliveryDate: new Date(Date.now() + 86400000).toISOString(),
                 deliveryTime: "Morning (08:00 - 12:00)",
-                deliveryNotes: "Standard delivery entrance",
-            }).unwrap();
+                deliveryNotes: `Standard delivery entrance. Payment Method: ${paymentMethod === 'card' ? 'Card (Stripe)' : 'Trade Credit Account'}`,
+            } as any).unwrap();
 
             try {
                 sessionStorage.removeItem("venue_active_cart");
                 sessionStorage.removeItem("venue_selected_supplier");
             } catch (_) {}
-            toast.success("Order placed successfully!");
+            toast.success(
+                paymentMethod === 'card'
+                    ? "Order placed successfully! (Payment method: Card/Stripe)"
+                    : "Order placed successfully! (Payment method: On Account)"
+            );
             navigate("/dashboard/venue/orders");
         } catch (err: any) {
             showErrorToast(err, "Failed to place order");
@@ -229,10 +235,9 @@ export const Confirm: React.FC = () => {
                         }}
 
 
-                        onPayAccount={handlePlaceOrder}
+                        onPayAccount={() => handlePlaceOrder('credit')}
 
-
-                        onPayCard={handlePlaceOrder}
+                        onPayCard={() => handlePlaceOrder('card')}
 
 
                         onBack={() => {

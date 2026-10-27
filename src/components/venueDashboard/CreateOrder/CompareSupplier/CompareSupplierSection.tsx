@@ -6,6 +6,7 @@ import Tabs from "../../../ui/Tabs";
 
 import { useGetAllSuppliersQuery, useGetFavouritesQuery } from "../../../../redux/features/favourite/favouriteApi";
 import { useGetVenueProductsQuery } from "../../../../redux/features/product/productApi";
+import {findBestProductMatch,extractPackWeightKg,isPriceEligible,parsePriceValue} from "../../../../utils/priceHelpers";
 
 const SUPPLIER_TABS = ["All", "Best Value", "Second Best Value", "Best Reviews"];
 
@@ -42,9 +43,17 @@ export default function CompareSupplierSection() {
     const rawProducts = productsResponse?.data || [];
     if (rawSuppliers.length === 0) return [];
 
-    return rawSuppliers.map((sup: any, idx: number) => {
-      // Build product breakdown based on actual cart items
+    // Step 1: Calculate realistic product breakdown, pricing, and eligibility for every supplier
+    const calculated = rawSuppliers.map((sup: any, idx: number) => {
+      const supplierCatalog = Array.isArray(sup.products) && sup.products.length > 0
+        ? sup.products
+        : rawProducts.filter((p: any) => String(p.supplierId || p.supplier?.id) === String(sup.id || sup.supplierId));
+      
+      const effectiveCatalog = supplierCatalog.length > 0 ? supplierCatalog : rawProducts;
+
       let totalAmount = 0;
+      let missingItemsCount = 0;
+
       const breakdownProducts = cartItems.length > 0
         ? cartItems.map((cItem: any, pIdx: number) => {
             const pName =
@@ -57,17 +66,33 @@ export default function CompareSupplierSection() {
               cItem.unit ||
               cItem.pack ||
               "1 Box";
-            const matchedCatalog = rawProducts.find(
-              (p: any) => p.name.toLowerCase() === pName.toLowerCase()
-            );
-            const unitPriceNum = Number(
-              matchedCatalog?.price ||
-                (typeof cItem.product === "object" && cItem.product?.price) ||
-                cItem.unitPrice ||
-                cItem.price ||
-                4.5
-            );
             const qty = Number(cItem.quantity || 1);
+
+            // Intelligent fuzzy / stem matching across candidate products
+            const { match: matchedCatalog } = findBestProductMatch(pName, effectiveCatalog);
+
+            let unitPriceNum = 0;
+            let isItemValid = false;
+
+            if (matchedCatalog && isPriceEligible(matchedCatalog.price)) {
+              unitPriceNum = parsePriceValue(matchedCatalog.price);
+              isItemValid = true;
+
+              // Fair pack-size / weight normalization
+              // e.g., Venue wants a 5kg box (£8.00) vs Supplier lists a 10kg box (£14.00)
+              const cartWeight = extractPackWeightKg(`${pName} ${pUnit}`);
+              const matchedWeight = extractPackWeightKg(`${matchedCatalog.name || ""} ${matchedCatalog.unit || ""} ${matchedCatalog.pack || ""}`);
+              if (cartWeight !== null && matchedWeight !== null && cartWeight > 0 && matchedWeight > 0 && Math.abs(cartWeight - matchedWeight) > 0.05) {
+                unitPriceNum = Math.round(((unitPriceNum / matchedWeight) * cartWeight) * 100) / 100;
+              }
+            } else if (isPriceEligible(cItem.unitPrice || cItem.price || cItem.product?.price)) {
+              // Fallback to base product price if supplier catalog isn't yet segregated
+              unitPriceNum = parsePriceValue(cItem.unitPrice || cItem.price || cItem.product?.price);
+              isItemValid = true;
+            } else {
+              missingItemsCount++;
+            }
+
             totalAmount += unitPriceNum * qty;
 
             return {
@@ -75,11 +100,12 @@ export default function CompareSupplierSection() {
               name: pName,
               unit: pUnit,
               qty,
-              price: `£${unitPriceNum.toFixed(2)}`,
+              price: isItemValid ? `£${unitPriceNum.toFixed(2)}` : "Unavailable",
+              isEligible: isItemValid,
             };
           })
         : rawProducts.slice(0, 5).map((p: any) => {
-            const pPrice = Number(p.price || 0);
+            const pPrice = parsePriceValue(p.price);
             totalAmount += pPrice;
             return {
               id: String(p.id),
@@ -87,36 +113,79 @@ export default function CompareSupplierSection() {
               unit: p.unit || "Kg",
               qty: 1,
               price: `£${pPrice.toFixed(2)}`,
+              isEligible: true,
             };
           });
 
-      const deliveryNum = 5.0;
+      // Extract real delivery fee (defaults to £5.00 if unconfigured)
+      const rawDelivery = sup.delivery?.deliveryFee || sup.deliveryFee;
+      const deliveryNum = typeof rawDelivery === "number" ? rawDelivery : (parsePriceValue(rawDelivery) || 5.0);
       const vatNum = totalAmount * 0.2;
       const grandTotalNum = totalAmount + deliveryNum + vatNum;
 
+      const isEligibleForBestValue = missingItemsCount === 0 && totalAmount > 0;
+
       return {
-        id: sup.supplierId || String(idx + 1),
+        id: sup.supplierId || sup.id || String(idx + 1),
         name: sup.name,
-        rating: sup.rating || 9.5,
+        rating: Number(sup.rating || 9.5),
         reviews: sup.reviews || 0,
-        badges: [
-          {
-            label: idx === 0 ? "Best Value" : idx === 1 ? "Second Best Value" : "Highest Rated",
-            color: idx === 0 ? "green" : idx === 1 ? "cyan" : "pink",
-          },
-        ],
+        badges: [] as { label: string; color: string }[],
         price: `£${totalAmount.toFixed(2)}`,
         deliveryFee: `£${deliveryNum.toFixed(2)}`,
-        minOrder: "£40.00",
-        leadTime: "Next day before 7am",
-        deliveryWindow: "Morning (06:00 - 09:00)",
+        minOrder: sup.delivery?.minOrderValue ? `£${parsePriceValue(sup.delivery.minOrderValue).toFixed(2)}` : "£40.00",
+        leadTime: sup.leadTime || "Next day before 7am",
+        deliveryWindow: sup.deliveryWindow || "Morning (06:00 - 09:00)",
         products: breakdownProducts,
+        totalAmount,
+        grandTotalNum,
+        isEligibleForBestValue,
+        missingItemsCount,
         summary: {
           productTotal: `£${totalAmount.toFixed(2)}`,
           deliveryFee: `£${deliveryNum.toFixed(2)}`,
           vat: `£${vatNum.toFixed(2)}`,
           grandTotal: `£${grandTotalNum.toFixed(2)}`,
         },
+      };
+    });
+
+    // Step 2: Dynamically rank eligible suppliers by lowest Grand Total
+    const eligibleSuppliers = calculated
+      .filter((s) => s.isEligibleForBestValue)
+      .sort((a, b) => a.grandTotalNum - b.grandTotalNum);
+
+    const bestValueId = eligibleSuppliers[0]?.id;
+    const secondBestValueId = eligibleSuppliers[1]?.id;
+
+    // Highest rated supplier
+    const highestRated = [...calculated].sort((a, b) => b.rating - a.rating)[0];
+    const highestRatedId = highestRated?.id;
+
+    // Step 3: Assign verified dynamic badges
+    return calculated.map((sup) => {
+      const badges: { label: string; color: string }[] = [];
+
+      if (sup.id === bestValueId) {
+        badges.push({ label: "Best Value", color: "green" });
+      } else if (sup.id === secondBestValueId) {
+        badges.push({ label: "Second Best Value", color: "cyan" });
+      }
+
+      if (sup.id === highestRatedId && sup.id !== bestValueId) {
+        badges.push({ label: "Best Reviews", color: "pink" });
+      }
+
+      if (sup.missingItemsCount > 0) {
+        badges.push({
+          label: `${sup.missingItemsCount} item${sup.missingItemsCount > 1 ? "s" : ""} unlisted`,
+          color: "yellow",
+        });
+      }
+
+      return {
+        ...sup,
+        badges,
       };
     });
   }, [allSuppliersRes, favResponse, productsResponse, cartItems]);
@@ -142,7 +211,7 @@ export default function CompareSupplierSection() {
 
         case "Best Reviews":
           return supplier.badges?.some(
-            (badge: any) => badge.label === "Highest Rated"
+            (badge: any) => badge.label === "Best Reviews" || badge.label === "Highest Rated"
           );
 
         default:

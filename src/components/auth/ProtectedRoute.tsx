@@ -24,10 +24,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRole, chi
   }
 
   // 2. Determine user role from Redux state OR by decoding JWT payload synchronously
-  let userRole = (user?.role?.toUpperCase() || (storedRole ? storedRole.toUpperCase() : '')) as
-    | 'VENUE'
-    | 'SUPPLIER'
-    | '';
+  let userRole = (user?.role?.toUpperCase() || (storedRole ? storedRole.toUpperCase() : '')) as | 'VENUE' | 'SUPPLIER' | '';
 
   if (!userRole && effectiveToken) {
     const decoded = verifyToken<{ role?: string }>(effectiveToken);

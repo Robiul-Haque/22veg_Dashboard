@@ -20,7 +20,7 @@ export const AccountType: React.FC = () => {
   };
 
   const handleBack = () => {
-    navigate('/login');
+    navigate('/');
   };
 
   const containerVariants = {

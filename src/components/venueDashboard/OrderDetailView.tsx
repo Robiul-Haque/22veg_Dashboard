@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { RateOrderModal } from './orders/RateOrderModal';
 import { ReportIssueModal } from './orders/ReportIssueModal';
 import { toast } from 'sonner';
+import { useCreateReviewMutation } from '../../redux/features/review/reviewApi';
 
 export interface OrderDetailItem {
   name: string;
@@ -33,12 +34,40 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
   const { id, date, supplierName, price, status } = order;
   const [isRateModalOpen, setIsRateModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [createReview] = useCreateReviewMutation();
 
   const isConfirm = status === 'confirm';
   const isPending = status === 'pending';
   const isAwaiting = status === 'awaiting_confirmation';
   const isCancelled = status === 'cancelled';
   const isDeliveryDone = status === 'delivery_done';
+
+  const handleReviewAndConfirm = async (ratings: any, comment: string) => {
+    setIsRateModalOpen(false);
+    const targetSupplierId = String(
+      order.raw?.supplierId ||
+      order.raw?.supplier?.id ||
+      order.raw?.supplier?._id ||
+      (order as any).supplierId ||
+      ""
+    );
+    if (targetSupplierId) {
+      try {
+        await createReview({
+          supplierId: targetSupplierId,
+          deliveryStatus: "On Time",
+          deliveryScore: Number(ratings.deliveryOnTime || 10),
+          qualityScore: Number(ratings.qualityOfProducts || 10),
+          experienceScore: Number(ratings.overallExperience || 10),
+          comment: comment.trim() || "Delivery confirmed in good order.",
+        }).unwrap();
+        toast.success("Thank you! Order rating submitted successfully.");
+      } catch (err: any) {
+        console.warn("Failed to persist order review:", err);
+      }
+    }
+    onConfirm(id);
+  };
 
   // Real items from backend order
   const items: OrderDetailItem[] = useMemo(() => {
@@ -272,10 +301,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
           orderId={id}
           supplierName={supplierName}
           onClose={() => setIsRateModalOpen(false)}
-          onSubmit={() => {
-            setIsRateModalOpen(false);
-            onConfirm(id);
-          }}
+          onSubmit={handleReviewAndConfirm}
         />
 
         <ReportIssueModal
