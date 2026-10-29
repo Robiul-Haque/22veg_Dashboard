@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { ShoppingBag, ArrowRight } from "lucide-react";
 
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
@@ -9,6 +8,8 @@ import OrderStepper from "../../components/ui/OrderStepper";
 
 import ProductSection from "../../components/venueDashboard/CreateOrder/SearchProduct/ProductSection";
 import CurrentOrder from "../../components/venueDashboard/CreateOrder/SearchProduct/CurrentOrder";
+import MobileBasketBar from "../../components/venueDashboard/CreateOrder/SearchProduct/MobileBasketBar";
+import MobileBasketDrawer from "../../components/venueDashboard/CreateOrder/SearchProduct/MobileBasketDrawer";
 
 import { useAppSelector } from "../../redux/hook";
 import { useGetVenueProductsQuery, useToggleProductFavouriteMutation } from "../../redux/features/product/productApi";
@@ -23,6 +24,7 @@ export const StartSearch: React.FC = () => {
     const { data: productsResponse } = useGetVenueProductsQuery();
     const [toggleProductFavouriteMutation] = useToggleProductFavouriteMutation();
     const [search, setSearch] = useState("");
+    const [isBasketDrawerOpen, setIsBasketDrawerOpen] = useState(false);
 
     const saveCartToStorage = (updated: any[]) => {
         try {
@@ -219,6 +221,17 @@ export const StartSearch: React.FC = () => {
         });
     };
 
+    // Handle removing item completely from cart
+    const handleRemoveItem = (id: string) => {
+        setCurrentOrder((prev: any[]) => {
+            const next = prev.filter(
+                (item) => String(item.product?.id || item.id) !== String(id)
+            );
+            saveCartToStorage(next);
+            return next;
+        });
+    };
+
     const handleClearCart = () => {
         setCurrentOrder([]);
         try {
@@ -251,7 +264,7 @@ export const StartSearch: React.FC = () => {
     }, [currentOrder]);
 
     return (
-        <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-24 xl:pb-0">
+        <div className="space-y-4 sm:space-y-6 font-cormorant text-left pb-28 md:pb-8">
             <WelcomeHeader
                 userName={userFirstName}
             />
@@ -264,7 +277,11 @@ export const StartSearch: React.FC = () => {
 
             <OrderStepper current={1} />
 
-            <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(340px,3fr)] gap-6 items-start">
+            {/* Main content grid: 
+                - Tablet & Desktop (md+): Side-by-side 2-column layout with Current Order on right
+                - Mobile (<md): Single column layout with product list only, Current Order hidden from page flow
+            */}
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,7fr)_minmax(340px,3fr)] gap-6 items-start">
                 <div className="min-w-0">
                     <ProductSection
                         products={filteredProducts}
@@ -278,7 +295,8 @@ export const StartSearch: React.FC = () => {
                     />
                 </div>
 
-                <div className="xl:sticky xl:top-6">
+                {/* Desktop & Tablet Sidebar Order: Hidden on mobile (<md), Sticky on tablet/desktop */}
+                <div className="hidden md:block md:sticky md:top-6">
                     <CurrentOrder
                         items={currentOrder}
                         onIncrease={handleIncrease}
@@ -289,35 +307,27 @@ export const StartSearch: React.FC = () => {
                 </div>
             </div>
 
-            {/* Mobile Floating Basket Bar (Quick checkout for chefs late at night) */}
-            {cartTotals.count > 0 && (
-                <div className="fixed bottom-4 left-4 right-4 z-40 xl:hidden select-none">
-                    <div className="bg-[#013220] text-white rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_36px_rgba(1,50,32,0.45)] border border-emerald-800/40 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                            <div className="size-10 rounded-xl bg-white/10 flex items-center justify-center text-[#19A112] shrink-0">
-                                <ShoppingBag size={20} />
-                            </div>
-                            <div className="min-w-0">
-                                <p className="font-cormorant text-xs text-white/70 truncate">Order Basket</p>
-                                <p className="font-cormorant text-base font-bold text-white truncate">
-                                    {cartTotals.count} item{cartTotals.count > 1 ? "s" : ""} • £{cartTotals.total.toFixed(2)}
-                                </p>
-                            </div>
-                        </div>
+            {/* Mobile Fixed Basket Bar (Visible on mobile when items are selected) */}
+            <MobileBasketBar
+                totalCount={cartTotals.count}
+                totalPrice={cartTotals.total}
+                onOpenBasket={() => setIsBasketDrawerOpen(true)}
+            />
 
-                        <button
-                            type="button"
-                            onClick={handleCompare}
-                            className="bg-[#19A112] hover:bg-[#158F0F] text-white px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer shrink-0"
-                        >
-                            <span>Compare</span>
-                            <ArrowRight size={16} />
-                        </button>
-                    </div>
-                </div>
-            )}
+            {/* Mobile Slide-up Basket Drawer (Panel showing current order with quantities, edit & compare) */}
+            <MobileBasketDrawer
+                isOpen={isBasketDrawerOpen}
+                onClose={() => setIsBasketDrawerOpen(false)}
+                items={currentOrder}
+                onIncrease={handleIncrease}
+                onDecrease={handleDecrease}
+                onRemoveItem={handleRemoveItem}
+                onCompare={handleCompare}
+                totalCount={cartTotals.count}
+                totalPrice={cartTotals.total}
+            />
         </div>
     );
 };
 
-export default StartSearch;
+export default StartSearch;

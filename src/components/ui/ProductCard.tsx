@@ -48,8 +48,8 @@ export default function ProductCard({
       </button>
 
       {/* Product Info */}
-      <div>
-        <h3 className="font-cormorant text-2xl font-semibold text-[#0A0A0A]">
+      <div className="pr-10 min-w-0">
+        <h3 className="font-cormorant text-xl sm:text-2xl font-semibold text-[#0A0A0A] leading-tight">
           {product.name}
         </h3>
 
@@ -87,4 +87,4 @@ export default function ProductCard({
       </div>
     </Card>
   );
-}
+}

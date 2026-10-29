@@ -275,6 +275,16 @@ export const useFavourites = () => {
     });
   };
 
+  const handleRemoveItem = (id: string) => {
+    setCurrentOrder((prev: any[]) => {
+      const next = prev.filter(
+        (item: any) => String(item.product?.id || item.id) !== String(id)
+      );
+      saveCartToStorage(next);
+      return next;
+    });
+  };
+
   const handleClearCart = () => {
     setCurrentOrder([]);
     try {
@@ -282,6 +292,15 @@ export const useFavourites = () => {
     } catch (_) {}
     toast.success("Cart cleared");
   };
+
+  const cartTotals = useMemo(() => {
+    const count = currentOrder.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
+    const total = currentOrder.reduce((acc, it) => {
+      const price = Number(it.product?.price || it.unitPrice || 0);
+      return acc + price * (Number(it.quantity) || 0);
+    }, 0);
+    return { count, total };
+  }, [currentOrder]);
 
   const handleFavourite = async (productId: string) => {
     try {
@@ -311,6 +330,8 @@ export const useFavourites = () => {
     handleProductIncrease,
     handleProductDecrease,
     handleClearCart,
+    handleRemoveItem,
+    cartTotals,
     handleFavourite,
   };
 };

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 
@@ -6,6 +7,8 @@ import PageSectionHeader from "../../components/ui/PageSectionHeader";
 
 import ProductSection from "../../components/venueDashboard/CreateOrder/SearchProduct/ProductSection";
 import CurrentOrder from "../../components/venueDashboard/CreateOrder/SearchProduct/CurrentOrder";
+import MobileBasketBar from "../../components/venueDashboard/CreateOrder/SearchProduct/MobileBasketBar";
+import MobileBasketDrawer from "../../components/venueDashboard/CreateOrder/SearchProduct/MobileBasketDrawer";
 
 import FavouriteSuppliers from "../../components/venueDashboard/CreateOrder/FavouritesPage/FavouriteSuppliers";
 import FavouriteTemplates from "../../components/venueDashboard/CreateOrder/FavouritesPage/FavouriteTemplates";
@@ -39,8 +42,12 @@ export const FavouritesPage = () => {
     handleProductIncrease,
     handleProductDecrease,
     handleClearCart,
+    handleRemoveItem,
+    cartTotals,
     handleFavourite,
   } = useFavourites();
+
+  const [isBasketDrawerOpen, setIsBasketDrawerOpen] = useState(false);
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
@@ -65,35 +72,62 @@ export const FavouritesPage = () => {
 
       <div className="min-w-0">
         {activeTab === "products" && (
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(340px,3fr)]">
-            <div className="min-w-0">
-              <ProductSection
-                loading={productsLoading}
-                products={filteredProducts}
-                search={search}
-                onSearchChange={setSearch}
-                orderQuantities={orderQuantities}
-                onIncrease={handleProductIncrease}
-                onDecrease={handleProductDecrease}
-                onFavourite={handleFavourite}
-                showCategories={false}
-              />
+          <>
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,7fr)_minmax(340px,3fr)]">
+              <div className="min-w-0">
+                <ProductSection
+                  loading={productsLoading}
+                  products={filteredProducts}
+                  search={search}
+                  onSearchChange={setSearch}
+                  orderQuantities={orderQuantities}
+                  onIncrease={handleProductIncrease}
+                  onDecrease={handleProductDecrease}
+                  onFavourite={handleFavourite}
+                  showCategories={false}
+                />
+              </div>
+
+              {/* Tablet & Desktop Sidebar Order (hidden on mobile) */}
+              <div className="hidden md:block md:sticky md:top-6">
+                <CurrentOrder
+                  items={currentOrder}
+                  onIncrease={handleIncrease}
+                  onDecrease={handleDecrease}
+                  onClear={handleClearCart}
+                  onCompare={() =>
+                    navigate(
+                      "/dashboard/venue/compare-supplier"
+                    )
+                  }
+                />
+              </div>
             </div>
 
-            <div className="xl:sticky xl:top-6">
-              <CurrentOrder
-                items={currentOrder}
-                onIncrease={handleIncrease}
-                onDecrease={handleDecrease}
-                onClear={handleClearCart}
-                onCompare={() =>
-                  navigate(
-                    "/dashboard/venue/compare-supplier"
-                  )
-                }
-              />
-            </div>
-          </div>
+            {/* Mobile Fixed Basket Bar */}
+            <MobileBasketBar
+              totalCount={cartTotals?.count || 0}
+              totalPrice={cartTotals?.total || 0}
+              onOpenBasket={() => setIsBasketDrawerOpen(true)}
+            />
+
+            {/* Mobile Slide-up Basket Drawer */}
+            <MobileBasketDrawer
+              isOpen={isBasketDrawerOpen}
+              onClose={() => setIsBasketDrawerOpen(false)}
+              items={currentOrder}
+              onIncrease={handleIncrease}
+              onDecrease={handleDecrease}
+              onRemoveItem={handleRemoveItem}
+              onCompare={() =>
+                navigate(
+                  "/dashboard/venue/compare-supplier"
+                )
+              }
+              totalCount={cartTotals?.count || 0}
+              totalPrice={cartTotals?.total || 0}
+            />
+          </>
         )}
 
         {activeTab === "suppliers" && (
