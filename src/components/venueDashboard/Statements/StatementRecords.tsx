@@ -20,6 +20,17 @@ const columns = [
 export default function StatementRecords({ records, onView, onPdf, pagination }: Props) {
   const hasRecords = Array.isArray(records) && records.length > 0;
 
+  const totalInvoicesCount = hasRecords
+    ? records.reduce((sum: number, r: any) => sum + (parseInt(String(r.totalInvoices || "0").replace(/[^0-9]/g, ""), 10) || 0), 0)
+    : 0;
+  const totalSpentNum = hasRecords
+    ? records.reduce((sum: number, r: any) => sum + (parseFloat(String(r.monthlySpent || "0").replace(/[^0-9.]/g, "")) || 0), 0)
+    : 0;
+  const totalCreditNotesCount = hasRecords
+    ? records.reduce((sum: number, r: any) => sum + (parseInt(String(r.creditNotes || "0").replace(/[^0-9]/g, ""), 10) || 0), 0)
+    : 0;
+  const formattedTotalSpent = `£${totalSpentNum.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
   return (
     <div className="rounded-3xl border border-[#F4F4F4] bg-white p-5 sm:p-6 shadow-xs font-cormorant text-left space-y-4">
       <h2 className="font-cormorant text-xl sm:text-2xl font-bold text-[#0A0A0A] tracking-tight">
@@ -68,6 +79,31 @@ export default function StatementRecords({ records, onView, onPdf, pagination }:
                 </tr>
               )}
             </tbody>
+
+            {hasRecords && (
+              <tfoot>
+                <tr className="bg-[#F8F9FA] border-t-2 border-[#CBD5E1] font-bold">
+                  <td className="px-4 sm:px-6 py-4 text-left font-bold text-neutral-dark whitespace-nowrap text-sm sm:text-base">
+                    Total for the Month
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-center text-[#64748B] whitespace-nowrap text-sm sm:text-base">
+                    {records[0]?.statementMonth || "-"}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-center font-bold text-neutral-dark whitespace-nowrap text-sm sm:text-base">
+                    {totalInvoicesCount}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-center font-bold text-[#013220] whitespace-nowrap text-base sm:text-lg">
+                    {formattedTotalSpent}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-center font-bold text-neutral-dark whitespace-nowrap text-sm sm:text-base">
+                    {totalCreditNotesCount}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-right pr-6 sm:pr-8 text-xs text-[#64748B] italic">
+                    Monthly Total
+                  </td>
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       </div>

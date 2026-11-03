@@ -255,12 +255,16 @@ export const StartSearch: React.FC = () => {
     };
 
     const cartTotals = useMemo(() => {
-        const count = currentOrder.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
+        // Distinct product count (e.g. 4 distinct items in basket, not 4x10 = 40)
+        const distinctItemsCount = currentOrder.filter(
+            (it) => Number(it.quantity) > 0
+        ).length;
+        const totalUnitsCount = currentOrder.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
         const total = currentOrder.reduce((acc, it) => {
             const price = Number(it.product?.price || it.unitPrice || 0);
             return acc + price * (Number(it.quantity) || 0);
         }, 0);
-        return { count, total };
+        return { count: distinctItemsCount, totalUnitsCount, total };
     }, [currentOrder]);
 
     return (

@@ -1,6 +1,11 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { useGetFavouritesQuery, useRemoveFavouriteMutation } from "../redux/features/favourite/favouriteApi";
+import {
+  useGetFavouritesQuery,
+  useGetAllSuppliersQuery,
+  useAddFavouriteMutation,
+  useRemoveFavouriteMutation,
+} from "../redux/features/favourite/favouriteApi";
 import { useGetVenueProductsQuery, useToggleProductFavouriteMutation } from "../redux/features/product/productApi";
 import { useGetOrderTemplatesQuery } from "../redux/features/template/templateApi";
 import { showErrorToast } from "../utils/toastError";
@@ -11,6 +16,8 @@ export const useFavourites = () => {
 
   // Live queries
   const { data: favSuppliersResponse, isLoading: isLoadingSuppliers } = useGetFavouritesQuery();
+  const { data: allSuppliersResponse } = useGetAllSuppliersQuery();
+  const [addFavouriteMutation] = useAddFavouriteMutation();
   const [removeFavouriteMutation] = useRemoveFavouriteMutation();
   const [toggleProductFavouriteMutation] = useToggleProductFavouriteMutation();
 
@@ -113,8 +120,44 @@ export const useFavourites = () => {
       name: s.name,
       rating: s.rating || 9.5,
       reviews: s.reviews || 0,
+      isFavourite: true,
     }));
   }, [favSuppliersResponse]);
+
+  // Full network of suppliers (allows searching and re-favouriting)
+  const allNetworkSuppliers = useMemo(() => {
+    const rawAll = allSuppliersResponse?.data || [];
+    const favIds = new Set(suppliers.map((s) => String(s.id)));
+
+    const defaultNetwork = [
+      { id: "sup_kent_veg", name: "Kent Veg Box", rating: 4.8, reviews: 128 },
+      { id: "sup_covent_garden", name: "Covent Garden Organics", rating: 4.9, reviews: 214 },
+      { id: "sup_thames_valley", name: "Thames Valley Fresh", rating: 4.7, reviews: 96 },
+      { id: "sup_london_wholesale", name: "London Wholesale Produce", rating: 4.6, reviews: 84 },
+    ];
+
+    const mapped = rawAll.map((s) => ({
+      id: s.supplierId,
+      name: s.name,
+      rating: s.rating > 5 ? Math.round((s.rating / 2) * 10) / 10 : (s.rating || 4.8),
+      reviews: s.reviews || 50,
+      isFavourite: favIds.has(String(s.supplierId)),
+    }));
+
+    defaultNetwork.forEach((def) => {
+      if (!mapped.some((m) => m.name.toLowerCase().trim() === def.name.toLowerCase().trim())) {
+        mapped.push({
+          id: def.id,
+          name: def.name,
+          rating: def.rating,
+          reviews: def.reviews,
+          isFavourite: favIds.has(String(def.id)),
+        });
+      }
+    });
+
+    return mapped;
+  }, [allSuppliersResponse, suppliers]);
 
   // Map live templates
   const templates = useMemo(() => {
@@ -150,18 +193,34 @@ export const useFavourites = () => {
   }, [products, search]);
 
   const filteredSuppliers = useMemo(() => {
-    return suppliers.filter((supplier: any) =>
-      supplier.name.toLowerCase().includes(search.toLowerCase())
+    const q = search.trim().toLowerCase();
+    if (!q) {
+      // If no search query, show current favourites
+      return suppliers;
+    }
+    // If user is searching, search across the entire supplier network so unfavourited suppliers can be found!
+    const pool = allNetworkSuppliers.length > 0 ? allNetworkSuppliers : suppliers;
+    return pool.filter((supplier: any) =>
+      supplier.name.toLowerCase().includes(q)
     );
-  }, [suppliers, search]);
+  }, [suppliers, allNetworkSuppliers, search]);
+
+  const handleToggleSupplierFavourite = async (id: number | string, currentFavStatus?: boolean) => {
+    try {
+      if (currentFavStatus) {
+        await removeFavouriteMutation(String(id)).unwrap();
+        toast.success("Supplier removed from favourites");
+      } else {
+        await addFavouriteMutation(String(id)).unwrap();
+        toast.success("Supplier added to favourites!");
+      }
+    } catch (err: any) {
+      showErrorToast(err, "Failed to update supplier favourite");
+    }
+  };
 
   const handleRemoveSupplier = async (id: number | string) => {
-    try {
-      await removeFavouriteMutation(String(id)).unwrap();
-      toast.success("Supplier removed from favourites!");
-    } catch (err: any) {
-      showErrorToast(err, "Failed to remove supplier from favourites");
-    }
+    await handleToggleSupplierFavourite(id, true);
   };
 
   const orderQuantities = useMemo(() => {
@@ -294,12 +353,16 @@ export const useFavourites = () => {
   };
 
   const cartTotals = useMemo(() => {
-    const count = currentOrder.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
+    // Distinct product count (e.g. 4 distinct items, not sum of quantities)
+    const distinctItemsCount = currentOrder.filter(
+      (it: any) => Number(it.quantity) > 0
+    ).length;
+    const totalUnitsCount = currentOrder.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
     const total = currentOrder.reduce((acc, it) => {
       const price = Number(it.product?.price || it.unitPrice || 0);
       return acc + price * (Number(it.quantity) || 0);
     }, 0);
-    return { count, total };
+    return { count: distinctItemsCount, totalUnitsCount, total };
   }, [currentOrder]);
 
   const handleFavourite = async (productId: string) => {
@@ -318,7 +381,9 @@ export const useFavourites = () => {
     productsLoading: isLoadingProducts || isLoadingSuppliers,
     suppliers: filteredSuppliers,
     allSuppliers: suppliers,
+    allNetworkSuppliers,
     handleRemoveSupplier,
+    handleToggleSupplierFavourite,
     templates,
     currentOrder,
     orderQuantities,

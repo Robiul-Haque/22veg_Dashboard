@@ -4,11 +4,13 @@ import { motion } from 'framer-motion';
 
 export interface Order {
   id: string;
+  orderNumber?: string;
   date: string;
   itemsCount: number;
   supplierName: string;
   price: number;
-  status: 'confirm' | 'pending' | 'confirmed' | 'awaiting_confirmation' | 'cancelled' | 'delivery_done';
+  status: 'confirm' | 'pending' | 'confirmed' | 'awaiting_confirmation' | 'cancelled' | 'delivery_done' | string;
+  raw?: any;
 }
 
 interface OrderRowProps {

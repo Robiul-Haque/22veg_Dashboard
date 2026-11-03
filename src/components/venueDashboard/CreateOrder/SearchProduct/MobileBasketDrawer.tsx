@@ -31,7 +31,8 @@ interface MobileBasketDrawerProps {
   onRemoveItem: (id: string) => void;
   onCompare: () => void;
   totalCount: number;
-  totalPrice: number;
+  totalPrice?: number;
+  showPrice?: boolean;
 }
 
 export const MobileBasketDrawer: React.FC<MobileBasketDrawerProps> = ({
@@ -43,7 +44,8 @@ export const MobileBasketDrawer: React.FC<MobileBasketDrawerProps> = ({
   onRemoveItem,
   onCompare,
   totalCount,
-  totalPrice,
+  totalPrice = 0,
+  showPrice = false,
 }) => {
   // Prevent background scrolling while drawer is open without jumping position
   useEffect(() => {
@@ -173,7 +175,7 @@ export const MobileBasketDrawer: React.FC<MobileBasketDrawerProps> = ({
                           {pack && unit && <span>•</span>}
                           <span>{unit}</span>
                         </div>
-                        {price > 0 && (
+                        {showPrice && price > 0 && (
                           <p className="text-xs font-semibold text-[#013220] mt-1">
                             £{(price * item.quantity).toFixed(2)}
                             {item.quantity > 1 && (
@@ -229,9 +231,9 @@ export const MobileBasketDrawer: React.FC<MobileBasketDrawerProps> = ({
               )}
             </div>
 
-            {/* Footer with Total and Compare Suppliers */}
+            {/* Footer with Compare Suppliers button */}
             <div className="p-5 sm:p-6 border-t border-gray-100 bg-[#FBFBFA] space-y-3 shrink-0">
-              {totalPrice > 0 && (
+              {showPrice && totalPrice > 0 && (
                 <div className="flex items-center justify-between text-neutral-900">
                   <span className="text-sm font-semibold text-neutral-600">
                     Order Total (inc. VAT)

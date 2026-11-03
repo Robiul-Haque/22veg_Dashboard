@@ -6,12 +6,14 @@ interface MobileBasketBarProps {
   totalCount: number;
   totalPrice?: number;
   onOpenBasket: () => void;
+  showPrice?: boolean;
 }
 
 export const MobileBasketBar: React.FC<MobileBasketBarProps> = ({
   totalCount,
   totalPrice = 0,
   onOpenBasket,
+  showPrice = false,
 }) => {
   return (
     <AnimatePresence>
@@ -45,7 +47,7 @@ export const MobileBasketBar: React.FC<MobileBasketBarProps> = ({
                 <p className="font-cormorant text-base sm:text-lg font-bold text-white truncate leading-none">
                   {totalCount} {totalCount === 1 ? "product" : "products"}
                 </p>
-                {totalPrice > 0 && (
+                {showPrice && totalPrice > 0 && (
                   <p className="font-cormorant text-xs text-white/70 truncate mt-0.5">
                     Est. £{totalPrice.toFixed(2)}
                   </p>

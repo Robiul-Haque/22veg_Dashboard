@@ -150,6 +150,9 @@ function buildStatementHTML(invoice: InvoiceMock, _options: PDFOptions = {}): st
     { date: "05/01/2026", invoiceNo: "No12349 CR", purchaseOrder: "PO - 56324", total: -25.00, isCredit: true },
   ];
 
+  const totalAmountForMonth = rows.reduce((sum, r) => sum + Number(r.total || 0), 0);
+  const formattedMonthTotal = totalAmountForMonth < 0 ? `-£${Math.abs(totalAmountForMonth).toFixed(2)}` : `£${totalAmountForMonth.toFixed(2)}`;
+
   const tableRowsHtml = rows.map((row) => {
     const isCR = row.isCredit || row.total < 0 || row.invoiceNo.includes("CR");
     const formattedTotal = (row.total < 0 ? `-£${Math.abs(row.total).toFixed(2)}` : `£${row.total.toFixed(2)}`);
@@ -218,6 +221,12 @@ function buildStatementHTML(invoice: InvoiceMock, _options: PDFOptions = {}): st
       <tbody>
         ${tableRowsHtml}
       </tbody>
+      <tfoot>
+        <tr style="border-top: 2px solid #111827;">
+          <td colspan="3" style="padding: 12px 0; font-weight: 700; font-size: 14px; text-align: left;">Total for the Month</td>
+          <td style="padding: 12px 0; font-weight: 700; font-size: 14px; text-align: right; color: #013220;">${formattedMonthTotal}</td>
+        </tr>
+      </tfoot>
     </table>
   </div>
   <div class="stmt-footer">
@@ -263,14 +272,6 @@ function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): strin
       : items.reduce((s, i) => s + Math.abs(i.amount), 0)
   );
   const subtotal = rawSubtotal;
-  const delivery = isCreditNote ? 0 : ((invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6));
-  const discount = isCreditNote ? 0 : (invoice.discount ?? 0);
-  const netSubtotal = Math.max(0, subtotal - discount);
-  const vatRate = isCreditNote ? 0 : (invoice.vatRate >= 0 ? invoice.vatRate : 0.1);
-  const vatAmount = Math.round(netSubtotal * vatRate * 100) / 100;
-  const total = netSubtotal + delivery + vatAmount;
-
-  const fmt = (n: number) => `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const hasRefInvoice = Boolean(
     invoice.hasRefInvoice ||
@@ -279,8 +280,21 @@ function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): strin
 
   const isSubscription = Boolean(
     invoice.isSubscription ||
+    invoice.documentTitle?.includes("SUBSCRIPTION") ||
+    invoice.status?.toLowerCase().includes("subscription") ||
     (!hasRefInvoice && invoice.is22VegInvoice)
   );
+
+  const delivery = (isCreditNote || isSubscription || invoice.is22VegInvoice)
+    ? 0
+    : ((invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6));
+  const discount = isCreditNote ? 0 : (invoice.discount ?? 0);
+  const netSubtotal = Math.max(0, subtotal - discount);
+  const vatRate = isCreditNote ? 0 : (invoice.vatRate >= 0 ? invoice.vatRate : 0.1);
+  const vatAmount = Math.round(netSubtotal * vatRate * 100) / 100;
+  const total = netSubtotal + delivery + vatAmount;
+
+  const fmt = (n: number) => `\u00a3${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   let tableHeaderHtml: string;
   let itemRows: string;
@@ -355,7 +369,7 @@ function buildInvoiceHTML(invoice: InvoiceMock, options: PDFOptions = {}): strin
        </div>`
     : `<div class="inv-trow"><span class="inv-tl">Subtotal</span><span class="inv-tv">${fmt(subtotal)}</span></div>
        ${discount > 0 ? `<div class="inv-trow"><span class="inv-tl">Discount</span><span class="inv-tv">${fmt(discount)}</span></div>` : ""}
-       <div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>
+       ${!isSubscription && !invoice.is22VegInvoice ? `<div class="inv-trow"><span class="inv-tl">Delivery</span><span class="inv-tv">${fmt(delivery)}</span></div>` : ""}
        <div class="inv-trow"><span class="inv-tl">VAT (${vatRate * 100}%)</span><span class="inv-tv">${fmt(vatAmount)}</span></div>
        <div class="inv-tbox">
          <span>Total Amount</span>

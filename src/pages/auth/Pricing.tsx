@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Building2, Store, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useAppDispatch, useAppSelector } from '../../redux/hook';
-import { setPricingTier } from '../../redux/features/auth/authSlice';
+import { setPricingTier, setRole } from '../../redux/features/auth/authSlice';
 
 interface PriceOption {
   amount: string;
@@ -171,13 +171,29 @@ const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, pric
 export const Pricing: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const role = useAppSelector((state) => state.auth?.role) || 'venue';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const roleQuery = searchParams.get('role');
+  const reduxRole = useAppSelector((state) => state.auth?.role);
+
+  const initialRole: 'venue' | 'supplier' =
+    (roleQuery === 'supplier' || roleQuery === 'venue')
+      ? roleQuery
+      : (reduxRole === 'supplier' ? 'supplier' : 'venue');
+
+  const [role, setRoleState] = useState<'venue' | 'supplier'>(initialRole);
   const selectedPricingTier = useAppSelector((state) => state.auth?.pricingTier);
 
   // Setup active selection state local fallback
   const [activePlanId, setActivePlanId] = useState<string>(
-    selectedPricingTier || (role === 'venue' ? 'venue-monthly' : 'supplier-monthly')
+    selectedPricingTier || (initialRole === 'venue' ? 'venue-monthly' : 'supplier-monthly')
   );
+
+  const handleRoleChange = (newRole: 'venue' | 'supplier') => {
+    setRoleState(newRole);
+    dispatch(setRole(newRole));
+    setSearchParams({ role: newRole });
+    setActivePlanId(newRole === 'venue' ? 'venue-monthly' : 'supplier-monthly');
+  };
 
   // Venue (Buyer) Content - Real Content from Mockup
   const venueTitle = "Simple Pricing for Buyers";
@@ -207,7 +223,7 @@ export const Pricing: React.FC = () => {
   ];
 
   const supplierPaidOptions: PriceOption[] = [
-    { amount: "Commission:", period: "3% per completed order.", description: "" }
+    { amount: "Commission:", period: "3% per completed order. No upfront listing fees.", description: "" }
   ];
 
   const handleSelectPlan = (planId: string) => {
@@ -217,6 +233,7 @@ export const Pricing: React.FC = () => {
 
   const handleProceed = (planId: string) => {
     dispatch(setPricingTier(planId));
+    dispatch(setRole(role));
     if (planId === 'venue-monthly') {
       navigate('/choose-plan?role=venue');
     } else if (planId === 'supplier-commission' || planId === 'supplier-monthly') {
@@ -229,9 +246,9 @@ export const Pricing: React.FC = () => {
   };
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-[#FAFAFA] py-8 flex flex-col justify-center">
+    <section className="relative min-h-screen overflow-hidden bg-[#FAFAFA] py-8 flex flex-col justify-center font-cormorant text-left">
       <Helmet>
-        <title>Pricing Plan | Veneta</title>
+        <title>{role === 'venue' ? 'Venue Pricing' : 'Supplier Pricing'} | Veneta</title>
       </Helmet>
 
       <div className="mx-auto max-w-4xl px-6 w-full z-10">
@@ -246,8 +263,36 @@ export const Pricing: React.FC = () => {
           </button>
         </div>
 
+        {/* Role Toggle Pills (Venues vs Suppliers) */}
+        <div className="flex justify-center mb-6">
+          <div className="inline-flex rounded-2xl bg-neutral-200/80 p-1.5 border border-neutral-300">
+            <button
+              type="button"
+              onClick={() => handleRoleChange('venue')}
+              className={`px-6 py-2 rounded-xl text-base font-semibold transition-all cursor-pointer font-cormorant ${
+                role === 'venue'
+                  ? 'bg-white text-forest-green shadow-xs'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              Venues (Buyers)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRoleChange('supplier')}
+              className={`px-6 py-2 rounded-xl text-base font-semibold transition-all cursor-pointer font-cormorant ${
+                role === 'supplier'
+                  ? 'bg-white text-forest-green shadow-xs'
+                  : 'text-neutral-600 hover:text-neutral-900'
+              }`}
+            >
+              Suppliers (Sellers — 3% Commission)
+            </button>
+          </div>
+        </div>
+
         {/* Heading */}
-        <div className="mx-auto mb-20 max-w-2xl text-center">
+        <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
             className="text-center font-bold text-[#171515] font-cormorant text-[32px] leading-11 md:text-[48px] md:leading-16"

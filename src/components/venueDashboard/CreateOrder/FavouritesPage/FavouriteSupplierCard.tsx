@@ -4,10 +4,21 @@ import { motion } from "framer-motion";
 interface Props {
   supplier?: any;
   onRemove?: (id: number | string) => void;
+  onToggleFavourite?: (id: number | string, currentStatus?: boolean) => void;
 }
 
-export default function FavouriteSupplierCard({ supplier, onRemove }: Props) {
+export default function FavouriteSupplierCard({ supplier, onRemove, onToggleFavourite }: Props) {
   if (!supplier) return null;
+
+  const isFav = supplier.isFavourite !== false;
+
+  const handleClick = () => {
+    if (onToggleFavourite) {
+      onToggleFavourite(supplier.id, isFav);
+    } else if (onRemove) {
+      onRemove(supplier.id);
+    }
+  };
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs hover:border-gray-300 transition-all duration-200">
@@ -43,18 +54,22 @@ export default function FavouriteSupplierCard({ supplier, onRemove }: Props) {
           </div>
         </div>
 
-        {/* Remove from Favourites Button */}
+        {/* Favourite Button (Toggleable) */}
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          onClick={() => onRemove?.(supplier.id)}
-          title="Remove from favourites"
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-100 transition cursor-pointer shrink-0"
-          aria-label="Remove supplier from favourites"
+          onClick={handleClick}
+          title={isFav ? "Remove from favourites" : "Add to favourites"}
+          className={`flex h-9 w-9 items-center justify-center rounded-xl transition cursor-pointer shrink-0 ${
+            isFav
+              ? "bg-red-50 text-red-500 hover:bg-red-100"
+              : "bg-gray-100 text-gray-400 hover:text-red-500 hover:bg-red-50"
+          }`}
+          aria-label={isFav ? "Remove supplier from favourites" : "Add supplier to favourites"}
         >
           <Heart
             size={18}
-            className="fill-red-500 text-red-500"
+            className={isFav ? "fill-red-500 text-red-500" : "text-gray-400"}
           />
         </motion.button>
       </div>

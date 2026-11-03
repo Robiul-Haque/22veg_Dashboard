@@ -35,6 +35,7 @@ const TemplateDetailsPage = lazy(() => import('../pages/venueDashboard/TemplateD
 const AccountOwner = lazy(() => import('../components/venueDashboard/Settings/AccountOwner/AccountOwner'));
 const BillingSubscription = lazy(() => import('../components/venueDashboard/Settings/BillingSubscription/BillingSubscription'));
 const CompanyDetails = lazy(() => import('../components/venueDashboard/Settings/CompanyDetails/CompanyDetails'));
+const VenueDeliverySettings = lazy(() => import('../components/venueDashboard/Settings/VenueDeliverySettings'));
 const HelpSupport = lazy(() => import('../components/venueDashboard/Settings/HelpSupport/HelpSupport'));
 const Notifications = lazy(() => import('../components/venueDashboard/Settings/Notifications/Notifications'));
 const PaymentDetails = lazy(() => import('../components/venueDashboard/Settings/PaymentDetails/PaymentDetails'));
@@ -146,6 +147,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="company" replace /> },
               { path: 'company', element: <CompanyDetails /> },
+              { path: 'delivery', element: <VenueDeliverySettings /> },
               { path: 'owner', element: <AccountOwner /> },
               { path: 'payment', element: <PaymentDetails /> },
               { path: 'notifications', element: <Notifications /> },

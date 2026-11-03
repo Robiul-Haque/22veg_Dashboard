@@ -1,10 +1,15 @@
-import { Building2, User, CreditCard, Users, Bell, Shield, PoundSterling, CircleHelp } from "lucide-react";
+import { Building2, User, CreditCard, Users, Bell, Shield, PoundSterling, Truck, CircleHelp } from "lucide-react";
 
 export const settingsMenu = [
   {
     label: "Company Details",
     path: "company",
     icon: Building2,
+  },
+  {
+    label: "Delivery & Receiving",
+    path: "delivery",
+    icon: Truck,
   },
   {
     label: "Account Owner",

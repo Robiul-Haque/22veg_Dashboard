@@ -135,7 +135,15 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
       : (invoice.subtotal || safeItems.reduce((acc, item) => acc + Math.abs(item.amount), 0))
   );
   const safeSubtotal = rawSubtotal;
-  const safeDelivery = isCreditNote ? 0 : ((invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6));
+  const isSubscription = Boolean(
+    invoice.isSubscription ||
+    invoice.documentTitle?.includes("SUBSCRIPTION") ||
+    invoice.status?.toLowerCase().includes("subscription") ||
+    invoice.is22VegInvoice
+  );
+  const safeDelivery = (isCreditNote || isSubscription || invoice.is22VegInvoice)
+    ? 0
+    : ((invoice.delivery ?? 6) > 50 ? invoice.delivery / 100 : (invoice.delivery ?? 6));
   const safeDiscount = isCreditNote ? 0 : (invoice.discount ?? 0);
   const safeNetSubtotal = Math.max(0, safeSubtotal - safeDiscount);
   const safeVatRate = isCreditNote ? 0 : (invoice.vatRate ?? 0.1);
@@ -302,10 +310,12 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
                   <span className="text-[#111827]">{fmt(safeDiscount)}</span>
                 </div>
               )}
-              <div className="flex justify-between items-center font-medium">
-                <span className="text-[#6B7280]">Delivery</span>
-                <span className="text-[#111827]">{fmt(safeDelivery)}</span>
-              </div>
+              {!isSubscription && !invoice.is22VegInvoice && (
+                <div className="flex justify-between items-center font-medium">
+                  <span className="text-[#6B7280]">Delivery</span>
+                  <span className="text-[#111827]">{fmt(safeDelivery)}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center font-medium">
                 <span className="text-[#6B7280]">VAT ({safeVatRate * 100}%)</span>
                 <span className="text-[#111827]">{fmt(safeVatAmount)}</span>

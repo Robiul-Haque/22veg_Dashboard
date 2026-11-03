@@ -31,6 +31,7 @@ export const FavouritesPage = () => {
     productsLoading,
     suppliers,
     handleRemoveSupplier,
+    handleToggleSupplierFavourite,
     templates,
     currentOrder,
     orderQuantities,
@@ -150,6 +151,7 @@ export const FavouritesPage = () => {
             <FavouriteSuppliers
               suppliers={suppliers}
               onRemoveSupplier={handleRemoveSupplier}
+              onToggleSupplier={handleToggleSupplierFavourite}
             />
           </div>
         )}

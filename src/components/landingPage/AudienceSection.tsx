@@ -48,20 +48,20 @@ const AudienceSection: React.FC = () => {
 
   // Navigation handlers
   const handleNavigateVenueSignup = () => navigate("/signup/venue");
-  const handleNavigateSupplierSignup = () => navigate("/signup/supplier");
+  const handleNavigateSupplierSignup = () => navigate("/pricing?role=supplier");
 
   const venueFeatures: string[] = [
-    "Wide range of quality products",
-    "Transparent Pricing",
-    "Reliable on-time delivery",
-    "Easy reorder & tracking",
+    "Wide range of fresh produce",
+    "Compare supplier prices",
+    "Reliable delivery",
+    "Easy reordering",
   ];
 
   const supplierFeatures: string[] = [
-    "Verified venue network",
-    "Fair and transparent platform",
-    "Faster order management",
-    "Grow your business",
+    "Verified venues",
+    "Compete for more orders",
+    "Simplified order management",
+    "Quality and service recognised",
   ];
 
   return (

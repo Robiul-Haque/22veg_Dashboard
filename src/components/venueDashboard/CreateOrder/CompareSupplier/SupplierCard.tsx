@@ -195,8 +195,8 @@ export default function SupplierCard({ supplier }: any) {
                     {item.unit}
                   </td>
 
-                  <td className="px-3 py-3 text-right text-sm whitespace-nowrap">
-                    {item.qty}
+                  <td className="px-3 py-3 text-right text-sm whitespace-nowrap font-medium text-[#111827]">
+                    {item.quantityDisplay || (String(item.unit || "").toLowerCase().includes("kg") ? `${item.qty}kg` : `${item.qty} ${item.unit || "kg"}`)}
                   </td>
 
                   <td className="px-3 py-3 text-right text-sm whitespace-nowrap font-medium">

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Building2, Store, Check } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Building2, Store, Check, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useAppDispatch, useAppSelector } from '../../redux/hook';
@@ -9,6 +9,8 @@ import { setRole } from '../../redux/features/auth/authSlice';
 export const AccountType: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const [searchParams] = useSearchParams();
+  const isFromOffer = searchParams.get('from') === 'offer';
   const reduxRole = useAppSelector((state) => state.auth?.role);
 
   // Set default selection to the saved role in redux, or fallback to 'venue'
@@ -16,7 +18,7 @@ export const AccountType: React.FC = () => {
 
   const handleContinue = () => {
     dispatch(setRole(selectedRole));
-    navigate('/pricing');
+    navigate(`/pricing?role=${selectedRole}`);
   };
 
   const handleBack = () => {
@@ -70,11 +72,17 @@ export const AccountType: React.FC = () => {
 
         {/* Header */}
         <motion.div variants={childVariants} className="flex flex-col gap-3 text-left">
+          {isFromOffer && (
+            <div className="inline-flex items-center gap-2 self-start rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-[#18A011] border border-emerald-200">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>LIMITED LAUNCH OFFER</span>
+            </div>
+          )}
           <h1 className="text-3xl sm:text-4xl font-bold text-neutral-dark tracking-tight">
             What type of account do you need?
           </h1>
           <p className="text-sm sm:text-base font-normal text-neutral-gray">
-            Select whether you are a venue purchasing from suppliers, or a supplier selling to venues.
+            Select whether you are a venue purchasing from suppliers (60 Days Free Subscription), or a supplier selling to venues (30 Days Free / 3% Commission).
           </p>
         </motion.div>
 

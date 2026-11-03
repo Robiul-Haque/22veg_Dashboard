@@ -15,6 +15,10 @@ export interface CompanySettings {
   registrationAddress: string;
   deliveryAddress: string;
   deliveryAddresses?: DeliveryAddressItem[];
+  deliveryWindows?: string[];
+  deliveryWindow?: string;
+  deliveryInstructions?: string;
+  accessInstructions?: string;
 }
 
 export type DeliveryDay =

@@ -38,9 +38,9 @@ const childVariants: Variants = {
 const OfferBanner: React.FC = () => {
   const navigate = useNavigate();
 
-  // Navigate to pricing or choose-plan for the trial offer
+  // Navigate to account-type so users can choose between Venue or Supplier for the trial offer
   const handleStartTrial = () => {
-    navigate("/pricing");
+    navigate("/account-type?from=offer");
   };
 
   return (

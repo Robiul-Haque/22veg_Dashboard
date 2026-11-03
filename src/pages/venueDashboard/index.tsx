@@ -59,11 +59,13 @@ export const VenueDashboardPage: React.FC = () => {
 
       return {
         id: o.orderNumber || o.id,
+        orderNumber: o.orderNumber || o.id,
         date: formattedDate,
         itemsCount: o.items?.length || 0,
         supplierName,
         price: Number(o.total || 0),
         status,
+        raw: o,
       };
     });
   }, [backendOrders]);

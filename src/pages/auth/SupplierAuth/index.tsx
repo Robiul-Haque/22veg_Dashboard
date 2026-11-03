@@ -207,6 +207,16 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
       {/* Single error toast used */}
 
       <form onSubmit={onNext} className="space-y-6">
+        {isCompanyStep && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-left shadow-xs">
+            <div className="flex items-center gap-2 text-forest-green font-bold text-base">
+              <span>Platform Pricing Notice:</span>
+            </div>
+            <p className="mt-1 text-sm text-[#013220] leading-relaxed">
+              22Veg operates on a standard <strong>3% commission</strong> per completed order. There are no upfront product listing charges, and your supplier account includes a <strong>30-day free subscription trial</strong>.
+            </p>
+          </div>
+        )}
         {isCompanyStep ? (
           <SupplierCompanyForm register={form.register} errors={form.formState.errors} />
         ) : isAccountOwnerStep ? (
