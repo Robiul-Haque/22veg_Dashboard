@@ -35,6 +35,12 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
       { date: "05/01/2026", invoiceNo: "No12349 CR", purchaseOrder: "PO - 56324", total: -25.00, isCredit: true },
     ];
 
+    const statementTotal = rows.reduce((acc, row) => acc + (Number(row.total) || 0), 0);
+    const formattedStatementTotal =
+      statementTotal < 0
+        ? `-£${Math.abs(statementTotal).toFixed(2)}`
+        : `£${statementTotal.toFixed(2)}`;
+
     return (
       <div className="w-148.75 min-h-210.5 p-11 bg-white font-['Georgia',serif] text-[#111827] flex flex-col justify-between box-border rounded-lg shadow-sm border border-gray-100 mx-auto text-left relative">
         <div className="flex flex-col gap-8 w-full">
@@ -98,6 +104,16 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
                   );
                 })}
               </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-[#111827]">
+                  <td colSpan={3} className="pt-3 pb-1 text-left font-bold text-sm text-[#111827]">
+                    Total
+                  </td>
+                  <td className="pt-3 pb-1 text-right font-bold text-sm text-[#013220]">
+                    {formattedStatementTotal}
+                  </td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>

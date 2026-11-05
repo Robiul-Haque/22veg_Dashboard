@@ -47,7 +47,28 @@ export const OrdersPage = () => {
 
     const handleConfirm = (id: string) => {
         const found = orders.find(o => o.id === id || o.orderNumber === id);
-        if (found) setDetailOrder(found);
+        if (found) {
+            const raw = found.raw;
+            const rawItems = Array.isArray(raw?.items) ? raw.items : [];
+            const itemisedItems = rawItems.map((it: any) => ({
+                name: it.name || it.product?.name || it.productName || 'Produce Item',
+                qty: Number(it.quantity || 1),
+                unitPrice: Number(it.unitPrice || (it.totalPrice && it.quantity ? it.totalPrice / it.quantity : 0)),
+                total: Number(it.totalPrice || Number(it.unitPrice || 0) * Number(it.quantity || 1)),
+                unit: it.quantityDescription || it.product?.unit || it.unit || 'Kg',
+            }));
+            const formattedDate = found.createdAt ? new Date(found.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+            setDetailOrder({
+                ...found,
+                id: found.orderNumber || found.id,
+                orderNumber: found.orderNumber || found.id,
+                date: formattedDate,
+                supplierName: found.supplier,
+                price: Number(found.total || 0),
+                itemsCount: rawItems.length || found.items,
+                items: itemisedItems,
+            } as any);
+        }
     };
 
     const handleConfirmAction = async (id: string) => {

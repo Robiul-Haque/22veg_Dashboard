@@ -211,6 +211,11 @@ export const useFavourites = () => {
         await removeFavouriteMutation(String(id)).unwrap();
         toast.success("Supplier removed from favourites");
       } else {
+        // Enforce maximum 2 favourite suppliers per venue
+        if (suppliers.length >= 2) {
+          toast.error("Each venue can have a maximum of 2 favourite suppliers. Please remove one first.");
+          return;
+        }
         await addFavouriteMutation(String(id)).unwrap();
         toast.success("Supplier added to favourites!");
       }

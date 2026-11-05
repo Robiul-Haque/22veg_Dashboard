@@ -32,6 +32,11 @@ export default function SupplierCard({ supplier }: any) {
         await removeFavouriteMutation(String(supplier.id)).unwrap();
         toast.success(`${supplier.name} removed from favourites`);
       } else {
+        const currentCount = favsRes?.data?.length ?? 0;
+        if (currentCount >= 2) {
+          toast.error("Each venue can have a maximum of 2 favourite suppliers. Please remove one first.");
+          return;
+        }
         await addFavouriteMutation(String(supplier.id)).unwrap();
         toast.success(`${supplier.name} added to favourites!`);
       }
@@ -69,6 +74,12 @@ export default function SupplierCard({ supplier }: any) {
         return {
           bg: "bg-pink-100",
           text: "text-pink-700",
+        };
+
+      case "red":
+        return {
+          bg: "bg-red-50",
+          text: "text-red-700",
         };
 
       default:

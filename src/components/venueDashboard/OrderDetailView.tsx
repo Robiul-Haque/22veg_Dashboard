@@ -31,16 +31,34 @@ export interface OrderDetailViewProps {
 }
 
 export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack, onConfirm, onReportIssue }) => {
-  const { id, date, supplierName, price, status } = order;
+  const id = order.id || order.orderNumber || (order as any).raw?.id || "";
+  const orderNumber = order.orderNumber || id;
+  const supplierName =
+    order.supplierName ||
+    (order as any).supplier ||
+    order.raw?.supplier?.company?.tradingName ||
+    order.raw?.supplier?.company?.companyName ||
+    order.raw?.supplier?.fullName ||
+    'Supplier';
+  const price = typeof order.price === 'number' && !isNaN(order.price)
+    ? order.price
+    : Number((order as any).total || order.raw?.total || 0);
+
+  const rawDate = order.date || (order as any).createdAt || order.raw?.createdAt;
+  const date = rawDate
+    ? (rawDate.includes('T') ? new Date(rawDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : rawDate)
+    : 'Recent';
+
   const [isRateModalOpen, setIsRateModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [createReview] = useCreateReviewMutation();
 
-  const isConfirm = status === 'confirm';
-  const isPending = status === 'pending';
-  const isAwaiting = status === 'awaiting_confirmation';
-  const isCancelled = status === 'cancelled';
-  const isDeliveryDone = status === 'delivery_done';
+  const rawStatus = (order.status || (order as any).raw?.status || 'pending').toLowerCase();
+  const isConfirm = rawStatus === 'confirm' || rawStatus === 'confirmation_needed';
+  const isPending = rawStatus === 'pending';
+  const isAwaiting = rawStatus === 'awaiting_confirmation';
+  const isCancelled = rawStatus === 'cancelled';
+  const isDeliveryDone = rawStatus === 'delivery_done' || rawStatus === 'delivered';
 
   const handleReviewAndConfirm = async (ratings: any, comment: string) => {
     setIsRateModalOpen(false);
@@ -69,25 +87,26 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
     onConfirm(id);
   };
 
-  // Real items from backend order
+  // Real itemised items from backend or order items
   const items: OrderDetailItem[] = useMemo(() => {
-    if (order.items && order.items.length > 0) {
+    if (Array.isArray(order.items) && order.items.length > 0 && typeof order.items[0] === 'object') {
       return order.items;
     }
-    if (order.raw?.items && order.raw.items.length > 0) {
-      return order.raw.items.map((it: any) => ({
+    const rawItems = order.raw?.items || (order as any).lineItems;
+    if (Array.isArray(rawItems) && rawItems.length > 0) {
+      return rawItems.map((it: any) => ({
         name: it.name || it.product?.name || it.productName || 'Produce Item',
         qty: Number(it.quantity || 1),
-        unitPrice: Number(it.unitPrice || 0),
+        unitPrice: Number(it.unitPrice || (it.totalPrice && it.quantity ? it.totalPrice / it.quantity : 0)),
         total: Number(it.totalPrice || Number(it.unitPrice || 0) * Number(it.quantity || 1)),
-        unit: it.quantityDescription || it.product?.unit || 'Kg',
+        unit: it.quantityDescription || it.product?.unit || it.unit || 'Kg',
       }));
     }
     return [
       {
-        name: `${supplierName} Order Items`,
-        qty: order.itemsCount || 1,
-        unitPrice: Number((price / Math.max(1, order.itemsCount)).toFixed(2)),
+        name: `${supplierName} Produce Order`,
+        qty: order.itemsCount || (typeof (order as any).items === 'number' ? (order as any).items : 1),
+        unitPrice: Number((price / Math.max(1, order.itemsCount || 1)).toFixed(2)),
         total: price,
         unit: 'Pack',
       },
@@ -127,7 +146,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ order, onBack,
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-3 flex-wrap">
               <h2 className="text-[32px] font-bold text-neutral-dark font-cormorant tracking-tight">
-                Order {order.orderNumber || id}
+                Order {orderNumber}
               </h2>
               {/* Badge */}
               {isConfirm ? (

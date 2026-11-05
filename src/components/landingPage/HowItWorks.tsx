@@ -31,7 +31,7 @@ const stepsData: StepItem[] = [
   },
   {
     id: 4,
-    title: "Convenient Scheduled Deliveries",
+    title: "Convenient Deliveries",
     description: "Reliable deliveries, better planning",
     icon: Truck,
   },

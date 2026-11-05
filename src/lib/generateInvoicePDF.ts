@@ -223,7 +223,7 @@ function buildStatementHTML(invoice: InvoiceMock, _options: PDFOptions = {}): st
       </tbody>
       <tfoot>
         <tr style="border-top: 2px solid #111827;">
-          <td colspan="3" style="padding: 12px 0; font-weight: 700; font-size: 14px; text-align: left;">Total for the Month</td>
+          <td colspan="3" style="padding: 12px 0; font-weight: 700; font-size: 14px; text-align: left;">Total</td>
           <td style="padding: 12px 0; font-weight: 700; font-size: 14px; text-align: right; color: #013220;">${formattedMonthTotal}</td>
         </tr>
       </tfoot>

@@ -82,7 +82,7 @@ export const AccountType: React.FC = () => {
             What type of account do you need?
           </h1>
           <p className="text-sm sm:text-base font-normal text-neutral-gray">
-            Select whether you are a venue purchasing from suppliers (60 Days Free Subscription), or a supplier selling to venues (30 Days Free / 3% Commission).
+            Select whether you are a venue purchasing from suppliers (60 Days Free Subscription), or a supplier selling to venues (60 Days Free Subscription & 3% Commission).
           </p>
         </motion.div>
 
