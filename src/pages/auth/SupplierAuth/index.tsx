@@ -213,7 +213,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
               <span>Platform Pricing Notice:</span>
             </div>
             <p className="mt-1 text-sm text-[#013220] leading-relaxed">
-              22Veg operates on a standard <strong>3% commission</strong> per completed order. There are no upfront product listing charges, and your supplier account includes a <strong>30-day free subscription trial</strong>.
+              22Veg operates on a standard <strong>3% commission</strong> per completed order. There are no upfront product listing charges, and your supplier account includes a <strong>60-day free subscription trial</strong>.
             </p>
           </div>
         )}

@@ -8,7 +8,7 @@ import { useGetAllSuppliersQuery, useGetFavouritesQuery } from "../../../../redu
 import { useGetVenueProductsQuery } from "../../../../redux/features/product/productApi";
 import {findBestProductMatch,extractPackWeightKg,isPriceEligible,parsePriceValue} from "../../../../utils/priceHelpers";
 
-const SUPPLIER_TABS = ["All", "Best Value", "Second Best Value", "Best Reviews"];
+const SUPPLIER_TABS = ["All", "Best Value", "Second Best Value", "Best Reviews", "Favourites"];
 
 export default function CompareSupplierSection() {
   const [activeTab, setActiveTab] = useState("All");
@@ -256,29 +256,119 @@ export default function CompareSupplierSection() {
       };
     });
 
-    // Step 2: Dynamically rank eligible suppliers by lowest Grand Total
-    const eligibleSuppliers = calculated
+    // Step 2: Rank eligible suppliers by price and rating
+    const sortedByPrice = [...calculated]
       .filter((s) => s.isEligibleForBestValue)
       .sort((a, b) => a.grandTotalNum - b.grandTotalNum);
 
-    const bestValueId = eligibleSuppliers[0]?.id;
-    const secondBestValueId = eligibleSuppliers[1]?.id;
+    const sortedByRating = [...calculated].sort((a, b) => b.rating - a.rating);
 
-    // Highest rated supplier
-    const highestRated = [...calculated].sort((a, b) => b.rating - a.rating)[0];
-    const highestRatedId = highestRated?.id;
+    const cheapest = sortedByPrice[0];
+    const secondCheapest = sortedByPrice[1];
 
-    // Step 3: Assign verified dynamic badges
-    return calculated.map((sup) => {
+    // Identify favourite suppliers
+    const favSuppliersList = Array.isArray(favResponse?.data) ? favResponse.data : [];
+    const favSupplierIdSet = new Set<string>();
+    const favSupplierNameSet = new Set<string>();
+    favSuppliersList.forEach((f: any) => {
+      if (f.supplierId) favSupplierIdSet.add(String(f.supplierId));
+      if (f.id) favSupplierIdSet.add(String(f.id));
+      if (f.name) favSupplierNameSet.add(f.name.toLowerCase().trim());
+    });
+
+    const isSupplierFav = (s: any) =>
+      favSupplierIdSet.has(String(s.id)) ||
+      favSupplierIdSet.has(String(s.supplierId)) ||
+      favSupplierNameSet.has((s.name || "").toLowerCase().trim()) ||
+      Boolean(s.isFavourite);
+
+    // Each venue can only have maximum 2 favourites
+    const venueFavourites = calculated.filter(isSupplierFav).slice(0, 2);
+
+    let finalThree: any[] = [];
+
+    if (venueFavourites.length === 0) {
+      // 1.a If no favourites have been chosen by the venue: cheapest, second cheapest, and highest rated
+      if (cheapest) finalThree.push(cheapest);
+      if (secondCheapest && !finalThree.some((s) => s.id === secondCheapest.id)) {
+        finalThree.push(secondCheapest);
+      }
+      const highestRated = sortedByRating.find((s) => !finalThree.some((sel) => sel.id === s.id));
+      if (highestRated) {
+        finalThree.push(highestRated);
+      }
+      // Safety fallback to guarantee 3 suppliers if pool has >= 3
+      for (const s of sortedByPrice) {
+        if (finalThree.length >= 3) break;
+        if (!finalThree.some((sel) => sel.id === s.id)) {
+          finalThree.push(s);
+        }
+      }
+    } else {
+      // 1.b If favourites have been chosen by the venue: cheapest, favourites (or second cheapest), favourite
+      if (cheapest) finalThree.push(cheapest);
+
+      const cheapestIsFav = venueFavourites.some((f) => f.id === cheapest?.id);
+
+      if (venueFavourites.length === 2) {
+        if (!cheapestIsFav) {
+          // cheapest, favourite 1, favourite 2
+          finalThree.push(venueFavourites[0]);
+          finalThree.push(venueFavourites[1]);
+        } else {
+          // cheapest is favourite 1 -> results: cheapest, second cheapest, favourite 2
+          const otherFav = venueFavourites.find((f) => f.id !== cheapest.id);
+          if (secondCheapest && secondCheapest.id !== otherFav?.id) {
+            finalThree.push(secondCheapest);
+          }
+          if (otherFav && !finalThree.some((s) => s.id === otherFav.id)) {
+            finalThree.push(otherFav);
+          }
+        }
+      } else if (venueFavourites.length === 1) {
+        const singleFav = venueFavourites[0];
+        if (!cheapestIsFav) {
+          // cheapest, second cheapest, favourite
+          if (secondCheapest && secondCheapest.id !== singleFav.id) {
+            finalThree.push(secondCheapest);
+          }
+          finalThree.push(singleFav);
+        } else {
+          // cheapest is favourite -> cheapest, second cheapest, highest rated
+          if (secondCheapest) finalThree.push(secondCheapest);
+          const highestRated = sortedByRating.find((s) => !finalThree.some((sel) => sel.id === s.id));
+          if (highestRated) finalThree.push(highestRated);
+        }
+      }
+
+      // Safety fallback to guarantee 3 suppliers if available
+      for (const s of sortedByPrice) {
+        if (finalThree.length >= 3) break;
+        if (!finalThree.some((sel) => sel.id === s.id)) {
+          finalThree.push(s);
+        }
+      }
+    }
+
+    // Limit to 3 results only
+    finalThree = finalThree.slice(0, 3);
+
+    const highestRatedOverall = [...calculated].sort((a, b) => b.rating - a.rating)[0];
+
+    // Step 3: Assign verified dynamic badges to the 3 comparison results
+    return finalThree.map((sup) => {
       const badges: { label: string; color: string }[] = [];
+      const isFav = isSupplierFav(sup);
 
-      if (sup.id === bestValueId) {
+      if (sup.id === cheapest?.id) {
         badges.push({ label: "Best Value", color: "green" });
-      } else if (sup.id === secondBestValueId) {
+      } else if (sup.id === secondCheapest?.id) {
         badges.push({ label: "Second Best Value", color: "cyan" });
       }
 
-      if (sup.id === highestRatedId && sup.id !== bestValueId) {
+      if (isFav) {
+        badges.push({ label: "Favourite", color: "red" });
+      } else if (sup.id === highestRatedOverall?.id && sup.id !== cheapest?.id) {
         badges.push({ label: "Best Reviews", color: "pink" });
       }
 
@@ -291,6 +381,7 @@ export default function CompareSupplierSection() {
 
       return {
         ...sup,
+        isFavourite: isFav,
         badges,
       };
     });
@@ -319,6 +410,11 @@ export default function CompareSupplierSection() {
           return supplier.badges?.some(
             (badge: any) => badge.label === "Best Reviews" || badge.label === "Highest Rated"
           );
+
+        case "Favourites":
+          return supplier.badges?.some(
+            (badge: any) => badge.label === "Favourite"
+          ) || Boolean(supplier.isFavourite);
 
         default:
           return true;

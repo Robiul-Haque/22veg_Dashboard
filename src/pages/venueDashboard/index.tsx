@@ -57,15 +57,25 @@ export const VenueDashboardPage: React.FC = () => {
         o.supplier?.fullName ||
         'Supplier';
 
+      const rawItems = Array.isArray(o.items) ? o.items : [];
+      const itemisedItems = rawItems.map((it: any) => ({
+        name: it.name || it.product?.name || it.productName || 'Produce Item',
+        qty: Number(it.quantity || 1),
+        unitPrice: Number(it.unitPrice || 0),
+        total: Number(it.totalPrice || Number(it.unitPrice || 0) * Number(it.quantity || 1)),
+        unit: it.quantityDescription || it.product?.unit || it.unit || 'Kg',
+      }));
+
       return {
         id: o.orderNumber || o.id,
         orderNumber: o.orderNumber || o.id,
         date: formattedDate,
-        itemsCount: o.items?.length || 0,
+        itemsCount: rawItems.length || 0,
         supplierName,
         price: Number(o.total || 0),
         status,
         raw: o,
+        items: itemisedItems,
       };
     });
   }, [backendOrders]);
@@ -187,6 +197,7 @@ export const VenueDashboardPage: React.FC = () => {
                     orders={displayOrders}
                     onConfirmOrder={setSelectedOrderId}
                     onOrderClick={setSelectedOrderId}
+                    onViewAll={() => navigate('/dashboard/venue/orders')}
                   />
                 )}
               </section>

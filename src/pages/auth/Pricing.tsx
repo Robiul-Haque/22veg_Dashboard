@@ -364,9 +364,9 @@ export const Pricing: React.FC = () => {
                 role="supplier"
                 title="Supplier Account"
                 isPaid={false}
-                freeText="30 DAYS FREE SUBSCRIPTION"
+                freeText="60 DAYS FREE SUBSCRIPTION"
                 features={supplierFeatures}
-                buttonText="30 DAYS FREE SUBSCRIPTION"
+                buttonText="60 DAYS FREE SUBSCRIPTION"
                 isSelected={activePlanId === 'supplier-free'}
                 onClick={() => handleSelectPlan('supplier-free')}
                 onProceed={() => handleProceed('supplier-free')}

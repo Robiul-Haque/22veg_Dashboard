@@ -109,7 +109,7 @@ export const MobileBasketDrawer: React.FC<MobileBasketDrawerProps> = ({
                   Your Basket
                 </h2>
                 <p className="text-sm text-gray-500 font-medium mt-1">
-                  {totalCount} {totalCount === 1 ? "product" : "products"}
+                  {totalCount} {totalCount === 1 ? "item" : "items"}
                 </p>
               </div>
 

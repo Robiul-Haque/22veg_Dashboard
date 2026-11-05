@@ -22,7 +22,15 @@ export default function FavouriteSuppliers({
   }
 
   return (
-    <div className="space-y-6 rounded-3xl bg-white p-6 border border-[#F4F4F4] shadow-xs">
+    <div className="space-y-4 rounded-3xl bg-white p-6 border border-[#F4F4F4] shadow-xs">
+      <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+        <p className="text-xs sm:text-sm font-medium text-gray-500">
+          Each venue can have a maximum of 2 favourite suppliers.
+        </p>
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          {suppliers.length}/2 Favourites
+        </span>
+      </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {suppliers.map((supplier: any) => (
           <FavouriteSupplierCard

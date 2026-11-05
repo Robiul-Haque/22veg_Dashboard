@@ -45,7 +45,7 @@ export const MobileBasketBar: React.FC<MobileBasketBarProps> = ({
 
               <div className="min-w-0">
                 <p className="font-cormorant text-base sm:text-lg font-bold text-white truncate leading-none">
-                  {totalCount} {totalCount === 1 ? "product" : "products"}
+                  {totalCount} {totalCount === 1 ? "item" : "items"}
                 </p>
                 {showPrice && totalPrice > 0 && (
                   <p className="font-cormorant text-xs text-white/70 truncate mt-0.5">
