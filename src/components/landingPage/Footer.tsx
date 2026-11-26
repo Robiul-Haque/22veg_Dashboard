@@ -1,5 +1,6 @@
 import React from "react";
 import { motion, type Variants } from "framer-motion";
+import { useLandingCms } from "../../hooks/useLandingCms";
 
 // Clean, precise inline SVGs for social brands matching Figma design exactly
 const FacebookIcon: React.FC<{ className?: string }> = ({
@@ -119,6 +120,9 @@ const footerVariants: Variants = {
  * copyright information, and legal pages.
  */
 const Footer: React.FC = () => {
+  const cms = useLandingCms();
+  const companyName = cms?.contactInfo?.companyName || "22Veg";
+
   const handleScrollTo = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string,
@@ -196,7 +200,7 @@ const Footer: React.FC = () => {
           {/* Bottom Row: Copyright & Legal Links */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-base font-normal font-['Cormorant_Garamond'] text-white">
             <div>
-              <span>©22Veg</span>
+              <span>©{companyName}</span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">

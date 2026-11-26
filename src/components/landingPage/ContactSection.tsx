@@ -93,8 +93,12 @@ const ContactSection: React.FC = () => {
    */
   const handleFormSubmit = async (data: ContactFormData) => {
     try {
-      // Simulate fast network response (600ms)
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      const apiBase = import.meta.env.VITE_API_BASE_URL || (window.location.hostname === 'localhost' ? 'http://localhost:4000/api/v1' : '/api/v1');
+      await fetch(`${apiBase}/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
 
       setIsSubmitted(true);
       toast.success("Your message has been sent successfully!", {

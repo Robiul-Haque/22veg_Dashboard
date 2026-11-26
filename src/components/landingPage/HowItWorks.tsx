@@ -1,6 +1,7 @@
 import React from "react";
 import { motion, type Variants } from "framer-motion";
 import { ClipboardList, Files, ShoppingCart, Truck, Check } from "lucide-react";
+import { useLandingCms } from "../../hooks/useLandingCms";
 interface StepItem {
   id: number;
   title: string;
@@ -78,6 +79,20 @@ const cardVariants: Variants = {
  * from order creation to scheduled delivery.
  */
 const HowItWorks: React.FC = () => {
+  const cms = useLandingCms();
+
+  const displaySteps = stepsData.map((s, idx) => {
+    const cmsItem = cms?.steps?.[idx];
+    if (cmsItem) {
+      return {
+        ...s,
+        title: cmsItem.title || s.title,
+        description: cmsItem.description || s.description,
+      };
+    }
+    return s;
+  });
+
   return (
     <section
       id="how-it-works"
@@ -107,7 +122,7 @@ const HowItWorks: React.FC = () => {
           {/* Steps Grid with Connecting Horizontal Dotted Arrows */}
           <div className="w-full relative">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 sm:gap-8 lg:gap-5 xl:gap-7 items-stretch">
-              {stepsData.map((step, idx) => {
+              {displaySteps.map((step, idx) => {
                 const isLast = idx === stepsData.length - 1;
 
                 return (
