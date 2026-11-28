@@ -133,6 +133,8 @@ export default function Login() {
     <div className="min-h-screen bg-bg-light flex items-center justify-center px-5 py-10 overflow-hidden relative">
       <Helmet>
         <title>{content.headTitle}</title>
+        <meta name="description" content="Sign in to your 22Veg account to manage orders, live produce catalog pricing, and delivery invoices." />
+        <link rel="canonical" href="https://22veg.co.uk/login" />
       </Helmet>
 
       <div className="relative w-full max-w-140 flex justify-center">

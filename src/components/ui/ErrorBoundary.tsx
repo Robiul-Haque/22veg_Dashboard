@@ -32,7 +32,8 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   private handleGoHome = () => {
-    window.location.href = "/dashboard/venue";
+    const isSupplier = typeof window !== 'undefined' && window.location.pathname.includes('/supplier');
+    window.location.href = isSupplier ? "/dashboard/supplier" : "/dashboard/venue";
   };
 
   public render() {

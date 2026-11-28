@@ -4,9 +4,11 @@ Allow: /
 Allow: /login
 Allow: /pricing
 
-# Disallow indexing of private dashboard management areas
+# Disallow private authenticated dashboard & internal API endpoints
 Disallow: /dashboard/
+Disallow: /dashboard/venue/
+Disallow: /dashboard/supplier/
 Disallow: /api/
 
-# Host configuration
-Sitemap: https://veneta.com/sitemap.xml
+# Canonical Sitemap
+Sitemap: https://22veg.co.uk/sitemap.xml

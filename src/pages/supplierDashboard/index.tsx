@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus, Loader2 } from 'lucide-react';
+import { Clock, TrendingUp, Star, ShieldCheck, Bell, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { showErrorToast } from '../../utils/toastError';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
+import { DashboardSkeleton } from '../../components/ui/skeletons';
 import { StatCard } from '../../components/venueDashboard/StatCard';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
 import { DeliveriesThisWeek, type DayGroup } from '../../components/supplierDashboard/DeliveriesThisWeek';
@@ -130,6 +131,8 @@ export const SupplierDashboardPage: React.FC = () => {
             order={selectedSupplierOrder}
             onBack={() => setSelectedOrderId(null)}
           />
+        ) : isLoadingOrders && backendOrders.length === 0 ? (
+          <DashboardSkeleton />
         ) : (
           <>
             {/* Welcome greeting & Stats unified card container */}
@@ -202,20 +205,13 @@ export const SupplierDashboardPage: React.FC = () => {
 
             {/* Recent Orders Section */}
             <section>
-              {isLoadingOrders ? (
-                <div className="bg-white rounded-3xl p-12 border border-[#F4F4F4] flex flex-col items-center justify-center gap-3">
-                  <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
-                  <p className="font-cormorant text-sm text-[#64748B]">Loading your latest orders...</p>
-                </div>
-              ) : (
-                <RecentOrders
-                  orders={displayOrders}
-                  onConfirmOrder={handleConfirmOrder}
-                  onOrderClick={setSelectedOrderId}
-                  onViewAll={() => navigate('/dashboard/supplier/orders')}
-                  sortSupplierLabel="Sort By: Venue"
-                />
-              )}
+              <RecentOrders
+                orders={displayOrders}
+                onConfirmOrder={handleConfirmOrder}
+                onOrderClick={setSelectedOrderId}
+                onViewAll={() => navigate('/dashboard/supplier/orders')}
+                sortSupplierLabel="Sort By: Venue"
+              />
             </section>
 
             {/* Deliveries This Week Section */}

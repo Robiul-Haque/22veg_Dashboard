@@ -11,6 +11,7 @@ import { generateInvoicePDF, printInvoicePDF } from "../../lib/generateInvoicePD
 import { toStatementInvoiceMock } from "../../lib/orderPdf";
 import InvoicePreviewModal from "../../components/ui/InvoicePreviewModal";
 import { useAppSelector } from "../../redux/hook";
+import { TableSkeleton } from "../../components/ui/skeletons";
 
 export default function StatementsPage() {
   const user = useAppSelector((state) => state.auth.user);
@@ -55,6 +56,22 @@ export default function StatementsPage() {
       documentTitle: "MONTHLY STATEMENT",
     });
   };
+
+  if (loading && records.length === 0) {
+    return (
+      <div className="space-y-4 sm:space-y-6 font-cormorant text-left">
+        {isSupplier ? (
+          <OrderHeader
+            title="Statements"
+            subtitle="View monthly account summaries, invoices, credit notes, and transaction history."
+          />
+        ) : (
+          <WelcomeHeader userName={userFirstName} />
+        )}
+        <TableSkeleton showKpis={true} kpiCount={3} rowCount={6} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6 font-cormorant text-left">

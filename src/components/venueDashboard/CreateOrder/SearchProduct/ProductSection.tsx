@@ -1,7 +1,7 @@
 import SearchInput from "../../../ui/SearchInput";
 import Tabs from "../../../ui/Tabs";
 import ProductGrid from "../../../ui/ProductGrid";
-import Loading from "../../../ui/Loading";
+import { CardGridSkeleton } from "../../../ui/skeletons";
 
 export default function ProductSection({
     loading = false,
@@ -18,7 +18,12 @@ export default function ProductSection({
     onFavourite,
 }: any) {
     if (loading) {
-        return <Loading />;
+        return (
+            <div className="space-y-6">
+                <div className="h-11 w-full bg-[#E9EBE8] rounded-2xl animate-pulse" />
+                <CardGridSkeleton cardCount={6} />
+            </div>
+        );
     }
     return (
         <div className="space-y-6">

@@ -248,7 +248,9 @@ export const Pricing: React.FC = () => {
   return (
     <section className="relative min-h-screen overflow-hidden bg-[#FAFAFA] py-8 flex flex-col justify-center font-cormorant text-left">
       <Helmet>
-        <title>{role === 'venue' ? 'Venue Pricing' : 'Supplier Pricing'} | Veneta</title>
+        <title>{role === 'venue' ? 'Venue Pricing' : 'Supplier Pricing'} | 22Veg</title>
+        <meta name="description" content="Affordable and transparent pricing for venues and suppliers on 22Veg. Simple monthly subscription with a 60-day free trial." />
+        <link rel="canonical" href="https://22veg.co.uk/pricing" />
       </Helmet>
 
       <div className="mx-auto max-w-4xl px-6 w-full z-10">
