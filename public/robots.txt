@@ -1,13 +1,17 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
-Allow: /login
 Allow: /pricing
+Allow: /account-type
+Allow: /signup/venue
+Allow: /signup/supplier
+Allow: /login
+Allow: /terms
+Allow: /privacy
 
 # Disallow private authenticated dashboard & internal API endpoints
 Disallow: /dashboard/
-Disallow: /dashboard/venue/
-Disallow: /dashboard/supplier/
+Disallow: /reset-password
 Disallow: /api/
 
 # Canonical Sitemap

@@ -198,7 +198,8 @@ export default function Login() {
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 id="email"
                 type="email"
-                placeholder="your.name@company.co.uk"
+                autoComplete="email"
+                placeholder="e.g. name@company.co.uk"
                 {...register("email")}
                 className={`h-14 w-full rounded-lg border bg-white px-4 text-base outline-none transition-colors duration-200 font-sans placeholder:italic placeholder:text-[#9CA3AF] ${
                   errors.email
@@ -237,7 +238,8 @@ export default function Login() {
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="************"
+                  autoComplete="current-password"
+                  placeholder="••••••••••••"
                   {...register("password")}
                   className={`h-14 w-full rounded-lg border bg-white px-4 pr-12 text-base outline-none transition-colors duration-200 font-sans placeholder:text-[#9CA3AF] ${
                     errors.password

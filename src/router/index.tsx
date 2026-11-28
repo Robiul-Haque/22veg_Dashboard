@@ -65,11 +65,20 @@ const SupplierTeamMembers = lazy(() => import('../components/supplierDashboard/S
 // 404 Pages
 const NotFound = lazy(() => import('../pages/notFound'));
 const DashboardNotFound = lazy(() => import('../components/dashboard/DashboardNotFound'));
+const LegalPage = lazy(() => import('../pages/landingPage/LegalPage'));
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <LandingPage />,
+  },
+  {
+    path: '/terms',
+    element: <LegalPage />,
+  },
+  {
+    path: '/privacy',
+    element: <LegalPage />,
   },
   // Public/Guest-only Auth Routes (redirects to dashboard if already authenticated)
   {

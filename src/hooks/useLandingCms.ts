@@ -34,6 +34,26 @@ export interface LandingCmsData {
     email: string;
     phone: string;
   };
+  socialLinks?: {
+    facebook?: string;
+    linkedin?: string;
+    instagram?: string;
+    twitter?: string;
+    youtube?: string;
+    tiktok?: string;
+    whatsapp?: string;
+    threads?: string;
+    customLinks?: Array<{
+      id: string;
+      platform: string;
+      label: string;
+      url: string;
+    }>;
+  };
+  legalDocs?: {
+    termsOfService?: string;
+    privacyPolicy?: string;
+  };
 }
 
 export function useLandingCms() {
