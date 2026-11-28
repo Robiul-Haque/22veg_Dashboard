@@ -94,9 +94,27 @@ export default function CompareSupplierSection() {
     ];
 
     // Combine database suppliers with verified network suppliers so the venue always has multiple competitive comparison choices
-    const combinedSuppliers = [...rawSuppliers];
+    const combinedSuppliers: any[] = rawSuppliers.map((s: any) => ({
+      ...s,
+      id: s.supplierId || s.id,
+      supplierId: s.supplierId || s.id,
+    }));
+
     defaultSuppliers.forEach((defSup) => {
-      if (!combinedSuppliers.some((s: any) => (s.name || "").toLowerCase().trim() === defSup.name.toLowerCase().trim())) {
+      const existingMatch = combinedSuppliers.find((s: any) => {
+        const sClean = (s.name || "").toLowerCase().replace(/wholesale|ltd|co\.|limited/g, "").trim();
+        const defClean = defSup.name.toLowerCase().replace(/wholesale|ltd|co\.|limited/g, "").trim();
+        return sClean.includes(defClean) || defClean.includes(sClean);
+      });
+
+      if (existingMatch) {
+        // Enrich the real database supplier with metadata while strictly preserving its real database ID
+        if (!existingMatch.priceMultiplier) existingMatch.priceMultiplier = defSup.priceMultiplier;
+        if (!existingMatch.deliveryFee) existingMatch.deliveryFee = defSup.deliveryFee;
+        if (!existingMatch.minOrderForFreeDelivery) existingMatch.minOrderForFreeDelivery = defSup.minOrderForFreeDelivery;
+        if (!existingMatch.leadTime) existingMatch.leadTime = defSup.leadTime;
+        if (!existingMatch.deliveryWindow) existingMatch.deliveryWindow = defSup.deliveryWindow;
+      } else {
         combinedSuppliers.push(defSup as any);
       }
     });

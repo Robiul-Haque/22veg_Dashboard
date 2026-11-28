@@ -8,7 +8,7 @@ import DeliveryDetails from "../../components/venueDashboard/Confirm/DeliveryDet
 import OrderSummary from "../../components/venueDashboard/Confirm/OrderSummary";
 import { useAppSelector } from "../../redux/hook";
 import { useCreateVenueOrderMutation } from "../../redux/features/order/orderApi";
-import { useGetFavouritesQuery } from "../../redux/features/favourite/favouriteApi";
+import { useGetFavouritesQuery, useGetAllSuppliersQuery } from "../../redux/features/favourite/favouriteApi";
 import { toast } from "sonner";
 import { showErrorToast } from "../../utils/toastError";
 import { parsePriceValue } from "../../utils/priceHelpers";
@@ -18,7 +18,8 @@ export const Confirm: React.FC = () => {
     const navigate = useNavigate();
     const [createVenueOrder] = useCreateVenueOrderMutation();
     const { data: favsResponse } = useGetFavouritesQuery();
-    const defaultSupplierId = favsResponse?.data?.[0]?.supplierId;
+    const { data: allSuppliersResponse } = useGetAllSuppliersQuery();
+    const defaultSupplierId = favsResponse?.data?.[0]?.supplierId || allSuppliersResponse?.data?.[0]?.supplierId;
 
     const [selectedSupplier] = useState<any>(() => {
         try {
@@ -28,8 +29,34 @@ export const Confirm: React.FC = () => {
         return null;
     });
 
-    const activeSupplierId = selectedSupplier?.id || selectedSupplier?.supplierId || defaultSupplierId;
-    const activeSupplierName = selectedSupplier?.name || favsResponse?.data?.[0]?.name || "Kent Veg Box Ltd";
+    const activeSupplierName = selectedSupplier?.name || favsResponse?.data?.[0]?.name || allSuppliersResponse?.data?.[0]?.name || "Thames Valley Fresh";
+
+    // Resolve robust supplier ID matching DB
+    const resolveSupplierId = () => {
+        const rawId = selectedSupplier?.id || selectedSupplier?.supplierId;
+        const availableSuppliers = [...(allSuppliersResponse?.data || []), ...(favsResponse?.data || [])];
+
+        // 1. If valid DB cuid (starts with cm or length >= 20 without sup_ prefix)
+        if (rawId && typeof rawId === 'string' && !rawId.startsWith('sup_') && rawId.length >= 20) {
+            return rawId;
+        }
+
+        // 2. Match by supplier name
+        if (activeSupplierName) {
+            const matched = availableSuppliers.find((s: any) =>
+                s.name?.toLowerCase().includes(activeSupplierName.toLowerCase()) ||
+                activeSupplierName.toLowerCase().includes(s.name?.toLowerCase())
+            );
+            if (matched) {
+                const sId = matched.supplierId || (matched as any).id;
+                if (sId) return sId;
+            }
+        }
+
+        return defaultSupplierId;
+    };
+
+    const activeSupplierId = resolveSupplierId();
 
 
     const toStorageCart = (list: any[]) => {
@@ -156,21 +183,26 @@ export const Confirm: React.FC = () => {
                 toast.error("Please add at least one item before placing the order.");
                 return;
             }
-            if (!activeSupplierId) {
-                toast.error("Supplier information is required. Please select a supplier.");
+
+            const targetSupplierId = activeSupplierId || resolveSupplierId();
+            if (!targetSupplierId) {
+                toast.error("Supplier information is required. Please select an active supplier.");
                 return;
             }
 
             await createVenueOrder({
-                supplierId: activeSupplierId,
-                items: items.map((it) => ({
-                    productId: it.id && it.id.length === 24 ? it.id : undefined,
-                    name: typeof it.product === 'object' && it.product?.name ? it.product.name : (typeof it.product === 'string' ? it.product : (it.name || "Produce Item")),
-                    quantityDescription: it.unit || "1 Box",
-                    unit: it.unit || "1 Box",
-                    quantity: Number(it.quantity || 1),
-                    unitPrice: Number(it.unitPrice || 0),
-                })),
+                supplierId: targetSupplierId,
+                items: items.map((it) => {
+                    const isValidCuid = typeof it.id === 'string' && it.id.startsWith('cm') && it.id.length >= 20;
+                    return {
+                        productId: isValidCuid ? it.id : undefined,
+                        name: typeof it.product === 'object' && it.product?.name ? it.product.name : (typeof it.product === 'string' ? it.product : (it.name || "Produce Item")),
+                        quantityDescription: it.unit || "1 Box",
+                        unit: it.unit || "1 Box",
+                        quantity: Number(it.quantity || 1),
+                        unitPrice: Number(it.unitPrice || 0),
+                    };
+                }),
                 deliveryDate: new Date(Date.now() + 86400000).toISOString(),
                 deliveryTime: "Morning (08:00 - 12:00)",
                 deliveryNotes: `Standard delivery entrance. Payment Method: ${paymentMethod === 'card' ? 'Card (Stripe)' : 'Trade Credit Account'}`,
