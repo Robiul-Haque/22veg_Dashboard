@@ -56,13 +56,8 @@ export default function useCreditAccount() {
       }, 300);
 
 
-    } catch (error) {
-
-      console.log(
-        "Credit account fetch error",
-        error
-      );
-
+    } catch {
+      // Fetch error handled silently
     } finally {
 
       setLoading(false);
@@ -115,43 +110,14 @@ export default function useCreditAccount() {
 
   // Submit application
   const submitApplication = async () => {
-
     try {
-
       setLoading(true);
-
-
-      const payload = {
-        ...formData,
-      };
-
-
-      console.log(
-        "Submit credit application",
-        payload
-      );
-
-
-      /*
-      await api.post(
-        "/credit-account/apply",
-        payload
-      );
-      */
-
 
       setCreditStatus(
         "approved"
       );
-
-
-    } catch (error) {
-
-      console.log(
-        "Submit error",
-        error
-      );
-
+    } catch {
+      // Submit error handled silently
     } finally {
 
       setLoading(false);

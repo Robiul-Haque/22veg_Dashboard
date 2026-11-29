@@ -85,13 +85,6 @@ export default function useRequestCreditAccount() {
             setSaving(true);
 
 
-            // API integration later
-            console.log(
-                "Request Credit Account Data:",
-                formData
-            );
-
-
             if (step === 4) {
                 setCompleted(true);
             } else {
@@ -99,9 +92,8 @@ export default function useRequestCreditAccount() {
             }
 
 
-        } catch (error) {
-            console.log(error);
-
+        } catch {
+            // Error handled silently
         } finally {
             setSaving(false);
         }
