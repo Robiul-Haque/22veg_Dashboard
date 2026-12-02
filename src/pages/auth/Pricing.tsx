@@ -5,6 +5,8 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useAppDispatch, useAppSelector } from '../../redux/hook';
 import { setPricingTier, setRole } from '../../redux/features/auth/authSlice';
+import { useGetSubscriptionOfferQuery } from '../../redux/api/subscriptionOfferApi';
+import { isTrialEligible } from '../../lib/subscriptionOffer';
 
 interface PriceOption {
   amount: string;
@@ -27,6 +29,7 @@ interface PricingCardProps {
   freeText?: string;
   features: string[];
   buttonText: string;
+  disabled?: boolean;
   isSelected: boolean;
   onClick: () => void;
   onProceed: () => void;
@@ -34,7 +37,7 @@ interface PricingCardProps {
   customIcon?: React.ReactNode;
 }
 
-const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, priceOptions, freeText, features, buttonText, isSelected, onClick, onProceed, isLeft = false, customIcon }) => {
+const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, priceOptions, freeText, features, buttonText, disabled = false, isSelected, onClick, onProceed, isLeft = false, customIcon }) => {
   const IconComponent = role === 'venue' ? Building2 : Store;
 
   return (
@@ -152,14 +155,18 @@ const PricingCard: React.FC<PricingCardProps> = ({ id, role, title, isPaid, pric
 
       {/* Button */}
       <button
+        type="button"
+        disabled={disabled}
         onClick={(e) => {
           e.stopPropagation();
-          onProceed();
+          if (!disabled) onProceed();
         }}
         className={
-          isLeft
-            ? 'mt-6 h-11 bg-forest-green text-white text-[18px] rounded-[18px] font-semibold cursor-pointer transition hover:bg-forest-green-hover flex items-center justify-center'
-            : 'mt-6 h-11 rounded-[18px] text-[18px] font-semibold transition cursor-pointer border border-forest-green bg-white text-forest-green hover:bg-forest-green hover:text-white flex items-center justify-center'
+          disabled
+            ? 'mt-6 h-11 rounded-[18px] text-[16px] font-semibold border border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed flex items-center justify-center'
+            : isLeft
+              ? 'mt-6 h-11 bg-forest-green text-white text-[18px] rounded-[18px] font-semibold cursor-pointer transition hover:bg-forest-green-hover flex items-center justify-center'
+              : 'mt-6 h-11 rounded-[18px] text-[18px] font-semibold transition cursor-pointer border border-forest-green bg-white text-forest-green hover:bg-forest-green hover:text-white flex items-center justify-center'
         }
       >
         {buttonText}
@@ -182,6 +189,22 @@ export const Pricing: React.FC = () => {
 
   const [role, setRoleState] = useState<'venue' | 'supplier'>(initialRole);
   const selectedPricingTier = useAppSelector((state) => state.auth?.pricingTier);
+  const { data: offerResponse } = useGetSubscriptionOfferQuery();
+  const offer = offerResponse?.data;
+  const offerEnabled = offer
+    ? isTrialEligible({
+        offerActive: offer.active,
+        durationDays: offer.durationDays,
+        role: offer.role,
+        userRole: role === 'supplier' ? 'SUPPLIER' : 'VENUE',
+        hasHadPaidOrFreeTrial: false,
+        startsAt: offer.startsAt,
+        endsAt: offer.endsAt,
+      })
+    : false;
+  const freeOfferLabel = offerEnabled
+    ? `${offer?.durationDays ?? 60} DAYS FREE SUBSCRIPTION`
+    : 'FREE SUBSCRIPTION NOT CURRENTLY AVAILABLE';
 
   // Setup active selection state local fallback
   const [activePlanId, setActivePlanId] = useState<string>(
@@ -232,6 +255,9 @@ export const Pricing: React.FC = () => {
   };
 
   const handleProceed = (planId: string) => {
+    if ((planId === 'venue-free' || planId === 'supplier-free') && !offerEnabled) {
+      return;
+    }
     dispatch(setPricingTier(planId));
     dispatch(setRole(role));
     if (planId === 'venue-monthly') {
@@ -249,7 +275,14 @@ export const Pricing: React.FC = () => {
     <section className="relative min-h-screen overflow-hidden bg-[#FAFAFA] py-8 flex flex-col justify-center font-cormorant text-left">
       <Helmet>
         <title>{role === 'venue' ? 'Venue Pricing' : 'Supplier Pricing'} | 22Veg</title>
-        <meta name="description" content="Affordable and transparent pricing for venues and suppliers on 22Veg. Simple monthly subscription with a 60-day free trial." />
+        <meta
+          name="description"
+          content={
+            offerEnabled
+              ? `Affordable and transparent pricing for venues and suppliers on 22Veg. Simple monthly subscription with a ${offer?.durationDays ?? 60}-day free trial.`
+              : 'Affordable and transparent pricing for venues and suppliers on 22Veg.'
+          }
+        />
         <link rel="canonical" href="https://22veg.co.uk/pricing" />
       </Helmet>
 
@@ -334,11 +367,12 @@ export const Pricing: React.FC = () => {
                 role="venue"
                 title="Venue Account"
                 isPaid={false}
-                freeText="60 DAYS FREE SUBSCRIPTION"
+                freeText={freeOfferLabel}
                 features={venueFeatures}
-                buttonText="60 DAYS FREE SUBSCRIPTION"
+                buttonText={offerEnabled ? freeOfferLabel : 'Currently Unavailable'}
+                disabled={!offerEnabled}
                 isSelected={activePlanId === 'venue-free'}
-                onClick={() => handleSelectPlan('venue-free')}
+                onClick={() => offerEnabled && handleSelectPlan('venue-free')}
                 onProceed={() => handleProceed('venue-free')}
               />
             </>
@@ -366,11 +400,12 @@ export const Pricing: React.FC = () => {
                 role="supplier"
                 title="Supplier Account"
                 isPaid={false}
-                freeText="60 DAYS FREE SUBSCRIPTION"
+                freeText={freeOfferLabel}
                 features={supplierFeatures}
-                buttonText="60 DAYS FREE SUBSCRIPTION"
+                buttonText={offerEnabled ? freeOfferLabel : 'Currently Unavailable'}
+                disabled={!offerEnabled}
                 isSelected={activePlanId === 'supplier-free'}
-                onClick={() => handleSelectPlan('supplier-free')}
+                onClick={() => offerEnabled && handleSelectPlan('supplier-free')}
                 onProceed={() => handleProceed('supplier-free')}
                 customIcon={<TruckIcon />}
               />

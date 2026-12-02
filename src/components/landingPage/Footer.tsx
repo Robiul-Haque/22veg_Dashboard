@@ -157,7 +157,8 @@ const menuLinks = [
 
 const legalLinks = [
   { label: "Terms of Service", href: "/terms" },
-  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Privacy Notice", href: "/privacy" },
+  { label: "Cookie Policy", href: "/cookies" },
   { label: "FAQs", href: "#faq" },
 ];
 

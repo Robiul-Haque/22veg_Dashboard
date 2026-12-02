@@ -53,6 +53,7 @@ export interface LandingCmsData {
   legalDocs?: {
     termsOfService?: string;
     privacyPolicy?: string;
+    cookiePolicy?: string;
   };
 }
 

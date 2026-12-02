@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { UseFormRegister, FieldErrors, FieldValues, UseFormWatch, UseFormSetValue } from 'react-hook-form';
 import { Info, FileText, Check, X, ShieldCheck, ExternalLink, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { useAppSelector } from '../../redux/hook';
+import { useGetPublicDocumentsQuery } from '../../redux/api/documentApi';
+import { DOCUMENT_TYPE_LABELS } from '../../types/documents';
+import { renderMarkdownToHtml } from '../../utils/markdownRenderer';
 
 interface FinishFormProps {
   register: UseFormRegister<FieldValues>;
@@ -18,6 +22,15 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
   const [showTermsModal, setShowTermsModal] = useState(false);
 
   const isVenue = role !== 'supplier';
+  const { data: docsResponse } = useGetPublicDocumentsQuery(isVenue ? 'VENUE' : 'SUPPLIER');
+
+  const applicableDocs = useMemo(() => {
+    const docs = docsResponse?.data || [];
+    const allowedTypes = isVenue
+      ? ['VENUE_TERMS', 'PRIVACY_NOTICE', 'VENUE_CREDIT_TERMS', 'COOKIE_POLICY']
+      : ['SUPPLIER_TERMS', 'SUPPLIER_COMMERCIAL_SCHEDULE', 'PRIVACY_NOTICE', 'COOKIE_POLICY'];
+    return docs.filter((d) => allowedTypes.includes(d.type));
+  }, [docsResponse, isVenue]);
 
   // Read saved registration data from Redux to display live audit record
   const venueData = useAppSelector((state) => state.auth?.venue);
@@ -31,7 +44,15 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
   const personName = ownerInfo.fullName || 'Account Owner';
   const personEmail = ownerInfo.email || 'email@example.com';
   const personPosition = ownerInfo.position || 'Authorized Representative';
-  const termsVersionName = isVenue ? 'Venue Terms v1.0' : 'Supplier Terms v1.0';
+
+  const primaryDoc = applicableDocs.find((d) =>
+    d.type === (isVenue ? 'VENUE_TERMS' : 'SUPPLIER_TERMS')
+  );
+  const termsVersionName = primaryDoc
+    ? `${primaryDoc.title} v${primaryDoc.version}`
+    : isVenue
+      ? 'Venue Terms (Pending Admin Wording)'
+      : 'Supplier Terms (Pending Admin Wording)';
 
   const currentDateFormatted = new Date().toLocaleString('en-GB', {
     day: 'numeric',
@@ -50,8 +71,8 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
   };
 
   const termsText = isVenue
-    ? "I confirm that I am authorised to act on behalf of the business and agree to the 22Veg Venue Terms & Conditions, 22Veg Privacy Notice and any applicable Credit Terms."
-    : "I confirm that I am authorised to act on behalf of the business and agree to the 22Veg Supplier Terms & Conditions, Supplier Commercial Schedule & SLA, and applicable 22Veg policies.";
+    ? 'I confirm that I am authorised to act on behalf of the business and agree to the 22Veg Venue Terms & Conditions, 22Veg Privacy Notice and any applicable Credit Terms.'
+    : 'I confirm that I am authorised to act on behalf of the business and agree to the 22Veg Supplier Terms & Conditions, Supplier Commercial Schedule & SLA, and applicable 22Veg policies.';
 
   return (
     <div className="bg-[#F8F9FA] p-4 md:p-6 rounded-2xl border border-[#F2F2F2] text-left space-y-6 animate-fade-in font-cormorant">
@@ -98,7 +119,6 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
 
       {/* Agreement Checkbox Section */}
       <div className="space-y-4">
-        {/* 1. Terms & Conditions Checkbox */}
         <div className="space-y-1.5">
           <div
             onClick={handleCheckboxToggle}
@@ -116,7 +136,6 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
               readOnly
             />
 
-            {/* Square Checkbox (not pre-ticked) */}
             <div
               className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center border transition-all shrink-0 ${
                 agreeToTerms
@@ -132,7 +151,6 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
                 {termsText}
               </p>
 
-              {/* View Terms & Conditions Button */}
               <div>
                 <button
                   type="button"
@@ -143,7 +161,7 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#013220] hover:text-[#002214] underline underline-offset-4 decoration-[#013220]/50 hover:decoration-[#013220] cursor-pointer transition font-cormorant"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>[View Terms & Conditions]</span>
+                  <span>View Terms &amp; Applicable Policies</span>
                 </button>
               </div>
             </div>
@@ -156,7 +174,7 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
           )}
         </div>
 
-        {/* 2. Supplier Explicit Automatic Order Acceptance Checkbox */}
+        {/* Supplier Explicit Automatic Order Acceptance Checkbox */}
         {!isVenue && (
           <div className="space-y-1.5">
             <div
@@ -175,7 +193,6 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
                 readOnly
               />
 
-              {/* Square Checkbox (not pre-ticked) */}
               <div
                 className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center border transition-all shrink-0 ${
                   agreeToAutoAcceptOrders
@@ -232,15 +249,15 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
             <div>
               <span className="font-semibold text-[#171515]">Business:</span> {businessName}
             </div>
-            <div>
-              <span className="font-semibold text-[#171515]">Terms version:</span> {termsVersionName}
-            </div>
-            <div>
-              <span className="font-semibold text-[#171515]">IP:</span> [recorded]
+            <div className="sm:col-span-2">
+              <span className="font-semibold text-[#171515]">Document versions:</span>{' '}
+              {applicableDocs.length > 0
+                ? applicableDocs.map((d) => `${d.title} (v${d.version})`).join(', ')
+                : termsVersionName}
             </div>
             {!isVenue && (
               <div className="sm:col-span-2 text-emerald-800 font-semibold bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-200/60 mt-1">
-                ✓ Automatic Order Acceptance Policy: Agreed & Recorded
+                ✓ Automatic Order Acceptance Policy: Agreed &amp; Recorded
               </div>
             )}
           </div>
@@ -265,10 +282,9 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
               className="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-[#ECECEC] text-left relative overflow-hidden font-cormorant my-8 max-h-[85vh] flex flex-col"
             >
-              {/* Close Button */}
               <button
                 onClick={() => setShowTermsModal(false)}
                 type="button"
@@ -278,110 +294,63 @@ export const FinishForm: React.FC<FinishFormProps> = ({ register, errors, watch,
                 <X className="w-5 h-5" />
               </button>
 
-              {/* Modal Header */}
               <div className="flex items-center gap-3 mb-4 pr-8">
                 <div className="w-10 h-10 rounded-xl bg-[#F0F5F2] border border-[#D1E2D7] flex items-center justify-center text-[#013220] shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-2xl font-bold text-[#013220] font-cormorant tracking-tight">
-                    {isVenue ? '22Veg Venue Terms & Conditions' : '22Veg Supplier Terms & Conditions'}
+                    {isVenue ? '22Veg Venue Legal Documents' : '22Veg Supplier Legal Documents'}
                   </h3>
                   <p className="text-xs text-[#6B7280] font-medium font-cormorant">
-                    Version: {termsVersionName} • Last updated: August 2026 • Legal Agreement
+                    {termsVersionName} • Electronic Acceptance Recorded
                   </p>
                 </div>
               </div>
 
-              {/* Scrollable Terms Content */}
-              <div className="overflow-y-auto flex-1 pr-2 space-y-4 text-sm text-[#374151] font-cormorant border-y border-[#E5E7EB] py-4 leading-relaxed scrollbar-thin">
-                {/* Electronic Acceptance Section */}
+              <div className="overflow-y-auto flex-1 pr-2 space-y-5 text-sm text-[#374151] font-cormorant border-y border-[#E5E7EB] py-4 leading-relaxed scrollbar-thin">
                 <section className="space-y-2 bg-[#F6F7F4] p-4 rounded-xl border border-[#DEE4DF]">
                   <h4 className="text-base font-bold text-[#013220] flex items-center gap-1.5">
                     <Lock className="w-4 h-4 text-[#013220]" />
                     Electronic Acceptance
                   </h4>
                   <p className="text-xs sm:text-sm text-[#1F2937] leading-relaxed">
-                    By registering an account and selecting the relevant acceptance checkbox, the person creating the account confirms that:
-                  </p>
-                  <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[#374151]">
-                    <li>They have read and agree to these Terms;</li>
-                    <li>They are authorised to accept these Terms on behalf of the business;</li>
-                    <li>They intend the business to be legally bound by these Terms; and</li>
-                    <li>The electronic acceptance constitutes the business's agreement to these Terms.</li>
-                  </ul>
-                  <p className="text-xs text-[#4B5563] pt-1 leading-relaxed">
-                    22Veg will retain a record of the acceptance, including the date, time, account details, and version of the Terms accepted. The person accepting the Terms is responsible for ensuring that they have appropriate authority to bind the business.
+                    By registering an account and selecting the relevant acceptance checkbox, you confirm that you have read and agree to the applicable terms, are authorised to bind the business, and consent to 22Veg retaining a dated, versioned record of acceptance.
                   </p>
                 </section>
 
-                <section className="space-y-1.5">
-                  <h4 className="text-base font-bold text-[#013220]">1. Authorization & Representation</h4>
-                  <p>
-                    By checking the confirmation box, you represent and warrant that you are duly authorized to act on behalf of the registered business and bind the business to these terms, the 22Veg Privacy Notice, and all relevant operational schedules.
-                  </p>
-                </section>
-
-                {isVenue ? (
-                  <>
-                    <section className="space-y-1.5">
-                      <h4 className="text-base font-bold text-[#013220]">2. Orders, Purchasing & Deliveries</h4>
-                      <p>
-                        Venues agree to review order details prior to placement. All deliveries must be inspected upon arrival. In the event of quality discrepancies or missing goods, issues should be reported within 24 hours through the 22Veg Venue portal.
-                      </p>
+                {applicableDocs.length > 0 ? (
+                  applicableDocs.map((doc) => (
+                    <section key={doc.id} className="space-y-2 border-t border-gray-100 pt-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-base font-bold text-[#013220]">{doc.title}</h4>
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                          {DOCUMENT_TYPE_LABELS[doc.type]} · v{doc.version}
+                        </span>
+                      </div>
+                      <div
+                        className="prose prose-sm max-w-none text-[#374151]"
+                        dangerouslySetInnerHTML={{ __html: renderMarkdownToHtml(doc.content) }}
+                      />
                     </section>
-
-                    <section className="space-y-1.5">
-                      <h4 className="text-base font-bold text-[#013220]">3. Payment & Credit Terms</h4>
-                      <p>
-                        Card payments are processed securely upon checkout. Credit accounts are subject to underwriting review and trade reference verification. Standard payment terms for approved credit accounts are 30 days from invoice date.
-                      </p>
-                    </section>
-
-                    <section className="space-y-1.5">
-                      <h4 className="text-base font-bold text-[#013220]">4. Privacy Notice & Data Protection</h4>
-                      <p>
-                        We process your personal and business data strictly in accordance with UK GDPR and the 22Veg Privacy Notice (v1.0) to manage accounts, fulfill transactions, and provide platform support.
-                      </p>
-                    </section>
-                  </>
+                  ))
                 ) : (
-                  <>
-                    <section className="space-y-1.5">
-                      <h4 className="text-base font-bold text-[#013220]">2. Automatic Order Acceptance & Service Level Agreement (SLA)</h4>
-                      <p>
-                        Suppliers explicitly acknowledge and agree that while their Supplier profile is active on 22Veg, all orders sent to the business through 22Veg will be automatically accepted upon placement and will not require manual confirmation. Suppliers commit to fulfilling accepted orders according to agreed delivery windows, quality standards, and price schedules published on the 22Veg platform.
-                      </p>
-                    </section>
-
-                    <section className="space-y-1.5">
-                      <h4 className="text-base font-bold text-[#013220]">3. Commission & Settlements</h4>
-                      <p>
-                        Platform commission fees (where applicable) are calculated on completed orders. Net disbursements will be remitted to the verified supplier bank account according to the standard settlement cycle.
-                      </p>
-                    </section>
-
-                    <section className="space-y-1.5">
-                      <h4 className="text-base font-bold text-[#013220]">4. Quality Assurance & Compliance Policies</h4>
-                      <p>
-                        All products supplied must comply with applicable food safety regulations, hygiene standards, and statutory requirements in the United Kingdom.
-                      </p>
-                    </section>
-                  </>
+                  <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900">
+                    The final legal document wording has not yet been published by the 22Veg Administrator. Once published in the Admin Panel, the full approved wording and version number will appear here automatically.
+                  </section>
                 )}
               </div>
 
-              {/* Modal Footer */}
               <div className="pt-4 flex items-center justify-between gap-3">
-                <a
-                  href="/Terms and Conditions.pdf"
+                <Link
+                  to="/terms"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-semibold text-[#013220] hover:underline flex items-center gap-1 font-cormorant"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Download Full PDF</span>
-                </a>
+                  <span>Open Full Legal Page</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setShowTermsModal(false)}

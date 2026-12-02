@@ -137,6 +137,9 @@ export const baseApi = createApi({
     'Support',
     'OrderTemplates',
     'Favourites',
+    'Documents',
+    'DocumentAcceptances',
+    'SubscriptionOffer',
   ],
   endpoints: () => ({}),
 });
