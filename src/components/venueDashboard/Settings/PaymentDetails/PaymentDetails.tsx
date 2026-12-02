@@ -152,7 +152,17 @@ export default function PaymentDetails() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#013220]">Credit Account Status</span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#013220]">
+            <span
+              className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                creditStatus === "approved"
+                  ? "bg-[#E8F5EE] text-[#013220] border-[#013220]/20"
+                  : creditStatus === "pending"
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : creditStatus === "rejected"
+                      ? "bg-red-50 text-red-700 border-red-200"
+                      : "bg-gray-100 text-gray-600 border-gray-200"
+              }`}
+            >
               <CheckCircle2 size={12} />
               {creditStatus === "approved"
                 ? "Active Credit Line"
