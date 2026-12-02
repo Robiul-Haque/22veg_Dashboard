@@ -146,7 +146,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
       providesTags: [{ type: 'Settings', id: 'BILLING' }],
     }),
 
-    upgradeBillingPlan: builder.mutation<ApiResponse<any>, { planName: string; price: number }>({
+    upgradeBillingPlan: builder.mutation<ApiResponse<BillingSubscriptionData>, { planName: string; price: number }>({
       query: (body) => ({
         url: '/billing/upgrade',
         method: 'POST',
@@ -155,12 +155,49 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
       invalidatesTags: [{ type: 'Settings', id: 'BILLING' }],
     }),
 
-    cancelBillingSubscription: builder.mutation<ApiResponse<any>, void>({
+    cancelBillingSubscription: builder.mutation<ApiResponse<{ message?: string }>, void>({
       query: () => ({
         url: '/billing/cancel',
         method: 'POST',
       }),
       invalidatesTags: [{ type: 'Settings', id: 'BILLING' }],
+    }),
+
+    // 8. Supplier Stripe Connect
+    getStripeConnectStatus: builder.query<
+      ApiResponse<{
+        connected: boolean;
+        onboarded: boolean;
+        accountId: string | null;
+        chargesEnabled: boolean;
+        payoutsEnabled: boolean;
+        mode: string;
+      }>,
+      void
+    >({
+      query: () => ({
+        url: '/stripe/connect/status',
+        method: 'GET',
+      }),
+      providesTags: [{ type: 'Settings', id: 'PAYMENT' }],
+    }),
+
+    createStripeConnectOnboarding: builder.mutation<
+      ApiResponse<{
+        mode: string;
+        accountId: string;
+        onboarded: boolean;
+        url: string;
+        message?: string;
+      }>,
+      { returnUrl?: string; refreshUrl?: string } | void
+    >({
+      query: (body) => ({
+        url: '/stripe/connect/onboard',
+        method: 'POST',
+        body: body || {},
+      }),
+      invalidatesTags: [{ type: 'Settings', id: 'PAYMENT' }],
     }),
   }),
 });
@@ -183,5 +220,7 @@ export const {
   useGetBillingSubscriptionQuery,
   useUpgradeBillingPlanMutation,
   useCancelBillingSubscriptionMutation,
+  useGetStripeConnectStatusQuery,
+  useCreateStripeConnectOnboardingMutation,
 } = supplierSettingsApi;
 
