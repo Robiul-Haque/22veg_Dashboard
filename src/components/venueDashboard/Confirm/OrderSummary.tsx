@@ -21,10 +21,6 @@ interface Props {
 
     total: number;
 
-    onPayAccount?: () => void;
-
-    onPayCard?: () => void;
-
     onBack?: () => void;
 
     supplierName?: string;
@@ -39,8 +35,6 @@ const OrderSummary = ({
     subtotal,
     delivery,
     total,
-    onPayAccount,
-    onPayCard,
     onBack,
     supplierName,
 }: Props) => {
@@ -90,23 +84,27 @@ const OrderSummary = ({
 
             <div className="mt-6 space-y-4 ">
                 <Button
-                    onClick={onPayAccount}
+                    disabled
                     className="w-full p-6"
                 >
-                    Confirm and Place Order
+                    Place Order
                     <br />
-                    (Pay on Account)
+                    (On-account payment unavailable)
                 </Button>
 
                 <Button
-                    onClick={onPayCard}
+                    disabled
                     variant="secondary"
                     className="w-full p-6"
                 >
-                    Confirm and Place Order
+                    Place Order
                     <br />
-                    (Pay by Card)
+                    (Card payment unavailable)
                 </Button>
+
+                <p className="text-sm text-amber-700" role="status">
+                    Orders are paused until card processing and approved credit-account checks are connected.
+                </p>
 
                 <Button
                     onClick={onBack}
