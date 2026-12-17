@@ -163,7 +163,45 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
       invalidatesTags: [{ type: 'Settings', id: 'BILLING' }],
     }),
 
-    // 8. Supplier Stripe Connect
+    // 7. Stripe Checkout (Order Payment)
+    createStripeOrderCheckout: builder.mutation<
+      ApiResponse<{
+        mode: string;
+        paymentIntentId: string;
+        clientSecret: string;
+        amount: number;
+        currency: string;
+        status: string;
+      }>,
+      { orderId: string }
+    >({
+      query: (body) => ({
+        url: '/stripe/checkout/order',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+    // 8. Stripe Checkout (Subscription)
+    createStripeSubscriptionCheckout: builder.mutation<
+      ApiResponse<{
+        mode: string;
+        sessionId: string;
+        url: string;
+        plan: string;
+        price: number;
+        trialDays: number;
+      }>,
+      { planType: string; successUrl?: string; cancelUrl?: string }
+    >({
+      query: (body) => ({
+        url: '/stripe/checkout/subscription',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+    // 9. Supplier Stripe Connect
     getStripeConnectStatus: builder.query<
       ApiResponse<{
         connected: boolean;
@@ -222,5 +260,7 @@ export const {
   useCancelBillingSubscriptionMutation,
   useGetStripeConnectStatusQuery,
   useCreateStripeConnectOnboardingMutation,
+  useCreateStripeOrderCheckoutMutation,
+  useCreateStripeSubscriptionCheckoutMutation,
 } = supplierSettingsApi;
 

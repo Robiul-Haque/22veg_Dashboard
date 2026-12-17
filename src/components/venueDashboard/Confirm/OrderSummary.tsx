@@ -24,6 +24,10 @@ interface Props {
     onBack?: () => void;
 
     supplierName?: string;
+
+    onPlaceOrder?: () => void;
+
+    isProcessing?: boolean;
 }
 
 
@@ -37,6 +41,8 @@ const OrderSummary = ({
     total,
     onBack,
     supplierName,
+    onPlaceOrder,
+    isProcessing = false,
 }: Props) => {
     return (
         <div className="rounded-3xl bg-white p-6">
@@ -93,18 +99,26 @@ const OrderSummary = ({
                 </Button>
 
                 <Button
-                    disabled
+                    disabled={isProcessing || !onPlaceOrder}
+                    onClick={onPlaceOrder}
                     variant="secondary"
                     className="w-full p-6"
+                    loading={isProcessing}
                 >
                     Place Order
                     <br />
-                    (Card payment unavailable)
+                    (Card payment via Stripe)
                 </Button>
 
-                <p className="text-sm text-amber-700" role="status">
-                    Orders are paused until card processing and approved credit-account checks are connected.
-                </p>
+                {isProcessing ? (
+                    <p className="text-sm text-amber-700" role="status">
+                        Payment is being processed…
+                    </p>
+                ) : (
+                    <p className="text-sm text-amber-700" role="status">
+                        Orders are paused until card processing and approved credit-account checks are connected.
+                    </p>
+                )}
 
                 <Button
                     onClick={onBack}
