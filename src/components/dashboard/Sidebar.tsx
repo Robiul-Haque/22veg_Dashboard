@@ -70,6 +70,12 @@ const venueSidebarItems: SidebarItem[] = [
     path: "/dashboard/venue/favourites",
   },
   {
+    id: "documents",
+    label: "Legal Documents",
+    icon: FileText,
+    path: "/dashboard/venue/documents",
+  },
+  {
     id: "settings",
     label: "Settings",
     icon: Settings,
@@ -119,6 +125,12 @@ const supplierSidebarItems: SidebarItem[] = [
     label: "Credit Requests",
     icon: ShieldCheck,
     path: "/dashboard/supplier/credit-requests",
+  },
+  {
+    id: "documents",
+    label: "Legal Documents",
+    icon: FileText,
+    path: "/dashboard/supplier/documents",
   },
   {
     id: "settings",

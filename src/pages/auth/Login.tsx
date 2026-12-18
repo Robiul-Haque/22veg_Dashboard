@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Loader2, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { loginSchema, type LoginFormData } from "../../redux/features/auth/authSchemas";
@@ -10,11 +10,10 @@ import { useAppDispatch, useAppSelector } from "../../redux/hook";
 import { setCredentials, clearAuthData } from "../../redux/features/auth/authSlice";
 import { useLoginMutation } from "../../redux/api/authApi";
 import { toast } from "sonner";
-import { showErrorToast } from "../../utils/toastError";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  // authError banner removed in favor of single clean toaster
+  const [loginError, setLoginError] = useState<string | null>(null);
   
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -94,6 +93,7 @@ export default function Login() {
   } as const;
 
   const onSubmit = async (data: LoginFormData) => {
+    setLoginError(null);
     try {
       
       const res = await loginMutation({
@@ -125,7 +125,12 @@ export default function Login() {
         }
       }
     } catch (err: any) {
-      showErrorToast(err, 'Invalid email or password. Please try again.');
+      const cleanMessage =
+        err?.data?.message ||
+        err?.message ||
+        (Array.isArray(err?.data?.errors) && err.data.errors[0]?.message) ||
+        'Invalid email or password. Please try again.';
+      setLoginError(typeof cleanMessage === 'string' ? cleanMessage : 'Invalid email or password. Please try again.');
     }
   };
 
@@ -133,6 +138,8 @@ export default function Login() {
     <div className="min-h-screen bg-bg-light flex items-center justify-center px-5 py-10 overflow-hidden relative">
       <Helmet>
         <title>{content.headTitle}</title>
+        <meta name="description" content="Sign in to your 22Veg account to manage orders, live produce catalog pricing, and delivery invoices." />
+        <link rel="canonical" href="https://22veg.co.uk/login" />
       </Helmet>
 
       <div className="relative w-full max-w-140 flex justify-center">
@@ -174,7 +181,17 @@ export default function Login() {
             </motion.div>
           )}
 
-          {/* Single error toast used */}
+          {/* Inline Login Error Banner */}
+          {loginError && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center gap-2.5 text-xs sm:text-sm font-semibold font-sans"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+              <span>{loginError}</span>
+            </motion.div>
+          )}
 
           {/* Form */}
           <motion.form
@@ -196,7 +213,8 @@ export default function Login() {
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 id="email"
                 type="email"
-                placeholder="your.name@company.co.uk"
+                autoComplete="email"
+                placeholder="e.g. name@company.co.uk"
                 {...register("email")}
                 className={`h-14 w-full rounded-lg border bg-white px-4 text-base outline-none transition-colors duration-200 font-sans placeholder:italic placeholder:text-[#9CA3AF] ${
                   errors.email
@@ -235,7 +253,8 @@ export default function Login() {
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="************"
+                  autoComplete="current-password"
+                  placeholder="••••••••••••"
                   {...register("password")}
                   className={`h-14 w-full rounded-lg border bg-white px-4 pr-12 text-base outline-none transition-colors duration-200 font-sans placeholder:text-[#9CA3AF] ${
                     errors.password

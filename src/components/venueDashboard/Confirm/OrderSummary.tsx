@@ -21,13 +21,13 @@ interface Props {
 
     total: number;
 
-    onPayAccount?: () => void;
-
-    onPayCard?: () => void;
-
     onBack?: () => void;
 
     supplierName?: string;
+
+    onPlaceOrder?: () => void;
+
+    isProcessing?: boolean;
 }
 
 
@@ -39,10 +39,10 @@ const OrderSummary = ({
     subtotal,
     delivery,
     total,
-    onPayAccount,
-    onPayCard,
     onBack,
     supplierName,
+    onPlaceOrder,
+    isProcessing = false,
 }: Props) => {
     return (
         <div className="rounded-3xl bg-white p-6">
@@ -90,23 +90,35 @@ const OrderSummary = ({
 
             <div className="mt-6 space-y-4 ">
                 <Button
-                    onClick={onPayAccount}
+                    disabled
                     className="w-full p-6"
                 >
-                    Confirm and Place Order
+                    Place Order
                     <br />
-                    (Pay on Account)
+                    (On-account payment unavailable)
                 </Button>
 
                 <Button
-                    onClick={onPayCard}
+                    disabled={isProcessing || !onPlaceOrder}
+                    onClick={onPlaceOrder}
                     variant="secondary"
                     className="w-full p-6"
+                    loading={isProcessing}
                 >
-                    Confirm and Place Order
+                    Place Order
                     <br />
-                    (Pay by Card)
+                    (Card payment via Stripe)
                 </Button>
+
+                {isProcessing ? (
+                    <p className="text-sm text-amber-700" role="status">
+                        Payment is being processed…
+                    </p>
+                ) : (
+                    <p className="text-sm text-amber-700" role="status">
+                        Orders are paused until card processing and approved credit-account checks are connected.
+                    </p>
+                )}
 
                 <Button
                     onClick={onBack}

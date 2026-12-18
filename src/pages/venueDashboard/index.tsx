@@ -4,8 +4,9 @@ import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { DashboardHero } from '../../components/venueDashboard/DashboardHero';
 import { RecentOrders } from '../../components/venueDashboard/RecentOrders';
 import type { Order } from '../../components/venueDashboard/OrderRow';
-import { Clock, TrendingUp, Package, ShoppingCart, Plus, Loader2 } from 'lucide-react';
+import { Clock, TrendingUp, Package, ShoppingCart, Plus } from 'lucide-react';
 import { OrderDetailView } from '../../components/venueDashboard/OrderDetailView';
+import { DashboardSkeleton } from '../../components/ui/skeletons';
 import { OrderTemplatesProvider } from '../../context/OrderTemplatesContext';
 import { useAppSelector } from '../../redux/hook';
 import { useGetVenueOrdersQuery, useConfirmVenueOrderMutation } from '../../redux/features/order/orderApi';
@@ -144,6 +145,8 @@ export const VenueDashboardPage: React.FC = () => {
               onBack={() => setSelectedOrderId(null)}
               onConfirm={handleConfirmOrder}
             />
+          ) : isLoadingOrders && backendOrders.length === 0 ? (
+            <DashboardSkeleton />
           ) : (
             <>
               {/* Welcome + Stats section */}
@@ -187,19 +190,12 @@ export const VenueDashboardPage: React.FC = () => {
 
               {/* Recent Orders Section */}
               <section>
-                {isLoadingOrders ? (
-                  <div className="bg-white rounded-3xl p-12 border border-[#F4F4F4] flex flex-col items-center justify-center gap-3">
-                    <Loader2 className="w-8 h-8 text-forest-green animate-spin" />
-                    <p className="font-cormorant text-sm text-[#64748B]">Loading your latest orders...</p>
-                  </div>
-                ) : (
-                  <RecentOrders
-                    orders={displayOrders}
-                    onConfirmOrder={setSelectedOrderId}
-                    onOrderClick={setSelectedOrderId}
-                    onViewAll={() => navigate('/dashboard/venue/orders')}
-                  />
-                )}
+                <RecentOrders
+                  orders={displayOrders}
+                  onConfirmOrder={setSelectedOrderId}
+                  onOrderClick={setSelectedOrderId}
+                  onViewAll={() => navigate('/dashboard/venue/orders')}
+                />
               </section>
             </>
           )

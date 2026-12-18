@@ -65,11 +65,25 @@ const SupplierTeamMembers = lazy(() => import('../components/supplierDashboard/S
 // 404 Pages
 const NotFound = lazy(() => import('../pages/notFound'));
 const DashboardNotFound = lazy(() => import('../components/dashboard/DashboardNotFound'));
+const LegalPage = lazy(() => import('../pages/landingPage/LegalPage'));
+const UserDocumentsPage = lazy(() => import('../pages/shared/UserDocumentsPage'));
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <LandingPage />,
+  },
+  {
+    path: '/terms',
+    element: <LegalPage />,
+  },
+  {
+    path: '/privacy',
+    element: <LegalPage />,
+  },
+  {
+    path: '/cookies',
+    element: <LegalPage />,
   },
   // Public/Guest-only Auth Routes (redirects to dashboard if already authenticated)
   {
@@ -137,6 +151,7 @@ export const router = createBrowserRouter([
           { path: 'confirm', element: <Confirm /> },
           { path: 'invoices', element: <InvoicesPage /> },
           { path: 'statements', element: <StatementsPage /> },
+          { path: 'documents', element: <UserDocumentsPage /> },
           { path: 'order-templates', element: <OrderTemplatesOverviewPage /> },
           { path: 'order-templates/create', element: <CreateTemplateOrderPage /> },
           { path: 'order-templates/edit/:id', element: <CreateTemplateOrderPage /> },
@@ -175,6 +190,7 @@ export const router = createBrowserRouter([
           { path: 'statements', element: <SupplierStatementsPage /> },
           { path: 'credit-requests', element: <SupplierCreditRequestsPage /> },
           { path: 'invoices', element: <SupplierInvoicesPage /> },
+          { path: 'documents', element: <UserDocumentsPage /> },
           { path: 'manage-price', element: <SupplierManagePricePage /> },
           { path: 'reviews', element: <SupplierReviewsPage /> },
           {

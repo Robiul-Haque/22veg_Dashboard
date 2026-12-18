@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   PoundSterling,
 } from "lucide-react";
+import { useLandingCms } from "../../hooks/useLandingCms";
 
 interface FeatureItem {
   id: number;
@@ -92,6 +93,20 @@ const featureVariants: Variants = {
  * reduced admin work, on-time deliveries, and verified suppliers.
  */
 const FeaturesSection: React.FC = () => {
+  const cms = useLandingCms();
+
+  const displayFeatures = featuresData.map((f, idx) => {
+    const cmsItem = cms?.features?.[idx];
+    if (cmsItem) {
+      return {
+        ...f,
+        title: cmsItem.title || f.title,
+        description: cmsItem.description || f.description,
+      };
+    }
+    return f;
+  });
+
   return (
     <section
       id="features-section"
@@ -121,9 +136,9 @@ const FeaturesSection: React.FC = () => {
           {/* Features Row / Grid */}
           <div className="w-full">
             <div className="flex flex-col sm:grid sm:grid-cols-2 md:grid-cols-3 lg:flex lg:flex-row items-stretch justify-between gap-8 sm:gap-6 lg:gap-0">
-              {featuresData.map((feature, idx) => {
+              {displayFeatures.map((feature, idx) => {
                 const IconComponent = feature.icon;
-                const isLast = idx === featuresData.length - 1;
+                const isLast = idx === displayFeatures.length - 1;
 
                 return (
                   <React.Fragment key={feature.id}>

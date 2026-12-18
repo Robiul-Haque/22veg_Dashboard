@@ -5,6 +5,7 @@ import { Menu } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import ErrorBoundary from "../ui/ErrorBoundary";
+import { useRealtimeSync } from "../../hooks/useRealtimeSync";
 
 interface DashboardLayoutProps {
   role: "venue" | "supplier";
@@ -20,6 +21,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
 }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  useRealtimeSync();
 
   const handleCloseMobile = useCallback(() => {
     setIsMobileOpen(false);
@@ -29,6 +31,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-6 flex gap-6 flex-col lg:flex-row font-cormorant">
       <Helmet>
         <title>{title}</title>
+        <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
       {/* Mobile Header */}

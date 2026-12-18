@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { useLandingCms } from "../../hooks/useLandingCms";
 
 interface FaqItem {
   id: number;
@@ -64,8 +65,14 @@ const itemVariants: Variants = {
  * smooth AnimatePresence height transitions and accessible aria attributes.
  */
 const FaqSection: React.FC = () => {
+  const cms = useLandingCms();
   // Single open accordion state (only one item open at a time; auto-closes others)
   const [openId, setOpenId] = useState<number | null>(null);
+
+  const displayFaqs: FaqItem[] =
+    cms?.faqs && cms.faqs.length > 0
+      ? cms.faqs.map((f, idx) => ({ id: idx + 1, question: f.question, answer: f.answer }))
+      : faqList;
 
   // Toggle open/close state for a specific question by ID
   const toggleFaq = (id: number) => {
@@ -97,7 +104,7 @@ const FaqSection: React.FC = () => {
             variants={containerVariants}
             className="w-full max-w-[890px] flex flex-col gap-3.5 sm:gap-4 mx-auto"
           >
-            {faqList.map((faq) => {
+            {displayFaqs.map((faq) => {
               const isOpen = openId === faq.id;
 
               return (

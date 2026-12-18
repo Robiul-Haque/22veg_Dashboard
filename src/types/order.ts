@@ -100,12 +100,8 @@ export interface UpdateOrderStatusPayload {
 }
 
 export interface CreateVenueOrderItem {
-  productId?: string;
-  name: string;
-  category?: string;
-  quantityDescription?: string;
+  productId: string;
   quantity: number;
-  unitPrice: number;
 }
 
 export interface CreateVenueOrderPayload {

@@ -6,6 +6,7 @@ import { TextAreaField } from "../../../ui/TextAreaField";
 import Loading from "../../../ui/Loading";
 import usePaymentDetails from "../../../../hooks/usePaymentDetails";
 import CreditRequestModal from "./CreditRequestModal";
+import { useGetVenueCreditApplicationQuery } from "../../../../redux/features/credit/creditApi";
 
 export default function PaymentDetails() {
   const {
@@ -15,11 +16,24 @@ export default function PaymentDetails() {
     handleChange,
     handleSubmit,
   } = usePaymentDetails();
+  const { data: creditAppRes, refetch: refetchCreditApp } = useGetVenueCreditApplicationQuery();
 
   const [openCreditModal, setOpenCreditModal] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<"card" | "credit">("card");
-  const [creditStatus, setCreditStatus] = useState<"not_applied" | "pending" | "approved">("approved");
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  const latestApplication = creditAppRes?.data?.application;
+  const rawStatus = latestApplication?.status || "";
+  const creditStatus: "not_applied" | "pending" | "approved" | "rejected" =
+    rawStatus === "Approved"
+      ? "approved"
+      : rawStatus === "Pending Review"
+        ? "pending"
+        : rawStatus === "Rejected"
+          ? "rejected"
+          : "not_applied";
+  const displayLimit = latestApplication?.approvedLimit || latestApplication?.requestedLimit || "£5,000";
+  const displayTerms = latestApplication?.approvedTerms || latestApplication?.requestedTerms || "30-Day Pay Later Terms";
 
   if (loading) return <Loading />;
 
@@ -30,7 +44,7 @@ export default function PaymentDetails() {
   };
 
   const handleCreditModalSuccess = () => {
-    setCreditStatus("pending");
+    void refetchCreditApp();
   };
 
   return (
@@ -68,15 +82,13 @@ export default function PaymentDetails() {
           {/* Card Payments Option */}
           <div
             onClick={() => setSelectedMethod("card")}
-            className={`relative flex items-start gap-4 p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 bg-white ${
-              selectedMethod === "card"
+            className={`relative flex items-start gap-4 p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 bg-white ${selectedMethod === "card"
                 ? "border-[#013220] ring-4 ring-[#013220]/5 shadow-sm"
                 : "border-gray-200 hover:border-gray-300"
-            }`}
+              }`}
           >
-            <div className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-              selectedMethod === "card" ? "border-[#013220]" : "border-gray-300"
-            }`}>
+            <div className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selectedMethod === "card" ? "border-[#013220]" : "border-gray-300"
+              }`}>
               {selectedMethod === "card" && <div className="w-2.5 h-2.5 rounded-full bg-[#013220]" />}
             </div>
 
@@ -97,15 +109,13 @@ export default function PaymentDetails() {
           {/* Credit Account Option */}
           <div
             onClick={() => setSelectedMethod("credit")}
-            className={`relative flex items-start gap-4 p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 bg-white ${
-              selectedMethod === "credit"
+            className={`relative flex items-start gap-4 p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 bg-white ${selectedMethod === "credit"
                 ? "border-[#013220] ring-4 ring-[#013220]/5 shadow-sm"
                 : "border-gray-200 hover:border-gray-300"
-            }`}
+              }`}
           >
-            <div className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-              selectedMethod === "credit" ? "border-[#013220]" : "border-gray-300"
-            }`}>
+            <div className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selectedMethod === "credit" ? "border-[#013220]" : "border-gray-300"
+              }`}>
               {selectedMethod === "credit" && <div className="w-2.5 h-2.5 rounded-full bg-[#013220]" />}
             </div>
 
@@ -142,13 +152,29 @@ export default function PaymentDetails() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#013220]">Credit Account Status</span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#013220]">
+            <span
+              className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                creditStatus === "approved"
+                  ? "bg-[#E8F5EE] text-[#013220] border-[#013220]/20"
+                  : creditStatus === "pending"
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : creditStatus === "rejected"
+                      ? "bg-red-50 text-red-700 border-red-200"
+                      : "bg-gray-100 text-gray-600 border-gray-200"
+              }`}
+            >
               <CheckCircle2 size={12} />
-              Active Credit Line
+              {creditStatus === "approved"
+                ? "Active Credit Line"
+                : creditStatus === "pending"
+                  ? "Application Under Review"
+                  : creditStatus === "rejected"
+                    ? "Application Rejected"
+                    : "Not Applied"}
             </span>
           </div>
           <h4 className="text-xl font-bold text-[#0A0A0A]">
-            30-Day Pay Later Terms • £5,000 Limit
+            {displayTerms} • {displayLimit} Limit
           </h4>
           <p className="text-xs sm:text-sm text-gray-600">
             Pay all invoices via a single monthly statement per supplier.
@@ -247,4 +273,4 @@ export default function PaymentDetails() {
       />
     </div>
   );
-}
+}

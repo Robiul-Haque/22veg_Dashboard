@@ -1,12 +1,18 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
-Allow: /login
 Allow: /pricing
+Allow: /account-type
+Allow: /signup/venue
+Allow: /signup/supplier
+Allow: /login
+Allow: /terms
+Allow: /privacy
 
-# Disallow indexing of private dashboard management areas
+# Disallow private authenticated dashboard & internal API endpoints
 Disallow: /dashboard/
+Disallow: /reset-password
 Disallow: /api/
 
-# Host configuration
-Sitemap: https://veneta.com/sitemap.xml
+# Canonical Sitemap
+Sitemap: https://22veg.co.uk/sitemap.xml

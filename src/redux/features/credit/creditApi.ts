@@ -46,6 +46,58 @@ export interface BackendSupplierCreditNote {
   createdAt: string;
 }
 
+export interface VenueCreditApplicationRecord {
+  id: string;
+  venueId: string;
+  venueName: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  companyNumber: string;
+  requestedLimit: string;
+  requestedTerms: string;
+  applicationDate: string;
+  status: string;
+  approvedLimit?: string | null;
+  approvedTerms?: string | null;
+  reviewedDate?: string | null;
+}
+
+export interface VenueCreditApplicationState {
+  application: VenueCreditApplicationRecord | null;
+  creditTermsDocument: {
+    id: string;
+    title: string;
+    content: string;
+    version: number;
+    publishedAt?: string | null;
+  } | null;
+  creditTermsAccepted: boolean;
+  creditTermsAcceptedAt?: string | null;
+  defaults: {
+    businessInformation: Record<string, string>;
+    director: Record<string, string>;
+    bankingDetails: Record<string, string>;
+    tradeReferences: {
+      reference1: Record<string, string>;
+      reference2: Record<string, string>;
+    };
+  };
+}
+
+export interface SubmitVenueCreditApplicationPayload {
+  businessInformation: Record<string, string>;
+  director: Record<string, string>;
+  bankingDetails: Record<string, string>;
+  tradeReferences: {
+    reference1: Record<string, string>;
+    reference2?: Record<string, string>;
+  };
+  requestedLimit?: string;
+  requestedTerms?: string;
+  acceptedCreditTermsDocumentId?: string;
+}
+
 export const creditApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getCreditRequests: builder.query<
@@ -124,6 +176,26 @@ export const creditApi = baseApi.injectEndpoints({
             ]
           : [{ type: 'CreditNotes', id: 'LIST' }],
     }),
+
+    getVenueCreditApplication: builder.query<ApiResponse<VenueCreditApplicationState>, void>({
+      query: () => ({ url: '/credit-requests/application', method: 'GET' }),
+      providesTags: [{ type: 'CreditRequests', id: 'APPLICATION' }],
+    }),
+
+    submitVenueCreditApplication: builder.mutation<
+      ApiResponse<VenueCreditApplicationRecord>,
+      SubmitVenueCreditApplicationPayload
+    >({
+      query: (body) => ({
+        url: '/credit-requests/application',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [
+        { type: 'CreditRequests', id: 'APPLICATION' },
+        { type: 'DocumentAcceptances', id: 'LIST' },
+      ],
+    }),
   }),
   overrideExisting: false,
 });
@@ -135,6 +207,8 @@ export const {
   useUpdateCreditRequestMutation,
   useGetSupplierCreditNotesQuery,
   useLazyGetSupplierCreditNotesQuery,
+  useGetVenueCreditApplicationQuery,
+  useSubmitVenueCreditApplicationMutation,
 } = creditApi;
 
 export default creditApi;

@@ -186,6 +186,41 @@ export function extractPackWeightKg(str: string): number | null {
   return null;
 }
 
+export interface PackPurchase {
+  packCount: number;
+  quantityDisplay: string;
+}
+
+export function calculatePackPurchase(
+  requestedQuantity: number,
+  requestedPack: string,
+  offeredPack: string,
+): PackPurchase | null {
+  if (!Number.isInteger(requestedQuantity) || requestedQuantity <= 0) return null;
+
+  const requestedWeight = extractPackWeightKg(requestedPack);
+  const offeredWeight = extractPackWeightKg(offeredPack);
+  if (requestedWeight !== null && offeredWeight !== null && offeredWeight > 0) {
+    const packCount = Math.ceil((requestedQuantity * requestedWeight) / offeredWeight);
+    const totalWeight = packCount * offeredWeight;
+    const excessWeight = totalWeight - requestedQuantity * requestedWeight;
+    return {
+      packCount,
+      quantityDisplay: `${packCount} × ${offeredPack} (${totalWeight.toFixed(2)}kg total${
+        excessWeight > 0.0001 ? `, ${excessWeight.toFixed(2)}kg excess` : ''
+      })`,
+    };
+  }
+
+  if (requestedWeight !== null || offeredWeight !== null) return null;
+  if (requestedPack.trim().toLowerCase() !== offeredPack.trim().toLowerCase()) return null;
+
+  return {
+    packCount: requestedQuantity,
+    quantityDisplay: `${requestedQuantity} × ${offeredPack}`,
+  };
+}
+
 /**
  * Calculates a match score between two product descriptions from 0 to 1.
  * Matches stems, variety qualifiers, and penalizes mismatched varieties (e.g. cherry vs beef).
@@ -227,7 +262,6 @@ export interface MatchableProduct {
   price?: string | number;
   unit?: string | null;
   pack?: string | null;
-  [key: string]: unknown;
 }
 
 /**

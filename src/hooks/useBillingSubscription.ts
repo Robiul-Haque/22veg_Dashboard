@@ -2,10 +2,16 @@ import { toast } from "sonner";
 import { showErrorToast } from "../utils/toastError";
 import {
   useGetBillingSubscriptionQuery,
-  useUpgradeBillingPlanMutation,
   useCancelBillingSubscriptionMutation,
+  useCreateStripeSubscriptionCheckoutMutation,
 } from "../redux/features/settings/supplierSettingsApi";
 import type { BillingPlanInfo, BillingInfoCard, BillingInvoiceItem } from "../types/supplierSettings";
+
+interface StripeError {
+  message?: string;
+  type?: string;
+  code?: string;
+}
 
 const DEFAULT_PLAN: BillingPlanInfo = {
   name: "Venue Free Plan",
@@ -15,7 +21,7 @@ const DEFAULT_PLAN: BillingPlanInfo = {
 
 export default function useBillingSubscription() {
   const { data: response, isLoading: loading, refetch } = useGetBillingSubscriptionQuery();
-  const [upgradePlanMutation] = useUpgradeBillingPlanMutation();
+  const [createStripeSubscriptionCheckout] = useCreateStripeSubscriptionCheckoutMutation();
   const [cancelSubscriptionMutation, { isLoading: saving }] = useCancelBillingSubscriptionMutation();
 
   const billingData = response?.data;
@@ -27,13 +33,26 @@ export default function useBillingSubscription() {
   ];
   const invoices: BillingInvoiceItem[] = billingData?.invoices || [];
 
-  const handleUpgrade = async (planName: string, price = 0): Promise<boolean> => {
+  const handleUpgrade = async (planName: string): Promise<boolean> => {
     try {
-      await upgradePlanMutation({ planName, price }).unwrap();
-      toast.success("Subscription plan upgraded successfully!");
+      const planType = planName.includes("Multiple") ? "Multiple User" : "Single User";
+      const baseUrl = window.location.origin;
+      const stripeResult = await createStripeSubscriptionCheckout({
+        planType,
+        successUrl: `${baseUrl}/settings?billing=success`,
+        cancelUrl: `${baseUrl}/settings?billing=cancel`,
+      }).unwrap();
+
+      const checkoutUrl = stripeResult.data?.url;
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl;
+        return true;
+      }
+      toast.success("Subscription checkout started!");
       return true;
     } catch (error) {
-      showErrorToast(error, "Failed to upgrade subscription plan");
+      const stripeError = error as StripeError;
+      showErrorToast(stripeError, "Failed to start subscription checkout");
       return false;
     }
   };

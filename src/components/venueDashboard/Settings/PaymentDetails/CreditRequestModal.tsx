@@ -8,6 +8,7 @@ import BankingDetails from "./BankingDetails";
 import TradeReferences from "./TradeReferences";
 import useCreditRequest from "../../../../hooks/useCreditRequest";
 import CreditAccountStepper from "./CreditAccountStepper";
+import { renderMarkdownToHtml } from "../../../../utils/markdownRenderer";
 
 interface CreditRequestModalProps {
   open: boolean;
@@ -26,6 +27,9 @@ export default function CreditRequestModal({
     step,
     isSubmitted,
     formData,
+    applicationState,
+    agreedToCreditTerms,
+    setAgreedToCreditTerms,
     goToStep,
     handleChange,
     handleTradeReferenceChange,
@@ -77,10 +81,42 @@ export default function CreditRequestModal({
 
       case 4:
         return (
-          <TradeReferences
-            formData={formData.tradeReferences}
-            handleChange={handleTradeReferenceChange}
-          />
+          <div className="space-y-6">
+            <TradeReferences
+              formData={formData.tradeReferences}
+              handleChange={handleTradeReferenceChange}
+            />
+            {applicationState?.creditTermsDocument && (
+              <div className="rounded-2xl border border-[#D1E2D7] bg-[#F6F7F4] p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-base font-bold text-[#013220]">
+                    {applicationState.creditTermsDocument.title}
+                  </h4>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-[#013220]">
+                    Version {applicationState.creditTermsDocument.version}
+                  </span>
+                </div>
+                <div
+                  className="max-h-48 overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-xs text-gray-700"
+                  dangerouslySetInnerHTML={{
+                    __html: renderMarkdownToHtml(applicationState.creditTermsDocument.content),
+                  }}
+                />
+                <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-[#171515]">
+                  <input
+                    type="checkbox"
+                    checked={agreedToCreditTerms}
+                    onChange={(e) => setAgreedToCreditTerms(e.target.checked)}
+                    className="mt-1 h-4 w-4 accent-[#013220]"
+                  />
+                  <span>
+                    I confirm I have read and accept the {applicationState.creditTermsDocument.title} (v
+                    {applicationState.creditTermsDocument.version}) on behalf of the business.
+                  </span>
+                </label>
+              </div>
+            )}
+          </div>
         );
 
       default:

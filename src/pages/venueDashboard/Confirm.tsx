@@ -1,93 +1,122 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 import PageSectionHeader from "../../components/ui/PageSectionHeader";
 import WelcomeHeader from "../../components/venueDashboard/orders/WelcomeHeader";
 import OrderStepper from "../../components/ui/OrderStepper";
 import DeliveryDetails from "../../components/venueDashboard/Confirm/DeliveryDetails";
 import OrderSummary from "../../components/venueDashboard/Confirm/OrderSummary";
+import StripePaymentModal from "../../components/venueDashboard/Confirm/StripePaymentModal";
 import { useAppSelector } from "../../redux/hook";
 import { useCreateVenueOrderMutation } from "../../redux/features/order/orderApi";
-import { useGetFavouritesQuery } from "../../redux/features/favourite/favouriteApi";
-import { toast } from "sonner";
-import { showErrorToast } from "../../utils/toastError";
+import { useCreateStripeOrderCheckoutMutation } from "../../redux/features/settings/supplierSettingsApi";
 import { parsePriceValue } from "../../utils/priceHelpers";
+import { showErrorToast } from "../../utils/toastError";
+
+interface CartItemProduct {
+  id: string;
+  name: string;
+  unit?: string;
+  pack?: string;
+  price?: number;
+}
+
+interface CartItem {
+  id: string;
+  product: string;
+  productObj?: CartItemProduct;
+  name: string;
+  unit: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+interface SelectedSupplier {
+  id?: string;
+  supplierId?: string;
+  name?: string;
+  deliveryFee?: number | string;
+}
+
+interface StripeError {
+  message?: string;
+  type?: string;
+  code?: string;
+}
 
 export const Confirm: React.FC = () => {
+  const navigate = useNavigate();
+  const [createVenueOrder] = useCreateVenueOrderMutation();
+  const [createStripeOrderCheckout] = useCreateStripeOrderCheckoutMutation();
 
-    const navigate = useNavigate();
-    const [createVenueOrder] = useCreateVenueOrderMutation();
-    const { data: favsResponse } = useGetFavouritesQuery();
-    const defaultSupplierId = favsResponse?.data?.[0]?.supplierId;
-
-    const [selectedSupplier] = useState<any>(() => {
+  const [selectedSupplier] = useState<SelectedSupplier | null>(() => {
         try {
             const saved = sessionStorage.getItem("venue_selected_supplier");
-            if (saved) return JSON.parse(saved);
+            if (saved) return JSON.parse(saved) as SelectedSupplier;
         } catch (_) {}
         return null;
     });
 
-    const activeSupplierId = selectedSupplier?.id || selectedSupplier?.supplierId || defaultSupplierId;
-    const activeSupplierName = selectedSupplier?.name || favsResponse?.data?.[0]?.name || "Kent Veg Box Ltd";
+    const activeSupplierName = selectedSupplier?.name || "Selected supplier";
+    const supplierId = selectedSupplier?.id || selectedSupplier?.supplierId;
 
+    const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
+    const [orderIdForPayment, setOrderIdForPayment] = useState<string | null>(null);
+    const [isOrderProcessing, setIsOrderProcessing] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
 
-    const toStorageCart = (list: any[]) => {
-        return list.map(item => ({
+    const toStorageCart = (list: CartItem[]) => {
+        return list.map((item: CartItem) => ({
             id: item.id,
-            product: {
-                id: item.id,
-                name: typeof item.product === 'object' ? item.product.name : item.product,
-                unit: item.unit,
-                price: item.unitPrice,
-            },
-            name: typeof item.product === 'object' ? item.product.name : item.product,
+            product: item.product,
+            productObj: item.productObj,
+            name: item.name,
             unit: item.unit,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
         }));
     };
 
-    const [items, setItems] = useState<any[]>(() => {
+    const [items, setItems] = useState<CartItem[]>(() => {
         try {
             const saved = sessionStorage.getItem("venue_active_cart");
             if (saved) {
-                const parsed = JSON.parse(saved);
+                const parsed = JSON.parse(saved) as unknown as CartItem[];
                 if (Array.isArray(parsed) && parsed.length > 0) {
                     return parsed
-                        .filter((item: any) => {
+                        .filter((item: CartItem) => {
                             if (!item) return false;
                             const name =
-                                (typeof item.product === "object" && item.product?.name) ||
-                                (typeof item.product === "string" && item.product.trim()) ||
+                                (typeof item.product === "string" ? item.product.trim() : "") ||
                                 item.name;
                             return Boolean(name) && Number(item.quantity) > 0;
                         })
-                        .map((item: any, idx: number) => {
+                        .map((item: CartItem, idx: number) => {
+                            const productObj = item.productObj;
                             const name =
-                                (typeof item.product === "object" && item.product?.name) ||
+                                productObj?.name ||
                                 (typeof item.product === "string" ? item.product : "") ||
                                 item.name ||
                                 "Produce Item";
                             const unit =
-                                (typeof item.product === "object" && (item.product?.unit || item.product?.pack)) ||
+                                (productObj?.unit || productObj?.pack) ||
                                 item.unit ||
-                                item.pack ||
                                 "1 Box";
                             const id = String(
-                                (typeof item.product === "object" && item.product?.id) ||
-                                item.id ||
-                                idx + 1
+                                productObj?.id || item.id || idx + 1
                             );
                             const rawPrice =
-                                (typeof item.product === "object" && item.product?.price !== undefined)
-                                    ? item.product.price
-                                    : (item.unitPrice !== undefined ? item.unitPrice : item.price);
+                                productObj?.price !== undefined
+                                    ? productObj.price
+                                    : item.unitPrice;
                             const price = parsePriceValue(rawPrice);
 
                             return {
                                 id,
                                 product: name,
+                                productObj,
+                                name,
                                 unit,
                                 quantity: Number(item.quantity || 1),
                                 unitPrice: price,
@@ -141,54 +170,78 @@ export const Confirm: React.FC = () => {
         );
 
 
-    const delivery = selectedSupplier?.deliveryFee
-        ? parsePriceValue(selectedSupplier.deliveryFee) || 5.0
-        : 5.0;
+    const delivery = selectedSupplier?.deliveryFee !== undefined && selectedSupplier?.deliveryFee !== null
+        ? parsePriceValue(selectedSupplier.deliveryFee)
+        : 15;
 
     const total = subtotal + delivery;
 
     const user = useAppSelector((state) => state.auth.user);
     const userFirstName = user?.fullName?.trim()?.split(' ')[0] || user?.company?.companyName || 'Venue';
 
-    const handlePlaceOrder = async (paymentMethod: 'credit' | 'card' = 'credit') => {
-        try {
-            if (items.length === 0) {
-                toast.error("Please add at least one item before placing the order.");
-                return;
-            }
-            if (!activeSupplierId) {
-                toast.error("Supplier information is required. Please select a supplier.");
-                return;
-            }
-
-            await createVenueOrder({
-                supplierId: activeSupplierId,
-                items: items.map((it) => ({
-                    productId: it.id && it.id.length === 24 ? it.id : undefined,
-                    name: typeof it.product === 'object' && it.product?.name ? it.product.name : (typeof it.product === 'string' ? it.product : (it.name || "Produce Item")),
-                    quantityDescription: it.unit || "1 Box",
-                    unit: it.unit || "1 Box",
-                    quantity: Number(it.quantity || 1),
-                    unitPrice: Number(it.unitPrice || 0),
-                })),
-                deliveryDate: new Date(Date.now() + 86400000).toISOString(),
-                deliveryTime: "Morning (08:00 - 12:00)",
-                deliveryNotes: `Standard delivery entrance. Payment Method: ${paymentMethod === 'card' ? 'Card (Stripe)' : 'Trade Credit Account'}`,
-            } as any).unwrap();
-
-            try {
-                sessionStorage.removeItem("venue_active_cart");
-                sessionStorage.removeItem("venue_selected_supplier");
-            } catch (_) {}
-            toast.success(
-                paymentMethod === 'card'
-                    ? "Order placed successfully! (Payment method: Card/Stripe)"
-                    : "Order placed successfully! (Payment method: On Account)"
-            );
-            navigate("/dashboard/venue/orders");
-        } catch (err: any) {
-            showErrorToast(err, "Failed to place order");
+    const handlePlaceOrder = async () => {
+        if (!supplierId) {
+            toast.error("Supplier not selected. Please go back and choose a supplier.");
+            return;
         }
+        if (items.length === 0) {
+            toast.error("Your cart is empty.");
+            return;
+        }
+
+        setIsOrderProcessing(true);
+
+        try {
+            const orderResult = await createVenueOrder({
+                supplierId,
+                items: items.map((i) => ({
+                    productId: i.id,
+                    quantity: i.quantity,
+                })),
+            }).unwrap();
+
+            const orderId = orderResult.data?.id || orderResult.data?.orderNumber;
+            if (!orderId) {
+                throw new Error("Order created but no order ID returned.");
+            }
+
+            const stripeResult = await createStripeOrderCheckout({
+                orderId: String(orderId),
+            }).unwrap();
+
+            const clientSecret = stripeResult.data?.clientSecret;
+            if (!clientSecret) {
+                throw new Error("Stripe payment intent could not be created.");
+            }
+
+            setOrderIdForPayment(String(orderId));
+            setPaymentClientSecret(clientSecret);
+            setShowPaymentModal(true);
+        } catch (err) {
+            const stripeError = err as StripeError;
+            showErrorToast(stripeError, "Failed to place order");
+        } finally {
+            setIsOrderProcessing(false);
+        }
+    };
+
+    const handlePaymentSuccess = () => {
+        setShowPaymentModal(false);
+        setPaymentClientSecret(null);
+        setOrderIdForPayment(null);
+        try {
+            sessionStorage.removeItem("venue_active_cart");
+        } catch (_) {}
+        toast.success("Payment successful! Your order has been placed.");
+        if (orderIdForPayment) {
+            navigate(`/dashboard/venue/orders/${orderIdForPayment}`);
+        } else {
+            navigate("/dashboard/venue/orders");
+        }
+    };
+
+    const handlePaymentError = (err: StripeError) => {
+        toast.error(err?.message || "Payment failed. Please try again.");
     };
 
     return (
@@ -215,35 +268,35 @@ export const Confirm: React.FC = () => {
                 <div className="xl:sticky xl:top-6">
 
                     <OrderSummary
-
-                        items={items}
-
+                        items={items.map(({ id, product, unit, quantity, unitPrice }) => ({
+                            id,
+                            product,
+                            unit,
+                            quantity,
+                            unitPrice,
+                        }))}
                         onIncrease={increaseQuantity}
-
                         onDecrease={decreaseQuantity}
-
                         subtotal={subtotal}
-
                         delivery={delivery}
-
                         total={total}
-
                         supplierName={activeSupplierName}
-
+                        onPlaceOrder={handlePlaceOrder}
+                        isProcessing={isOrderProcessing}
                         onAddProduct={() => {
-                            navigate("/dashboard/venue/start-search")
+                            navigate("/dashboard/venue/start-search");
                         }}
-
-
-                        onPayAccount={() => handlePlaceOrder('credit')}
-
-                        onPayCard={() => handlePlaceOrder('card')}
-
-
                         onBack={() => {
-                            navigate(-1)
+                            navigate(-1);
                         }}
+                    />
 
+                    <StripePaymentModal
+                        isOpen={showPaymentModal}
+                        clientSecret={paymentClientSecret || ""}
+                        onClose={() => setShowPaymentModal(false)}
+                        onSuccess={handlePaymentSuccess}
+                        onError={handlePaymentError}
                     />
 
                 </div>

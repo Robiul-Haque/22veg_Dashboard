@@ -13,8 +13,8 @@ export default function BillingSubscription() {
 
   if (!plan) return (<div className="rounded-2xl bg-white p-6 text-center text-gray-500">Billing information not found.</div>);
 
-  const handleConfirmUpgrade = async (newName: string, newPrice: number) => {
-    const success = await handleUpgrade(newName, newPrice);
+  const handleConfirmUpgrade = async (newName: string) => {
+    const success = await handleUpgrade(newName);
     if (success) {
       setIsUpgradeModalOpen(false);
     }

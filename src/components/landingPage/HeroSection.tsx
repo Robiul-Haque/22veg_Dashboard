@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useLandingCms } from "../../hooks/useLandingCms";
 
 /**
  * HeroSection Component
@@ -9,6 +10,16 @@ import { motion } from "framer-motion";
  */
 const HeroSection: React.FC = () => {
   const navigate = useNavigate();
+  const cms = useLandingCms();
+
+  const badge = cms?.hero?.badge || "22Veg";
+  const headline = cms?.hero?.headline || "The Smarter Way to";
+  const highlightedText = cms?.hero?.highlightedText || "Source Vegetables.";
+  const subheadline =
+    cms?.hero?.subheadline ||
+    "22Veg connects venues and suppliers on one seamless platform for fresh produce, better prices and stronger relationships.";
+  const ctaPrimary = cms?.hero?.ctaPrimary || "Venue Log In";
+  const ctaSecondary = cms?.hero?.ctaSecondary || "Supplier Log In";
 
   // Navigation handlers
   const handleNavigateVenueLogin = () => navigate("/login?role=venue");
@@ -42,7 +53,7 @@ const HeroSection: React.FC = () => {
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00BF6F] ring-4 ring-[#00BF6F]/25" />
               </span>
               <span className="text-[#1A1A1A] text-xl sm:text-2xl font-medium font-['Cormorant_Garamond'] tracking-wide">
-                22Veg
+                {badge}
               </span>
             </motion.div>
 
@@ -50,16 +61,15 @@ const HeroSection: React.FC = () => {
             <div className="flex flex-col gap-5 sm:gap-6 max-w-[770px]">
               <h1 className="font-['Cormorant_Garamond'] tracking-tight leading-[1.05] sm:leading-[1.08] lg:leading-[1.02]">
                 <span className="block text-[#0F172B] text-4xl sm:text-5xl md:text-6xl xl:text-7xl 2xl:text-[84px] font-normal">
-                  The Smarter Way to
+                  {headline}
                 </span>
                 <span className="block text-[#013220] text-4xl sm:text-5xl md:text-6xl xl:text-7xl 2xl:text-[84px] font-bold italic">
-                  Source Vegetables.
+                  {highlightedText}
                 </span>
               </h1>
 
               <p className="text-[#515151] text-lg sm:text-xl md:text-2xl font-normal font-['Cormorant_Garamond'] leading-relaxed md:leading-[1.64em] max-w-[720px]">
-                22Veg connects venues and suppliers on one seamless platform for
-                fresh produce, better prices and stronger relationships.
+                {subheadline}
               </p>
             </div>
 
@@ -82,7 +92,7 @@ const HeroSection: React.FC = () => {
                 onClick={handleNavigateVenueLogin}
                 className="crisp-btn select-none h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] bg-[#013220] hover:bg-[#002214] text-white text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center shadow-lg shadow-[#013220]/15 transition-colors duration-200 cursor-pointer min-w-[210px] flex items-center justify-center"
               >
-                Venue Log In
+                {ctaPrimary}
               </motion.button>
 
               {/* Supplier Log In Button */}
@@ -98,7 +108,7 @@ const HeroSection: React.FC = () => {
                 onClick={handleNavigateSupplierLogin}
                 className="crisp-btn select-none h-[56px] sm:h-[60px] px-8 sm:px-10 rounded-[18px] border border-[#013220] text-[#013220] text-xl sm:text-2xl font-semibold font-['Cormorant_Garamond'] text-center transition-colors duration-200 cursor-pointer min-w-[210px] bg-transparent flex items-center justify-center"
               >
-                Supplier log in
+                {ctaSecondary}
               </motion.button>
             </motion.div>
           </motion.div>

@@ -59,14 +59,31 @@ const OrdersTable = ({ orders, onConfirm, onClick, onViewPdf, onDownloadPdf, sho
 
             <tbody>
               {isLoading ? (
-                <tr>
-                  <td colSpan={7} className="px-6 py-20 text-center text-sm text-[#64748B]">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <div className="w-6 h-6 border-2 border-forest-green border-t-transparent rounded-full animate-spin" />
-                      <span>Loading orders...</span>
-                    </div>
-                  </td>
-                </tr>
+                Array.from({ length: 5 }).map((_, idx) => (
+                  <tr key={`skeleton-${idx}`} className="animate-pulse border-b border-[#F4F4F4]">
+                    <td className="px-4 sm:px-6 py-4">
+                      <div className="h-4 w-28 bg-[#E9EBE8] rounded" />
+                    </td>
+                    <td className="px-4 sm:px-6 py-4">
+                      <div className="h-4 w-20 bg-[#F0F2EE] rounded" />
+                    </td>
+                    <td className="px-4 sm:px-6 py-4">
+                      <div className="h-4 w-32 bg-[#E9EBE8] rounded" />
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-center">
+                      <div className="h-4 w-8 bg-[#F0F2EE] rounded mx-auto" />
+                    </td>
+                    <td className="px-4 sm:px-6 py-4">
+                      <div className="h-4 w-16 bg-[#E9EBE8] rounded" />
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-center">
+                      <div className="h-6 w-22 bg-[#E2E8E0] rounded-full mx-auto" />
+                    </td>
+                    <td className="px-4 sm:px-6 pr-6 sm:pr-8 py-4 text-right">
+                      <div className="h-8 w-24 bg-[#E9EBE8] rounded-xl ml-auto" />
+                    </td>
+                  </tr>
+                ))
               ) : orders.length ? (
                 orders.map((order, idx) => (
                   <OrderRow

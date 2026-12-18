@@ -1,5 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { showErrorToast } from "../utils/toastError";
+import {
+  useGetVenueCreditApplicationQuery,
+  useSubmitVenueCreditApplicationMutation,
+} from "../redux/features/credit/creditApi";
 
 const INITIAL_FORM_DATA = {
   businessInformation: {
@@ -44,25 +49,70 @@ const INITIAL_FORM_DATA = {
   },
 };
 
+type CreditFormData = typeof INITIAL_FORM_DATA;
+type CreditFormOverrides = {
+  businessInformation?: Partial<CreditFormData["businessInformation"]>;
+  director?: Partial<CreditFormData["director"]>;
+  bankingDetails?: Partial<CreditFormData["bankingDetails"]>;
+  tradeReferences?: {
+    reference1?: Partial<CreditFormData["tradeReferences"]["reference1"]>;
+    reference2?: Partial<CreditFormData["tradeReferences"]["reference2"]>;
+  };
+};
+
 export default function useCreditRequest() {
-  const [loading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { data: appResponse, isLoading: loading } = useGetVenueCreditApplicationQuery();
+  const [submitMutation, { isLoading: saving }] = useSubmitVenueCreditApplicationMutation();
+
   const [step, setStep] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formData, setFormData] = useState<any>(INITIAL_FORM_DATA);
+  const [agreedToCreditTerms, setAgreedToCreditTerms] = useState(false);
+  const [overrides, setOverrides] = useState<CreditFormOverrides>({});
+
+  const applicationState = appResponse?.data;
+
+  const formData = useMemo(() => {
+    const defaults = applicationState?.defaults;
+    return {
+      businessInformation: {
+        ...INITIAL_FORM_DATA.businessInformation,
+        ...(defaults?.businessInformation || {}),
+        ...(overrides.businessInformation || {}),
+      },
+      director: {
+        ...INITIAL_FORM_DATA.director,
+        ...(defaults?.director || {}),
+        ...(overrides.director || {}),
+      },
+      bankingDetails: {
+        ...INITIAL_FORM_DATA.bankingDetails,
+        ...(defaults?.bankingDetails || {}),
+        ...(overrides.bankingDetails || {}),
+      },
+      tradeReferences: {
+        reference1: {
+          ...INITIAL_FORM_DATA.tradeReferences.reference1,
+          ...(defaults?.tradeReferences?.reference1 || {}),
+          ...(overrides.tradeReferences?.reference1 || {}),
+        },
+        reference2: {
+          ...INITIAL_FORM_DATA.tradeReferences.reference2,
+          ...(defaults?.tradeReferences?.reference2 || {}),
+          ...(overrides.tradeReferences?.reference2 || {}),
+        },
+      },
+    };
+  }, [applicationState, overrides]);
 
   const handleChange = (
     section: string,
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
-
-    setFormData((prev: any) => ({
+    setOverrides((prev) => ({
       ...prev,
       [section]: {
-        ...prev[section],
+        ...(prev[section as keyof typeof INITIAL_FORM_DATA] as Record<string, string> | undefined),
         [name]: value,
       },
     }));
@@ -70,59 +120,59 @@ export default function useCreditRequest() {
 
   const handleTradeReferenceChange = (
     reference: "reference1" | "reference2",
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
-
-    setFormData((prev: any) => ({
+    setOverrides((prev) => ({
       ...prev,
       tradeReferences: {
-        ...prev.tradeReferences,
-        [reference]: {
-          ...prev.tradeReferences[reference],
-          [name]: value,
+        reference1: {
+          ...(prev.tradeReferences?.reference1 || {}),
+          ...(reference === "reference1" ? { [name]: value } : {}),
+        },
+        reference2: {
+          ...(prev.tradeReferences?.reference2 || {}),
+          ...(reference === "reference2" ? { [name]: value } : {}),
         },
       },
     }));
   };
 
   const nextStep = () => {
-    if (step < 4) {
-      setStep((prev) => prev + 1);
-    }
+    if (step < 4) setStep((prev) => prev + 1);
   };
 
   const previousStep = () => {
-    if (step > 1) {
-      setStep((prev) => prev - 1);
-    }
+    if (step > 1) setStep((prev) => prev - 1);
   };
 
   const goToStep = (stepNumber: number) => {
-    if (stepNumber >= 1 && stepNumber <= 4) {
-      setStep(stepNumber);
-    }
+    if (stepNumber >= 1 && stepNumber <= 4) setStep(stepNumber);
   };
 
   const handleSubmit = async () => {
-    setSaving(true);
+    const creditTermsDoc = applicationState?.creditTermsDocument;
+    if (creditTermsDoc && !agreedToCreditTerms) {
+      toast.error("Please accept the Venue Credit Terms and Application before submitting.");
+      return;
+    }
     try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await submitMutation({
+        ...formData,
+        acceptedCreditTermsDocumentId: creditTermsDoc?.id,
+      }).unwrap();
       setIsSubmitted(true);
       toast.success("Credit account application submitted successfully!");
-    } catch {
-      toast.error("Failed to submit credit account application");
-    } finally {
-      setSaving(false);
+    } catch (error) {
+      showErrorToast(error, "Failed to submit credit account application");
     }
   };
 
   const resetForm = () => {
     setStep(1);
     setIsSubmitted(false);
-    setFormData(INITIAL_FORM_DATA);
+    setAgreedToCreditTerms(false);
+    setOverrides({});
   };
 
   return {
@@ -131,6 +181,9 @@ export default function useCreditRequest() {
     step,
     isSubmitted,
     formData,
+    applicationState,
+    agreedToCreditTerms,
+    setAgreedToCreditTerms,
     goToStep,
     handleChange,
     handleTradeReferenceChange,
