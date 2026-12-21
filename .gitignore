@@ -29,3 +29,5 @@ login-info.txt
 !.env.example
 *.local.txt
 config.bat
+
+.env
