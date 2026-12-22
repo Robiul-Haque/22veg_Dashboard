@@ -201,7 +201,7 @@ const SupplierStep = ({ stepId, title, schemaKey }: SupplierStepProps) => {
   return (
     <>
       <Helmet>
-        <title>{`Supplier - ${displayTitle} | Veneta`}</title>
+        <title>{`Supplier - ${displayTitle} | 22Veg`}</title>
       </Helmet>
 
       {/* Single error toast used */}

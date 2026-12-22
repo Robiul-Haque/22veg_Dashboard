@@ -151,7 +151,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
 
   const handleDownloadSamplePdf = () => {
     const lines = [
-      'VENETA 22VEG PRICE LIST UPLOAD GUIDE (EXCEL / CSV / TXT / PDF)',
+      '22VEG PRICE LIST UPLOAD GUIDE (EXCEL / CSV / TXT / PDF)',
       '================================================================',
       'You can upload your supplier price lists in Excel (.xlsx, .xls), CSV, TXT, or PDF formats.',
       'No custom reformatting is needed — our smart parser extracts the following fields:',
@@ -179,7 +179,7 @@ export const PdfCatalogUploadModal: React.FC<PdfCatalogUploadModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'Veneta_Price_List_Upload_Guide.txt';
+    link.download = '22Veg_Price_List_Upload_Guide.txt';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

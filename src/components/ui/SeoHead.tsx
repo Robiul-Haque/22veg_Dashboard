@@ -12,9 +12,9 @@ export interface SeoHeadProps {
   schema?: Record<string, any> | Array<Record<string, any>>;
 }
 
-const DEFAULT_TITLE = "Veneta 22Veg | Smart Fresh Produce Procurement for Hospitality & Suppliers";
+const DEFAULT_TITLE = "22Veg | Smarter Fruit & Veg Ordering for Hospitality";
 const DEFAULT_DESC =
-  "Veneta 22Veg connects premium hospitality venues with vetted fresh produce suppliers across the UK. Compare prices, place orders, and streamline invoices.";
+  "Compare fruit and vegetable prices from independent suppliers, choose your preferred supplier, place orders and manage your purchasing — all in one place.";
 const DEFAULT_CANONICAL = "https://22veg.co.uk/";
 const DEFAULT_OG_IMAGE = "https://22veg.co.uk/heroBanner.png";
 

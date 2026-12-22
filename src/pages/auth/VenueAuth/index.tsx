@@ -249,7 +249,7 @@ const VenueStep = ({ stepId, title, schemaKey }: VenueStepProps) => {
   return (
     <>
       <Helmet>
-        <title>{`Venue - ${displayTitle} | Veneta`}</title>
+        <title>{`Venue - ${displayTitle} | 22Veg`}</title>
       </Helmet>
 
       {/* Single error toast used */}

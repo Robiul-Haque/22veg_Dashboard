@@ -31,14 +31,14 @@ export default function Login() {
 
   const content = {
     venue: {
-      headTitle: "Sign In to my Account | Veneta",
+      headTitle: "Sign In to my Account | 22Veg",
       title: "Sign In to my Account",
       description: "Start ordering fresh produce from top suppliers across London",
       buttonText: "Log In",
       submittingText: "Logging in...",
     },
     supplier: {
-      headTitle: "Join as a Supplier | Veneta",
+      headTitle: "Join as a Supplier | 22Veg",
       title: "Sign In as Supplier",
       description: "Access your dashboard to manage orders, inventory, and venue clients across London.",
       buttonText: "Sign In",

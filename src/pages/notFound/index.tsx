@@ -6,7 +6,7 @@ import { Home, ArrowLeft, Leaf, Compass, Sparkles } from 'lucide-react';
 /**
  * NotFound (404) Page
  * 
- * Aesthetic: Aligned with Veneta (22Veg) brand identity
+ * Aesthetic: Aligned with 22Veg brand identity
  * - Deep Forest Green (#013220) & Fresh Emerald accents
  * - Cormorant Garamond headings & Plus Jakarta Sans interactive elements
  * - Smooth Framer Motion animations with floating organic elements
@@ -198,7 +198,7 @@ const NotFound: React.FC = () => {
           Minimalist Footer
       ───────────────────────────────────────────────────────────── */}
       <footer className="w-full py-6 px-6 sm:px-12 text-center text-xs sm:text-sm font-['Plus_Jakarta_Sans'] text-neutral-500 z-10 border-t border-black/[0.04]">
-        <span>© {new Date().getFullYear()} Veneta 22Veg. Fresh produce procurement done right.</span>
+        <span>© {new Date().getFullYear()} 22Veg. Fresh produce procurement done right.</span>
       </footer>
     </div>
   );
