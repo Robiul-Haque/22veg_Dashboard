@@ -96,7 +96,7 @@ export default function ResetPassword() {
   return (
     <div className="min-h-screen bg-bg-light flex items-center justify-center px-5 py-10 overflow-hidden relative">
       <Helmet>
-        <title>Reset Password | Veneta</title>
+        <title>Reset Password | 22Veg</title>
       </Helmet>
 
       <div className="relative w-full max-w-140 flex justify-center">

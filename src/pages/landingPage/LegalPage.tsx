@@ -57,7 +57,7 @@ export const LegalPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F8FAF9] flex flex-col justify-between text-gray-900 font-sans">
       <SeoHead
-        title={`${title} | Veneta 22Veg Wholesale`}
+        title={`${title} | 22Veg Wholesale`}
         description={subtitle}
         canonicalUrl={canonicalUrl}
         keywords={

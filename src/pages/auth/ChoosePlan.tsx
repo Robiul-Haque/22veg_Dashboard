@@ -41,11 +41,11 @@ export default function ChoosePlan() {
   // Content based on role (note the spelling "Suppler" in subtitle to match Figma)
   const content = {
     venue: {
-      headTitle: "Choose Venue Plan | Veneta",
+      headTitle: "Choose Venue Plan | 22Veg",
       subtitle: "Venue plans select the option that fits your team.",
     },
     supplier: {
-      headTitle: "Choose Suppler Plan | Veneta",
+      headTitle: "Choose Suppler Plan | 22Veg",
       subtitle: "Suppler plans select the option that fits your team.",
     },
   }[role];

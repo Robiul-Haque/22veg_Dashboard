@@ -1,18 +1,18 @@
 {
-  "name": "Veneta 22Veg",
+  "name": "22Veg",
   "version": "1.0.0",
-  "description": "Smart Produce Procurement for Hospitality & Suppliers",
-  "url": "https://veneta.com",
+  "description": "Smarter Fruit & Veg Ordering for Hospitality",
+  "url": "https://22veg.co.uk",
   "services": [
     {
       "name": "Venue Procurement",
       "description": "Compare produce suppliers, manage orders, and track invoices",
-      "endpoint": "https://veneta.com/dashboard/venue"
+      "endpoint": "https://22veg.co.uk/dashboard/venue"
     },
     {
       "name": "Supplier Portal",
       "description": "Receive orders, manage pricing, and issue credit requests",
-      "endpoint": "https://veneta.com/dashboard/supplier"
+      "endpoint": "https://22veg.co.uk/dashboard/supplier"
     }
   ]
 }

@@ -89,8 +89,8 @@ const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#FAFAFA] overflow-x-clip">
       <SeoHead
-        title="Veneta 22Veg | Smart Fresh Produce Procurement for Hospitality & Suppliers"
-        description="Veneta 22Veg connects premium hospitality venues with vetted wholesale fresh produce suppliers across the UK. Streamline orders, compare live prices, manage invoices, and eliminate procurement headaches."
+        title="22Veg | Smarter Fruit & Veg Ordering for Hospitality"
+        description="Compare fruit and vegetable prices from independent suppliers, choose your preferred supplier, place orders and manage your purchasing — all in one place."
         canonicalUrl="https://22veg.co.uk/"
         schema={faqSchema}
       />

@@ -123,7 +123,7 @@ export const SupplierDashboardPage: React.FC = () => {
   return (
     <DashboardLayout
       role="supplier"
-      title="Supplier Dashboard | Veneta"
+      title="Supplier Dashboard | 22Veg"
     >
       {isIndexRoute ? (
         selectedSupplierOrder ? (

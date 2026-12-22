@@ -58,7 +58,7 @@ export const AccountType: React.FC = () => {
       style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
     >
       <Helmet>
-        <title>Account Type | Veneta</title>
+        <title>Account Type | 22Veg</title>
       </Helmet>
 
       <motion.div
