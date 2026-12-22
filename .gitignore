@@ -26,6 +26,7 @@ dist-ssr
 
 # Local info and credentials
 login-info.txt
+.env.*
 !.env.example
 *.local.txt
 config.bat
