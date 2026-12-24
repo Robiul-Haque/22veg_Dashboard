@@ -106,6 +106,7 @@ export interface CreateVenueOrderItem {
 
 export interface CreateVenueOrderPayload {
   supplierId: string;
+  paymentMethod?: 'CARD' | 'ON_ACCOUNT';
   items: CreateVenueOrderItem[];
   deliveryDate?: string;
   deliveryTime?: string;
