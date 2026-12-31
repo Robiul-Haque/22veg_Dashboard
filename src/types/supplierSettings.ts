@@ -96,7 +96,7 @@ export interface TeamMemberItem {
   role?: string;
   position?: string;
   phone?: string | null;
-  permissions?: Record<string, boolean>;
+  permissions?: Record<string, boolean> | string[] | string | null;
   avatar?: string;
   invitedAt?: string;
   ownerId?: string;

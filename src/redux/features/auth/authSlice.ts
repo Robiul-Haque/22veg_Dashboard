@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { UserProfile } from '../../../types/auth';
 import type { RootState } from '../../store';
+import { clearClientAuthData } from '../../../utils/clearAuthStorage';
 
 export interface AuthState {
   venue: Record<string, Record<string, unknown>>;
@@ -110,11 +111,7 @@ export const authSlice = createSlice({
       state.signupData = null;
       state.loginData = {};
       state.currentStepIndex = 0;
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('veneta_access_token');
-        localStorage.removeItem('veneta_user_role');
-        localStorage.removeItem('persist:auth');
-      }
+      clearClientAuthData();
     },
     logOut: (state) => {
       state.user = null;
@@ -129,11 +126,7 @@ export const authSlice = createSlice({
       state.signupData = null;
       state.loginData = {};
       state.currentStepIndex = 0;
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('veneta_access_token');
-        localStorage.removeItem('veneta_user_role');
-        localStorage.removeItem('persist:auth');
-      }
+      clearClientAuthData();
     },
     resetAccountEmail: (state, action: PayloadAction<{ email: string } | string>) => {
       state.email = typeof action.payload === 'string' ? action.payload : action.payload.email;

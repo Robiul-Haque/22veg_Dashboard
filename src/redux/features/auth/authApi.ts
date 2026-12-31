@@ -54,10 +54,13 @@ export const authApi = baseApi.injectEndpoints({
       }),
     }),
 
-    logout: builder.mutation<ApiResponse<MessageResponse>, void>({
-      query: () => ({
+    logout: builder.mutation<ApiResponse<MessageResponse>, { accessToken?: string | null } | void>({
+      query: (arg) => ({
         url: '/auth/logout',
         method: 'POST',
+        headers: arg?.accessToken
+          ? { Authorization: `Bearer ${arg.accessToken}` }
+          : undefined,
       }),
       invalidatesTags: ['User', 'Auth'],
     }),

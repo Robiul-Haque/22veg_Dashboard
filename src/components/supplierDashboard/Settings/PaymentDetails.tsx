@@ -24,7 +24,12 @@ interface PaymentFormData {
 
 export const PaymentDetails: React.FC = () => {
   const { data: response, isLoading } = useGetPaymentSettingsQuery();
-  const { data: stripeStatusRes, isLoading: loadingStripe } = useGetStripeConnectStatusQuery();
+  const {
+    data: stripeStatusRes,
+    isLoading: loadingStripe,
+    isError: stripeStatusError,
+    refetch: refetchStripeStatus,
+  } = useGetStripeConnectStatusQuery();
   const [updatePayment, { isLoading: saving }] = useUpdatePaymentSettingsMutation();
   const [onboardStripe, { isLoading: onboardingStripe }] = useCreateStripeConnectOnboardingMutation();
 
@@ -77,11 +82,13 @@ export const PaymentDetails: React.FC = () => {
       const data = res?.data;
       if (data?.mode === "sandbox_simulation") {
         toast.success(data.message || `Stripe Connect linked (${data.accountId})`);
+        void refetchStripeStatus();
         return;
       }
       if (data?.url) {
         window.open(data.url, "_blank", "noopener,noreferrer");
         toast.success("Stripe Connect onboarding opened in a new tab.");
+        void refetchStripeStatus();
       }
     } catch (error) {
       showErrorToast(error, "Failed to initiate Stripe Connect onboarding");
@@ -93,8 +100,20 @@ export const PaymentDetails: React.FC = () => {
   }
 
   const stripeInfo = stripeStatusRes?.data;
-  const isStripeActive = Boolean(stripeInfo?.onboarded);
-  const isStripePending = Boolean(stripeInfo?.connected && !stripeInfo?.onboarded);
+  const reconnectRequired = Boolean(stripeInfo?.reconnectRequired);
+  const isStripeActive = Boolean(
+    stripeInfo?.connected && stripeInfo?.onboarded && !reconnectRequired
+  );
+  const isStripePending = Boolean(
+    stripeInfo?.connected && !stripeInfo?.onboarded && !reconnectRequired
+  );
+  const stripeButtonLabel = reconnectRequired
+    ? "Reconnect Stripe Account"
+    : isStripeActive
+      ? "Verify / Refresh Payouts"
+      : isStripePending
+        ? "Continue Stripe Onboarding"
+        : "Connect Stripe Account";
 
   return (
     <motion.div
@@ -119,6 +138,15 @@ export const PaymentDetails: React.FC = () => {
             </span>
             {loadingStripe ? (
               <span className="text-xs text-[#64748B]">Checking status...</span>
+            ) : stripeStatusError ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-3 py-0.5 text-xs font-bold text-red-700">
+                Status unavailable
+              </span>
+            ) : reconnectRequired ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-3 py-0.5 text-xs font-bold text-amber-800">
+                <Clock className="w-3.5 h-3.5" />
+                Reconnect Required
+              </span>
             ) : isStripeActive ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F5EE] border border-[#013220]/20 px-3 py-0.5 text-xs font-bold text-[#013220]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -137,26 +165,40 @@ export const PaymentDetails: React.FC = () => {
           </div>
 
           <h4 className="text-xl font-bold text-[#0A0A0A]">
-            {stripeInfo?.accountId
+            {stripeInfo?.accountId && !reconnectRequired
               ? `Account ID: ${stripeInfo.accountId} • 100% Direct Settlement`
               : "100% Direct-to-Supplier Payouts via Stripe Express"}
           </h4>
 
           <p className="text-xs sm:text-sm text-[#64748B]">
-            Card orders route 100% of funds directly to your connected UK account. 22Veg commission (3%) is invoiced separately on a monthly basis.
+            {reconnectRequired
+              ? "Your saved Stripe account is no longer valid. Reconnect to set up payouts again."
+              : stripeStatusError
+                ? "We could not load your Stripe Connect status. Try again in a moment."
+                : "Card orders route 100% of funds directly to your connected UK account. 22Veg commission (3%) is invoiced separately on a monthly basis."}
           </p>
         </div>
 
-        <Button
-          loading={onboardingStripe}
-          onClick={handleConnectStripe}
-          className="shrink-0"
-        >
-          <span className="inline-flex items-center gap-2">
-            <span>{isStripeActive ? "Verify / Refresh Payouts" : "Connect Stripe Account"}</span>
-            <ExternalLink className="w-4 h-4" />
-          </span>
-        </Button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          {stripeStatusError && (
+            <Button
+              variant="secondary"
+              onClick={() => void refetchStripeStatus()}
+            >
+              Retry
+            </Button>
+          )}
+          <Button
+            loading={onboardingStripe}
+            onClick={handleConnectStripe}
+            className="shrink-0"
+          >
+            <span className="inline-flex items-center gap-2">
+              <span>{stripeButtonLabel}</span>
+              <ExternalLink className="w-4 h-4" />
+            </span>
+          </Button>
+        </div>
       </div>
 
       <div className="h-px bg-[#F4F4F4]" />

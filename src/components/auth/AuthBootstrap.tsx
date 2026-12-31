@@ -3,20 +3,25 @@ import { useAppDispatch, useAppSelector } from '../../redux/hook';
 import { setCredentials, logOut, setInitialized } from '../../redux/features/auth/authSlice';
 import { authApi } from '../../redux/features/auth/authApi';
 
-let bootstrapPromise: Promise<void> | null = null;
+let hasBootstrapped = false;
 
 export const AuthBootstrap: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const dispatch = useAppDispatch();
   const accessToken = useAppSelector((state) => state.auth.accessToken);
 
   useEffect(() => {
-    if (bootstrapPromise) return;
+    // Run the session restore only once per page load. It must not run again
+    // after logout, otherwise a still-valid refresh cookie could sign the user
+    // back in immediately.
+    if (hasBootstrapped) return;
+    hasBootstrapped = true;
+
     if (accessToken) {
       dispatch(setInitialized());
       return;
     }
 
-    bootstrapPromise = (async () => {
+    void (async () => {
       try {
         const result = await dispatch(authApi.endpoints.refreshToken.initiate()).unwrap();
         const data = (result as any)?.data;
@@ -34,7 +39,6 @@ export const AuthBootstrap: React.FC<{ children?: React.ReactNode }> = ({ childr
         dispatch(logOut());
       } finally {
         dispatch(setInitialized());
-        bootstrapPromise = null;
       }
     })();
   }, [dispatch, accessToken]);

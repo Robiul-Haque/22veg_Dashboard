@@ -1,5 +1,6 @@
 import PermissionSwitch from "../../../ui/PermissionSwitch";
 import TeamMemberActions from "./TeamMemberActions";
+import { normalizePermissions } from "../../../../utils/permissions";
 
 interface Props {
   member: any;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export default function TeamMemberRecordCard({ member, onPermissionChange, onDelete }: Props) {
+  const permissions = normalizePermissions(member?.permissions);
   const avatarSrc =
     member?.avatar ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(member?.fullName || "Staff")}&background=013220&color=fff`;
@@ -40,7 +42,7 @@ export default function TeamMemberRecordCard({ member, onPermissionChange, onDel
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.orders ?? member?.permissions?.order ?? true}
+          checked={permissions.orders ?? permissions.order ?? true}
           onChange={(value) =>
             onPermissionChange?.(member?.id, "orders", value)
           }
@@ -49,7 +51,7 @@ export default function TeamMemberRecordCard({ member, onPermissionChange, onDel
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.companyDetails ?? true}
+          checked={permissions.companyDetails ?? true}
           onChange={(value) =>
             onPermissionChange?.(member?.id, "companyDetails", value)
           }
@@ -58,7 +60,7 @@ export default function TeamMemberRecordCard({ member, onPermissionChange, onDel
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.documents ?? member?.permissions?.invoices ?? true}
+          checked={permissions.documents ?? permissions.invoices ?? true}
           onChange={(value) =>
             onPermissionChange?.(member?.id, "documents", value)
           }
@@ -67,7 +69,7 @@ export default function TeamMemberRecordCard({ member, onPermissionChange, onDel
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.favourites ?? true}
+          checked={permissions.favourites ?? true}
           onChange={(value) =>
             onPermissionChange?.(member?.id, "favourites", value)
           }
@@ -76,7 +78,7 @@ export default function TeamMemberRecordCard({ member, onPermissionChange, onDel
 
       <td className="px-4 text-center">
         <PermissionSwitch
-          checked={member?.permissions?.teamMembers ?? true}
+          checked={permissions.teamMembers ?? true}
           onChange={(value) =>
             onPermissionChange?.(member?.id, "teamMembers", value)
           }

@@ -13,6 +13,7 @@ import {
   useDeleteTeamMemberMutation,
 } from "../../../redux/features/settings/supplierSettingsApi";
 import type { TeamMemberItem } from "../../../types/supplierSettings";
+import { normalizePermissions } from "../../../utils/permissions";
 
 type PermissionKey = "orders" | "companyDetails" | "documents" | "teamMembers" | "priceLists";
 
@@ -320,7 +321,7 @@ export const TeamMembers: React.FC = () => {
   const members: TeamMemberItem[] = response?.data || [];
 
   const handleToggle = async (member: TeamMemberItem, key: PermissionKey) => {
-    const currentPerms = (member.permissions as Record<string, boolean>) || {};
+    const currentPerms = normalizePermissions(member.permissions);
     const updatedPerms = {
       ...currentPerms,
       [key]: !currentPerms[key],
@@ -437,7 +438,7 @@ export const TeamMembers: React.FC = () => {
               <AnimatePresence>
                 {members.length > 0 ? (
                   members.map((member, i) => {
-                    const perms = (member.permissions as Record<string, boolean>) || {};
+                    const perms = normalizePermissions(member.permissions);
                     return (
                       <motion.tr
                         key={member.id}
