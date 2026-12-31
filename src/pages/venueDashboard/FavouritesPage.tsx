@@ -149,7 +149,7 @@ export const FavouritesPage = () => {
             </div>
 
             <FavouriteSuppliers
-              suppliers={suppliers}
+              suppliers={suppliers ?? []}
               onRemoveSupplier={handleRemoveSupplier}
               onToggleSupplier={handleToggleSupplierFavourite}
             />
