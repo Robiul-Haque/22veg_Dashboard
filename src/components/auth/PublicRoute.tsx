@@ -12,9 +12,17 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({ children }) => {
     (state) => state.auth
   );
 
-  const localToken = typeof window !== 'undefined' ? localStorage.getItem('veneta_access_token') : null;
-  const effectiveToken = accessToken || token || localToken;
+  const effectiveToken = accessToken || token;
+  const isInitialized = useAppSelector((state) => state.auth.isInitialized);
   const isAuth = Boolean(isAuthenticated || effectiveToken);
+
+  if (!isInitialized) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center bg-[#FAF9F5]">
+        <div className="w-8 h-8 rounded-full border-2 border-[#013220] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   // If authenticated, redirect directly to user's authorized dashboard
   if (isAuth && effectiveToken) {

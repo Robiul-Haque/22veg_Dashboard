@@ -1,8 +1,8 @@
 import { RouterProvider } from 'react-router-dom';
 import { Provider } from 'react-redux';
-import { PersistGate } from 'redux-persist/integration/react';
 import { HelmetProvider } from 'react-helmet-async';
-import { store, persistor } from './redux/store';
+import { store } from './redux/store';
+import { AuthBootstrap } from './components/auth/AuthBootstrap';
 import { router } from './router';
 import { Toaster } from './components/ui/Toaster';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
@@ -10,14 +10,14 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary';
 function App() {
   return (
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
         <HelmetProvider>
           <ErrorBoundary>
-            <RouterProvider router={router} />
+            <AuthBootstrap>
+              <RouterProvider router={router} />
+            </AuthBootstrap>
           </ErrorBoundary>
           <Toaster />
         </HelmetProvider>
-      </PersistGate>
     </Provider>
   );
 }
