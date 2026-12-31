@@ -1,12 +1,12 @@
 import React from "react";
-import { MOCK_INVOICE, type InvoiceMock } from "../../data/mockHelpSupport";
+import type { InvoiceMock } from "../../data/mockHelpSupport";
 
 interface InvoiceProps {
-  invoice?: InvoiceMock;
+  invoice: InvoiceMock;
   isSupplier?: boolean;
 }
 
-export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
+export const Invoice: React.FC<InvoiceProps> = ({ invoice }) => {
   const fmt = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const isCreditNote = Boolean(
@@ -141,10 +141,7 @@ export const Invoice: React.FC<InvoiceProps> = ({ invoice = MOCK_INVOICE }) => {
     );
   }
 
-  const safeItems =
-    invoice.items && invoice.items.length > 0
-      ? invoice.items
-      : MOCK_INVOICE.items;
+  const safeItems = invoice.items ?? [];
   const rawSubtotal = Math.abs(
     invoice.subtotal > 1000
       ? invoice.subtotal / 100

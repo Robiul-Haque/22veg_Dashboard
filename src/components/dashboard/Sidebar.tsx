@@ -18,6 +18,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/hook";
 import { logout } from "../../redux/features/auth/authSlice";
 import { useLogoutMutation } from "../../redux/api/authApi";
+import { baseApi } from "../../redux/api/baseApi";
 import { toast } from "sonner";
 
 interface SidebarItem {
@@ -148,8 +149,8 @@ function Sidebar({ role, onClose }: SidebarProps) {
 
   const sidebarItems = role === "venue" ? venueSidebarItems : supplierSidebarItems;
 
-  const displayName = user?.fullName || (role === "venue" ? "Sarah Johnson" : "Tom Williams");
-  const displayEmail = user?.email || (role === "venue" ? "sarah@greenvalley.co.uk" : "tom@kentvegbox.co.uk");
+  const displayName = user?.fullName || "Account";
+  const displayEmail = user?.email || "";
   const initials = displayName
     .split(" ")
     .map((n) => n[0])
@@ -166,6 +167,8 @@ function Sidebar({ role, onClose }: SidebarProps) {
     }
 
     dispatch(logout());
+    // Clear all cached API data so the next account cannot see this user's data.
+    dispatch(baseApi.util.resetApiState());
     if (typeof window !== "undefined") {
       localStorage.removeItem("veneta_access_token");
       localStorage.removeItem("veneta_user_role");

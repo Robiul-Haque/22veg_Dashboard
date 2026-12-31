@@ -15,9 +15,8 @@ export interface AuthState {
   token: string | null; // Alias for compatibility
   email: string | null;
   isAuthenticated: boolean;
+  isInitialized?: boolean;
 }
-
-const initialToken = typeof window !== 'undefined' ? localStorage.getItem('veneta_access_token') : null;
 
 const initialState: AuthState = {
   venue: {},
@@ -28,10 +27,11 @@ const initialState: AuthState = {
   currentStepIndex: 0,
   loginData: {},
   user: null,
-  accessToken: initialToken,
-  token: initialToken,
+  accessToken: null,
+  token: null,
   email: null,
-  isAuthenticated: Boolean(initialToken),
+  isAuthenticated: false,
+  isInitialized: false,
 };
 
 export const authSlice = createSlice({
@@ -69,9 +69,6 @@ export const authSlice = createSlice({
       state.token = action.payload.accessToken;
       state.isAuthenticated = true;
       state.role = action.payload.user.role === 'VENUE' ? 'venue' : 'supplier';
-      if (typeof window !== 'undefined' && action.payload.accessToken) {
-        localStorage.setItem('veneta_access_token', action.payload.accessToken);
-      }
     },
     setUser: (state, action: PayloadAction<{ user: UserProfile | null; token?: string | null } | UserProfile | null>) => {
       if (action.payload && 'user' in action.payload) {
@@ -94,11 +91,11 @@ export const authSlice = createSlice({
           state.isAuthenticated = false;
           state.accessToken = null;
           state.token = null;
-          if (typeof window !== 'undefined') {
-            localStorage.removeItem('veneta_access_token');
-          }
         }
       }
+    },
+    setInitialized: (state) => {
+      state.isInitialized = true;
     },
     logout: (state) => {
       state.user = null;
@@ -107,6 +104,7 @@ export const authSlice = createSlice({
       state.email = null;
       state.role = null;
       state.isAuthenticated = false;
+      state.isInitialized = true;
       state.venue = {};
       state.supplier = {};
       state.signupData = null;
@@ -125,6 +123,7 @@ export const authSlice = createSlice({
       state.email = null;
       state.role = null;
       state.isAuthenticated = false;
+      state.isInitialized = true;
       state.venue = {};
       state.supplier = {};
       state.signupData = null;
@@ -165,6 +164,7 @@ export const {
   setLoginData,
   setCredentials,
   setUser,
+  setInitialized,
   logout,
   logOut,
   resetAccountEmail,

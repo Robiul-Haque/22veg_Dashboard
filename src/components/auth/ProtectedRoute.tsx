@@ -14,9 +14,18 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRole, chi
     (state) => state.auth
   );
 
-  const localToken = typeof window !== 'undefined' ? localStorage.getItem('veneta_access_token') : null;
-  const effectiveToken = accessToken || token || localToken;
+  const effectiveToken = accessToken || token;
+  // Wait for the one-time session restore before deciding to redirect.
+  const isInitialized = useAppSelector((state) => state.auth.isInitialized);
   const isAuth = Boolean(isAuthenticated || effectiveToken);
+
+  if (!isInitialized) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-[#013220] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   // 1. If not authenticated, redirect to /login with return location
   if (!isAuth || !effectiveToken) {

@@ -25,8 +25,7 @@ const rawBaseQuery = fetchBaseQuery({
     const state = getState() as RootState;
     const token =
       state.auth?.accessToken ||
-      state.auth?.token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('veneta_access_token') : null);
+      state.auth?.token;
 
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
@@ -140,8 +139,6 @@ const baseQueryWithReauth: BaseQueryFn<
             accessToken,
           })
         );
-      } else if (typeof window !== 'undefined') {
-        localStorage.setItem('veneta_access_token', accessToken);
       }
 
       // Retry original query with the refreshed token

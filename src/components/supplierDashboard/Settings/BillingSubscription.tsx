@@ -120,22 +120,25 @@ export const BillingSubscription: React.FC = () => {
     }
   };
 
-  const toBillingInvoiceMock = (inv: BillingInvoiceItem): InvoiceMock => ({
-    ...MOCK_INVOICE,
-    invoiceNumber: inv.id,
-    date: inv.date,
-    subtotal: parseFloat(inv.amount.replace(/[^0-9.]/g, "")) || 30,
-    items: [
-      {
-        product: currentPlan.name,
-        category: "Subscription",
-        unit: "Month",
-        price: parseFloat(inv.amount.replace(/[^0-9.]/g, "")) || 30,
-        qty: 1,
-        amount: parseFloat(inv.amount.replace(/[^0-9.]/g, "")) || 30,
-      },
-    ],
-  });
+  const toBillingInvoiceMock = (inv: BillingInvoiceItem): InvoiceMock => {
+    const amount = parseFloat(inv.amount.replace(/[^0-9.]/g, "")) || 0;
+    return {
+      ...MOCK_INVOICE,
+      invoiceNumber: inv.id,
+      date: inv.date,
+      subtotal: amount,
+      items: [
+        {
+          product: currentPlan.name,
+          category: "Subscription",
+          unit: "Month",
+          price: amount,
+          qty: 1,
+          amount,
+        },
+      ],
+    };
+  };
 
   const handleDownloadPdf = async (inv: BillingInvoiceItem) => {
     const mock = toBillingInvoiceMock(inv);

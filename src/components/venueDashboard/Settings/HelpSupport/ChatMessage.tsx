@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { FileText, Download } from "lucide-react";
+import { FileText, Download, Loader2 } from "lucide-react";
 import { cn } from "../../../../lib/cn";
-import { generateInvoicePDF } from "../../../../lib/generateInvoicePDF";
-import { MOCK_INVOICE } from "../../../../data/mockHelpSupport";
+import { toast } from "sonner";
 import type { SupportMessage } from "../../../../data/mockHelpSupport";
+import { useAppSelector } from "../../../../redux/hook";
+import { config } from "../../../../config/env";
 
 interface Props {
   message: SupportMessage;
@@ -12,13 +14,47 @@ interface Props {
 
 export default function ChatMessage({ message, index }: Props) {
   const isMe = message.sender === "me";
+  const accessToken = useAppSelector((state) => state.auth.accessToken);
+  const [downloading, setDownloading] = useState(false);
 
-  const handleDownload = () => {
-    if (message.file?.fileUrl) {
-      window.open(message.file.fileUrl, "_blank");
+  const handleDownload = async () => {
+    const fileUrl = message.file?.fileUrl;
+    if (!fileUrl) {
+      toast.error("This file is not available for download.");
       return;
     }
-    generateInvoicePDF(MOCK_INVOICE);
+    if (downloading) return;
+
+    try {
+      setDownloading(true);
+      let targetUrl = fileUrl;
+      if (!/^https?:\/\//i.test(fileUrl)) {
+        const backendBase = config.apiBaseUrl.replace(/\/api\/v1\/?$/, "");
+        const cleanPath = fileUrl.startsWith("/") ? fileUrl : `/${fileUrl}`;
+        targetUrl = `${backendBase}${cleanPath}`;
+      }
+
+      const response = await fetch(targetUrl, {
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error(`Download failed: ${response.status}`);
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = message.file?.name || "attachment";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch {
+      toast.error("Could not download this file. Please try again.");
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -91,10 +127,11 @@ export default function ChatMessage({ message, index }: Props) {
                   whileTap={{ scale: 0.92 }}
                   transition={{ type: "spring", stiffness: 500, damping: 20 }}
                   onClick={handleDownload}
-                  title="Download invoice PDF"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] transition-colors hover:border-[#013220]/30 hover:bg-[#F0F7F3] hover:text-[#013220]"
+                  disabled={downloading}
+                  title="Download file"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] transition-colors hover:border-[#013220]/30 hover:bg-[#F0F7F3] hover:text-[#013220] disabled:opacity-50"
                 >
-                  <Download className="h-4 w-4" />
+                  {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                 </motion.button>
               </div>
             </div>
