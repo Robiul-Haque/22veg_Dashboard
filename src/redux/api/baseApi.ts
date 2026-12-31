@@ -1,4 +1,4 @@
-import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
+import { createApi, fetchBaseQuery, type BaseQueryFn, type BaseQueryApi, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import type { RootState } from '../store';
 import { setCredentials, logOut } from '../features/auth/authSlice';
 import { config } from '../../config/env';
@@ -42,6 +42,62 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
+interface RefreshedSession {
+  accessToken: string;
+  user: any;
+}
+
+let refreshPromise: Promise<RefreshedSession | null> | null = null;
+
+/**
+ * Gets a new access token with the httpOnly refresh cookie.
+ * - Runs only one refresh request at a time inside this tab, so parallel 401
+ *   responses cannot rotate the same refresh token twice and log the user out.
+ * - Uses the browser Web Locks API to avoid two tabs rotating the token together.
+ */
+async function requestRefreshedSession(
+  api: BaseQueryApi,
+  extraOptions: Parameters<typeof rawBaseQuery>[2]
+): Promise<RefreshedSession | null> {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const sendRefresh = async (): Promise<RefreshedSession | null> => {
+        const refreshResult = await rawBaseQuery(
+          { url: '/auth/refresh', method: 'POST' },
+          api,
+          extraOptions
+        );
+        const refreshData = refreshResult.data as ApiResponse<{
+          user: any;
+          accessToken: string;
+        }> | undefined;
+
+        if (refreshData?.success && refreshData?.data?.accessToken) {
+          return {
+            accessToken: refreshData.data.accessToken,
+            user: refreshData.data.user,
+          };
+        }
+        return null;
+      };
+
+      const locks =
+        typeof navigator !== 'undefined'
+          ? (navigator as Navigator & { locks?: LockManager }).locks
+          : undefined;
+      if (locks?.request) {
+        return locks.request('veneta-token-refresh', sendRefresh);
+      }
+      return sendRefresh();
+    })()
+      .catch(() => null)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 // Production-grade baseQuery with automatic 401 re-authentication
 const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
@@ -70,36 +126,22 @@ const baseQueryWithReauth: BaseQueryFn<
     endpointUrl.includes('/auth/reset-password');
 
   if (result.error && result.error.status === 401 && !isAuthEndpoint) {
-    // Attempt token refresh using HTTP-only cookie
-    const refreshResult = await rawBaseQuery(
-      {
-        url: '/auth/refresh',
-        method: 'POST',
-      },
-      api,
-      extraOptions
-    );
+    // Attempt token refresh using the HTTP-only refresh cookie
+    const refreshed = await requestRefreshedSession(api, extraOptions);
 
-    const refreshData = refreshResult.data as ApiResponse<{
-      user: any;
-      accessToken: string;
-    }> | undefined;
-
-    if (refreshData?.success && refreshData?.data?.accessToken) {
-      // Store new access token in Redux & localStorage
-      const { user, accessToken } = refreshData.data;
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('veneta_access_token', accessToken);
-      }
-
+    if (refreshed) {
+      const { accessToken, user } = refreshed;
       const currentUser = (api.getState() as RootState).auth.user || user;
       if (currentUser) {
+        // Updates Redux, the persisted auth state, and localStorage together
         api.dispatch(
           setCredentials({
             user: currentUser,
             accessToken,
           })
         );
+      } else if (typeof window !== 'undefined') {
+        localStorage.setItem('veneta_access_token', accessToken);
       }
 
       // Retry original query with the refreshed token

@@ -65,6 +65,7 @@ export const Confirm: React.FC = () => {
     const [orderIdForPayment, setOrderIdForPayment] = useState<string | null>(null);
     const [isOrderProcessing, setIsOrderProcessing] = useState(false);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [paymentMethod, setPaymentMethod] = useState<'CARD' | 'ON_ACCOUNT'>('CARD');
 
     const toStorageCart = (list: CartItem[]) => {
         return list.map((item: CartItem) => ({
@@ -194,6 +195,7 @@ export const Confirm: React.FC = () => {
         try {
             const orderResult = await createVenueOrder({
                 supplierId,
+                paymentMethod,
                 items: items.map((i) => ({
                     productId: i.id,
                     quantity: i.quantity,
@@ -203,6 +205,13 @@ export const Confirm: React.FC = () => {
             const orderId = orderResult.data?.id || orderResult.data?.orderNumber;
             if (!orderId) {
                 throw new Error("Order created but no order ID returned.");
+            }
+
+            if (paymentMethod === 'ON_ACCOUNT') {
+                try { sessionStorage.removeItem("venue_active_cart"); } catch (_) {}
+                toast.success("Order placed on account. Invoice issued.");
+                navigate(`/dashboard/venue/orders/${orderId}`);
+                return;
             }
 
             const stripeResult = await createStripeOrderCheckout({
@@ -266,6 +275,17 @@ export const Confirm: React.FC = () => {
                 {/* RIGHT */}
 
                 <div className="xl:sticky xl:top-6">
+                    <div className="mb-4 rounded-lg border border-gray-200 bg-white p-4">
+                        <label className="block text-sm font-semibold mb-2">Payment method</label>
+                        <select
+                            value={paymentMethod}
+                            onChange={(e) => setPaymentMethod(e.target.value as 'CARD' | 'ON_ACCOUNT')}
+                            className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
+                        >
+                            <option value="CARD">Card (Stripe)</option>
+                            <option value="ON_ACCOUNT">On account (approved venues only)</option>
+                        </select>
+                    </div>
 
                     <OrderSummary
                         items={items.map(({ id, product, unit, quantity, unitPrice }) => ({

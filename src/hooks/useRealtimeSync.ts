@@ -18,7 +18,7 @@ export function useRealtimeSync(): void {
   const accessToken = useAppSelector((state) => state.auth?.accessToken);
 
   useEffect(() => {
-    const token = accessToken || localStorage.getItem('accessToken');
+    const token = accessToken || localStorage.getItem('veneta_access_token');
     if (!token) return;
 
     const apiBase = config.apiBaseUrl.replace(/\/$/, '');
@@ -28,7 +28,7 @@ export function useRealtimeSync(): void {
 
     const connect = () => {
       if (disposed) return;
-      const latestToken = accessToken || localStorage.getItem('accessToken');
+      const latestToken = accessToken || localStorage.getItem('veneta_access_token');
       if (!latestToken) return;
 
       es = new EventSource(`${apiBase}/events/stream?token=${encodeURIComponent(latestToken)}`);
