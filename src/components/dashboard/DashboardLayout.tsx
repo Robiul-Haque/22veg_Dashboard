@@ -1,15 +1,14 @@
 import { useState, useCallback } from "react";
-import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import ErrorBoundary from "../ui/ErrorBoundary";
 import { useRealtimeSync } from "../../hooks/useRealtimeSync";
+import { useSEO } from "../../hooks/useSEO";
 
 interface DashboardLayoutProps {
   role: "venue" | "supplier";
-  title: string;
   children: React.ReactNode;
   activeTab?: string;
   setActiveTab?: (tab: string) => void;
@@ -17,11 +16,13 @@ interface DashboardLayoutProps {
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   role,
-  title,
   children,
 }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   useRealtimeSync();
+
+  // Dynamically update document title and meta tags on navigation
+  useSEO();
 
   const handleCloseMobile = useCallback(() => {
     setIsMobileOpen(false);
@@ -29,11 +30,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
   return (
     <div className="min-h-screen bg-bg-light p-6 md:p-6 lg:p-6 flex gap-6 flex-col lg:flex-row font-cormorant">
-      <Helmet>
-        <title>{title}</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
-
       {/* Mobile Header */}
       <div className="lg:hidden flex items-center justify-between bg-white px-5 py-4 rounded-2xl border border-[#F4F4F4] w-full z-30 shrink-0">
         <img

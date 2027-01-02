@@ -121,10 +121,7 @@ export const SupplierDashboardPage: React.FC = () => {
   const isIndexRoute = location.pathname === '/dashboard/supplier' || location.pathname === '/dashboard/supplier/';
 
   return (
-    <DashboardLayout
-      role="supplier"
-      title="Supplier Dashboard | 22Veg"
-    >
+    <DashboardLayout role="supplier">
       {isIndexRoute ? (
         selectedSupplierOrder ? (
           <SupplierOrderDetail
