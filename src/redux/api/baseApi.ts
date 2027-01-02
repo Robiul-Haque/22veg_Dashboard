@@ -47,51 +47,72 @@ interface RefreshedSession {
 }
 
 let refreshPromise: Promise<RefreshedSession | null> | null = null;
+let isRefreshing = false;
 
 /**
- * Gets a new access token with the httpOnly refresh cookie.
+ * Gets a new access token with the http-only refresh cookie.
  * - Runs only one refresh request at a time inside this tab, so parallel 401
  *   responses cannot rotate the same refresh token twice and log the user out.
  * - Uses the browser Web Locks API to avoid two tabs rotating the token together.
+ * - Ensures that if the refresh + retry still yields 401, the user is logged out.
  */
 async function requestRefreshedSession(
   api: BaseQueryApi,
   extraOptions: Parameters<typeof rawBaseQuery>[2]
 ): Promise<RefreshedSession | null> {
+  // If a refresh is already in progress, wait for it instead of starting a new one.
+  if (isRefreshing) {
+    return refreshPromise || Promise.resolve(null);
+  }
+
   if (!refreshPromise) {
     refreshPromise = (async () => {
-      const sendRefresh = async (): Promise<RefreshedSession | null> => {
-        const refreshResult = await rawBaseQuery(
-          { url: '/auth/refresh', method: 'POST' },
-          api,
-          extraOptions
-        );
-        const refreshData = refreshResult.data as ApiResponse<{
-          user: any;
-          accessToken: string;
-        }> | undefined;
+      isRefreshing = true;
+      try {
+        const sendRefresh = async (): Promise<RefreshedSession | null> => {
+          const refreshResult = await rawBaseQuery(
+            { url: '/auth/refresh', method: 'POST' },
+            api,
+            extraOptions
+          );
+          const refreshData = refreshResult.data as ApiResponse<{
+            user: any;
+            accessToken: string;
+          }> | undefined;
 
-        if (refreshData?.success && refreshData?.data?.accessToken) {
-          return {
-            accessToken: refreshData.data.accessToken,
-            user: refreshData.data.user,
-          };
+          if (refreshData?.success && refreshData?.data?.accessToken) {
+            return {
+              accessToken: refreshData.data.accessToken,
+              user: refreshData.data.user,
+            };
+          }
+          return null;
+        };
+
+        const locks =
+          typeof navigator !== 'undefined'
+            ? (navigator as Navigator & { locks?: LockManager }).locks
+            : undefined;
+        if (locks?.request) {
+          return locks.request('veneta-token-refresh', sendRefresh);
         }
+        return sendRefresh();
+      } catch {
         return null;
-      };
-
-      const locks =
-        typeof navigator !== 'undefined'
-          ? (navigator as Navigator & { locks?: LockManager }).locks
-          : undefined;
-      if (locks?.request) {
-        return locks.request('veneta-token-refresh', sendRefresh);
+      } finally {
+        isRefreshing = false;
+        // Only reset if we're not already in a new refresh cycle.
+        if (!isRefreshing) {
+          refreshPromise = null;
+        }
       }
-      return sendRefresh();
     })()
       .catch(() => null)
       .finally(() => {
-        refreshPromise = null;
+        // Only reset if we're not already in a new refresh cycle.
+        if (!isRefreshing) {
+          refreshPromise = null;
+        }
       });
   }
   return refreshPromise;
@@ -119,33 +140,41 @@ const baseQueryWithReauth: BaseQueryFn<
   const endpointUrl = typeof args === 'string' ? args : args.url;
   const isAuthEndpoint =
     endpointUrl.includes('/auth/login') ||
+    endpointUrl.includes('/auth/logout') ||
     endpointUrl.includes('/auth/refresh') ||
     endpointUrl.includes('/auth/register') ||
     endpointUrl.includes('/auth/forgot-password') ||
     endpointUrl.includes('/auth/reset-password');
 
   if (result.error && result.error.status === 401 && !isAuthEndpoint) {
-    // Attempt token refresh using the HTTP-only refresh cookie
-    const refreshed = await requestRefreshedSession(api, extraOptions);
+    // Attempt token refresh using the HTTP-only refresh cookie.
+    // Guard: skip if already refreshing to avoid duplicate refresh loops.
+    if (!isRefreshing) {
+      const refreshed = await requestRefreshedSession(api, extraOptions);
 
-    if (refreshed) {
-      const { accessToken, user } = refreshed;
-      const currentUser = (api.getState() as RootState).auth.user || user;
-      if (currentUser) {
-        // Updates Redux, the persisted auth state, and localStorage together
-        api.dispatch(
-          setCredentials({
-            user: currentUser,
-            accessToken,
-          })
-        );
+      if (refreshed) {
+        const { accessToken, user } = refreshed;
+        const currentUser = (api.getState() as RootState).auth.user || user;
+        if (currentUser) {
+          // Updates Redux, the persisted auth state, and localStorage together
+          api.dispatch(
+            setCredentials({
+              user: currentUser,
+              accessToken,
+            })
+          );
+        }
+
+        // Retry original query with the refreshed token
+        result = await rawBaseQuery(args, api, extraOptions);
       }
+    }
 
-      // Retry original query with the refreshed token
-      result = await rawBaseQuery(args, api, extraOptions);
-    } else {
-      // Refresh token is invalid or expired -> Log out cleanly
+    // If we reach here without a successful refresh (or the retry still 401),
+    // the refresh token is invalid or expired – log out cleanly
+    if (result.error?.status === 401) {
       api.dispatch(logOut());
+      api.dispatch(baseApi.util.resetApiState());
     }
   }
 

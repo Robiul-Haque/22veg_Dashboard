@@ -96,7 +96,11 @@ export const useFavourites = () => {
 
   // Map live products - strictly only favourited products
   const products = useMemo(() => {
-    const raw = productsResponse?.data || [];
+    const raw = Array.isArray(productsResponse)
+      ? productsResponse
+      : Array.isArray(productsResponse?.data)
+        ? productsResponse.data
+        : [];
     return raw
       .filter((p) => Boolean(p.favourite))
       .map((p) => ({
@@ -114,7 +118,11 @@ export const useFavourites = () => {
 
   // Map live favourite suppliers
   const suppliers = useMemo(() => {
-    const raw = favSuppliersResponse?.data || [];
+    const raw = Array.isArray(favSuppliersResponse)
+      ? favSuppliersResponse
+      : Array.isArray(favSuppliersResponse?.data)
+        ? favSuppliersResponse.data
+        : [];
     return raw.map((s) => ({
       id: s.supplierId,
       name: s.name,
@@ -126,7 +134,11 @@ export const useFavourites = () => {
 
   // Full network of suppliers (allows searching and re-favouriting)
   const allNetworkSuppliers = useMemo(() => {
-    const rawAll = allSuppliersResponse?.data || [];
+    const rawAll = Array.isArray(allSuppliersResponse)
+      ? allSuppliersResponse
+      : Array.isArray(allSuppliersResponse?.data)
+        ? allSuppliersResponse.data
+        : [];
     const favIds = new Set(suppliers.map((s) => String(s.id)));
 
     const defaultNetwork = [
@@ -161,7 +173,11 @@ export const useFavourites = () => {
 
   // Map live templates
   const templates = useMemo(() => {
-    const raw = templatesResponse?.data || [];
+    const raw = Array.isArray(templatesResponse)
+      ? templatesResponse
+      : Array.isArray(templatesResponse?.data)
+        ? templatesResponse.data
+        : [];
     return raw.map((t) => ({
       id: t.id,
       name: t.name,
@@ -173,7 +189,7 @@ export const useFavourites = () => {
       }),
       lastUsed: "Recently",
       products: (t.items || []).map(
-        (i) => `${i.name} - ${i.pack || i.unit || "Unit"} - ${i.quantity}`
+        (i: any) => `${i.name} - ${i.pack || i.unit || "Unit"} - ${i.quantity}`
       ),
       items: (t.items || []).map((it: any, idx: number) => ({
         id: it.id || `item-${idx}`,

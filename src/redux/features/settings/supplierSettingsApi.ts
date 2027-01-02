@@ -210,6 +210,7 @@ export const supplierSettingsApi = baseApi.injectEndpoints({
         chargesEnabled: boolean;
         payoutsEnabled: boolean;
         mode: string;
+        reconnectRequired?: boolean;
       }>,
       void
     >({

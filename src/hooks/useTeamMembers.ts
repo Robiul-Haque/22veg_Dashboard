@@ -7,6 +7,7 @@ import {
   useDeleteTeamMemberMutation,
 } from "../redux/features/settings/supplierSettingsApi";
 import type { TeamMemberItem } from "../types/supplierSettings";
+import { normalizePermissions } from "../utils/permissions";
 
 export default function useTeamMembers() {
   const { data: response, isLoading: loading, refetch: fetchTeamMembers } = useGetTeamMembersQuery();
@@ -31,7 +32,7 @@ export default function useTeamMembers() {
       documents: true,
       favourites: true,
       teamMembers: false,
-      ...(member.permissions || {}),
+      ...normalizePermissions(member.permissions),
       ...(localPermissions[member.id] || {}),
     },
   }));

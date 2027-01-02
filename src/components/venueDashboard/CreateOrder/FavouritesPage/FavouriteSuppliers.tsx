@@ -7,7 +7,7 @@ interface Props {
 }
 
 export default function FavouriteSuppliers({
-  suppliers,
+  suppliers = [],
   onRemoveSupplier,
   onToggleSupplier,
 }: Props) {

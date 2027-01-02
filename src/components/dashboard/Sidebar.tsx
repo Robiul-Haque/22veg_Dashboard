@@ -17,8 +17,9 @@ import { motion } from "framer-motion";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/hook";
 import { logout } from "../../redux/features/auth/authSlice";
-import { useLogoutMutation } from "../../redux/api/authApi";
+import { clearClientAuthData } from "../../utils/clearAuthStorage";
 import { baseApi } from "../../redux/api/baseApi";
+import { config } from "../../config/env";
 import { toast } from "sonner";
 
 interface SidebarItem {
@@ -144,8 +145,8 @@ const supplierSidebarItems: SidebarItem[] = [
 function Sidebar({ role, onClose }: SidebarProps) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const [logoutMutation] = useLogoutMutation();
   const user = useAppSelector((state) => state.auth?.user);
+  const accessToken = useAppSelector((state) => state.auth?.accessToken || state.auth?.token);
 
   const sidebarItems = role === "venue" ? venueSidebarItems : supplierSidebarItems;
 
@@ -159,27 +160,37 @@ function Sidebar({ role, onClose }: SidebarProps) {
     .toUpperCase();
 
   const handleLogout = () => {
-    // Fire logout mutation in background without blocking UI navigation
+    // Call logout directly so the request is not cancelled by the API cache
+    // reset below. Send the current access token explicitly when available.
+    const baseUrl = config.apiBaseUrl.replace(/\/$/, "");
     try {
-      logoutMutation();
+      void fetch(`${baseUrl}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+        keepalive: true,
+        headers: accessToken
+          ? { Authorization: `Bearer ${accessToken}` }
+          : undefined,
+      }).catch(() => {
+        // Logout must succeed in the UI even when the backend request fails.
+      });
     } catch {
-      // Ignore
+      // Ignore network errors; local logout still continues.
     }
 
     dispatch(logout());
-    // Clear all cached API data so the next account cannot see this user's data.
-    dispatch(baseApi.util.resetApiState());
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("veneta_access_token");
-      localStorage.removeItem("veneta_user_role");
-      localStorage.removeItem("persist:auth");
-    }
+    clearClientAuthData();
     if (onClose) onClose();
     toast.success("Logged out successfully", {
       description: "You have been safely signed out.",
       duration: 3000,
     });
     navigate("/login", { replace: true });
+    // Reset cached API data after the route has changed, so the dashboard
+    // does not re-render with empty data and freeze the browser.
+    window.setTimeout(() => {
+      dispatch(baseApi.util.resetApiState());
+    }, 0);
   };
 
   return (

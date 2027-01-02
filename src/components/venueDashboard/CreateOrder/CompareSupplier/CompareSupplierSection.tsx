@@ -265,6 +265,12 @@ export default function CompareSupplierSection() {
       }
     }
 
+    // If no supplier is fully eligible for the basket, still show the
+    // available suppliers instead of an empty "No suppliers found" state.
+    if (finalThree.length === 0 && calculated.length > 0) {
+      finalThree = [...calculated].slice(0, 3);
+    }
+
     // Limit to 3 results only
     finalThree = finalThree.slice(0, 3);
 
