@@ -137,7 +137,7 @@ export const VenueDashboardPage: React.FC = () => {
 
   return (
     <OrderTemplatesProvider>
-      <DashboardLayout role="venue" title="Venue Dashboard | 22Veg">
+      <DashboardLayout role="venue">
         {isIndexRoute ? (
           selectedOrder ? (
             <OrderDetailView
